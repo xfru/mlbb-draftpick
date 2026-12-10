@@ -621,7 +621,7 @@ export function MatchMvpScene({ state, heroMap }) {
 }
 
 /* =========================================================================
- * 3. TECHNICAL PAUSE SCENE (Fullscreen Tactical Cover)
+ * 3. TECHNICAL PAUSE SCENE (Pro Broadcast Tactical Hold & Match Telemetry)
  * ========================================================================= */
 export function TechnicalPauseScene({ state }) {
   const { teams, match, theme, broadcast } = state;
@@ -629,120 +629,294 @@ export function TechnicalPauseScene({ state }) {
   const { tournamentLogo, esportsLogo } = resolveBrandLogos(match);
   const isAnimated = theme?.animateOverlay !== false;
   const cfg = broadcast?.techPause || {};
+  const warnHex = '#f59e0b';
+
+  const tournamentName = match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE';
+  const matchLabel = match?.matchLabel || 'LIVE MATCH';
+  const bestOf = Number(match?.bestOf) || 3;
+  const pauseTicker = [
+    'TECHNICAL PAUSE · PERTANDINGAN DIJEDA SEMENTARA',
+    cfg.reason || 'PENGECEKAN JARINGAN / PERANGKAT PEMAIN',
+    `${teams.blue.name || 'BLUE'} (${teams.blue.score ?? 0}) VS (${teams.red.score ?? 0}) ${teams.red.name || 'RED'}`,
+    'SIARAN TETAP AKTIF · MOHON MENUNGGU',
+    tournamentName
+  ];
 
   return (
     <div
-      className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between px-[92px] py-[68px]"
+      className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
       style={{ backgroundColor: bg }}
     >
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `radial-gradient(circle at 50% 48%, ${accent}28 0%, ${bgMid}e0 48%, ${bg} 100%)`
-        }}
-      />
-      {/* Tactical Hazard Diagonal Stripes */}
-      <div
-        className={`pointer-events-none absolute inset-0 opacity-[0.06] ${
-          isAnimated ? 'animate-mlbb-grid' : ''
-        }`}
-        style={{
-          backgroundImage: `repeating-linear-gradient(-45deg, ${accent} 0px, ${accent} 3px, transparent 3px, transparent 36px)`,
-          backgroundSize: '64px 64px'
-        }}
-      />
-
-      <SafeAreaFrame primaryHex={accent} accentHex={primary} />
-
-      {/* Top Brand Header */}
-      <div className="relative z-10 flex items-center justify-between">
-        <img src={tournamentLogo} alt="Tournament" className="h-[64px] max-w-[260px] object-contain" />
-        <img src={esportsLogo} alt="KG2 Esports" className="h-[52px] object-contain" />
+      {/* DARKENED 4K ATMOSPHERIC BACKDROP (ARGUS) */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <img
+          src="/heroes/splash/45-argus.jpg"
+          alt="Technical Pause Stage"
+          className={`w-full h-full object-cover object-center opacity-[0.22] ${
+            isAnimated ? 'animate-ken-burns' : ''
+          }`}
+          style={{ filter: 'grayscale(0.55) contrast(1.25) brightness(0.65)' }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `radial-gradient(ellipse 74% 70% at 38% 50%, ${warnHex}18 0%, ${bgMid}e6 46%, #040706f5 100%)`
+          }}
+        />
+        <div
+          className={`absolute inset-0 opacity-[0.06] ${isAnimated ? 'animate-mlbb-grid' : ''}`}
+          style={{
+            backgroundImage: `linear-gradient(${warnHex}66 1px, transparent 1px), linear-gradient(90deg, ${accent}55 1px, transparent 1px)`,
+            backgroundSize: '64px 64px'
+          }}
+        />
+        {isAnimated && (
+          <div
+            className="absolute inset-x-0 h-[130px] opacity-20 animate-mlbb-scan"
+            style={{
+              background: `linear-gradient(180deg, transparent, ${warnHex}66, transparent)`
+            }}
+          />
+        )}
       </div>
 
-      {/* Center Technical Pause Notice Box */}
-      <div className="relative z-10 my-auto flex flex-col items-center text-center">
-        <div
-          className="relative w-full max-w-[1180px] px-16 py-12 bg-black/82 overflow-hidden shadow-2xl"
-          style={{ border: `2px solid ${accent}` }}
-        >
-          {isAnimated && (
-            <div
-              className="pointer-events-none absolute inset-y-0 w-[200px] animate-mlbb-scan"
-              style={{
-                background: `linear-gradient(90deg, transparent, ${accent}33, transparent)`
-              }}
-            />
-          )}
+      {/* TOP HAZARD ACCENT RAIL */}
+      <div
+        className="relative z-20 h-[10px] w-full shrink-0"
+        style={{
+          backgroundImage: `repeating-linear-gradient(-45deg, ${warnHex} 0px, ${warnHex} 18px, #0a0d0b 18px, #0a0d0b 36px)`
+        }}
+      />
 
-          <div
-            className="inline-flex items-center gap-3 px-5 py-2 mb-5 font-mono text-[15px] font-black uppercase tracking-[0.28em]"
-            style={{ backgroundColor: accent, color: bg }}
-          >
-            <AlertTriangle className="w-5 h-5" />
-            <span>GAME PAUSED · MOHON MENUNGGU</span>
+      {/* TOP BROADCAST COMMAND BAR */}
+      <div className="relative z-20 px-[68px] pt-[30px] flex items-center justify-between gap-6">
+        <div className="flex items-center gap-4 bg-black/80 border border-white/15 px-5 py-2.5">
+          <img
+            src={tournamentLogo}
+            alt="Tournament"
+            className="h-[50px] max-w-[210px] w-auto object-contain"
+          />
+          <span className="w-[1px] h-8 bg-white/18" />
+          <div>
+            <div className="font-mono text-[10px] font-black uppercase tracking-[0.28em] text-amber-400">
+              MATCH HOLD PROTOCOL
+            </div>
+            <div className="font-mono text-[13px] font-bold uppercase tracking-[0.18em] text-white/90">
+              {tournamentName}
+            </div>
           </div>
-
-          <h1 className="font-display text-[134px] font-black uppercase tracking-[0.04em] text-white leading-[0.88]">
-            TECHNICAL PAUSE
-          </h1>
-
-          <div
-            className="mt-5 font-mono text-[22px] font-extrabold uppercase tracking-[0.22em]"
-            style={{ color: primary }}
-          >
-            {cfg.reason || 'MASALAH JARINGAN / PERANGKAT'}
-          </div>
-
-          <p className="mt-2 font-mono text-[14px] uppercase tracking-[0.22em] text-white/55">
-            {cfg.note || 'PERTANDINGAN AKAN SEGERA DILANJUTKAN'}
-          </p>
         </div>
 
-        {/* Big Team Names + Current Score Strip */}
-        <div
-          className="mt-8 w-full max-w-[1180px] px-12 py-5 bg-black/78 flex items-center justify-between gap-8"
-          style={{ border: `1.5px solid ${primary}66` }}
-        >
-          <div className="flex items-center gap-4 min-w-0 flex-1">
-            <span className="w-2.5 h-11 shrink-0" style={{ backgroundColor: blue }} />
-            <span className="font-display text-[46px] font-black uppercase tracking-wider text-white truncate">
-              {teams.blue.name}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-5 shrink-0 px-6 py-2 bg-white/[0.06]">
-            <span className="font-display text-[52px] font-black text-white tabular-nums leading-none">
-              {teams.blue.score ?? 0}
-            </span>
-            <span className="font-display text-[28px] font-bold" style={{ color: accent }}>
-              :
-            </span>
-            <span className="font-display text-[52px] font-black text-white tabular-nums leading-none">
-              {teams.red.score ?? 0}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-end gap-4 min-w-0 flex-1 text-right">
-            <span className="font-display text-[46px] font-black uppercase tracking-wider text-white truncate">
-              {teams.red.name}
-            </span>
-            <span className="w-2.5 h-11 shrink-0" style={{ backgroundColor: red }} />
-          </div>
+        <div className="flex items-center gap-4 bg-black/80 border border-amber-400/40 px-5 py-2.5">
+          <span className="w-3 h-3 bg-amber-400 animate-pulse" />
+          <span className="font-mono text-[13px] font-black uppercase tracking-[0.26em] text-amber-300">
+            STREAM ONLINE · GAME PAUSED
+          </span>
+          <span className="w-[1px] h-7 bg-white/18" />
+          <img src={esportsLogo} alt="KG2 Esports" className="h-[38px] w-auto object-contain" />
         </div>
       </div>
 
-      {/* Bottom Footer */}
-      <div className="relative z-10 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.24em] text-white/55">
-        <span>{match?.matchLabel || 'LIVE MATCH'} · BO{match?.bestOf || 3}</span>
-        <span>KG2 ESPORTS BROADCAST</span>
+      {/* MAIN 12-COL DIAGNOSTIC PAUSE MONOLITH */}
+      <div className="relative z-20 flex-1 px-[68px] py-[28px] flex items-center">
+        <div className="w-full grid grid-cols-12 gap-7 items-stretch">
+          {/* LEFT 7 COLS: TACTICAL PAUSE NOTICE */}
+          <div
+            className="col-span-7 relative bg-black/82 border border-white/15 p-[52px] flex flex-col justify-between overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)]"
+            style={{ borderLeft: `6px solid ${warnHex}` }}
+          >
+            {/* Corner Reticles */}
+            <span className="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] border-amber-400" />
+            <span className="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px]" style={{ borderColor: primary }} />
+
+            {isAnimated && (
+              <div
+                className="pointer-events-none absolute inset-y-0 w-[180px] animate-card-sheen"
+                style={{
+                  background: `linear-gradient(90deg, transparent, ${warnHex}26, transparent)`
+                }}
+              />
+            )}
+
+            <div className="relative z-10 space-y-5">
+              <div className="inline-flex items-center gap-3 px-5 py-2 bg-amber-400 text-[#080a09] font-mono text-[14px] font-black uppercase tracking-[0.26em]">
+                <AlertTriangle className="w-5 h-5" />
+                <span>TECHNICAL PAUSE · MOHON MENUNGGU</span>
+              </div>
+
+              <h1
+                className="font-display text-[134px] font-black uppercase tracking-[0.03em] leading-[0.84]"
+                style={{
+                  backgroundImage: `linear-gradient(180deg, #ffffff 0%, #fde68a 58%, ${warnHex} 100%)`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  filter: 'drop-shadow(0 12px 30px rgba(0,0,0,0.9))'
+                }}
+              >
+                GAME PAUSED
+              </h1>
+
+              {/* Reason & Note Plate */}
+              <div className="mt-4 p-6 bg-white/[0.04] border border-white/10 space-y-2">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-[0.28em] text-white/45">
+                  STATUS PENANGANAN WASIT &amp; TEKNIS
+                </div>
+                <div
+                  className="font-mono text-[24px] font-black uppercase tracking-[0.16em]"
+                  style={{ color: primary }}
+                >
+                  {cfg.reason || 'MASALAH JARINGAN / PERANGKAT'}
+                </div>
+                <p className="font-mono text-[14px] uppercase tracking-[0.18em] text-white/65">
+                  {cfg.note || 'PERTANDINGAN AKAN SEGERA DILANJUTKAN SETELAH KONDISI STABIL'}
+                </p>
+              </div>
+            </div>
+
+            {/* Live Heartbeat Telemetry Strip */}
+            <div className="relative z-10 mt-8 pt-5 border-t border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex items-end gap-[4px] h-5">
+                  {[0, 0.2, 0.4, 0.15, 0.35].map((delay, i) => (
+                    <span
+                      key={i}
+                      className={`w-[4px] h-full ${isAnimated ? 'animate-mlbb-bar' : ''}`}
+                      style={{
+                        backgroundColor: i % 2 === 0 ? warnHex : primary,
+                        animationDelay: `${delay}s`
+                      }}
+                    />
+                  ))}
+                </div>
+                <span className="font-mono text-[12px] font-extrabold uppercase tracking-[0.24em] text-white/75">
+                  BROADCAST FEED NORMAL · REFEREE ON STANDBY
+                </span>
+              </div>
+              <span className="font-mono text-[12px] font-bold uppercase tracking-[0.2em] text-amber-300/80">
+                ESPORT.SMKKG2.SCH.ID
+              </span>
+            </div>
+          </div>
+
+          {/* RIGHT 5 COLS: FROZEN MATCHUP TELEMETRY */}
+          <div
+            className="col-span-5 bg-black/82 border border-white/15 p-[42px] flex flex-col justify-between shadow-2xl"
+            style={{ borderTop: `4px solid ${accent}` }}
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-white/12">
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-white/45">
+                  PAUSED MATCHUP
+                </div>
+                <div className="font-display text-[32px] font-black uppercase tracking-[0.05em] text-white leading-none mt-1">
+                  {matchLabel}
+                </div>
+              </div>
+              <span
+                className="px-3.5 py-1.5 font-mono text-[12px] font-black uppercase tracking-[0.2em] border"
+                style={{ borderColor: `${accent}66`, color: accent, backgroundColor: `${accent}16` }}
+              >
+                BO {bestOf}
+              </span>
+            </div>
+
+            {/* Blue Side Frozen Plate */}
+            <div className="my-auto space-y-4 py-4">
+              <div
+                className="flex items-center justify-between gap-4 px-6 py-5 bg-white/[0.03] border border-white/10 border-l-[5px]"
+                style={{ borderLeftColor: blue }}
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  {teams.blue.logo && (
+                    <img
+                      src={teams.blue.logo}
+                      alt={teams.blue.name}
+                      className="w-14 h-14 object-contain shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] font-black uppercase tracking-[0.24em]" style={{ color: blue }}>
+                      BLUE SIDE
+                    </div>
+                    <div className="font-display text-[38px] font-black uppercase text-white leading-none truncate mt-1">
+                      {teams.blue.name || 'BLUE TEAM'}
+                    </div>
+                  </div>
+                </div>
+                <span className="font-display text-[62px] font-black leading-none tabular-nums text-white">
+                  {teams.blue.score ?? 0}
+                </span>
+              </div>
+
+              {/* Center Paused Divider */}
+              <div className="flex items-center gap-4">
+                <span className="flex-1 h-[1px] bg-white/15" />
+                <span className="px-4 py-1 bg-amber-400/15 border border-amber-400/45 font-mono text-[11px] font-black uppercase tracking-[0.28em] text-amber-300">
+                  MATCH ON HOLD
+                </span>
+                <span className="flex-1 h-[1px] bg-white/15" />
+              </div>
+
+              {/* Red Side Frozen Plate */}
+              <div
+                className="flex items-center justify-between gap-4 px-6 py-5 bg-white/[0.03] border border-white/10 border-l-[5px]"
+                style={{ borderLeftColor: red }}
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  {teams.red.logo && (
+                    <img
+                      src={teams.red.logo}
+                      alt={teams.red.name}
+                      className="w-14 h-14 object-contain shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] font-black uppercase tracking-[0.24em]" style={{ color: red }}>
+                      RED SIDE
+                    </div>
+                    <div className="font-display text-[38px] font-black uppercase text-white leading-none truncate mt-1">
+                      {teams.red.name || 'RED TEAM'}
+                    </div>
+                  </div>
+                </div>
+                <span className="font-display text-[62px] font-black leading-none tabular-nums text-white">
+                  {teams.red.score ?? 0}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-white/10 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-white/50">
+              <span>KG2 ESPORTS STUDIO</span>
+              <span>SMK KARYA GUNA 2 BEKASI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* BOTTOM CONTINUOUS HAZARD TICKER */}
+      <div
+        className="relative z-30 h-[44px] w-full bg-[#040806] border-t-2 flex items-center overflow-hidden"
+        style={{ borderColor: `${warnHex}99` }}
+      >
+        <div
+          className={`flex items-center gap-10 whitespace-nowrap font-mono text-[13px] font-extrabold uppercase tracking-[0.24em] text-white/85 ${
+            isAnimated ? 'animate-broadcast-ticker' : ''
+          }`}
+        >
+          {[...pauseTicker, ...pauseTicker, ...pauseTicker, ...pauseTicker].map((txt, idx) => (
+            <React.Fragment key={idx}>
+              <span style={{ color: idx % 2 === 0 ? warnHex : primary }}>▲</span>
+              <span>{txt}</span>
+            </React.Fragment>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
 /* =========================================================================
- * 4. BREAK / BE RIGHT BACK SCENE (Fullscreen Intermission + Countdown)
+ * 4. BREAK / BE RIGHT BACK SCENE (Editorial Lounge Intermission Split)
  * ========================================================================= */
 export function BreakBrbScene({ state, now }) {
   const { teams, match, theme, broadcast } = state;
@@ -775,112 +949,311 @@ export function BreakBrbScene({ state, now }) {
   ).padStart(2, '0')}`;
   const pct = Math.max(0, Math.min(100, (remainingSec / totalSec) * 100));
 
+  const tournamentName = match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE';
+  const matchLabel = match?.matchLabel || 'LIVE MATCH';
+  const bestOf = Number(match?.bestOf) || 3;
+  const brbTicker = [
+    cfg.title || 'BE RIGHT BACK',
+    cfg.subtitle || 'ISTIRAHAT ANTAR PERTANDINGAN',
+    `UP NEXT: ${teams.blue.name || 'BLUE'} VS ${teams.red.name || 'RED'} · BO${bestOf}`,
+    tournamentName,
+    'ESPORT SMK KARYA GUNA 2 BEKASI'
+  ];
+
   return (
     <div
-      className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between px-[92px] py-[68px]"
+      className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
       style={{ backgroundColor: bg }}
     >
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `radial-gradient(circle at 26% 48%, ${primary}34 0%, ${bgMid}dd 48%, ${bg} 100%)`
-        }}
-      />
-
-      {/* Seamless Masked MLBB Hero Backdrop (Cici) */}
-      <div
-        className="pointer-events-none absolute inset-y-0 left-0 w-[56%] overflow-hidden"
-        style={{
-          WebkitMaskImage:
-            'linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0) 100%)',
-          maskImage:
-            'linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0) 100%)'
-        }}
-      >
-        <img
-          src="/heroes/splash/123-cici.jpg"
-          alt="MLBB Cici"
-          className={`w-full h-full object-cover object-top opacity-[0.42] ${
-            isAnimated ? 'animate-mlbb-hero-float' : ''
-          }`}
-        />
-      </div>
-
-      <SafeAreaFrame primaryHex={primary} accentHex={accent} />
-
-      <div className="relative z-10 flex items-center justify-between">
-        <img src={tournamentLogo} alt="Tournament" className="h-[64px] max-w-[260px] object-contain" />
-        <img src={esportsLogo} alt="KG2 Esports" className="h-[52px] object-contain" />
-      </div>
-
-      <div className="relative z-10 my-auto ml-auto w-[1040px] space-y-6 text-right">
+      {/* MAIN ASYMMETRIC INTERMISSION STAGE: LEFT 52% EDITORIAL LOUNGE | RIGHT 48% FULL-BLEED 4K ART */}
+      <div className="relative flex-1 flex min-h-0">
+        {/* ==================== LEFT 52%: EDITORIAL INTERMISSION COMMAND ==================== */}
         <div
-          className="inline-flex items-center gap-3 px-5 py-2 bg-black/75 font-mono text-[14px] font-extrabold uppercase tracking-[0.28em]"
-          style={{ color: accent, borderRight: `4px solid ${primary}` }}
+          className="relative w-[1000px] shrink-0 h-full flex flex-col justify-between pl-[72px] pr-[60px] py-[46px] z-20"
+          style={{
+            background: `linear-gradient(135deg, #050a08 0%, ${bg} 56%, ${bgMid} 100%)`,
+            borderRight: `3px solid ${accent}aa`,
+            boxShadow: '28px 0 84px rgba(0,0,0,0.9)'
+          }}
         >
-          <Coffee className="w-4 h-4" style={{ color: primary }} />
-          <span>{cfg.subtitle || 'ISTIRAHAT ANTAR PERTANDINGAN'}</span>
-        </div>
+          {/* Subtle Drifting Grid */}
+          <div
+            className={`pointer-events-none absolute inset-0 opacity-[0.05] ${
+              isAnimated ? 'animate-mlbb-grid' : ''
+            }`}
+            style={{
+              backgroundImage: `linear-gradient(${primary}66 1px, transparent 1px), linear-gradient(90deg, ${accent}55 1px, transparent 1px)`,
+              backgroundSize: '56px 56px'
+            }}
+          />
 
-        <h1 className="font-display text-[148px] font-black uppercase tracking-[0.02em] text-white leading-[0.84]">
-          {cfg.title || 'BE RIGHT BACK'}
-        </h1>
-
-        {/* Countdown Card */}
-        <div
-          className="ml-auto w-[620px] px-10 py-6 bg-black/80 shadow-2xl"
-          style={{ border: `2px solid ${primary}88` }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-mono text-[12px] font-bold uppercase tracking-[0.24em] text-white/60">
-              {running ? 'KEMBALI DALAM' : 'JEDA SIARAN'}
-            </span>
-            <span
-              className="font-display text-[84px] font-black text-white leading-none tabular-nums"
-              style={{ textShadow: `0 6px 28px ${primary}55` }}
-            >
-              {clockStr}
-            </span>
-          </div>
-          <div className="w-full h-[6px] bg-white/10 overflow-hidden">
-            <div
-              className="h-full transition-all duration-500"
-              style={{
-                width: `${pct}%`,
-                background: `linear-gradient(90deg, ${primary}, ${accent})`
-              }}
+          {/* TOP: TOURNAMENT LOGO + INTERMISSION SIGNAL */}
+          <div className="relative z-10 flex items-center justify-between gap-4">
+            <img
+              src={tournamentLogo}
+              alt="Tournament"
+              className="h-[62px] max-w-[240px] w-auto object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.85)]"
             />
+            <div className="inline-flex items-center gap-3 px-4 py-2 bg-black/75 border border-white/15">
+              <div className="flex items-end gap-[3px] h-4">
+                {[0, 0.22, 0.4, 0.14, 0.3].map((d, i) => (
+                  <span
+                    key={i}
+                    className={`w-[3px] h-full ${isAnimated ? 'animate-mlbb-bar' : ''}`}
+                    style={{
+                      backgroundColor: i % 2 === 0 ? primary : accent,
+                      animationDelay: `${d}s`
+                    }}
+                  />
+                ))}
+              </div>
+              <span
+                className="font-mono text-[11px] font-black uppercase tracking-[0.24em]"
+                style={{ color: accent }}
+              >
+                INTERMISSION
+              </span>
+            </div>
+          </div>
+
+          {/* CENTER: EYEBROW + GIANT HEADLINE + ARCHITECTURAL COUNTDOWN */}
+          <div className="relative z-10 my-auto py-4 space-y-5">
+            <div className="inline-flex items-center gap-3">
+              <Coffee className="w-5 h-5" style={{ color: primary }} />
+              <span className="w-8 h-[2px]" style={{ backgroundColor: primary }} />
+              <span
+                className="font-mono text-[14px] font-black uppercase tracking-[0.28em]"
+                style={{ color: primary }}
+              >
+                {cfg.subtitle || 'ISTIRAHAT ANTAR PERTANDINGAN'}
+              </span>
+            </div>
+
+            <h1
+              className="font-display text-[138px] font-black uppercase tracking-[0.03em] leading-[0.84]"
+              style={{
+                backgroundImage: `linear-gradient(180deg, #fffaf0 0%, ${accent} 58%, #8e6f32 100%)`,
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                filter: 'drop-shadow(0 12px 32px rgba(0,0,0,0.9))'
+              }}
+            >
+              {cfg.title || 'BE RIGHT BACK'}
+            </h1>
+
+            {/* Countdown Monolith Card */}
+            <div
+              className="relative px-8 py-6 bg-black/78 border border-white/12 overflow-hidden shadow-2xl"
+              style={{ borderLeft: `5px solid ${primary}` }}
+            >
+              {isAnimated && (
+                <div
+                  className="pointer-events-none absolute inset-y-0 w-[160px] animate-card-sheen"
+                  style={{
+                    background: `linear-gradient(90deg, transparent, ${primary}38, transparent)`
+                  }}
+                />
+              )}
+              <div className="relative z-10 flex items-end justify-between gap-6">
+                <div>
+                  <div
+                    className="font-editorial italic text-[32px] leading-none"
+                    style={{ color: primary }}
+                  >
+                    {running ? 'Kembali mengudara dalam' : 'Jeda siaran sementara'}
+                  </div>
+                  <div className="font-mono text-[12px] font-extrabold uppercase tracking-[0.22em] text-white/60 mt-2">
+                    {tournamentName} · {matchLabel}
+                  </div>
+                </div>
+                <div
+                  className="font-display text-[92px] font-black leading-[0.8] tracking-[0.04em] text-white tabular-nums"
+                  style={{ textShadow: `0 8px 28px ${primary}44` }}
+                >
+                  {clockStr}
+                </div>
+              </div>
+              <div className="relative z-10 w-full h-[5px] bg-white/12 mt-5 overflow-hidden">
+                <div
+                  className="h-full transition-all duration-500"
+                  style={{
+                    width: `${pct}%`,
+                    background: `linear-gradient(90deg, ${primary}, ${accent})`
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* UP NEXT MATCHUP DOCK */}
+            <div className="bg-black/70 border border-white/12">
+              <div className="px-5 py-2 bg-white/[0.04] border-b border-white/10 flex items-center justify-between font-mono text-[11px] font-black uppercase tracking-[0.24em]">
+                <span style={{ color: accent }}>UP NEXT MATCHUP</span>
+                <span className="text-white/60">
+                  {matchLabel} · BO {bestOf}
+                </span>
+              </div>
+              <div className="grid grid-cols-11 items-center gap-3 px-5 py-4">
+                <div className="col-span-5 flex items-center gap-3 min-w-0">
+                  {teams.blue.logo && (
+                    <img
+                      src={teams.blue.logo}
+                      alt={teams.blue.name}
+                      className="w-11 h-11 object-contain shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.2em]" style={{ color: blue }}>
+                      BLUE SIDE
+                    </div>
+                    <div className="font-display text-[32px] font-black uppercase text-white leading-none truncate mt-0.5">
+                      {teams.blue.name || 'BLUE TEAM'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="col-span-1 text-center">
+                  <span className="font-display text-[34px] font-black italic" style={{ color: accent }}>
+                    VS
+                  </span>
+                </div>
+
+                <div className="col-span-5 flex items-center justify-end gap-3 min-w-0 text-right">
+                  <div className="min-w-0">
+                    <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.2em]" style={{ color: red }}>
+                      RED SIDE
+                    </div>
+                    <div className="font-display text-[32px] font-black uppercase text-white leading-none truncate mt-0.5">
+                      {teams.red.name || 'RED TEAM'}
+                    </div>
+                  </div>
+                  {teams.red.logo && (
+                    <img
+                      src={teams.red.logo}
+                      alt={teams.red.name}
+                      className="w-11 h-11 object-contain shrink-0"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* BOTTOM: KG2 ESPORTS IDENTITY */}
+          <div className="relative z-10 flex items-center justify-between pt-4 border-t border-white/10">
+            <div className="flex items-center gap-3.5">
+              <img src={esportsLogo} alt="KG2 Esports" className="h-[38px] w-auto object-contain" />
+              <div>
+                <div className="font-display text-[22px] font-black uppercase tracking-[0.1em] text-white leading-none">
+                  KG2 ESPORTS
+                </div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/55 mt-1">
+                  ESPORT SMK KARYA GUNA 2 BEKASI
+                </div>
+              </div>
+            </div>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: primary }}>
+              ESPORT.SMKKG2.SCH.ID
+            </span>
+          </div>
+        </div>
+
+        {/* ==================== RIGHT 48%: FULL-BLEED 4K HERO CANVAS (CICI) ==================== */}
+        <div
+          className="relative flex-1 h-full overflow-hidden"
+          style={{
+            background: `radial-gradient(ellipse 90% 80% at 58% 36%, ${primary}38 0%, ${bgMid} 56%, ${bg} 100%)`
+          }}
+        >
+          <img
+            src="/heroes/splash/123-cici.jpg"
+            alt="MLBB Cici"
+            className={`w-full h-full object-cover object-center ${
+              isAnimated ? 'animate-ken-burns' : ''
+            }`}
+            style={{ objectPosition: '54% 18%', filter: 'contrast(1.08) saturate(1.08)' }}
+          />
+
+          {/* Subtle Editorial Rim Wash & Edge Vignette */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(4,9,7,0.55) 0%, transparent 22%), linear-gradient(180deg, rgba(4,9,7,0.6) 0%, transparent 24%, rgba(4,9,7,0.9) 100%)'
+            }}
+          />
+
+          {/* Diagonal Accent Vectors */}
+          <svg
+            viewBox="0 0 920 1036"
+            className="pointer-events-none absolute inset-0 w-full h-full opacity-35"
+            fill="none"
+          >
+            <polyline points="920,120 650,0 810,340" stroke={accent} strokeWidth="5" />
+            <polyline points="0,840 180,1036" stroke={primary} strokeWidth="4" />
+          </svg>
+
+          {/* Rising Embers */}
+          {isAnimated &&
+            SHOWCASE_EMBERS.slice(0, 6).map((e, i) => (
+              <span
+                key={i}
+                className="pointer-events-none absolute animate-mlbb-ember"
+                style={{
+                  left: e.left,
+                  bottom: e.bottom,
+                  width: `${e.size}px`,
+                  height: `${e.size}px`,
+                  backgroundColor: i % 2 === 0 ? primary : accent,
+                  boxShadow: `0 0 14px ${i % 2 === 0 ? primary : accent}`,
+                  animationDelay: e.delay,
+                  animationDuration: e.dur
+                }}
+              />
+            ))}
+
+          {/* Top-Right Status Badge */}
+          <div className="absolute top-9 right-10 z-20 flex items-center gap-3 bg-black/80 border border-white/15 px-5 py-2.5">
+            <span className="w-2.5 h-2.5 animate-pulse" style={{ backgroundColor: primary }} />
+            <span className="font-mono text-[12px] font-extrabold uppercase tracking-[0.22em] text-white/90">
+              STAY TUNED · LIVE SOON
+            </span>
+          </div>
+
+          {/* Bottom-Right Editorial Lounge Card */}
+          <div
+            className="absolute bottom-9 right-10 z-20 bg-black/82 border px-7 py-4 text-right shadow-2xl"
+            style={{ borderColor: `${accent}77` }}
+          >
+            <div
+              className="font-mono text-[10px] font-black uppercase tracking-[0.28em]"
+              style={{ color: accent }}
+            >
+              BROADCAST INTERMISSION
+            </div>
+            <div className="font-display text-[42px] font-black uppercase tracking-[0.04em] text-white leading-none mt-1">
+              {matchLabel} · BO{bestOf}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom UP NEXT with Big Team Names */}
+      {/* ==================== CONTINUOUS SCROLLING BROADCAST TICKER ==================== */}
       <div
-        className="relative z-10 px-10 py-4 bg-black/78 flex items-center justify-between gap-6"
-        style={{ border: `1.5px solid ${accent}55` }}
+        className="relative z-30 h-[44px] w-full bg-[#040806] border-t-2 flex items-center overflow-hidden"
+        style={{ borderColor: `${accent}88` }}
       >
-        <span
-          className="px-4 py-1.5 font-mono text-xs font-black uppercase tracking-widest shrink-0"
-          style={{ backgroundColor: accent, color: bg }}
+        <div
+          className={`flex items-center gap-10 whitespace-nowrap font-mono text-[13px] font-extrabold uppercase tracking-[0.24em] text-white/85 ${
+            isAnimated ? 'animate-broadcast-ticker' : ''
+          }`}
         >
-          UP NEXT · BO{match?.bestOf || 3}
-        </span>
-
-        <div className="flex items-center justify-center gap-6 min-w-0 flex-1">
-          <span className="font-display text-[42px] font-black uppercase tracking-wider truncate" style={{ color: blue }}>
-            {teams.blue.name}
-          </span>
-          <span className="font-display text-[28px] font-black" style={{ color: accent }}>
-            VS
-          </span>
-          <span className="font-display text-[42px] font-black uppercase tracking-wider truncate" style={{ color: red }}>
-            {teams.red.name}
-          </span>
+          {[...brbTicker, ...brbTicker, ...brbTicker, ...brbTicker].map((txt, idx) => (
+            <React.Fragment key={idx}>
+              <span style={{ color: idx % 2 === 0 ? accent : primary }}>▶</span>
+              <span>{txt}</span>
+            </React.Fragment>
+          ))}
         </div>
-
-        <span className="font-mono text-xs font-bold uppercase tracking-widest text-white/60 shrink-0">
-          {match?.matchLabel || 'LIVE MATCH'}
-        </span>
       </div>
     </div>
   );
