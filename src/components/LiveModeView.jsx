@@ -109,7 +109,8 @@ const DECK_GROUPS = [
 // 22 Distinct Tactile Stream Deck Keys Organized by Broadcast Group
 const DECK_PADS = [
   // Group 01: Opening Variants, Countdown, Schedule & Match Intro
-  { id: 'brand-splash', group: 'prematch', scene: 'brand-splash', key: 'K0', label: 'KG2 Showcase', sub: '4-Panel SMK KG2', icon: Crown, accent: '#25c471' },
+  { id: 'brand-splash', group: 'prematch', scene: 'brand-splash', key: 'K0', label: 'KG2 Showcase', sub: 'Portal 3v3 KG2', icon: Crown, accent: '#25c471' },
+  { id: 'ff-soon', group: 'prematch', scene: 'ff-soon', key: 'K0B', label: 'FF Coming Soon', sub: 'Teaser Free Fire', icon: Zap, accent: '#d4b675' },
   { id: 'opening-reticle', group: 'prematch', scene: 'opening', patch: { openingStyle: 'tactical-reticle' }, key: 'K1', label: 'Opening Split', sub: 'Tactical Reticle', icon: Tv, accent: '#20c474' },
   { id: 'opening-countdown', group: 'prematch', scene: 'opening', patch: { openingStyle: 'countdown' }, key: 'K2', label: 'Countdown', sub: 'Hitung Mundur Live', icon: Clock, accent: '#38bdf8' },
   { id: 'opening-livenow', group: 'prematch', scene: 'opening', patch: { openingStyle: 'live-now' }, key: 'K3', label: 'LIVE NOW!', sub: 'Heroic Splash', icon: Zap, accent: '#d4b675' },
@@ -1981,6 +1982,83 @@ export default function LiveModeView({
                 </div>
               );
             })}
+          </div>
+        );
+      })()}
+
+      {controlScene === 'ff-soon' && (() => {
+        const ff = state.broadcast?.ffSoon || {};
+        const setFf = (patch) => emit('broadcast:update', { ffSoon: { ...ff, ...patch } });
+        return (
+          <div className="bg-[#0f1311] border border-white/[0.08] p-5 space-y-4">
+            <div>
+              <div className="f-eyebrow">TEASER NEXT TOURNAMENT · FREE FIRE COMING SOON (K0B)</div>
+              <p className="text-[11px] text-white/45 mt-1">
+                Ubah teks poster raksasa, judul liga Free Fire, tanggal, dan catatan pendaftaran secara live.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                  Teks Raksasa Belakang
+                </label>
+                <input
+                  type="text"
+                  value={ff.giantText || ''}
+                  onChange={(e) => setFf({ giantText: e.target.value })}
+                  placeholder="FF 2026 S1"
+                  className="f-input w-full px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                  Judul Turnamen Free Fire
+                </label>
+                <input
+                  type="text"
+                  value={ff.title || ''}
+                  onChange={(e) => setFf({ title: e.target.value })}
+                  placeholder="KG2 FREE FIRE LEAGUE"
+                  className="f-input w-full px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                  Label Jadwal / Tanggal
+                </label>
+                <input
+                  type="text"
+                  value={ff.dateLabel || ''}
+                  onChange={(e) => setFf({ dateLabel: e.target.value })}
+                  placeholder="COMING SOON · 2026"
+                  className="f-input w-full px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                  Tanggal Vertikal (pisah |)
+                </label>
+                <input
+                  type="text"
+                  value={ff.dateStack || ''}
+                  onChange={(e) => setFf({ dateStack: e.target.value })}
+                  placeholder="SOON|20|26"
+                  className="f-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <div className="md:col-span-2 lg:col-span-4">
+                <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                  Catatan / Info Pendaftaran Bawah
+                </label>
+                <input
+                  type="text"
+                  value={ff.note || ''}
+                  onChange={(e) => setFf({ note: e.target.value })}
+                  placeholder="PENDAFTARAN SEGERA DIBUKA · SQUAD BATTLE ROYALE"
+                  className="f-input w-full px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
           </div>
         );
       })()}

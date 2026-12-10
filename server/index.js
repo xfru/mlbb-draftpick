@@ -123,6 +123,13 @@ export const DEFAULT_BROADCAST = {
     redName: '',
     redLogo: ''
   },
+  ffSoon: {
+    giantText: 'FF 2026 S1',
+    title: 'KG2 FREE FIRE LEAGUE',
+    dateLabel: 'COMING SOON · 2026',
+    dateStack: 'SOON|20|26',
+    note: 'PENDAFTARAN SEGERA DIBUKA · SQUAD BATTLE ROYALE'
+  },
   closing: {
     title: 'THANKS FOR WATCHING',
     subtitle: 'SAMPAI JUMPA DI PERTANDINGAN BERIKUTNYA',
@@ -1928,6 +1935,7 @@ io.on('connection', (socket) => {
     const allowed = [
       'opening',
       'brand-splash',
+      'ff-soon',
       'schedule',
       'next-match',
       'vs',
@@ -2066,6 +2074,9 @@ io.on('connection', (socket) => {
       nextMatch: patch.nextMatch
         ? { ...DEFAULT_BROADCAST.nextMatch, ...(cur.nextMatch || {}), ...patch.nextMatch }
         : { ...DEFAULT_BROADCAST.nextMatch, ...(cur.nextMatch || {}) },
+      ffSoon: patch.ffSoon
+        ? { ...DEFAULT_BROADCAST.ffSoon, ...(cur.ffSoon || {}), ...patch.ffSoon }
+        : { ...DEFAULT_BROADCAST.ffSoon, ...(cur.ffSoon || {}) },
       closing: patch.closing
         ? { ...DEFAULT_BROADCAST.closing, ...(cur.closing || {}), ...patch.closing }
         : { ...DEFAULT_BROADCAST.closing, ...(cur.closing || {}) },
