@@ -1355,10 +1355,46 @@ const SHOWCASE_EMBERS = [
   { left: '93%', bottom: '14%', size: 7, delay: '2.1s', dur: '5.6s' }
 ];
 
-const SHOWCASE_TRIPTYCH = [
-  { img: '/heroes/splash/127-lukas.jpg', label: 'CHAMPIONSHIP', pos: '52% 20%', delay: '0s' },
-  { img: '/heroes/splash/126-suyou.jpg', label: 'ARENA STAGE', pos: '50% 18%', delay: '2.4s' },
-  { img: '/heroes/splash/109-aamon.jpg', label: 'KG2 ESPORTS', pos: '48% 18%', delay: '4.8s' }
+const SHOWCASE_LEFT_HEROES = [
+  {
+    img: '/heroes/splash/109-aamon.jpg',
+    pos: '52% 16%',
+    className: 'left-[-40px] bottom-[56px] w-[420px] h-[660px] z-[6] opacity-85',
+    delay: '0s'
+  },
+  {
+    img: '/heroes/splash/127-lukas.jpg',
+    pos: '50% 14%',
+    className: 'left-[330px] bottom-[80px] w-[450px] h-[820px] z-[8] opacity-90',
+    delay: '1.8s'
+  },
+  {
+    img: '/heroes/splash/126-suyou.jpg',
+    pos: '50% 14%',
+    className: 'left-[110px] bottom-[30px] w-[470px] h-[740px] z-[12] opacity-100',
+    delay: '0.9s'
+  }
+];
+
+const SHOWCASE_RIGHT_HEROES = [
+  {
+    img: '/heroes/splash/119-novaria.jpg',
+    pos: '48% 16%',
+    className: 'right-[-40px] bottom-[56px] w-[420px] h-[660px] z-[6] opacity-85',
+    delay: '0.5s'
+  },
+  {
+    img: '/heroes/splash/97-benedetta.jpg',
+    pos: '50% 14%',
+    className: 'right-[330px] bottom-[80px] w-[450px] h-[820px] z-[8] opacity-90',
+    delay: '2.2s'
+  },
+  {
+    img: '/heroes/splash/122-nolan.jpg',
+    pos: '50% 14%',
+    className: 'right-[110px] bottom-[30px] w-[470px] h-[740px] z-[12] opacity-100',
+    delay: '1.3s'
+  }
 ];
 
 export function BrandSplashScene({ state }) {
@@ -1374,324 +1410,277 @@ export function BrandSplashScene({ state }) {
   const leftTag = cfg.badgeTag || 'KIL S1';
   const tournamentName = match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE';
 
-  const tickerItems = [
-    mainTitle,
-    schoolSubtitle,
-    tournamentName,
-    'OFFICIAL LIVE BROADCAST',
-    'ESPORT.SMKKG2.SCH.ID',
-    'MULTI-GAME ESPORTS ARENA'
-  ];
+  const heroMaskStyle = {
+    WebkitMaskImage:
+      'radial-gradient(ellipse 68% 78% at 50% 42%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.82) 66%, rgba(0,0,0,0) 98%)',
+    maskImage:
+      'radial-gradient(ellipse 68% 78% at 50% 42%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.82) 66%, rgba(0,0,0,0) 98%)'
+  };
 
   return (
     <div
       className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
       style={{ backgroundColor: bg }}
     >
-      {/* DEEP ATMOSPHERIC BASE GRADIENT */}
+      {/* ==================== SYMMETRICAL ARENA CATHEDRAL & CRYSTAL WING BACKDROP ==================== */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 z-0"
         style={{
-          background: `radial-gradient(ellipse 74% 80% at 28% 48%, ${bgMid} 0%, ${bg} 58%, #030705 100%)`
+          background: `radial-gradient(ellipse 56% 74% at 50% 34%, ${primary}38 0%, ${bgMid} 44%, #040907 82%, #020504 100%)`
         }}
       />
 
-      {/* SUBTLE DRIFTING ARCHITECTURAL GRID */}
-      <div
-        className={`pointer-events-none absolute inset-0 opacity-[0.06] ${
-          isAnimated ? 'animate-mlbb-grid' : ''
-        }`}
-        style={{
-          backgroundImage: `linear-gradient(${accent}55 1px, transparent 1px), linear-gradient(90deg, ${primary}55 1px, transparent 1px)`,
-          backgroundSize: '64px 64px'
-        }}
-      />
+      {/* LUMINOUS CENTRAL ARCHITECTURAL ARCH PORTAL (IN EMERALD & CHAMPAGNE GOLD) */}
+      <div className="pointer-events-none absolute inset-x-0 top-[40px] flex justify-center z-[1]">
+        <div className="relative w-[340px] h-[680px] flex items-center justify-center">
+          <div
+            className={`absolute inset-0 blur-[70px] opacity-55 ${
+              isAnimated ? 'animate-ambient-breath' : ''
+            }`}
+            style={{
+              background: `radial-gradient(ellipse 52% 60% at 50% 42%, ${primary}cc 0%, ${accent}66 48%, transparent 78%)`
+            }}
+          />
+          <svg viewBox="0 0 340 680" className="relative w-full h-full opacity-55" fill="none">
+            <defs>
+              <linearGradient id="kg2ArchGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fff8dc" stopOpacity="0.95" />
+                <stop offset="45%" stopColor={primary} stopOpacity="0.65" />
+                <stop offset="100%" stopColor={bg} stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {/* Outer Gothic/Esports Arch Frame */}
+            <path
+              d="M 54 640 L 54 210 Q 54 44 170 18 Q 286 44 286 210 L 286 640 Z"
+              fill="url(#kg2ArchGlow)"
+              fillOpacity="0.34"
+              stroke={accent}
+              strokeOpacity="0.4"
+              strokeWidth="2"
+            />
+            {/* Inner Mullion Ribs */}
+            <line x1="170" y1="22" x2="170" y2="620" stroke={bg} strokeWidth="14" strokeOpacity="0.72" />
+            <line x1="56" y1="230" x2="284" y2="230" stroke={bg} strokeWidth="12" strokeOpacity="0.7" />
+            <line x1="56" y1="380" x2="284" y2="380" stroke={bg} strokeWidth="12" strokeOpacity="0.7" />
+            <line x1="56" y1="510" x2="284" y2="510" stroke={bg} strokeWidth="12" strokeOpacity="0.7" />
+            <circle cx="170" cy="130" r="34" stroke={bg} strokeWidth="10" strokeOpacity="0.72" />
+          </svg>
+        </div>
+      </div>
 
-      {/* GIANT SUBTLE BACKGROUND MONOLITH WATERMARK */}
-      <div className="pointer-events-none absolute left-[40px] top-[120px] z-[2] overflow-hidden opacity-[0.07]">
+      {/* SYMMETRICAL FACETED EMERALD-GOLD CRYSTAL WINGS (LEFT & RIGHT CORNERS) */}
+      <svg
+        viewBox="0 0 1920 1080"
+        className="pointer-events-none absolute inset-0 w-full h-full z-[2]"
+        fill="none"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient id="wingLeft" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={primary} stopOpacity="0.72" />
+            <stop offset="55%" stopColor={accent} stopOpacity="0.32" />
+            <stop offset="100%" stopColor={bg} stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="wingRight" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.68" />
+            <stop offset="55%" stopColor={primary} stopOpacity="0.32" />
+            <stop offset="100%" stopColor={bg} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {/* Left Faceted Crystal Wing */}
+        <polygon points="0,0 440,0 590,340 240,560 0,430" fill="url(#wingLeft)" />
+        <polygon points="0,120 350,240 510,590 0,680" fill={primary} fillOpacity="0.16" />
+        <polyline points="200,0 590,340 310,690" stroke={primary} strokeOpacity="0.55" strokeWidth="2.5" />
+        {/* Right Faceted Crystal Wing */}
+        <polygon points="1920,0 1480,0 1330,340 1680,560 1920,430" fill="url(#wingRight)" />
+        <polygon points="1920,120 1570,240 1410,590 1920,680" fill={accent} fillOpacity="0.16" />
+        <polyline points="1720,0 1330,340 1610,690" stroke={accent} strokeOpacity="0.55" strokeWidth="2.5" />
+      </svg>
+
+      {/* ==================== SYMMETRICAL 3v3 LAYERED 4K HERO CLUSTERS ==================== */}
+      <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+        {SHOWCASE_LEFT_HEROES.map((h, i) => (
+          <div key={`lh-${i}`} className={`absolute overflow-hidden ${h.className}`} style={heroMaskStyle}>
+            <img
+              src={h.img}
+              alt="MLBB Left Hero"
+              className={`w-full h-full object-cover ${isAnimated ? 'animate-hero-float' : ''}`}
+              style={{
+                objectPosition: h.pos,
+                animationDelay: h.delay,
+                filter: 'contrast(1.14) saturate(1.06) brightness(0.92)'
+              }}
+            />
+            <div
+              className="absolute inset-0 mix-blend-color opacity-28"
+              style={{ background: `linear-gradient(135deg, ${primary} 0%, transparent 72%)` }}
+            />
+          </div>
+        ))}
+
+        {SHOWCASE_RIGHT_HEROES.map((h, i) => (
+          <div key={`rh-${i}`} className={`absolute overflow-hidden ${h.className}`} style={heroMaskStyle}>
+            <img
+              src={h.img}
+              alt="MLBB Right Hero"
+              className={`w-full h-full object-cover ${isAnimated ? 'animate-hero-float' : ''}`}
+              style={{
+                objectPosition: h.pos,
+                animationDelay: h.delay,
+                filter: 'contrast(1.14) saturate(1.06) brightness(0.92)'
+              }}
+            />
+            <div
+              className="absolute inset-0 mix-blend-color opacity-28"
+              style={{ background: `linear-gradient(225deg, ${accent} 0%, transparent 72%)` }}
+            />
+          </div>
+        ))}
+
+        {/* Deep Cinematic Bottom Floor Fog (Blends Hero Shoulders Seamlessly into Typography) */}
         <div
-          className={`font-display text-[340px] font-black uppercase tracking-[-0.02em] leading-[0.8] whitespace-nowrap ${
-            isAnimated ? 'animate-ambient-breath' : ''
-          }`}
+          className="absolute inset-x-0 bottom-0 h-[480px] z-[15]"
           style={{
-            color: 'transparent',
-            WebkitTextStroke: `2.5px ${accent}`
+            background: `linear-gradient(180deg, transparent 0%, ${bg}aa 42%, #030705f5 78%, #020504 100%)`
+          }}
+        />
+      </div>
+
+      {/* RISING EMERALD-GOLD EMBERS */}
+      {isAnimated && (
+        <div className="pointer-events-none absolute inset-0 z-[18] overflow-hidden">
+          {SHOWCASE_EMBERS.map((e, i) => (
+            <span
+              key={i}
+              className="absolute animate-mlbb-ember"
+              style={{
+                left: e.left,
+                bottom: e.bottom,
+                width: `${e.size}px`,
+                height: `${e.size}px`,
+                backgroundColor: i % 2 === 0 ? primary : accent,
+                boxShadow: `0 0 14px ${i % 2 === 0 ? primary : accent}`,
+                animationDelay: e.delay,
+                animationDuration: e.dur
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* ==================== TOP CORNERS: LEFT KG2 CREST | RIGHT TOURNAMENT TITLE ==================== */}
+      <div className="relative z-20 px-[58px] pt-[42px] flex items-start justify-between">
+        <div className="flex items-center gap-4">
+          <img
+            src={esportsLogo}
+            alt="KG2 Esports"
+            className="h-[84px] w-auto object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.92)]"
+          />
+        </div>
+
+        <div className="text-right">
+          <div className="font-display text-[36px] font-black italic uppercase tracking-[0.06em] text-white leading-none drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)]">
+            {tournamentName}
+          </div>
+          <div
+            className="font-mono text-[15px] font-black uppercase tracking-[0.28em] mt-1.5"
+            style={{ color: accent }}
+          >
+            {leftTag} · {leftBadge}
+          </div>
+        </div>
+      </div>
+
+      {/* ==================== UPPER-CENTER DUAL CRESTS FLANKING THE GLOWING PORTAL ==================== */}
+      <div className="pointer-events-none absolute inset-x-0 top-[210px] z-20 flex items-center justify-center gap-[320px]">
+        <div className="flex flex-col items-center gap-2.5">
+          <img
+            src={esportsLogo}
+            alt="KG2 Esports"
+            className={`h-[112px] w-auto object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.95)] ${
+              isAnimated ? 'animate-logo-float' : ''
+            }`}
+          />
+          <span className="px-3 py-0.5 bg-black/70 font-mono text-[13px] font-black uppercase tracking-[0.26em] text-white">
+            KG2 ESPORTS
+          </span>
+        </div>
+
+        <div className="flex flex-col items-center gap-2.5">
+          <img
+            src={tournamentLogo}
+            alt="KIL S1"
+            className={`h-[112px] max-w-[200px] w-auto object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.95)] ${
+              isAnimated ? 'animate-logo-float' : ''
+            }`}
+            style={{ animationDelay: '1.2s' }}
+          />
+          <span
+            className="px-3 py-0.5 bg-black/70 font-mono text-[13px] font-black uppercase tracking-[0.26em]"
+            style={{ color: accent }}
+          >
+            {leftTag}
+          </span>
+        </div>
+      </div>
+
+      {/* ==================== LOWER-CENTER COLOSSAL SLANTED POSTER TYPOGRAPHY ==================== */}
+      <div className="relative z-30 mt-auto pb-[42px] flex flex-col items-center text-center px-16">
+        <div
+          className="font-mono text-[28px] font-black uppercase tracking-[0.28em] text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.95)]"
+        >
+          {schoolSubtitle}
+        </div>
+
+        <h1
+          className="font-display text-[224px] font-black italic uppercase tracking-[0.02em] leading-[0.8] mt-1"
+          style={{
+            backgroundImage: `linear-gradient(180deg, #ffffff 0%, #f5ebd1 52%, ${accent} 100%)`,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            filter: `drop-shadow(0 16px 42px rgba(0,0,0,0.96)) drop-shadow(0 0 38px ${primary}38)`
           }}
         >
-          KG2
-        </div>
-      </div>
+          {mainTitle}
+        </h1>
 
-      {/* MAIN ASYMMETRIC SHOWCASE STAGE: LEFT 55% MONUMENTAL BRAND | RIGHT 45% 3-COLUMN HERO TRIPTYCH */}
-      <div className="relative z-10 flex-1 flex min-h-0">
-        {/* ==================== LEFT 55%: MONUMENTAL BRAND IDENTITY STAGE ==================== */}
-        <div className="relative w-[1056px] shrink-0 h-full flex flex-col justify-between pl-[74px] pr-[58px] py-[46px] z-20">
-          {/* Far-Left Vertical Telemetry Rail */}
-          <div
-            className="pointer-events-none absolute top-[46px] bottom-[46px] left-[22px] flex items-center justify-between opacity-45 font-mono text-[10px] font-bold uppercase tracking-[0.32em] text-white"
-            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-          >
-            <span>SMK KARYA GUNA 2 BEKASI</span>
-            <span style={{ color: accent }}>◆</span>
-            <span>OFFICIAL ESPORTS BROADCAST</span>
-          </div>
-
-          {/* TOP: LIVE SIGNAL BADGE + EQUALIZER */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="inline-flex items-center bg-black/80 border border-white/15">
-              <span className="w-2.5 h-2.5 ml-4 animate-pulse" style={{ backgroundColor: primary }} />
-              <span className="px-4 py-2.5 font-mono text-[12px] font-extrabold uppercase tracking-[0.24em] text-white/90">
-                {leftBadge}
-              </span>
-              <span
-                className="px-4 py-2.5 font-mono text-[12px] font-black uppercase tracking-[0.22em]"
-                style={{ backgroundColor: primary, color: '#050a08' }}
-              >
-                {leftTag}
-              </span>
-            </div>
-
-            <div className="inline-flex items-center gap-3 px-4 py-2 bg-black/70 border border-white/10">
-              <div className="flex items-end gap-[3px] h-4">
-                {[0, 0.18, 0.36, 0.12, 0.28].map((d, i) => (
-                  <span
-                    key={i}
-                    className={`w-[3px] h-full ${isAnimated ? 'animate-mlbb-bar' : ''}`}
-                    style={{
-                      backgroundColor: i % 2 === 0 ? primary : accent,
-                      animationDelay: `${d}s`
-                    }}
-                  />
-                ))}
-              </div>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-white/75">
-                SIGNAL LOCKED
-              </span>
-            </div>
-          </div>
-
-          {/* CENTER: PEDESTAL CREST + EDITORIAL TYPOGRAPHY STACK */}
-          <div className="my-auto py-4 space-y-6">
-            {/* Architectural Crest Lockup Row */}
-            <div className="flex items-center gap-7">
-              <div
-                className="relative w-[228px] h-[228px] shrink-0 flex items-center justify-center bg-black/70 border"
-                style={{
-                  borderColor: `${accent}66`,
-                  boxShadow: `0 22px 60px rgba(0,0,0,0.85), inset 0 0 42px ${primary}1c`
-                }}
-              >
-                {/* 4 Tactical Corner Brackets */}
-                <span className="absolute -top-[2px] -left-[2px] w-6 h-6 border-t-[3px] border-l-[3px]" style={{ borderColor: primary }} />
-                <span className="absolute -top-[2px] -right-[2px] w-6 h-6 border-t-[3px] border-r-[3px]" style={{ borderColor: accent }} />
-                <span className="absolute -bottom-[2px] -left-[2px] w-6 h-6 border-b-[3px] border-l-[3px]" style={{ borderColor: accent }} />
-                <span className="absolute -bottom-[2px] -right-[2px] w-6 h-6 border-b-[3px] border-r-[3px]" style={{ borderColor: primary }} />
-
-                <div
-                  className="pointer-events-none absolute w-[160px] h-[160px] blur-[55px] opacity-40 animate-ambient-breath"
-                  style={{ backgroundColor: primary }}
-                />
-                <img
-                  src={esportsLogo}
-                  alt="KG2 Esports"
-                  className={`relative z-10 h-[178px] w-auto object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.95)] ${
-                    isAnimated ? 'animate-logo-float' : ''
-                  }`}
-                />
-              </div>
-
-              <div className="space-y-2.5 min-w-0">
-                <div className="flex items-center gap-3">
-                  <span className="w-10 h-[3px]" style={{ backgroundColor: primary }} />
-                  <span
-                    className="font-mono text-[13px] font-black uppercase tracking-[0.3em]"
-                    style={{ color: primary }}
-                  >
-                    OFFICIAL ESPORTS SHOWCASE
-                  </span>
-                </div>
-                <div className="font-editorial italic text-[40px] leading-none text-white/90">
-                  Arena Juara Generasi Digital
-                </div>
-                <div className="font-mono text-[12px] font-bold uppercase tracking-[0.24em] text-white/50 pt-1">
-                  {tournamentName} · {new Date().getFullYear()}
-                </div>
-              </div>
-            </div>
-
-            {/* Giant Metallic Display Title */}
-            <h1
-              className="font-display text-[146px] font-black uppercase tracking-[0.04em] leading-[0.82]"
-              style={{
-                backgroundImage: `linear-gradient(180deg, #fffaf0 0%, ${accent} 56%, #8e6f32 100%)`,
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                filter: 'drop-shadow(0 14px 36px rgba(0,0,0,0.92))'
-              }}
-            >
-              {mainTitle}
-            </h1>
-
-            {/* High-Contrast School Identity Plate with Sweeping Sheen */}
-            <div className="relative flex items-center justify-between gap-5 px-8 py-4 bg-black/82 border border-white/15 overflow-hidden shadow-2xl">
-              {isAnimated && (
-                <div
-                  className="pointer-events-none absolute inset-y-0 w-[160px] animate-card-sheen"
-                  style={{
-                    background: `linear-gradient(90deg, transparent, ${accent}48, transparent)`
-                  }}
-                />
-              )}
-              <div className="relative z-10 flex items-center gap-4 min-w-0">
-                <span className="w-3 h-3 shrink-0" style={{ backgroundColor: accent }} />
-                <span className="font-mono text-[23px] font-black uppercase tracking-[0.22em] text-white truncate">
-                  {schoolSubtitle}
-                </span>
-              </div>
-              <span
-                className="relative z-10 shrink-0 px-3.5 py-1.5 font-mono text-[11px] font-extrabold uppercase tracking-[0.2em] border"
-                style={{
-                  borderColor: `${accent}66`,
-                  color: accent,
-                  backgroundColor: `${accent}14`
-                }}
-              >
-                BEKASI · ID
-              </span>
-            </div>
-          </div>
-
-          {/* BOTTOM: OFFICIAL TOURNAMENT & PORTAL BAR */}
-          <div className="flex items-center justify-between gap-6 pt-5 border-t border-white/12">
-            <div className="flex items-center gap-4">
-              <img
-                src={tournamentLogo}
-                alt="Tournament Logo"
-                className="h-[52px] max-w-[200px] w-auto object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.85)]"
-              />
-              <span className="w-[1px] h-8 bg-white/18" />
-              <div>
-                <div
-                  className="font-mono text-[10px] font-extrabold uppercase tracking-[0.26em]"
-                  style={{ color: accent }}
-                >
-                  ACTIVE COMPETITION
-                </div>
-                <div className="font-display text-[24px] font-black uppercase tracking-[0.06em] text-white leading-none mt-1">
-                  {tournamentName}
-                </div>
-              </div>
-            </div>
-
-            <div className="text-right">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-white/45">
-                OFFICIAL PORTAL
-              </div>
-              <div
-                className="font-mono text-[15px] font-black tracking-[0.14em] mt-0.5"
-                style={{ color: primary }}
-              >
-                ESPORT.SMKKG2.SCH.ID
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ==================== RIGHT 45%: 3-COLUMN VERTICAL HERO MONOLITH TRIPTYCH ==================== */}
         <div
-          className="relative flex-1 h-full grid grid-cols-3 gap-[6px] p-[6px] bg-[#040806] border-l-[3px] overflow-hidden"
-          style={{ borderColor: `${accent}aa` }}
+          className="mt-4 font-mono text-[22px] font-black uppercase tracking-[0.26em] text-white/90 drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]"
         >
-          {SHOWCASE_TRIPTYCH.map((panel, idx) => (
-            <div
-              key={idx}
-              className="relative h-full overflow-hidden border border-white/10 bg-[#070d0a]"
-            >
-              <img
-                src={panel.img}
-                alt={panel.label}
-                className={`w-full h-full object-cover ${isAnimated ? 'animate-ken-burns' : ''}`}
-                style={{
-                  objectPosition: panel.pos,
-                  animationDelay: panel.delay,
-                  filter: 'contrast(1.12) saturate(1.08)'
-                }}
-              />
-              {/* Theme Duotone Rim & Top/Bottom Cinematic Vignette */}
-              <div
-                className="pointer-events-none absolute inset-0 mix-blend-color opacity-30"
-                style={{
-                  background: `linear-gradient(180deg, ${idx === 1 ? accent : primary} 0%, ${bg} 100%)`
-                }}
-              />
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(4,9,7,0.72) 0%, transparent 24%, transparent 62%, rgba(4,9,7,0.94) 100%)'
-                }}
-              />
-              {isAnimated && (
-                <div
-                  className="pointer-events-none absolute inset-y-0 w-[90px] animate-card-sheen opacity-60"
-                  style={{
-                    animationDelay: `${idx * 1.4}s`,
-                    background: `linear-gradient(90deg, transparent, ${idx === 1 ? accent : primary}44, transparent)`
-                  }}
-                />
-              )}
-              {/* Top Panel Index */}
-              <div className="absolute top-5 left-4 right-4 flex items-center justify-between font-mono text-[10px] font-black uppercase tracking-[0.22em]">
-                <span style={{ color: idx === 1 ? accent : primary }}>0{idx + 1}</span>
-                <span className="w-8 h-[2px]" style={{ backgroundColor: idx === 1 ? accent : primary }} />
-              </div>
-              {/* Bottom Panel Micro Label */}
-              <div className="absolute bottom-6 left-4 right-4">
-                <div className="w-6 h-[2px] mb-2" style={{ backgroundColor: idx === 1 ? accent : primary }} />
-                <div className="font-mono text-[11px] font-extrabold uppercase tracking-[0.22em] text-white/80">
-                  {panel.label}
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* Rising Embers Overlay Across Triptych */}
-          {isAnimated &&
-            SHOWCASE_EMBERS.slice(0, 6).map((e, i) => (
-              <span
-                key={i}
-                className="pointer-events-none absolute z-20 animate-mlbb-ember"
-                style={{
-                  left: e.left,
-                  bottom: e.bottom,
-                  width: `${e.size}px`,
-                  height: `${e.size}px`,
-                  backgroundColor: i % 2 === 0 ? primary : accent,
-                  boxShadow: `0 0 14px ${i % 2 === 0 ? primary : accent}`,
-                  animationDelay: e.delay,
-                  animationDuration: e.dur
-                }}
-              />
-            ))}
+          <span>{tournamentName}</span>
+          <span className="mx-3" style={{ color: primary }}>/</span>
+          <span style={{ color: accent }}>{leftTag}</span>
+          <span className="mx-3" style={{ color: primary }}>/</span>
+          <span>{leftBadge}</span>
         </div>
       </div>
 
-      {/* ==================== CONTINUOUS SCROLLING BROADCAST TICKER ==================== */}
+      {/* ==================== SLEEK POSTER FOOTER BAR (EXACT REFERENCE 3-ZONE LAYOUT) ==================== */}
       <div
-        className="relative z-30 h-[46px] w-full bg-[#040806] border-t-2 flex items-center overflow-hidden"
-        style={{ borderColor: `${accent}88` }}
+        className="relative z-30 h-[62px] w-full bg-[#040806]/95 border-t border-white/10 px-[64px] flex items-center justify-between"
       >
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-white/50">
+            ORGANIZED BY
+          </span>
+          <img src={esportsLogo} alt="KG2" className="h-[32px] w-auto object-contain" />
+          <span className="font-display text-[22px] font-black uppercase tracking-[0.08em] text-white">
+            KG2 ESPORTS
+          </span>
+        </div>
+
         <div
-          className={`flex items-center gap-10 whitespace-nowrap font-mono text-[13px] font-extrabold uppercase tracking-[0.26em] text-white/85 ${
-            isAnimated ? 'animate-broadcast-ticker' : ''
-          }`}
+          className="font-editorial italic text-[28px] tracking-[0.04em]"
+          style={{ color: accent }}
         >
-          {[...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map((txt, idx) => (
-            <React.Fragment key={idx}>
-              <span style={{ color: idx % 2 === 0 ? accent : primary }}>▶</span>
-              <span>{txt}</span>
-            </React.Fragment>
-          ))}
+          #RiseBeyondLimits · esport.smkkg2.sch.id
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-white/50">
+            PRESENTED BY
+          </span>
+          <img src={tournamentLogo} alt="Tournament" className="h-[34px] max-w-[130px] w-auto object-contain" />
         </div>
       </div>
     </div>
