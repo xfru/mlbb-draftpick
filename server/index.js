@@ -111,6 +111,18 @@ export const DEFAULT_BROADCAST = {
     title: 'BE RIGHT BACK',
     subtitle: 'ISTIRAHAT ANTAR PERTANDINGAN'
   },
+  nextMatch: {
+    mode: 'auto', // 'auto' | 'pick' | 'manual'
+    selectedUid: '',
+    subtitle: 'PERTANDINGAN SELANJUTNYA',
+    stageLabel: '',
+    matchTime: '',
+    bestOf: 3,
+    blueName: '',
+    blueLogo: '',
+    redName: '',
+    redLogo: ''
+  },
   closing: {
     title: 'THANKS FOR WATCHING',
     subtitle: 'SAMPAI JUMPA DI PERTANDINGAN BERIKUTNYA',
@@ -1917,6 +1929,7 @@ io.on('connection', (socket) => {
       'opening',
       'brand-splash',
       'schedule',
+      'next-match',
       'vs',
       'draft',
       'lineup',
@@ -2050,6 +2063,9 @@ io.on('connection', (socket) => {
       brb: patch.brb
         ? { ...DEFAULT_BROADCAST.brb, ...(cur.brb || {}), ...patch.brb }
         : { ...DEFAULT_BROADCAST.brb, ...(cur.brb || {}) },
+      nextMatch: patch.nextMatch
+        ? { ...DEFAULT_BROADCAST.nextMatch, ...(cur.nextMatch || {}), ...patch.nextMatch }
+        : { ...DEFAULT_BROADCAST.nextMatch, ...(cur.nextMatch || {}) },
       closing: patch.closing
         ? { ...DEFAULT_BROADCAST.closing, ...(cur.closing || {}), ...patch.closing }
         : { ...DEFAULT_BROADCAST.closing, ...(cur.closing || {}) },

@@ -42,6 +42,7 @@ import DraftConsolePanel from './DraftConsolePanel.jsx';
 import BroadcastTab from './BroadcastTab.jsx';
 import CameraAudioHub from './CameraAudioHub.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
+import { resolveNextMatchData } from './NextMatchScene.jsx';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { STINGER_TEMPLATES } from './StingerTransition.jsx';
 import { CAMERA_SLOTS } from '../constants/cameras.js';
@@ -113,6 +114,7 @@ const DECK_PADS = [
   { id: 'opening-countdown', group: 'prematch', scene: 'opening', patch: { openingStyle: 'countdown' }, key: 'K2', label: 'Countdown', sub: 'Hitung Mundur Live', icon: Clock, accent: '#38bdf8' },
   { id: 'opening-livenow', group: 'prematch', scene: 'opening', patch: { openingStyle: 'live-now' }, key: 'K3', label: 'LIVE NOW!', sub: 'Heroic Splash', icon: Zap, accent: '#d4b675' },
   { id: 'schedule', group: 'prematch', scene: 'schedule', key: 'K4', label: 'Match Schedule', sub: '6 Strip Jadwal', icon: Calendar, accent: '#25c471' },
+  { id: 'next-match', group: 'prematch', scene: 'next-match', key: 'K4B', label: 'Jadwal Next', sub: 'Auto / Custom Next', icon: ChevronsRight, accent: '#38bdf8' },
   { id: 'vs', group: 'prematch', scene: 'vs', key: 'K5', label: 'Match VS', sub: 'Tim & Roster', icon: Users, accent: '#d4b675' },
 
   // Group 02: Draft Pick & Post-Draft Lineup Showcases
@@ -2518,6 +2520,277 @@ export default function LiveModeView({
           )}
         </div>
       )}
+
+      {controlScene === 'next-match' && (() => {
+        const { primary: nextInfo, upcoming, mode: nextMode, cfg: nm } = resolveNextMatchData(
+          state,
+          tournament
+        );
+        const setNm = (patch) =>
+          emit('broadcast:update', { nextMatch: { ...nm, ...patch } });
+        const participants = tournament?.participants || [];
+        return (
+          <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                  Panel Kontrol Jadwal Selanjutnya (K4B)
+                </h3>
+                <p className="text-[11px] text-white/45">
+                  Otomatis mengambil jadwal berikutnya dari Turnamen, pilih manual dari daftar jadwal, atau isi custom bebas.
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {[
+                  { id: 'auto', label: 'Otomatis' },
+                  { id: 'pick', label: 'Pilih Jadwal' },
+                  { id: 'manual', label: 'Setting Manual' }
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setNm({ mode: opt.id })}
+                    className={`px-3 py-1.5 font-mono text-[11px] font-bold uppercase transition-colors ${
+                      nextMode === opt.id
+                        ? 'bg-[#25c471] text-[#070a08]'
+                        : 'bg-white/[0.06] text-white/70 hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Active Resolved Summary */}
+            <div className="px-4 py-3 bg-[#080a09] border border-white/[0.09] flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-white/80">
+                <span className="font-mono text-[10px] uppercase text-[#4be392] mr-2">
+                  TAMPIL DI OBS:
+                </span>
+                <b className="text-sky-300">{nextInfo.blueName}</b>
+                <span className="mx-2 text-[#d4b675] font-mono">VS</span>
+                <b className="text-rose-300">{nextInfo.redName}</b>
+                <span className="ml-2 font-mono text-[11px] text-white/50">
+                  ({nextInfo.stage} · BO{nextInfo.bestOf}
+                  {nextInfo.time ? ` · ${nextInfo.time}` : ''})
+                </span>
+              </div>
+              {nextInfo.blueId && nextInfo.redId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const b = teamMap.get(nextInfo.blueId);
+                    const r = teamMap.get(nextInfo.redId);
+                    if (!b || !r) return;
+                    emit('match:update', {
+                      match: {
+                        tournamentName: tournament?.name || state.match.tournamentName,
+                        matchLabel: nextInfo.stage,
+                        bestOf: nextInfo.bestOf || 3,
+                        activeMatchRef: {
+                          tournamentId: tournament?.id || null,
+                          source: nextInfo.source,
+                          groupId: nextInfo.groupId || null,
+                          matchId: nextInfo.matchId,
+                          blueId: b.id,
+                          redId: r.id
+                        }
+                      },
+                      blue: {
+                        teamId: b.id,
+                        name: b.name,
+                        shortName: b.shortName || b.name.slice(0, 4).toUpperCase(),
+                        logo: b.logo || '',
+                        score: 0,
+                        players: b.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
+                        roles: b.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+                      },
+                      red: {
+                        teamId: r.id,
+                        name: r.name,
+                        shortName: r.shortName || r.name.slice(0, 4).toUpperCase(),
+                        logo: r.logo || '',
+                        score: 0,
+                        players: r.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
+                        roles: r.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+                      }
+                    });
+                    emit('draft:resetDraft');
+                    emit('broadcast:resetIngame');
+                    flashToast(`Match "${b.name} vs ${r.name}" dimuat ke Match Aktif!`);
+                  }}
+                  className="px-3 py-1.5 bg-[#d4b675]/20 hover:bg-[#d4b675]/35 border border-[#d4b675]/50 text-[#f0dca4] font-mono text-[11px] font-bold uppercase"
+                >
+                  Muat ke Match Aktif &amp; Draft
+                </button>
+              )}
+            </div>
+
+            {nextMode === 'pick' && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="md:col-span-2">
+                  <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                    Pilih Match dari Jadwal Turnamen ({upcoming.length} tersedia)
+                  </label>
+                  <select
+                    value={nm.selectedUid || ''}
+                    onChange={(e) => setNm({ selectedUid: e.target.value })}
+                    className="f-input w-full px-3 py-2 text-xs"
+                  >
+                    <option value="">-- Otomatis Jadwal Terdekat --</option>
+                    {upcoming.map((u) => (
+                      <option key={u.uid} value={u.uid}>
+                        {u.stage} (BO{u.bestOf}) — {u.blueName} vs {u.redName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                    Jam Tanding (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={nm.matchTime || ''}
+                    onChange={(e) => setNm({ matchTime: e.target.value })}
+                    placeholder="cth: 14:30 WIB"
+                    className="f-input w-full px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {nextMode === 'auto' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                    Subjudul Banner
+                  </label>
+                  <input
+                    type="text"
+                    value={nm.subtitle || ''}
+                    onChange={(e) => setNm({ subtitle: e.target.value })}
+                    placeholder="PERTANDINGAN SELANJUTNYA"
+                    className="f-input w-full px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                    Jam Tanding (Opsional, kosongkan jika pakai Timer)
+                  </label>
+                  <input
+                    type="text"
+                    value={nm.matchTime || ''}
+                    onChange={(e) => setNm({ matchTime: e.target.value })}
+                    placeholder="cth: 14:30 WIB"
+                    className="f-input w-full px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {nextMode === 'manual' && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-mono text-[10px] uppercase text-sky-300 mb-1">
+                    Nama Tim Blue Side
+                  </label>
+                  <input
+                    type="text"
+                    value={nm.blueName || ''}
+                    onChange={(e) => setNm({ blueName: e.target.value })}
+                    placeholder="Nama Tim Blue"
+                    className="f-input w-full px-3 py-2 text-xs"
+                  />
+                  {participants.length > 0 && (
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        const t = teamMap.get(e.target.value);
+                        if (t) setNm({ blueName: t.name, blueLogo: t.logo || '' });
+                      }}
+                      className="f-input w-full px-2 py-1 text-[11px] mt-1.5 text-white/65"
+                    >
+                      <option value="">Isi cepat dari peserta...</option>
+                      {participants.map((p) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] uppercase text-rose-300 mb-1">
+                    Nama Tim Red Side
+                  </label>
+                  <input
+                    type="text"
+                    value={nm.redName || ''}
+                    onChange={(e) => setNm({ redName: e.target.value })}
+                    placeholder="Nama Tim Red"
+                    className="f-input w-full px-3 py-2 text-xs"
+                  />
+                  {participants.length > 0 && (
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        const t = teamMap.get(e.target.value);
+                        if (t) setNm({ redName: t.name, redLogo: t.logo || '' });
+                      }}
+                      className="f-input w-full px-2 py-1 text-[11px] mt-1.5 text-white/65"
+                    >
+                      <option value="">Isi cepat dari peserta...</option>
+                      {participants.map((p) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                      Label Babak &amp; BO
+                    </label>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={nm.stageLabel || ''}
+                        onChange={(e) => setNm({ stageLabel: e.target.value })}
+                        placeholder="cth: UB QF 2"
+                        className="f-input flex-1 px-3 py-2 text-xs"
+                      />
+                      <select
+                        value={Number(nm.bestOf) || 3}
+                        onChange={(e) => setNm({ bestOf: Number(e.target.value) })}
+                        className="f-input w-20 px-2 py-2 text-xs font-mono"
+                      >
+                        <option value={1}>BO1</option>
+                        <option value={3}>BO3</option>
+                        <option value={5}>BO5</option>
+                        <option value={7}>BO7</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase text-white/50 mb-1">
+                      Jam Tanding
+                    </label>
+                    <input
+                      type="text"
+                      value={nm.matchTime || ''}
+                      onChange={(e) => setNm({ matchTime: e.target.value })}
+                      placeholder="cth: 15:00 WIB"
+                      className="f-input w-full px-3 py-2 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {controlScene === 'schedule' && (
         <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">

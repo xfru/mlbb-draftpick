@@ -30,6 +30,7 @@ import DrawCeremonyScene from './DrawCeremonyScene.jsx';
 import BreakScoreScene from './BreakScoreScene.jsx';
 import DraftLineupScene from './DraftLineupScene.jsx';
 import MatchScheduleScene from './MatchScheduleScene.jsx';
+import NextMatchScene from './NextMatchScene.jsx';
 import ChampionScene from './ChampionScene.jsx';
 import { getActiveThemePack } from '../constants/templates.js';
 import { useDraft } from '../context/DraftContext.jsx';
@@ -2312,7 +2313,9 @@ export default function OverlayCanvas({
           displayedScene !== 'brb' &&
           displayedScene !== 'closing' &&
           displayedScene !== 'standings' &&
-          displayedScene !== 'bracket' && (
+          displayedScene !== 'bracket' &&
+          displayedScene !== 'next-match' &&
+          displayedScene !== 'schedule' && (
           <div className="absolute inset-x-0 top-[42%] flex flex-col items-center justify-center pointer-events-none opacity-20">
             <span
               className="text-xl font-bold tracking-[0.3em] uppercase"
@@ -2389,6 +2392,9 @@ export default function OverlayCanvas({
           )}
           {displayedScene === 'schedule' && (
             <MatchScheduleScene state={state} tournament={tournament} />
+          )}
+          {displayedScene === 'next-match' && (
+            <NextMatchScene state={state} tournament={tournament} now={now} />
           )}
           {displayedScene === 'champion' && (
             <ChampionScene state={state} tournament={tournament} heroMap={heroMap} />
