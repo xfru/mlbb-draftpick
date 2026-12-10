@@ -137,18 +137,29 @@ export default function StageRouletteDrawPanel({
 
   const isObsDraw = state?.broadcast?.activeScene === 'draw';
 
+  const syncObsDraw = (overrides = {}) => {
+    const activeMode = overrides.mode || mode;
+    emit('draw:update', {
+      mode: activeMode,
+      subtitle:
+        activeMode === 'runnerup'
+          ? 'OFFICIAL RUNNER-UP QUALIFICATION DRAW'
+          : 'OFFICIAL PLAYOFF 2-POT BRACKET DRAW',
+      tournamentId: tournament.id,
+      tournamentName: tournament.name,
+      spinning: false,
+      targetGroupIndex: nextSlotInfo.groupIdx ?? nextSlotInfo.qfIdx ?? 0,
+      targetGroupName: nextTargetLabel,
+      remainingTeamIds: remainingIds,
+      qualGroups: overrides.qualGroups ?? qualDraft,
+      qfSlots: overrides.qfSlots ?? qfSlots,
+      ...overrides
+    });
+  };
+
   const toggleObsDraw = () => {
     const nextScene = isObsDraw ? 'opening' : 'draw';
-    emit('draw:update', {
-      tournamentId: tournament.id,
-      tournamentName: `${tournament.name} · ${
-        mode === 'runnerup' ? 'UNDIAN RUNNER-UP QUAL' : 'UNDIAN PLAYOFF 2-POT'
-      }`,
-      spinning: false,
-      targetGroupIndex: 0,
-      targetGroupName: nextTargetLabel,
-      remainingTeamIds: remainingIds
-    });
+    syncObsDraw();
     emit('broadcast:setScene', { scene: nextScene });
   };
 
@@ -158,15 +169,8 @@ export default function StageRouletteDrawPanel({
     const chosenTeam = teamMap.get(chosenId);
 
     setSpinning(true);
-    emit('draw:update', {
-      tournamentId: tournament.id,
-      tournamentName: `${tournament.name} · ${
-        mode === 'runnerup' ? 'UNDIAN RUNNER-UP QUAL' : 'UNDIAN PLAYOFF 2-POT'
-      }`,
+    syncObsDraw({
       spinning: true,
-      targetGroupIndex: nextSlotInfo.groupIdx ?? nextSlotInfo.qfIdx ?? 0,
-      targetGroupName: nextTargetLabel,
-      remainingTeamIds: remainingIds,
       spinNonce: Date.now()
     });
 
@@ -184,33 +188,31 @@ export default function StageRouletteDrawPanel({
         setSpinning(false);
         setLastPicked({ team: chosenTeam, target: nextTargetLabel });
 
+        let nextQual = qualDraft;
+        let nextQf = qfSlots;
         if (mode === 'runnerup') {
-          setQualDraft((prev) =>
-            prev.map((g, i) =>
-              i === nextSlotInfo.groupIdx
-                ? { ...g, teamIds: [...g.teamIds, chosenId] }
-                : g
-            )
+          nextQual = qualDraft.map((g, i) =>
+            i === nextSlotInfo.groupIdx
+              ? { ...g, teamIds: [...g.teamIds, chosenId] }
+              : g
           );
+          setQualDraft(nextQual);
         } else {
-          setQfSlots((prev) =>
-            prev.map((q, i) =>
-              i === nextSlotInfo.qfIdx ? { ...q, [nextSlotInfo.side]: chosenId } : q
-            )
+          nextQf = qfSlots.map((q, i) =>
+            i === nextSlotInfo.qfIdx ? { ...q, [nextSlotInfo.side]: chosenId } : q
           );
+          setQfSlots(nextQf);
         }
 
-        emit('draw:update', {
-          tournamentId: tournament.id,
-          tournamentName: `${tournament.name} · ${
-            mode === 'runnerup' ? 'UNDIAN RUNNER-UP QUAL' : 'UNDIAN PLAYOFF 2-POT'
-          }`,
+        syncObsDraw({
           spinning: false,
-          lastWinnerId: chosenId,
-          lastWinnerName: chosenTeam?.name || chosenId,
-          lastWinnerLogo: chosenTeam?.logo || '',
-          targetGroupName: nextTargetLabel,
-          remainingTeamIds: remainingIds.filter((id) => id !== chosenId)
+          winnerTeamId: chosenId,
+          winnerTeamName: chosenTeam?.name || chosenId,
+          winnerTeamLogo: chosenTeam?.logo || '',
+          lastAssigned: { teamId: chosenId, target: nextTargetLabel },
+          remainingTeamIds: remainingIds.filter((id) => id !== chosenId),
+          qualGroups: nextQual,
+          qfSlots: nextQf
         });
 
         if (state?.broadcast?.sfxEnabled !== false) {
@@ -225,19 +227,23 @@ export default function StageRouletteDrawPanel({
     if (mode === 'runnerup') {
       const shuf = shuffleArray(runnerUpIds);
       const half = Math.ceil(shuf.length / 2);
-      setQualDraft([
+      const nextQual = [
         { id: 'qual-1', name: 'QUAL GROUP 1', teamIds: shuf.slice(0, half) },
         { id: 'qual-2', name: 'QUAL GROUP 2', teamIds: shuf.slice(half) }
-      ]);
+      ];
+      setQualDraft(nextQual);
+      syncObsDraw({ qualGroups: nextQual, remainingTeamIds: [], winnerTeamId: null });
     } else {
       const p1 = shuffleArray(pot1Ids);
       const p2 = shuffleArray(pot2Ids);
-      setQfSlots([
+      const nextQf = [
         { id: 'ub-qf1', label: 'UB QF 1', blueId: p1[0] || null, redId: p2[0] || null },
         { id: 'ub-qf2', label: 'UB QF 2', blueId: p1[1] || null, redId: p2[1] || null },
         { id: 'ub-qf3', label: 'UB QF 3', blueId: p1[2] || null, redId: p2[2] || null },
         { id: 'ub-qf4', label: 'UB QF 4', blueId: p1[3] || null, redId: p2[3] || null }
-      ]);
+      ];
+      setQfSlots(nextQf);
+      syncObsDraw({ qfSlots: nextQf, remainingTeamIds: [], winnerTeamId: null });
     }
     setLastPicked(null);
   };
@@ -246,17 +252,21 @@ export default function StageRouletteDrawPanel({
     if (spinning) return;
     setLastPicked(null);
     if (mode === 'runnerup') {
-      setQualDraft([
+      const emptyQual = [
         { id: 'qual-1', name: 'QUAL GROUP 1', teamIds: [] },
         { id: 'qual-2', name: 'QUAL GROUP 2', teamIds: [] }
-      ]);
+      ];
+      setQualDraft(emptyQual);
+      syncObsDraw({ qualGroups: emptyQual, remainingTeamIds: runnerUpIds, winnerTeamId: null, lastAssigned: null });
     } else {
-      setQfSlots([
+      const emptyQf = [
         { id: 'ub-qf1', label: 'UB QF 1', blueId: null, redId: null },
         { id: 'ub-qf2', label: 'UB QF 2', blueId: null, redId: null },
         { id: 'ub-qf3', label: 'UB QF 3', blueId: null, redId: null },
         { id: 'ub-qf4', label: 'UB QF 4', blueId: null, redId: null }
-      ]);
+      ];
+      setQfSlots(emptyQf);
+      syncObsDraw({ qfSlots: emptyQf, remainingTeamIds: pot1Ids, winnerTeamId: null, lastAssigned: null });
     }
   };
 
@@ -292,6 +302,7 @@ export default function StageRouletteDrawPanel({
             onClick={() => {
               setMode('runnerup');
               setLastPicked(null);
+              syncObsDraw({ mode: 'runnerup', winnerTeamId: null, lastAssigned: null });
             }}
             className={`px-4 py-2 text-xs font-mono uppercase tracking-wider border transition-colors ${
               mode === 'runnerup'
@@ -307,6 +318,7 @@ export default function StageRouletteDrawPanel({
             onClick={() => {
               setMode('playoff');
               setLastPicked(null);
+              syncObsDraw({ mode: 'playoff', winnerTeamId: null, lastAssigned: null });
             }}
             className={`px-4 py-2 text-xs font-mono uppercase tracking-wider border transition-colors ${
               mode === 'playoff'

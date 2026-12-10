@@ -40,8 +40,22 @@ export default function DrawCeremonyScene({ state, tournament }) {
         }
       : null;
 
-  const groups = tournament?.groups || [];
-  const enableGroupStage = tournament?.config?.enableGroupStage !== false;
+  const drawMode = draw.mode || 'group'; // 'group' | 'runnerup' | 'playoff'
+  const groups =
+    drawMode === 'runnerup'
+      ? Array.isArray(draw.qualGroups) && draw.qualGroups.length > 0
+        ? draw.qualGroups
+        : tournament?.qualGroups || []
+      : tournament?.groups || [];
+  const qfSlots = Array.isArray(draw.qfSlots) ? draw.qfSlots : [];
+  const enableGroupStage = drawMode === 'runnerup' || tournament?.config?.enableGroupStage !== false;
+  const ceremonySubtitle =
+    draw.subtitle ||
+    (drawMode === 'runnerup'
+      ? 'OFFICIAL RUNNER-UP QUALIFICATION DRAW'
+      : drawMode === 'playoff'
+        ? 'OFFICIAL PLAYOFF 2-POT BRACKET DRAW'
+        : 'OFFICIAL GROUP DRAW CEREMONY');
 
   return (
     <div className="w-[1920px] h-[1080px] relative overflow-hidden flex flex-col justify-between px-[88px] py-[68px] select-none">
@@ -63,7 +77,7 @@ export default function DrawCeremonyScene({ state, tournament }) {
               style={{ color: goldHex }}
             >
               <Sparkles className="w-4 h-4" />
-              OFFICIAL GROUP DRAW CEREMONY
+              {ceremonySubtitle}
             </div>
             <h1 className="font-display text-5xl font-bold tracking-wider text-[#f8f4eb] uppercase mt-1">
               {tournament?.name || draw.tournamentName || state?.match?.tournamentName}
@@ -168,9 +182,97 @@ export default function DrawCeremonyScene({ state, tournament }) {
           </div>
         </div>
 
-        {/* Right: Live Group Allocation Board */}
+        {/* Right: Live Group Allocation Board OR Playoff 2-Pot Matchup Board */}
         <div className="col-span-7 h-full flex flex-col justify-center">
-          {enableGroupStage && groups.length > 0 ? (
+          {drawMode === 'playoff' && qfSlots.length > 0 ? (
+            <div className="grid grid-cols-2 gap-5">
+              {qfSlots.map((q, qIdx) => {
+                const isTarget = qIdx === draw.targetGroupIndex;
+                const blueTeam = q.blueId ? teamMap.get(q.blueId) : null;
+                const redTeam = q.redId ? teamMap.get(q.redId) : null;
+                const isBlueLatest = draw.lastAssigned?.teamId && draw.lastAssigned.teamId === q.blueId;
+                const isRedLatest = draw.lastAssigned?.teamId && draw.lastAssigned.teamId === q.redId;
+                return (
+                  <div
+                    key={q.id}
+                    className="overflow-hidden border transition-all"
+                    style={{
+                      backgroundColor: 'rgba(12, 16, 14, 0.94)',
+                      borderColor: isTarget ? goldHex : 'rgba(255,255,255,0.12)',
+                      boxShadow: isTarget ? `0 0 30px ${goldHex}40` : 'none'
+                    }}
+                  >
+                    <div
+                      className="px-5 py-3 flex items-center justify-between"
+                      style={{
+                        backgroundColor: isTarget ? `${goldHex}30` : `${goldHex}14`,
+                        borderBottom: `1px solid ${goldHex}35`
+                      }}
+                    >
+                      <span
+                        className="font-display text-2xl font-black tracking-wider uppercase"
+                        style={{ color: goldHex }}
+                      >
+                        {q.label}
+                      </span>
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-white/60">
+                        UPPER BRACKET QF
+                      </span>
+                    </div>
+
+                    <div className="p-4 space-y-3">
+                      <div
+                        className="px-4 py-3.5 border flex items-center justify-between gap-3"
+                        style={{
+                          backgroundColor: isBlueLatest ? `${goldHex}28` : 'rgba(18, 168, 89, 0.12)',
+                          borderColor: isBlueLatest ? goldHex : 'rgba(37, 196, 113, 0.4)'
+                        }}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="font-mono text-[11px] font-black uppercase px-2 py-0.5 bg-[#25c471] text-[#070a08] shrink-0">
+                            POT 1
+                          </span>
+                          {blueTeam?.logo && (
+                            <img src={blueTeam.logo} alt="" className="w-7 h-7 object-contain shrink-0" />
+                          )}
+                          <span className="font-display text-2xl font-bold uppercase text-white truncate">
+                            {blueTeam ? blueTeam.name : 'MENUNGGU UNDIAN...'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-center font-display text-sm font-black italic tracking-[0.3em] text-white/40">
+                        VS
+                      </div>
+
+                      <div
+                        className="px-4 py-3.5 border flex items-center justify-between gap-3"
+                        style={{
+                          backgroundColor: isRedLatest ? `${goldHex}28` : 'rgba(200, 171, 106, 0.1)',
+                          borderColor: isRedLatest ? goldHex : 'rgba(212, 182, 117, 0.4)'
+                        }}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className="font-mono text-[11px] font-black uppercase px-2 py-0.5 shrink-0"
+                            style={{ backgroundColor: goldHex, color: '#070a08' }}
+                          >
+                            POT 2
+                          </span>
+                          {redTeam?.logo && (
+                            <img src={redTeam.logo} alt="" className="w-7 h-7 object-contain shrink-0" />
+                          )}
+                          <span className="font-display text-2xl font-bold uppercase text-white truncate">
+                            {redTeam ? redTeam.name : 'MENUNGGU UNDIAN...'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : enableGroupStage && groups.length > 0 ? (
             <div
               className={`grid gap-4 ${
                 groups.length <= 2
