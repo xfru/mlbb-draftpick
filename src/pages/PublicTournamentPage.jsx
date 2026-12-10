@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Trophy, Lock, ArrowLeft, Radio, Users } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
-import { computeGroupStandings } from '../../shared/tournamentEngine.js';
+import { computeGroupStandings, getGroupTieBreakerNotes } from '../../shared/tournamentEngine.js';
 import PlayoffBracketTree from '../components/PlayoffBracketTree.jsx';
 
 export default function PublicTournamentPage() {
@@ -175,21 +175,43 @@ export default function PublicTournamentPage() {
     }
 
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="space-y-4">
+        {/* Clean Color Legend Note */}
+        <div className="flex flex-wrap items-center gap-4 px-4 py-2.5 bg-[#0f1311] border border-white/[0.08] font-mono text-[11px] text-white/75">
+          <span className="text-white/45 uppercase tracking-wider">Keterangan Warna:</span>
+          <span className="inline-flex items-center gap-2">
+            <span className="w-3 h-3 bg-[#12a859]/35 border-l-2 border-[#25c471]" />
+            <span className="text-[#4be392] font-semibold">
+              {isQual ? 'Peringkat #1 — Lolos ke Playoff' : 'Peringkat #1 — Juara Grup (Lolos Playoff)'}
+            </span>
+          </span>
+          {!isQual && config.enableRunnerUpQual && (
+            <span className="inline-flex items-center gap-2">
+              <span className="w-3 h-3 bg-[#c8ab6a]/25 border-l-2 border-[#d4b675]" />
+              <span className="text-[#d4b675] font-semibold">
+                Peringkat #2 — Runner-Up (Kualifikasi Runner-Up)
+              </span>
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {list.map((g) => {
           const standings = computeGroupStandings(g);
+          const tieNotes = getGroupTieBreakerNotes(g, standings, teamMap);
+          const hasAnyDuration = standings.some((r) => r.winDurationSec > 0);
           const completedMatches = (g.matches || []).filter((m) => m.completed);
           return (
             <div
               key={g.id}
-              className="bg-[#0f1311] border border-white/[0.08] hover:border-white/[0.16] rounded-[20px] overflow-hidden flex flex-col transition-colors"
+              className="bg-[#0f1311] border border-white/[0.08] hover:border-white/[0.16] overflow-hidden flex flex-col transition-colors"
             >
               <div className="px-5 py-3.5 bg-white/[0.02] border-b border-white/[0.07] flex items-center justify-between">
                 <span className="text-sm font-medium tracking-[-0.01em] text-white">
                   {g.name}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10 font-mono text-[10px] uppercase text-[#d4b675]">
-                  {isQual ? 'Top 1 → Playoff' : 'Rank 1 Playoff'}
+                <span className="px-2.5 py-0.5 bg-white/[0.05] border border-white/10 font-mono text-[10px] uppercase text-[#d4b675]">
+                  {isQual ? 'Top 1 → Playoff' : 'Pos 1 Juara · Pos 2 Runner-Up'}
                 </span>
               </div>
 
@@ -200,53 +222,75 @@ export default function PublicTournamentPage() {
                       <th className="py-1.5 text-left w-6 font-normal">#</th>
                       <th className="py-1.5 text-left font-normal">TIM</th>
                       <th className="py-1.5 text-center w-10 font-normal">W-L</th>
-                      <th className="py-1.5 text-center w-9 font-normal">DIFF</th>
+                      <th className="py-1.5 text-center w-12 font-normal">K/D</th>
+                      <th className="py-1.5 text-center w-14 font-normal">
+                        {hasAnyDuration ? 'DUR WIN' : 'DIFF'}
+                      </th>
                       <th className="py-1.5 text-right w-9 font-normal">PTS</th>
                     </tr>
                   </thead>
                   <tbody>
                     {standings.map((r, idx) => {
                       const team = teamMap.get(r.teamId);
-                      const isTop1 = idx === 0;
-                      const isQualSlot = !isQual && idx === 1 && config.enableRunnerUpQual;
+                      const isTop1 = idx === 0 && r.points > 0;
+                      const isQualSlot = !isQual && idx === 1 && r.points > 0 && config.enableRunnerUpQual;
                       return (
                         <tr
                           key={r.teamId}
                           className={`border-b border-white/[0.04] last:border-0 ${
-                            isTop1 ? 'bg-[#12a859]/[0.08]' : ''
+                            isTop1
+                              ? 'bg-[#12a859]/[0.1]'
+                              : isQualSlot
+                                ? 'bg-[#c8ab6a]/[0.07]'
+                                : ''
                           }`}
                         >
-                          <td className="py-2 font-mono text-[11px] text-white/45 pl-1">
+                          <td className="py-2 font-mono text-[11px] text-white/55 pl-1.5 align-middle">
                             {idx + 1}
                           </td>
-                          <td className="py-2 text-white flex items-center gap-2">
-                            {team?.logo && (
-                              <img
-                                src={team.logo}
-                                alt=""
-                                className="w-4 h-4 object-contain shrink-0"
-                              />
-                            )}
-                            <span className="truncate">{team?.name || r.teamId}</span>
-                            {isTop1 && (
-                              <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-[#12a859]/20 border border-[#25c471]/40 text-[#4be392]">
-                                Q
+                          <td className="py-2 text-white align-middle max-w-[165px]">
+                            <div className="flex items-center gap-2 flex-nowrap min-w-0">
+                              {team?.logo && (
+                                <img
+                                  src={team.logo}
+                                  alt=""
+                                  className="w-4 h-4 object-contain shrink-0"
+                                />
+                              )}
+                              <span className="truncate font-medium whitespace-nowrap">
+                                {team?.name || r.teamId}
                               </span>
-                            )}
-                            {isQualSlot && (
-                              <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-[#c8ab6a]/20 border border-[#d4b675]/40 text-[#d4b675]">
-                                PI
-                              </span>
-                            )}
+                            </div>
                           </td>
-                          <td className="py-2 text-center font-mono text-[11px] text-white/70 tabular-nums">
+                          <td className="py-2 text-center font-mono text-[11px] text-white/75 tabular-nums align-top">
                             {r.wins}-{r.losses}
                           </td>
-                          <td className="py-2 text-center font-mono text-[11px] text-white/50 tabular-nums">
-                            {r.gameDiff > 0 ? `+${r.gameDiff}` : r.gameDiff}
+                          <td className="py-2 text-center font-mono text-[11px] tabular-nums align-top">
+                            {r.kills === 0 && r.deaths === 0 ? (
+                              <span className="text-white/35">—</span>
+                            ) : (
+                              <span
+                                className={
+                                  r.killDiff > 0
+                                    ? 'text-emerald-300'
+                                    : r.killDiff < 0
+                                      ? 'text-rose-400'
+                                      : 'text-white/60'
+                                }
+                              >
+                                {r.killDiff > 0 ? `+${r.killDiff}` : r.killDiff}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2 text-center font-mono text-[11px] text-white/60 tabular-nums align-top">
+                            {hasAnyDuration
+                              ? r.winDurationStr
+                              : r.gameDiff > 0
+                                ? `+${r.gameDiff}`
+                                : r.gameDiff}
                           </td>
                           <td
-                            className="py-2 text-right font-mono text-xs font-medium tabular-nums pr-1"
+                            className="py-2 text-right font-mono text-xs font-bold tabular-nums pr-1 align-top"
                             style={{ color: isTop1 ? '#4be392' : '#d4b675' }}
                           >
                             {r.points}
@@ -256,6 +300,35 @@ export default function PublicTournamentPage() {
                     })}
                   </tbody>
                 </table>
+
+                {/* Short & Clean Tie-Breaker Box whenever points are tied */}
+                {tieNotes.length > 0 && (
+                  <div className="mt-3 p-3 bg-amber-500/[0.08] border border-amber-400/35 space-y-1.5">
+                    {tieNotes.map((n, ni) => (
+                      <div key={ni} className="space-y-1.5">
+                        <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                          ⚡ {n.title}
+                        </div>
+                        <div className="text-[11px] text-white/65">{n.detail}</div>
+                        {Array.isArray(n.items) && n.items.length > 0 && (
+                          <div className="space-y-1 pt-0.5">
+                            {n.items.map((it) => (
+                              <div
+                                key={it.rank}
+                                className="flex items-center justify-between font-mono text-[11px] px-2 py-1 bg-black/35"
+                              >
+                                <span className="text-white font-medium">
+                                  #{it.rank} {it.name}
+                                </span>
+                                <span className="text-amber-300">{it.stat}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {completedMatches.length > 0 && (
@@ -263,19 +336,24 @@ export default function PublicTournamentPage() {
                   <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/40">
                     HASIL MATCH ({completedMatches.length}/{(g.matches || []).length})
                   </div>
-                  {completedMatches.slice(-4).map((m) => {
+                  {completedMatches.map((m) => {
                     const b = teamMap.get(m.blueId);
                     const r = teamMap.get(m.redId);
+                    const bWon = (Number(m.blueScore) || 0) > (Number(m.redScore) || 0);
+                    const rWon = (Number(m.redScore) || 0) > (Number(m.blueScore) || 0);
                     return (
                       <div
                         key={m.id}
-                        className="flex items-center justify-between text-[11.5px] text-white/65"
+                        className="flex items-center justify-between gap-2 text-[11px] text-white/65"
                       >
-                        <span className="truncate flex-1">{b?.shortName || b?.name}</span>
-                        <span className="font-mono text-[#d4b675] px-2 tabular-nums">
-                          {m.blueScore} - {m.redScore}
+                        <span className={`truncate flex-1 ${bWon ? 'text-white font-semibold' : ''}`}>
+                          {b?.shortName || b?.name}
                         </span>
-                        <span className="truncate flex-1 text-right">
+                        <span className="font-mono text-[#d4b675] px-1.5 tabular-nums shrink-0">
+                          {m.blueScore}-{m.redScore}
+                          {m.isWo ? ' (WO)' : m.durationStr ? ` · ${m.durationStr}` : ''}
+                        </span>
+                        <span className={`truncate flex-1 text-right ${rWon ? 'text-white font-semibold' : ''}`}>
                           {r?.shortName || r?.name}
                         </span>
                       </div>
@@ -286,6 +364,7 @@ export default function PublicTournamentPage() {
             </div>
           );
         })}
+        </div>
       </div>
     );
   };

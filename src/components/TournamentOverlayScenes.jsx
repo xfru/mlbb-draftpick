@@ -121,7 +121,7 @@ export function StandingsOverlayScene({ state, tournament }) {
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
-                            className="font-display font-bold w-6 text-center"
+                            className="font-display font-bold w-6 text-center shrink-0"
                             style={{ color: isTop1 ? goldHex : 'rgba(255,255,255,0.45)' }}
                           >
                             {idx + 1}
@@ -133,11 +133,38 @@ export function StandingsOverlayScene({ state, tournament }) {
                               className="w-6 h-6 object-contain shrink-0"
                             />
                           )}
-                          <span className="font-bold text-[#f8f4eb] uppercase tracking-wide truncate">
-                            {team?.name || r.teamId}
-                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-[#f8f4eb] uppercase tracking-wide truncate">
+                                {team?.name || r.teamId}
+                              </span>
+                              {isTop1 && r.points > 0 && (
+                                <span
+                                  className="px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider shrink-0"
+                                  style={{ backgroundColor: goldHex, color: '#0b0804' }}
+                                >
+                                  JUARA
+                                </span>
+                              )}
+                              {isTop2Qual && r.points > 0 && (
+                                <span className="px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider bg-sky-400/20 border border-sky-400/50 text-sky-300 shrink-0">
+                                  RUNNER-UP
+                                </span>
+                              )}
+                            </div>
+                            {r.tieReason && (
+                              <div className="font-mono text-[10px] text-amber-300/90 leading-tight truncate">
+                                Tie-Breaker: {r.tieReason}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-4 shrink-0 font-display font-bold tabular-nums">
+                        <div className="flex items-center gap-3 shrink-0 font-display font-bold tabular-nums">
+                          {r.winDurationSec > 0 && (
+                            <span className="font-mono text-[11px] text-white/55">
+                              {r.winDurationStr}
+                            </span>
+                          )}
                           <span className="text-white/65 text-[16px]">
                             {r.wins}-{r.losses}
                           </span>

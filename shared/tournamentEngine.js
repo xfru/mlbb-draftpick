@@ -124,6 +124,24 @@ export function drawGroups(teamIds, groupCount, prefix = 'grp', labelPrefix = 'G
   }));
 }
 
+export function formatDurationSec(totalSec) {
+  const s = Math.max(0, Math.round(Number(totalSec) || 0));
+  if (!s) return '—';
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function parseDurationToSec(val) {
+  if (typeof val === 'number' && Number.isFinite(val)) return Math.max(0, Math.round(val));
+  const str = String(val || '').trim();
+  if (!str) return 0;
+  if (/^wo$/i.test(str)) return 900; // Official WO rule: 15:00
+  const m = str.match(/^(\d{1,3})[:.](\d{2})$/);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  return 0;
+}
+
 export function computeGroupStandings(group) {
   const rows = {};
   (group.teamIds || []).forEach((tid) => {
@@ -135,47 +153,317 @@ export function computeGroupStandings(group) {
       gameWin: 0,
       gameLoss: 0,
       gameDiff: 0,
-      points: 0
+      points: 0,
+      winDurationSec: 0,
+      winDurationCount: 0,
+      kills: 0,
+      deaths: 0,
+      killDiff: 0,
+      woWins: 0,
+      woLosses: 0,
+      isTiedPoints: false,
+      tieMethod: null,
+      tieReason: ''
     };
   });
 
-  (group.matches || []).forEach((m) => {
-    if (!m.completed) return;
+  const completedMatches = (group.matches || []).filter((m) => m.completed);
+
+  completedMatches.forEach((m) => {
     const b = rows[m.blueId];
     const r = rows[m.redId];
     if (!b || !r) return;
 
     const bs = Number(m.blueScore) || 0;
     const rs = Number(m.redScore) || 0;
+    const isWo = Boolean(m.isWo);
+    const durSec =
+      Number(m.durationSec) > 0
+        ? Number(m.durationSec)
+        : m.durationStr
+          ? parseDurationToSec(m.durationStr)
+          : isWo
+            ? 900
+            : 0;
+
+    const bKills = Number.isFinite(Number(m.blueKills))
+      ? Number(m.blueKills)
+      : isWo
+        ? bs > rs
+          ? 10
+          : 0
+        : 0;
+    const rKills = Number.isFinite(Number(m.redKills))
+      ? Number(m.redKills)
+      : isWo
+        ? rs > bs
+          ? 10
+          : 0
+        : 0;
+
     b.played += 1;
     r.played += 1;
     b.gameWin += bs;
     b.gameLoss += rs;
     r.gameWin += rs;
     r.gameLoss += bs;
+    b.kills += bKills;
+    b.deaths += rKills;
+    r.kills += rKills;
+    r.deaths += bKills;
 
     if (bs > rs) {
       b.wins += 1;
       b.points += 3;
       r.losses += 1;
+      if (isWo) {
+        b.woWins += 1;
+        r.woLosses += 1;
+      }
+      if (durSec > 0) {
+        b.winDurationSec += durSec;
+        b.winDurationCount += 1;
+      }
     } else if (rs > bs) {
       r.wins += 1;
       r.points += 3;
       b.losses += 1;
+      if (isWo) {
+        r.woWins += 1;
+        b.woLosses += 1;
+      }
+      if (durSec > 0) {
+        r.winDurationSec += durSec;
+        r.winDurationCount += 1;
+      }
     } else {
       b.points += 1;
       r.points += 1;
     }
   });
 
-  return Object.values(rows)
-    .map((row) => ({ ...row, gameDiff: row.gameWin - row.gameLoss }))
-    .sort((a, b) => {
-      if (b.points !== a.points) return b.points - a.points;
+  // Allow optional group-level manual stats override (e.g., when only summary table is recorded like Group B)
+  const statOverrides = group.teamStats || {};
+  const list = Object.values(rows).map((row) => {
+    const ov = statOverrides[row.teamId];
+    const winDur =
+      ov && Number(ov.winDurationSec) > 0 ? Number(ov.winDurationSec) : row.winDurationSec;
+    const kills = ov && Number.isFinite(Number(ov.kills)) ? Number(ov.kills) : row.kills;
+    const deaths = ov && Number.isFinite(Number(ov.deaths)) ? Number(ov.deaths) : row.deaths;
+    return {
+      ...row,
+      winDurationSec: winDur,
+      winDurationStr: formatDurationSec(winDur),
+      kills,
+      deaths,
+      killDiff: kills - deaths,
+      gameDiff: row.gameWin - row.gameLoss
+    };
+  });
+
+  // Group rows by points to evaluate official tie-breaker chain:
+  // (1) Head-to-Head -> (2) Total Durasi Menang Tercepat -> (3) Selisih Kill (+/-) -> (4) Game Diff
+  const byPoints = new Map();
+  list.forEach((row) => {
+    if (!byPoints.has(row.points)) byPoints.set(row.points, []);
+    byPoints.get(row.points).push(row);
+  });
+
+  const sortedPoints = Array.from(byPoints.keys()).sort((a, b) => b - a);
+  const finalSorted = [];
+
+  for (const pts of sortedPoints) {
+    const bucket = byPoints.get(pts);
+    if (bucket.length === 1) {
+      finalSorted.push(bucket[0]);
+      continue;
+    }
+
+    // Multiple teams tied on points (only annotate if they actually played & scored > 0)
+    const tiedIds = new Set(bucket.map((r) => r.teamId));
+    const h2hPts = new Map(bucket.map((r) => [r.teamId, 0]));
+    completedMatches.forEach((m) => {
+      if (!tiedIds.has(m.blueId) || !tiedIds.has(m.redId)) return;
+      const bs = Number(m.blueScore) || 0;
+      const rs = Number(m.redScore) || 0;
+      if (bs > rs) h2hPts.set(m.blueId, (h2hPts.get(m.blueId) || 0) + 3);
+      else if (rs > bs) h2hPts.set(m.redId, (h2hPts.get(m.redId) || 0) + 3);
+    });
+
+    const h2hValues = Array.from(h2hPts.values());
+    const h2hDifferentiates = new Set(h2hValues).size > 1;
+    const hasDurations = bucket.some((r) => r.winDurationSec > 0);
+    const hasKillDiff = new Set(bucket.map((r) => r.killDiff)).size > 1;
+    const killFirst = group.tieBreakerOrder === 'h2h-kill-duration';
+    const miniLeagueKillDur = group.tieBreakerOrder === 'minileague-kill-duration';
+
+    // Compute Mini-League stats strictly among tied teams (excluding bottom/WO teams!)
+    const miniStats = new Map(
+      bucket.map((r) => [r.teamId, { kills: 0, deaths: 0, winDurSec: 0 }])
+    );
+    completedMatches.forEach((m) => {
+      if (!tiedIds.has(m.blueId) || !tiedIds.has(m.redId)) return;
+      const bStat = miniStats.get(m.blueId);
+      const rStat = miniStats.get(m.redId);
+      const bs = Number(m.blueScore) || 0;
+      const rs = Number(m.redScore) || 0;
+      const bk = Number(m.blueKills) || 0;
+      const rk = Number(m.redKills) || 0;
+      const dur =
+        Number(m.durationSec) > 0
+          ? Number(m.durationSec)
+          : m.durationStr
+            ? parseDurationToSec(m.durationStr)
+            : 0;
+      bStat.kills += bk;
+      bStat.deaths += rk;
+      rStat.kills += rk;
+      rStat.deaths += bk;
+      if (bs > rs && dur > 0) bStat.winDurSec += dur;
+      else if (rs > bs && dur > 0) rStat.winDurSec += dur;
+    });
+
+    bucket.sort((a, b) => {
+      const ha = h2hPts.get(a.teamId) || 0;
+      const hb = h2hPts.get(b.teamId) || 0;
+      if (hb !== ha) return hb - ha;
+
+      if (miniLeagueKillDur) {
+        const ma = miniStats.get(a.teamId);
+        const mb = miniStats.get(b.teamId);
+        const kdA = ma.kills - ma.deaths;
+        const kdB = mb.kills - mb.deaths;
+        if (kdB !== kdA) return kdB - kdA;
+        if (ma.winDurSec > 0 && mb.winDurSec > 0 && ma.winDurSec !== mb.winDurSec) {
+          return ma.winDurSec - mb.winDurSec;
+        }
+      } else if (killFirst) {
+        if (b.killDiff !== a.killDiff) return b.killDiff - a.killDiff;
+        if (a.winDurationSec > 0 && b.winDurationSec > 0 && a.winDurationSec !== b.winDurationSec) {
+          return a.winDurationSec - b.winDurationSec;
+        }
+      } else {
+        // Faster total win duration ranks higher (smaller non-zero winDurationSec wins)
+        if (a.winDurationSec > 0 && b.winDurationSec > 0 && a.winDurationSec !== b.winDurationSec) {
+          return a.winDurationSec - b.winDurationSec;
+        }
+        if (b.killDiff !== a.killDiff) return b.killDiff - a.killDiff;
+      }
+
       if (b.gameDiff !== a.gameDiff) return b.gameDiff - a.gameDiff;
       if (b.wins !== a.wins) return b.wins - a.wins;
       return b.gameWin - a.gameWin;
     });
+
+    if (pts > 0) {
+      bucket.forEach((row, idx) => {
+        row.isTiedPoints = true;
+        row.h2hPoints = h2hPts.get(row.teamId) || 0;
+        const kdSign = row.killDiff >= 0 ? `+${row.killDiff}` : `${row.killDiff}`;
+        if (h2hDifferentiates) {
+          row.tieMethod = 'h2h';
+          row.tieReason =
+            idx === 0 ? 'Unggul Head-to-Head' : 'Kalah Head-to-Head';
+        } else if (miniLeagueKillDur) {
+          const ms = miniStats.get(row.teamId);
+          const mkd = ms.kills - ms.deaths;
+          const mkdSign = mkd >= 0 ? `+${mkd}` : `${mkd}`;
+          row.miniKills = ms.kills;
+          row.miniDeaths = ms.deaths;
+          row.miniKillDiff = mkd;
+          row.miniWinDurStr = formatDurationSec(ms.winDurSec);
+          row.tieMethod = 'minileague-kill-duration';
+          row.tieReason = `Mini-League: K/D ${ms.kills}/${ms.deaths} (${mkdSign}) · Durasi Win ${row.miniWinDurStr}`;
+        } else if (killFirst) {
+          row.tieMethod = 'kill-duration';
+          const durPart = row.winDurationSec > 0 ? ` · Durasi ${row.winDurationStr}` : '';
+          row.tieReason = `K/D ${row.kills}/${row.deaths} (${kdSign})${durPart}`;
+        } else if (hasDurations && row.winDurationSec > 0) {
+          row.tieMethod = 'duration';
+          row.tieReason =
+            idx === 0
+              ? `Durasi Win ${row.winDurationStr} (Tercepat)`
+              : `Durasi Win ${row.winDurationStr} (#${idx + 1})`;
+        } else if (hasKillDiff) {
+          row.tieMethod = 'killDiff';
+          row.tieReason = `Selisih Kill ${kdSign}`;
+        } else {
+          row.tieMethod = 'gameDiff';
+          row.tieReason = `Selisih Game ${row.gameDiff >= 0 ? '+' : ''}${row.gameDiff}`;
+        }
+      });
+    }
+
+    finalSorted.push(...bucket);
+  }
+
+  return finalSorted;
+}
+
+export function getGroupTieBreakerNotes(group, standings, teamMap) {
+  const tiedBuckets = new Map();
+  standings.forEach((row, idx) => {
+    if (!row.isTiedPoints) return;
+    if (!tiedBuckets.has(row.points)) tiedBuckets.set(row.points, []);
+    tiedBuckets.get(row.points).push({ ...row, rank: idx + 1 });
+  });
+
+  const notes = [];
+  for (const [pts, rows] of tiedBuckets.entries()) {
+    const names = rows.map((r) => teamMap.get(r.teamId)?.name || r.teamId);
+    const method = rows[0]?.tieMethod || 'duration';
+    let title = `Penjelasan Tie-Breaker (${pts} Poin)`;
+    let detail = '';
+
+    if (method === 'minileague-kill-duration') {
+      title = `Tie-Breaker ${pts} Poin (Tanpa vs #4)`;
+      detail = 'Cek K/D tertinggi lalu durasi menang tercepat:';
+      const items = rows.map((r) => {
+        const mkdSign = r.miniKillDiff >= 0 ? `+${r.miniKillDiff}` : `${r.miniKillDiff}`;
+        return {
+          rank: r.rank,
+          name: teamMap.get(r.teamId)?.name || r.teamId,
+          stat: `K/D ${mkdSign} · ${r.miniWinDurStr}`
+        };
+      });
+      notes.push({ points: pts, title, detail, items });
+      continue;
+    } else if (method === 'kill-duration') {
+      const rankSummary = rows
+        .map((r) => {
+          const nm = teamMap.get(r.teamId)?.name || r.teamId;
+          const badge = r.rank === 1 ? 'Juara Grup' : r.rank === 2 ? 'Runner-Up' : `Pos #${r.rank}`;
+          const kdSign = r.killDiff >= 0 ? `+${r.killDiff}` : `${r.killDiff}`;
+          const woTag = r.woWins > 0 ? ', incl. WO' : '';
+          return `#${r.rank} ${nm} (K/D ${r.kills}/${r.deaths} [${kdSign}] · Durasi ${r.winDurationStr}${woTag} → ${badge})`;
+        })
+        .join(' · ');
+      detail = `${names.join(', ')} sama-sama meraih ${pts} poin dan saling mengalahkan (Head-to-Head seri), sehingga peringkat ditentukan berdasarkan Selisih Kill/Death (+/-) terlebih dahulu, lalu Total Durasi Menang Tercepat (WO = 15:00 & 10-0 Kill): ${rankSummary}.`;
+    } else if (method === 'duration') {
+      const rankSummary = rows
+        .map((r) => {
+          const nm = teamMap.get(r.teamId)?.name || r.teamId;
+          const badge = r.rank === 1 ? 'Juara Grup' : r.rank === 2 ? 'Runner-Up' : `Pos #${r.rank}`;
+          const woTag = r.woWins > 0 ? ' · incl. WO 15:00' : '';
+          return `#${r.rank} ${nm} (${r.winDurationStr}${woTag} → ${badge})`;
+        })
+        .join(' · ');
+      detail = `${names.join(', ')} sama-sama meraih ${pts} poin dan saling mengalahkan (Head-to-Head seri), sehingga peringkat ditentukan berdasarkan Total Durasi Menang Tercepat: ${rankSummary}.`;
+    } else if (method === 'h2h') {
+      const rankSummary = rows
+        .map((r) => `#${r.rank} ${teamMap.get(r.teamId)?.name || r.teamId}`)
+        .join(' → ');
+      detail = `${names.join(' & ')} sama-sama meraih ${pts} poin. Peringkat ditentukan berdasarkan keunggulan Head-to-Head langsung: ${rankSummary}.`;
+    } else if (method === 'killDiff') {
+      const rankSummary = rows
+        .map((r) => `#${r.rank} ${teamMap.get(r.teamId)?.name || r.teamId} (${r.killDiff >= 0 ? '+' : ''}${r.killDiff} Kill)`)
+        .join(' · ');
+      detail = `${names.join(', ')} sama-sama meraih ${pts} poin. Peringkat ditentukan berdasarkan Selisih Kill (+/-): ${rankSummary}.`;
+    }
+
+    if (detail) notes.push({ points: pts, title, detail });
+  }
+  return notes;
 }
 
 // Generate 8-Team or 4-Team Double Elimination (Upper + Lower + Grand Final) or Single Elimination

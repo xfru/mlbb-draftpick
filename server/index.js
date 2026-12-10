@@ -999,6 +999,67 @@ app.get('/api/landing', (req, res) => {
   res.json(landingConfig);
 });
 
+// ==================== DATABASE BACKUP & RESTORE (ADMIN ONLY — FOR DEPLOY) ====================
+app.get('/api/backup/download', requireAdmin, (req, res) => {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    app: 'KG2 Esports Multi-Game Hub & MLBB Broadcast Studio',
+    tournaments: tournamentsStore,
+    state,
+    teams: savedTeams,
+    landing: landingConfig,
+    heroes
+  };
+  const dateStr = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="kg2-esports-db-${dateStr}.json"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(JSON.stringify(payload, null, 2));
+});
+
+app.post('/api/backup/restore', requireAdmin, (req, res) => {
+  try {
+    const body = req.body || {};
+    if (!body || typeof body !== 'object') {
+      return res.status(400).json({ error: 'Format file backup JSON tidak valid.' });
+    }
+
+    if (body.tournaments && Array.isArray(body.tournaments.list)) {
+      tournamentsStore = body.tournaments;
+      saveJson(TOURNAMENTS_JSON, tournamentsStore);
+      const active = getActiveTournament();
+      if (active) saveJson(TOURNAMENT_JSON, active);
+      io.emit('tournaments:list', tournamentsStore.list.map(buildTournamentSummary));
+      io.emit('tournament:update', active);
+    }
+    if (body.state && typeof body.state === 'object') {
+      state = { ...state, ...body.state };
+      saveJson(STATE_JSON, state);
+      io.emit('state:update', state);
+    }
+    if (Array.isArray(body.teams)) {
+      savedTeams = body.teams;
+      saveJson(TEAMS_JSON, savedTeams);
+      io.emit('teams:update', savedTeams);
+    }
+    if (body.landing && typeof body.landing === 'object') {
+      landingConfig = { ...landingConfig, ...body.landing };
+      saveJson(LANDING_JSON, landingConfig);
+      io.emit('landing:update', landingConfig);
+    }
+    if (Array.isArray(body.heroes) && body.heroes.length > 0) {
+      heroes = body.heroes;
+      saveJson(HEROES_JSON, heroes);
+      io.emit('heroes:update', heroes);
+    }
+
+    res.json({ ok: true, restoredAt: new Date().toISOString() });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Gagal restore database.' });
+  }
+});
+
 // Public Landing Page & Public Tournament API (respects Public / Private visibility)
 app.get('/api/public/tournaments', (req, res) => {
   const list = tournamentsStore.list

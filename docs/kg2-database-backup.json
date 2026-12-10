@@ -1,0 +1,3423 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-10T10:22:04.757Z",
+  "app": "KG2 Esports Multi-Game Hub & MLBB Broadcast Studio",
+  "tournaments": {
+    "activeTournamentId": "trn-kg2-internal-league",
+    "list": [
+      {
+        "id": "trn-kg2-internal-league",
+        "slug": "kil-kg2clash-internal-league",
+        "name": "KG2 CLASH INTERNAL LEAGUE",
+        "subtitle": "SEASON 1 · MOBILE LEGENDS MAIN LEAGUE",
+        "logo": "/brand/kil-s1-logo.png",
+        "visibility": "public",
+        "status": "live",
+        "wizardStep": 3,
+        "config": {
+          "enableGroupStage": true,
+          "groupCount": 6,
+          "groupAdvanceCount": 1,
+          "enableRunnerUpQual": true,
+          "qualGroupCount": 2,
+          "qualAdvanceCount": 1,
+          "playoffSize": 8,
+          "playoffFormat": "double",
+          "groupBestOf": 1,
+          "qualBestOf": 3,
+          "playoffBestOf": 3,
+          "grandFinalBestOf": 5
+        },
+        "participants": [
+          {
+            "id": "t-1",
+            "name": "OBRAK ABRIK TKJ 1",
+            "shortName": "OAT1",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-2",
+            "name": "TIT4N DYN4STY",
+            "shortName": "T4DN",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-3",
+            "name": "BIAWAK TKJ3",
+            "shortName": "BWTK",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-4",
+            "name": "BLOOD CRY",
+            "shortName": "BCRY",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-5",
+            "name": "SHADOW 77",
+            "shortName": "SH77",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-6",
+            "name": "*OKER",
+            "shortName": "OKER",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-7",
+            "name": "TKJ IS BACK",
+            "shortName": "TKJB",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-8",
+            "name": "THE GENDENG",
+            "shortName": "GDDG",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-9",
+            "name": "PTPIWPIW",
+            "shortName": "PIWP",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-10",
+            "name": "PACE 900",
+            "shortName": "P900",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-11",
+            "name": "RRQ OTW MSC",
+            "shortName": "RRQM",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-12",
+            "name": "KACIW",
+            "shortName": "KCIW",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-13",
+            "name": "ONC A",
+            "shortName": "ONCA",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-14",
+            "name": "ONC B",
+            "shortName": "ONCB",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-15",
+            "name": "ONC C",
+            "shortName": "ONCC",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-16",
+            "name": "KELUARGA RONALDO",
+            "shortName": "KRNL",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-17",
+            "name": "ROKCYGERUNG",
+            "shortName": "RCKG",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-18",
+            "name": "TKJ3 X HALIMA",
+            "shortName": "TKJH",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-19",
+            "name": "SEC HALIMA",
+            "shortName": "SECH",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-20",
+            "name": "CAPCIPCUP",
+            "shortName": "CAPC",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-21",
+            "name": "AWAS ADA RAJUU",
+            "shortName": "RAJU",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-22",
+            "name": "OPLOS PRIME",
+            "shortName": "OPLS",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-23",
+            "name": "NECRO PHANTOM",
+            "shortName": "NCRP",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-24",
+            "name": "EVOS TANGGUL",
+            "shortName": "EVTG",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-25",
+            "name": "ABUNAWAS",
+            "shortName": "ABNW",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          },
+          {
+            "id": "t-26",
+            "name": "KASI SLOW",
+            "shortName": "KSLW",
+            "logo": "/brand/kg2-esports-logo.png",
+            "players": [
+              "Player 1",
+              "Player 2",
+              "Player 3",
+              "Player 4",
+              "Player 5"
+            ],
+            "roles": [
+              "exp",
+              "jungle",
+              "mid",
+              "gold",
+              "roam"
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "id": "grp-1",
+            "name": "GROUP A",
+            "teamIds": [
+              "t-25",
+              "t-23",
+              "t-12",
+              "t-8",
+              "t-7"
+            ],
+            "matches": [
+              {
+                "id": "grp-1-m1",
+                "blueId": "t-23",
+                "redId": "t-7",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "14:26",
+                "durationSec": 866,
+                "scheduleTime": "08:30",
+                "blueKills": 28,
+                "redKills": 15
+              },
+              {
+                "id": "grp-1-m2",
+                "blueId": "t-12",
+                "redId": "t-8",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "20:28",
+                "durationSec": 1228,
+                "scheduleTime": "08:30",
+                "blueKills": 20,
+                "redKills": 13
+              },
+              {
+                "id": "grp-1-m3",
+                "blueId": "t-25",
+                "redId": "t-7",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "12:42",
+                "durationSec": 762,
+                "scheduleTime": "09:15",
+                "blueKills": 7,
+                "redKills": 32
+              },
+              {
+                "id": "grp-1-m4",
+                "blueId": "t-23",
+                "redId": "t-12",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "14:41",
+                "durationSec": 881,
+                "scheduleTime": "09:15",
+                "blueKills": 20,
+                "redKills": 16
+              },
+              {
+                "id": "grp-1-m5",
+                "blueId": "t-25",
+                "redId": "t-8",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "10:00"
+              },
+              {
+                "id": "grp-1-m6",
+                "blueId": "t-7",
+                "redId": "t-12",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "14:14",
+                "durationSec": 854,
+                "scheduleTime": "10:00",
+                "blueKills": 14,
+                "redKills": 15
+              },
+              {
+                "id": "grp-1-m7",
+                "blueId": "t-25",
+                "redId": "t-12",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "10:45"
+              },
+              {
+                "id": "grp-1-m8",
+                "blueId": "t-8",
+                "redId": "t-23",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "10:58",
+                "durationSec": 658,
+                "scheduleTime": "10:45",
+                "blueKills": 5,
+                "redKills": 21
+              },
+              {
+                "id": "grp-1-m9",
+                "blueId": "t-25",
+                "redId": "t-23",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "13:00"
+              },
+              {
+                "id": "grp-1-m10",
+                "blueId": "t-8",
+                "redId": "t-7",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "15:40",
+                "durationSec": 940,
+                "scheduleTime": "13:00",
+                "blueKills": 18,
+                "redKills": 38
+              }
+            ]
+          },
+          {
+            "id": "grp-2",
+            "name": "GROUP B",
+            "teamIds": [
+              "t-22",
+              "t-11",
+              "t-19",
+              "t-14",
+              "t-16"
+            ],
+            "matches": [
+              {
+                "id": "grp-2-m1",
+                "blueId": "t-11",
+                "redId": "t-16",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "09:42",
+                "durationSec": 582,
+                "scheduleTime": "08:30",
+                "blueKills": 19
+              },
+              {
+                "id": "grp-2-m2",
+                "blueId": "t-19",
+                "redId": "t-14",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "11:32",
+                "durationSec": 692,
+                "scheduleTime": "08:30",
+                "redKills": 17
+              },
+              {
+                "id": "grp-2-m3",
+                "blueId": "t-22",
+                "redId": "t-16",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "25:40",
+                "durationSec": 1540,
+                "scheduleTime": "09:15",
+                "redKills": 25
+              },
+              {
+                "id": "grp-2-m4",
+                "blueId": "t-11",
+                "redId": "t-19",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "10:29",
+                "durationSec": 629,
+                "scheduleTime": "09:15",
+                "blueKills": 15
+              },
+              {
+                "id": "grp-2-m5",
+                "blueId": "t-22",
+                "redId": "t-14",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "15:39",
+                "durationSec": 939,
+                "scheduleTime": "10:00",
+                "blueKills": 21
+              },
+              {
+                "id": "grp-2-m6",
+                "blueId": "t-16",
+                "redId": "t-19",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "10:00"
+              },
+              {
+                "id": "grp-2-m7",
+                "blueId": "t-22",
+                "redId": "t-19",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "10:45"
+              },
+              {
+                "id": "grp-2-m8",
+                "blueId": "t-14",
+                "redId": "t-11",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "13:19",
+                "durationSec": 799,
+                "scheduleTime": "10:45",
+                "redKills": 19
+              },
+              {
+                "id": "grp-2-m9",
+                "blueId": "t-22",
+                "redId": "t-11",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "13:23",
+                "durationSec": 803,
+                "scheduleTime": "13:00",
+                "redKills": 30
+              },
+              {
+                "id": "grp-2-m10",
+                "blueId": "t-14",
+                "redId": "t-16",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "14:18",
+                "durationSec": 858,
+                "scheduleTime": "13:00",
+                "redKills": 24
+              }
+            ]
+          },
+          {
+            "id": "grp-3",
+            "name": "GROUP C",
+            "teamIds": [
+              "t-10",
+              "t-4",
+              "t-6",
+              "t-9"
+            ],
+            "matches": [
+              {
+                "id": "grp-3-m1",
+                "blueId": "t-10",
+                "redId": "t-9",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "13:30",
+                "durationSec": 810,
+                "scheduleTime": "08:30",
+                "blueKills": 12,
+                "redKills": 3
+              },
+              {
+                "id": "grp-3-m2",
+                "blueId": "t-4",
+                "redId": "t-6",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "24:39",
+                "durationSec": 1479,
+                "scheduleTime": "09:15",
+                "blueKills": 23,
+                "redKills": 21
+              },
+              {
+                "id": "grp-3-m3",
+                "blueId": "t-10",
+                "redId": "t-6",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "24:41",
+                "durationSec": 1481,
+                "scheduleTime": "10:00",
+                "blueKills": 24,
+                "redKills": 16
+              },
+              {
+                "id": "grp-3-m4",
+                "blueId": "t-9",
+                "redId": "t-4",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "16:59",
+                "durationSec": 1019,
+                "scheduleTime": "10:45",
+                "blueKills": 24,
+                "redKills": 18
+              },
+              {
+                "id": "grp-3-m5",
+                "blueId": "t-10",
+                "redId": "t-4",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "15:14",
+                "durationSec": 914,
+                "scheduleTime": "13:00",
+                "blueKills": 2,
+                "redKills": 12
+              },
+              {
+                "id": "grp-3-m6",
+                "blueId": "t-6",
+                "redId": "t-9",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "13:45"
+              }
+            ],
+            "tieBreakerOrder": "minileague-kill-duration"
+          },
+          {
+            "id": "grp-4",
+            "name": "GROUP D",
+            "teamIds": [
+              "t-5",
+              "t-1",
+              "t-21",
+              "t-15"
+            ],
+            "matches": [
+              {
+                "id": "grp-4-m1",
+                "blueId": "t-5",
+                "redId": "t-15",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "08:30"
+              },
+              {
+                "id": "grp-4-m2",
+                "blueId": "t-1",
+                "redId": "t-21",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "15:23",
+                "durationSec": 923,
+                "scheduleTime": "09:15",
+                "redKills": 22
+              },
+              {
+                "id": "grp-4-m3",
+                "blueId": "t-5",
+                "redId": "t-21",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "10:00"
+              },
+              {
+                "id": "grp-4-m4",
+                "blueId": "t-15",
+                "redId": "t-1",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "12:01",
+                "durationSec": 721,
+                "scheduleTime": "10:45",
+                "redKills": 20
+              },
+              {
+                "id": "grp-4-m5",
+                "blueId": "t-5",
+                "redId": "t-1",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "13:00"
+              },
+              {
+                "id": "grp-4-m6",
+                "blueId": "t-21",
+                "redId": "t-15",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "14:46",
+                "durationSec": 886,
+                "scheduleTime": "13:45",
+                "blueKills": 23
+              }
+            ]
+          },
+          {
+            "id": "grp-5",
+            "name": "GROUP E",
+            "teamIds": [
+              "t-13",
+              "t-18",
+              "t-3",
+              "t-26"
+            ],
+            "matches": [
+              {
+                "id": "grp-5-m1",
+                "blueId": "t-13",
+                "redId": "t-26",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "08:30"
+              },
+              {
+                "id": "grp-5-m2",
+                "blueId": "t-18",
+                "redId": "t-3",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "12:31",
+                "durationSec": 751,
+                "scheduleTime": "09:15",
+                "blueKills": 23,
+                "redKills": 5
+              },
+              {
+                "id": "grp-5-m3",
+                "blueId": "t-13",
+                "redId": "t-3",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "19:37",
+                "durationSec": 1177,
+                "scheduleTime": "10:00",
+                "blueKills": 21,
+                "redKills": 17
+              },
+              {
+                "id": "grp-5-m4",
+                "blueId": "t-26",
+                "redId": "t-18",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "10:45"
+              },
+              {
+                "id": "grp-5-m5",
+                "blueId": "t-13",
+                "redId": "t-18",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "17:07",
+                "durationSec": 1027,
+                "scheduleTime": "13:00",
+                "blueKills": 4,
+                "redKills": 16
+              },
+              {
+                "id": "grp-5-m6",
+                "blueId": "t-3",
+                "redId": "t-26",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "13:45"
+              }
+            ]
+          },
+          {
+            "id": "grp-6",
+            "name": "GROUP F",
+            "teamIds": [
+              "t-17",
+              "t-20",
+              "t-2",
+              "t-24"
+            ],
+            "matches": [
+              {
+                "id": "grp-6-m1",
+                "blueId": "t-17",
+                "redId": "t-24",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "17:41",
+                "durationSec": 1061,
+                "scheduleTime": "08:30",
+                "redKills": 22
+              },
+              {
+                "id": "grp-6-m2",
+                "blueId": "t-20",
+                "redId": "t-2",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "13:03",
+                "durationSec": 783,
+                "scheduleTime": "09:15",
+                "redKills": 17
+              },
+              {
+                "id": "grp-6-m3",
+                "blueId": "t-17",
+                "redId": "t-2",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "15:17",
+                "durationSec": 917,
+                "scheduleTime": "10:00",
+                "redKills": 22
+              },
+              {
+                "id": "grp-6-m4",
+                "blueId": "t-24",
+                "redId": "t-20",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "11:18",
+                "durationSec": 678,
+                "scheduleTime": "10:45",
+                "blueKills": 12
+              },
+              {
+                "id": "grp-6-m5",
+                "blueId": "t-17",
+                "redId": "t-20",
+                "blueScore": 0,
+                "redScore": 1,
+                "completed": true,
+                "isWo": true,
+                "durationStr": "WO (15:00)",
+                "durationSec": 900,
+                "scheduleTime": "13:00"
+              },
+              {
+                "id": "grp-6-m6",
+                "blueId": "t-2",
+                "redId": "t-24",
+                "blueScore": 1,
+                "redScore": 0,
+                "completed": true,
+                "isWo": false,
+                "durationStr": "12:25",
+                "durationSec": 745,
+                "scheduleTime": "13:45",
+                "blueKills": 19
+              }
+            ]
+          }
+        ],
+        "qualGroups": [
+          {
+            "id": "qual-1",
+            "name": "QUAL GROUP 1 (MENUNGGU UNDIAN LIVE)",
+            "teamIds": [],
+            "matches": []
+          },
+          {
+            "id": "qual-2",
+            "name": "QUAL GROUP 2 (MENUNGGU UNDIAN LIVE)",
+            "teamIds": [],
+            "matches": []
+          }
+        ],
+        "playoffMatches": [
+          {
+            "id": "ub-qf1",
+            "round": "UB QUARTERFINAL",
+            "bracket": "upper",
+            "label": "UB QF 1",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "ub-sf1",
+              "slot": "blue"
+            },
+            "loseNext": {
+              "matchId": "lb-r1-1",
+              "slot": "blue"
+            }
+          },
+          {
+            "id": "ub-qf2",
+            "round": "UB QUARTERFINAL",
+            "bracket": "upper",
+            "label": "UB QF 2",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "ub-sf1",
+              "slot": "red"
+            },
+            "loseNext": {
+              "matchId": "lb-r1-1",
+              "slot": "red"
+            }
+          },
+          {
+            "id": "ub-qf3",
+            "round": "UB QUARTERFINAL",
+            "bracket": "upper",
+            "label": "UB QF 3",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "ub-sf2",
+              "slot": "blue"
+            },
+            "loseNext": {
+              "matchId": "lb-r1-2",
+              "slot": "blue"
+            }
+          },
+          {
+            "id": "ub-qf4",
+            "round": "UB QUARTERFINAL",
+            "bracket": "upper",
+            "label": "UB QF 4",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "ub-sf2",
+              "slot": "red"
+            },
+            "loseNext": {
+              "matchId": "lb-r1-2",
+              "slot": "red"
+            }
+          },
+          {
+            "id": "ub-sf1",
+            "round": "UB SEMIFINAL",
+            "bracket": "upper",
+            "label": "UB SF 1",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "ub-f",
+              "slot": "blue"
+            },
+            "loseNext": {
+              "matchId": "lb-qf2",
+              "slot": "blue"
+            }
+          },
+          {
+            "id": "ub-sf2",
+            "round": "UB SEMIFINAL",
+            "bracket": "upper",
+            "label": "UB SF 2",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "ub-f",
+              "slot": "red"
+            },
+            "loseNext": {
+              "matchId": "lb-qf1",
+              "slot": "blue"
+            }
+          },
+          {
+            "id": "ub-f",
+            "round": "UPPER FINAL",
+            "bracket": "upper",
+            "label": "Upper Final",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "gf",
+              "slot": "blue"
+            },
+            "loseNext": {
+              "matchId": "lb-f",
+              "slot": "blue"
+            }
+          },
+          {
+            "id": "lb-r1-1",
+            "round": "LB ROUND 1",
+            "bracket": "lower",
+            "label": "LB R1-1",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "lb-qf1",
+              "slot": "red"
+            }
+          },
+          {
+            "id": "lb-r1-2",
+            "round": "LB ROUND 1",
+            "bracket": "lower",
+            "label": "LB R1-2",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "lb-qf2",
+              "slot": "red"
+            }
+          },
+          {
+            "id": "lb-qf1",
+            "round": "LB QUARTERFINAL",
+            "bracket": "lower",
+            "label": "LB QF 1",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "lb-sf",
+              "slot": "blue"
+            }
+          },
+          {
+            "id": "lb-qf2",
+            "round": "LB QUARTERFINAL",
+            "bracket": "lower",
+            "label": "LB QF 2",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "lb-sf",
+              "slot": "red"
+            }
+          },
+          {
+            "id": "lb-sf",
+            "round": "LB SEMIFINAL",
+            "bracket": "lower",
+            "label": "LB Semifinal",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "lb-f",
+              "slot": "red"
+            }
+          },
+          {
+            "id": "lb-f",
+            "round": "LOWER FINAL",
+            "bracket": "lower",
+            "label": "Lower Final",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false,
+            "winNext": {
+              "matchId": "gf",
+              "slot": "red"
+            }
+          },
+          {
+            "id": "gf",
+            "round": "GRAND FINAL",
+            "bracket": "final",
+            "label": "GRAND FINAL",
+            "blueId": null,
+            "redId": null,
+            "blueScore": 0,
+            "redScore": 0,
+            "completed": false
+          }
+        ],
+        "overlayGroupPage": "groups",
+        "createdAt": 1796316688798,
+        "updatedAt": 1796897245488,
+        "qualifiedPool": {
+          "groupWinners": [
+            "t-23",
+            "t-11",
+            "t-4",
+            "t-21",
+            "t-18",
+            "t-2"
+          ],
+          "runnerUps": [
+            "t-12",
+            "t-16",
+            "t-10",
+            "t-1",
+            "t-13",
+            "t-24"
+          ]
+        }
+      }
+    ]
+  },
+  "state": {
+    "banMode": 5,
+    "selectionMode": "instant",
+    "currentStepIndex": 20,
+    "manualTarget": null,
+    "previewHeroId": null,
+    "lastLocked": {
+      "heroId": "mlbb-97",
+      "side": "red",
+      "type": "pick",
+      "index": 4,
+      "timestamp": 1796829179518
+    },
+    "timer": {
+      "enabled": true,
+      "duration": 35,
+      "paused": false,
+      "endsAt": 1796893275156,
+      "remainingWhenPaused": 0
+    },
+    "match": {
+      "tournamentName": "KG2 CLASH INTERNAL LEAGUE",
+      "matchLabel": "GROUP A · MATCH 1",
+      "bestOf": 3,
+      "tournamentLogo": "/brand/kil-s1-logo.png",
+      "organizerLogo": "/brand/kg2-esports-logo.png",
+      "accentGraphic": "/brand/kg2-accent-wheel.png",
+      "activeMatchRef": {
+        "tournamentId": "trn-kg2-internal-league",
+        "source": "group",
+        "groupId": "grp-1",
+        "matchId": "grp-1-m1",
+        "blueId": "t-25",
+        "redId": "t-23"
+      }
+    },
+    "teams": {
+      "blue": {
+        "name": "ABUNAWAS",
+        "shortName": "ABNW",
+        "logo": "/brand/kg2-esports-logo.png",
+        "score": 0,
+        "players": [
+          "Player 1",
+          "Player 2",
+          "Player 3",
+          "Player 4",
+          "Player 5"
+        ],
+        "roles": [
+          "exp",
+          "jungle",
+          "mid",
+          "gold",
+          "roam"
+        ],
+        "bans": [
+          "mlbb-109",
+          "mlbb-64",
+          "mlbb-28",
+          "mlbb-108",
+          "mlbb-120"
+        ],
+        "picks": [
+          "mlbb-55",
+          "mlbb-11",
+          "mlbb-2",
+          "mlbb-105",
+          "mlbb-70"
+        ],
+        "teamId": "t-25"
+      },
+      "red": {
+        "name": "NECRO PHANTOM",
+        "shortName": "NCRP",
+        "logo": "/brand/kg2-esports-logo.png",
+        "score": 0,
+        "players": [
+          "Player 1",
+          "Player 2",
+          "Player 3",
+          "Player 4",
+          "Player 5"
+        ],
+        "roles": [
+          "exp",
+          "jungle",
+          "mid",
+          "gold",
+          "roam"
+        ],
+        "bans": [
+          "mlbb-9",
+          "mlbb-4",
+          "mlbb-7",
+          "mlbb-36",
+          "mlbb-93"
+        ],
+        "picks": [
+          "mlbb-45",
+          "mlbb-99",
+          "mlbb-77",
+          "mlbb-87",
+          "mlbb-97"
+        ],
+        "teamId": "t-23"
+      }
+    },
+    "theme": {
+      "template": "kg2-arena",
+      "bgColor": "#110d07",
+      "bgOpacity": 95,
+      "blueColor": "#e0c888",
+      "redColor": "#be9b5b",
+      "accentColor": "#d6bd7c",
+      "showHeroNames": true,
+      "showSpotlight": true,
+      "showTopHeader": true,
+      "showCornerLogos": true,
+      "animateOverlay": true,
+      "zigzagCards": true,
+      "name": "KG2 Pure Champagne Gold (Sesuai Poster)",
+      "packId": "kg2-mythic-emerald",
+      "secondaryColor": "#25c471"
+    },
+    "broadcast": {
+      "activeScene": "tech-pause",
+      "transitionTrigger": {
+        "id": 1796895537298,
+        "targetScene": "tech-pause",
+        "template": "prism-bars",
+        "speed": "normal",
+        "badgeLabel": "OFFICIAL LIVE BROADCAST"
+      },
+      "autoStinger": true,
+      "openingTitle": "STARTING SOON",
+      "openingSubtitle": "SIAP MEREBUTKAN TAHTA TERTINGGI",
+      "openingStyle": "live-now",
+      "openingCountdownEndsAt": 1796823026196,
+      "openingCountdownMinutes": 5,
+      "countdownVideoUrl": "https://youtu.be/sj1eZT3Avvo?si=VpbGT8_BqxigvH6I",
+      "countdownVideoMuted": false,
+      "countdownTagline": "ESPORT SMK KARYA GUNA 2 BEKASI",
+      "countdownLocation": "BEKASI - INDONESIA",
+      "sfxEnabled": true,
+      "sfxVolume": 0.75,
+      "sfxCustomUrls": {},
+      "fullCamLayout": "single",
+      "caster1Role": "SHOUTCASTER",
+      "caster2Role": "ANALYST",
+      "championSide": "auto",
+      "schedule": {
+        "dayLabel": "DAY 01",
+        "stageLabel": "GROUP STAGE",
+        "page": 0
+      },
+      "lineup": {
+        "mode": "blue",
+        "showHeroNames": true,
+        "showBans": true
+      },
+      "breakScore": {
+        "layout": "bottom-center",
+        "stageLabel": "",
+        "matchNumberLabel": "",
+        "casters": "MAS UDAH MAS | MAS MAS JAWA",
+        "showTeamNames": true,
+        "bgCamSlot": "blue"
+      },
+      "audienceOverlay": {
+        "showScoreBar": true,
+        "badgeText": "LIVE VENUE · CROWD CAM"
+      },
+      "victory": {
+        "winnerSide": "red",
+        "subtitle": "MATCH VICTORY"
+      },
+      "mvp": {
+        "side": "red",
+        "playerIndex": 4,
+        "heroId": "mlbb-12",
+        "kda": "14/2/4",
+        "note": "PLAYER OF THE MATCH"
+      },
+      "techPause": {
+        "reason": "PENYESUAIAN AUDIO & KAMERA",
+        "note": "PERTANDINGAN AKAN SEGERA DILANJUTKAN"
+      },
+      "brb": {
+        "title": "BE RIGHT BACK",
+        "subtitle": "ISTIRAHAT ANTAR PERTANDINGAN"
+      },
+      "closing": {
+        "title": "THANKS FOR WATCHING",
+        "subtitle": "SAMPAI JUMPA DI PERTANDINGAN BERIKUTNYA",
+        "socials": "@KG2ESPORTS · YOUTUBE · INSTAGRAM · TIKTOK"
+      },
+      "brandSplash": {
+        "title": "KG2 ESPORTS",
+        "subtitle": "ESPORT SMK KARYA GUNA 2 BEKASI",
+        "badgeLeft": "OFFICIAL BROADCAST",
+        "badgeTag": "KIL S1"
+      },
+      "grandFinal": {
+        "title": "GRAND FINAL",
+        "matchTime": "13:00 WIB",
+        "featuredIndex": 0,
+        "autoRotate": true,
+        "bluePhotos": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "redPhotos": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "cameras": {
+        "blue": {
+          "mode": "webrtc",
+          "url": "",
+          "audioEnabled": false,
+          "volume": 0.85
+        },
+        "red": {
+          "mode": "webrtc",
+          "url": "",
+          "audioEnabled": false,
+          "volume": 0.85
+        },
+        "caster1": {
+          "mode": "webrtc",
+          "url": "",
+          "audioEnabled": false,
+          "volume": 0.85
+        },
+        "caster2": {
+          "mode": "webrtc",
+          "url": "",
+          "audioEnabled": false,
+          "volume": 0.85
+        },
+        "casterFull": {
+          "mode": "webrtc",
+          "url": "",
+          "audioEnabled": true,
+          "volume": 0.85
+        },
+        "audience": {
+          "mode": "webrtc",
+          "url": "",
+          "audioEnabled": true,
+          "volume": 0.85
+        },
+        "breakCam": {
+          "mode": "webrtc",
+          "url": "",
+          "audioEnabled": false,
+          "volume": 0.85
+        },
+        "draftCam": {
+          "mode": "webrtc",
+          "url": "",
+          "audioEnabled": false,
+          "volume": 0.85
+        }
+      },
+      "stingerTemplates": [
+        "prism-bars"
+      ],
+      "stingerMode": "random",
+      "stingerLastIndex": 0,
+      "cameraTransition": true,
+      "draftSfxEnabled": true,
+      "stingerSfxEnabled": true,
+      "ingame": {
+        "mode": "custom",
+        "headerStyle": "m7-lightning",
+        "blueKills": 12,
+        "redKills": 29,
+        "blueGold": "32.1K",
+        "redGold": "43K",
+        "blueTurrets": 2,
+        "redTurrets": 7,
+        "blueLords": 0,
+        "redLords": 1,
+        "blueTurtles": 0,
+        "redTurtles": 0,
+        "gameTime": "11:28",
+        "casters": "MAS UDAH MAS | MAS MAS JAWA",
+        "showCameras": true,
+        "leftCamUrl": "",
+        "rightCamUrl": ""
+      },
+      "draftBgCamSlot": "dual-teams",
+      "openingCountdownDurationSec": 300,
+      "openingCountdownPausedSec": null
+    },
+    "draw": {
+      "tournamentId": "trn-mxg68k5c-41v",
+      "tournamentName": "KG2 NEW TOURNAMENT",
+      "spinning": false,
+      "targetGroupIndex": 1,
+      "targetGroupName": "GROUP B",
+      "winnerTeamId": "t-16",
+      "winnerTeamName": "KELUARGA RONALDO",
+      "winnerTeamLogo": "/brand/kg2-esports-logo.png",
+      "remainingTeamIds": [],
+      "spinNonce": 1796787137725,
+      "lastAssigned": {
+        "teamId": null,
+        "teamName": "SEMUA TIM",
+        "groupName": "6 GRUP",
+        "at": 1796823393129
+      }
+    },
+    "lastSwap": {
+      "side": "blue",
+      "fromIndex": 0,
+      "toIndex": 4,
+      "timestamp": 1796744017839
+    }
+  },
+  "teams": [
+    {
+      "id": "preset-onic",
+      "name": "ONIC ESPORTS",
+      "shortName": "ONIC",
+      "logo": "",
+      "players": [
+        "Lutpiii",
+        "Kairi",
+        "SANZ",
+        "CW",
+        "Kiboy"
+      ]
+    },
+    {
+      "id": "preset-rrq",
+      "name": "RRQ HOSHI",
+      "shortName": "RRQ",
+      "logo": "",
+      "players": [
+        "Dyrennn",
+        "Sutsujin",
+        "Rinz",
+        "Skylar",
+        "Idok"
+      ]
+    }
+  ],
+  "landing": {
+    "brandMain": "KG2",
+    "brandAccent": "esports",
+    "heroPill": "SMK KARYA GUNA 2 BEKASI",
+    "heroLine1Prefix": "One",
+    "heroLine1Italic": "community",
+    "heroLine2Italic": "three competitions",
+    "heroLine2Suffix": "on stage",
+    "heroSubtitle": "KG2 Esports SMK Karya Guna 2 Bekasi adalah rumah kompetisi multi-game — Mobile Legends, Free Fire, PUBG Mobile, Valorant, Point Blank, Blood Strike, hingga eFootball — dalam tiga panggung resmi KIC, KIL, dan KSL.",
+    "showCompetitions": true,
+    "showGallery": true,
+    "showTournaments": true,
+    "showPartnerSection": true,
+    "competitions": [
+      {
+        "key": "kic",
+        "code": "KIC",
+        "scope": "INTERNAL",
+        "tierBadge": "S1",
+        "gameLabel": "Multi-Game Esports",
+        "title": "KG2 Clash Internal Cup",
+        "handle": "Khusus Internal KG2",
+        "desc": "Turnamen piala multi-game khusus anggota internal KG2 Esports dengan format cepat dan sistem gugur yang seru & kompetitif.",
+        "crestBg": "#12a859",
+        "crestFg": "#ffffff",
+        "logo": "/brand/kic-s1-logo.png",
+        "tags": [
+          "Internal",
+          "Cup Series",
+          "Multi-Game"
+        ]
+      },
+      {
+        "key": "kil",
+        "code": "KIL",
+        "scope": "INTERNAL",
+        "tierBadge": "S1",
+        "gameLabel": "Multi-Game League",
+        "title": "KG2 Clash Internal League",
+        "handle": "Khusus Internal KG2",
+        "desc": "Kasta utama liga internal KG2 Esports. Fase grup penuh, kualifikasi runner-up, hingga Upper & Lower Bracket Grand Final.",
+        "crestBg": "#c8ab6a",
+        "crestFg": "#ffffff",
+        "logo": "/brand/kil-s1-logo.png",
+        "tags": [
+          "Internal",
+          "Main League",
+          "Season 1"
+        ]
+      },
+      {
+        "key": "ksl",
+        "code": "KSL",
+        "scope": "UMUM",
+        "tierBadge": "S1",
+        "gameLabel": "Multi-Game Open",
+        "title": "KG2 Clash Showdown League",
+        "handle": "Terbuka Untuk Umum",
+        "desc": "Kompetisi terbuka untuk umum lintas cabang game yang mempertemukan tim komunitas & sekolah terbaik di panggung KG2 Esports.",
+        "crestBg": "#f4f2ec",
+        "crestFg": "#c5a663",
+        "logo": "/brand/ksl-s1-logo.png",
+        "tags": [
+          "Umum",
+          "Open League",
+          "Multi-Game"
+        ]
+      }
+    ],
+    "tournamentsEyebrow": "[KG2] LIVE TOURNAMENTS & BRACKETS",
+    "tournamentsTitle": "Turnamen Berjalan &",
+    "tournamentsTitleItalic": "Link Bracket",
+    "tournamentsSubtitle": "Klik salah satu turnamen aktif di bawah untuk melihat klasemen grup & bagan playoff secara real-time.",
+    "partnerEyebrow": "Call Sponsor & Partner",
+    "partnerSealText": "• KG2 ESPORTS • ONE COMMUNITY • THREE COMPETITIONS",
+    "partnerBadge": "Call Sponsor & Partner",
+    "partnerTitleLine1": "Join the",
+    "partnerTitleItalic": "Community",
+    "partnerCtaText": "Lihat Bracket & Kompetisi",
+    "partnerCtaUrl": "#turnamen",
+    "footerLeftNote": "+ One Community",
+    "footerRightNote": "+ Three Competitions",
+    "footerDescription": "Kami membangun panggung kompetisi komunitas untuk mempertemukan tim-tim terbaik dalam satu ekosistem turnamen KG2 Esports.",
+    "footerCopyright": "KG2 Esports © 2026. All Rights Reserved",
+    "socialWebsite": "#turnamen",
+    "socialInstagram": "https://instagram.com/kg2esports",
+    "socialYoutube": "https://youtube.com"
+  },
+  "heroes": [
+    {
+      "id": "mlbb-109",
+      "heroId": 109,
+      "name": "Aamon",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/109-aamon.png",
+      "portrait": "/heroes/portraits/109-aamon.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-9",
+      "heroId": 9,
+      "name": "Akai",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/9-akai.png",
+      "portrait": "/heroes/portraits/9-akai.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-64",
+      "heroId": 64,
+      "name": "Aldous",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/64-aldous.png",
+      "portrait": "/heroes/portraits/64-aldous.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-4",
+      "heroId": 4,
+      "name": "Alice",
+      "roles": [
+        "Tank",
+        "Mage"
+      ],
+      "icon": "/heroes/icons/4-alice.jpg",
+      "portrait": "/heroes/portraits/4-alice.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-28",
+      "heroId": 28,
+      "name": "Alpha",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/28-alpha.png",
+      "portrait": "/heroes/portraits/28-alpha.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-7",
+      "heroId": 7,
+      "name": "Alucard",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/7-alucard.png",
+      "portrait": "/heroes/portraits/7-alucard.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-55",
+      "heroId": 55,
+      "name": "Angela",
+      "roles": [
+        "Support"
+      ],
+      "icon": "/heroes/icons/55-angela.png",
+      "portrait": "/heroes/portraits/55-angela.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-45",
+      "heroId": 45,
+      "name": "Argus",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/45-argus.png",
+      "portrait": "/heroes/portraits/45-argus.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-120",
+      "heroId": 120,
+      "name": "Arlott",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/120-arlott.png",
+      "portrait": "/heroes/portraits/120-arlott.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-93",
+      "heroId": 93,
+      "name": "Atlas",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/93-atlas.png",
+      "portrait": "/heroes/portraits/93-atlas.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-108",
+      "heroId": 108,
+      "name": "Aulus",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/108-aulus.jpg",
+      "portrait": "/heroes/portraits/108-aulus.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-36",
+      "heroId": 36,
+      "name": "Aurora",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/36-aurora.png",
+      "portrait": "/heroes/portraits/36-aurora.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-77",
+      "heroId": 77,
+      "name": "Badang",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/77-badang.jpg",
+      "portrait": "/heroes/portraits/77-badang.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-2",
+      "heroId": 2,
+      "name": "Balmond",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/2-balmond.png",
+      "portrait": "/heroes/portraits/2-balmond.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-11",
+      "heroId": 11,
+      "name": "Bane",
+      "roles": [
+        "Fighter",
+        "Mage"
+      ],
+      "icon": "/heroes/icons/11-bane.png",
+      "portrait": "/heroes/portraits/11-bane.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-99",
+      "heroId": 99,
+      "name": "Barats",
+      "roles": [
+        "Tank",
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/99-barats.png",
+      "portrait": "/heroes/portraits/99-barats.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-87",
+      "heroId": 87,
+      "name": "Baxia",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/87-baxia.png",
+      "portrait": "/heroes/portraits/87-baxia.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-105",
+      "heroId": 105,
+      "name": "Beatrix",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/105-beatrix.png",
+      "portrait": "/heroes/portraits/105-beatrix.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-70",
+      "heroId": 70,
+      "name": "Belerick",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/70-belerick.png",
+      "portrait": "/heroes/portraits/70-belerick.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-97",
+      "heroId": 97,
+      "name": "Benedetta",
+      "roles": [
+        "Assassin",
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/97-benedetta.png",
+      "portrait": "/heroes/portraits/97-benedetta.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-100",
+      "heroId": 100,
+      "name": "Brody",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/100-brody.jpg",
+      "portrait": "/heroes/portraits/100-brody.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-12",
+      "heroId": 12,
+      "name": "Bruno",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/12-bruno.jpg",
+      "portrait": "/heroes/portraits/12-bruno.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-92",
+      "heroId": 92,
+      "name": "Carmilla",
+      "roles": [
+        "Support",
+        "Tank"
+      ],
+      "icon": "/heroes/icons/92-carmilla.png",
+      "portrait": "/heroes/portraits/92-carmilla.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-91",
+      "heroId": 91,
+      "name": "Cecilion",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/91-cecilion.png",
+      "portrait": "/heroes/portraits/91-cecilion.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-61",
+      "heroId": 61,
+      "name": "Chang'e",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/61-chang-e.png",
+      "portrait": "/heroes/portraits/61-chang-e.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-124",
+      "heroId": 124,
+      "name": "Chip",
+      "roles": [
+        "Support",
+        "Tank"
+      ],
+      "icon": "/heroes/icons/124-chip.png",
+      "portrait": "/heroes/portraits/124-chip.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-26",
+      "heroId": 26,
+      "name": "Chou",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/26-chou.png",
+      "portrait": "/heroes/portraits/26-chou.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-123",
+      "heroId": 123,
+      "name": "Cici",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/123-cici.png",
+      "portrait": "/heroes/portraits/123-cici.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-65",
+      "heroId": 65,
+      "name": "Claude",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/65-claude.png",
+      "portrait": "/heroes/portraits/65-claude.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-13",
+      "heroId": 13,
+      "name": "Clint",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/13-clint.jpg",
+      "portrait": "/heroes/portraits/13-clint.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-33",
+      "heroId": 33,
+      "name": "Cyclops",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/33-cyclops.png",
+      "portrait": "/heroes/portraits/33-cyclops.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-48",
+      "heroId": 48,
+      "name": "Diggie",
+      "roles": [
+        "Support"
+      ],
+      "icon": "/heroes/icons/48-diggie.png",
+      "portrait": "/heroes/portraits/48-diggie.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-85",
+      "heroId": 85,
+      "name": "Dyrroth",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/85-dyrroth.jpg",
+      "portrait": "/heroes/portraits/85-dyrroth.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-111",
+      "heroId": 111,
+      "name": "Edith",
+      "roles": [
+        "Tank",
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/111-edith.png",
+      "portrait": "/heroes/portraits/111-edith.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-81",
+      "heroId": 81,
+      "name": "Esmeralda",
+      "roles": [
+        "Tank",
+        "Mage"
+      ],
+      "icon": "/heroes/icons/81-esmeralda.png",
+      "portrait": "/heroes/portraits/81-esmeralda.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-34",
+      "heroId": 34,
+      "name": "Estes",
+      "roles": [
+        "Support"
+      ],
+      "icon": "/heroes/icons/34-estes.png",
+      "portrait": "/heroes/portraits/34-estes.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-15",
+      "heroId": 15,
+      "name": "Eudora",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/15-eudora.jpg",
+      "portrait": "/heroes/portraits/15-eudora.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-17",
+      "heroId": 17,
+      "name": "Fanny",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/17-fanny.png",
+      "portrait": "/heroes/portraits/17-fanny.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-76",
+      "heroId": 76,
+      "name": "Faramis",
+      "roles": [
+        "Support",
+        "Mage"
+      ],
+      "icon": "/heroes/icons/76-faramis.png",
+      "portrait": "/heroes/portraits/76-faramis.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-112",
+      "heroId": 112,
+      "name": "Floryn",
+      "roles": [
+        "Support"
+      ],
+      "icon": "/heroes/icons/112-floryn.png",
+      "portrait": "/heroes/portraits/112-floryn.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-10",
+      "heroId": 10,
+      "name": "Franco",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/10-franco.png",
+      "portrait": "/heroes/portraits/10-franco.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-117",
+      "heroId": 117,
+      "name": "Fredrinn",
+      "roles": [
+        "Fighter",
+        "Tank"
+      ],
+      "icon": "/heroes/icons/117-fredrinn.png",
+      "portrait": "/heroes/portraits/117-fredrinn.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-22",
+      "heroId": 22,
+      "name": "Freya",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/22-freya.jpg",
+      "portrait": "/heroes/portraits/22-freya.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-41",
+      "heroId": 41,
+      "name": "Gatotkaca",
+      "roles": [
+        "Tank",
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/41-gatotkaca.png",
+      "portrait": "/heroes/portraits/41-gatotkaca.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-104",
+      "heroId": 104,
+      "name": "Gloo",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/104-gloo.jpg",
+      "portrait": "/heroes/portraits/104-gloo.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-23",
+      "heroId": 23,
+      "name": "Gord",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/23-gord.jpg",
+      "portrait": "/heroes/portraits/23-gord.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-79",
+      "heroId": 79,
+      "name": "Granger",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/79-granger.png",
+      "portrait": "/heroes/portraits/79-granger.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-44",
+      "heroId": 44,
+      "name": "Grock",
+      "roles": [
+        "Tank",
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/44-grock.jpg",
+      "portrait": "/heroes/portraits/44-grock.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-80",
+      "heroId": 80,
+      "name": "Guinevere",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/80-guinevere.png",
+      "portrait": "/heroes/portraits/80-guinevere.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-56",
+      "heroId": 56,
+      "name": "Gusion",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/56-gusion.png",
+      "portrait": "/heroes/portraits/56-gusion.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-60",
+      "heroId": 60,
+      "name": "Hanabi",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/60-hanabi.jpg",
+      "portrait": "/heroes/portraits/60-hanabi.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-69",
+      "heroId": 69,
+      "name": "Hanzo",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/69-hanzo.jpg",
+      "portrait": "/heroes/portraits/69-hanzo.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-73",
+      "heroId": 73,
+      "name": "Harith",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/73-harith.png",
+      "portrait": "/heroes/portraits/73-harith.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-42",
+      "heroId": 42,
+      "name": "Harley",
+      "roles": [
+        "Assassin",
+        "Mage"
+      ],
+      "icon": "/heroes/icons/42-harley.png",
+      "portrait": "/heroes/portraits/42-harley.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-21",
+      "heroId": 21,
+      "name": "Hayabusa",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/21-hayabusa.png",
+      "portrait": "/heroes/portraits/21-hayabusa.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-51",
+      "heroId": 51,
+      "name": "Helcurt",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/51-helcurt.jpg",
+      "portrait": "/heroes/portraits/51-helcurt.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-35",
+      "heroId": 35,
+      "name": "Hilda",
+      "roles": [
+        "Fighter",
+        "Tank"
+      ],
+      "icon": "/heroes/icons/35-hilda.png",
+      "portrait": "/heroes/portraits/35-hilda.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-133",
+      "heroId": 133,
+      "name": "Hirara",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/133-hirara.jpg",
+      "portrait": "/heroes/portraits/133-hirara.jpg",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-49",
+      "heroId": 49,
+      "name": "Hylos",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/49-hylos.png",
+      "portrait": "/heroes/portraits/49-hylos.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-43",
+      "heroId": 43,
+      "name": "Irithel",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/43-irithel.png",
+      "portrait": "/heroes/portraits/43-irithel.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-121",
+      "heroId": 121,
+      "name": "Ixia",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/121-ixia.png",
+      "portrait": "/heroes/portraits/121-ixia.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-54",
+      "heroId": 54,
+      "name": "Jawhead",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/54-jawhead.png",
+      "portrait": "/heroes/portraits/54-jawhead.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-32",
+      "heroId": 32,
+      "name": "Johnson",
+      "roles": [
+        "Tank",
+        "Support"
+      ],
+      "icon": "/heroes/icons/32-johnson.jpg",
+      "portrait": "/heroes/portraits/32-johnson.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-118",
+      "heroId": 118,
+      "name": "Joy",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/118-joy.png",
+      "portrait": "/heroes/portraits/118-joy.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-116",
+      "heroId": 116,
+      "name": "Julian",
+      "roles": [
+        "Assassin",
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/116-julian.png",
+      "portrait": "/heroes/portraits/116-julian.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-75",
+      "heroId": 75,
+      "name": "Kadita",
+      "roles": [
+        "Mage",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/75-kadita.jpg",
+      "portrait": "/heroes/portraits/75-kadita.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-25",
+      "heroId": 25,
+      "name": "Kagura",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/25-kagura.png",
+      "portrait": "/heroes/portraits/25-kagura.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-62",
+      "heroId": 62,
+      "name": "Kaja",
+      "roles": [
+        "Support"
+      ],
+      "icon": "/heroes/icons/62-kaja.jpg",
+      "portrait": "/heroes/portraits/62-kaja.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-128",
+      "heroId": 128,
+      "name": "Kalea",
+      "roles": [
+        "Support",
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/128-kalea.jpg",
+      "portrait": "/heroes/portraits/128-kalea.jpg",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-8",
+      "heroId": 8,
+      "name": "Karina",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/8-karina.png",
+      "portrait": "/heroes/portraits/8-karina.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-40",
+      "heroId": 40,
+      "name": "Karrie",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/40-karrie.png",
+      "portrait": "/heroes/portraits/40-karrie.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-98",
+      "heroId": 98,
+      "name": "Khaleed",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/98-khaleed.png",
+      "portrait": "/heroes/portraits/98-khaleed.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-78",
+      "heroId": 78,
+      "name": "Khufra",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/78-khufra.png",
+      "portrait": "/heroes/portraits/78-khufra.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-71",
+      "heroId": 71,
+      "name": "Kimmy",
+      "roles": [
+        "Marksman",
+        "Mage"
+      ],
+      "icon": "/heroes/icons/71-kimmy.jpg",
+      "portrait": "/heroes/portraits/71-kimmy.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-47",
+      "heroId": 47,
+      "name": "Lancelot",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/47-lancelot.png",
+      "portrait": "/heroes/portraits/47-lancelot.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-37",
+      "heroId": 37,
+      "name": "Lapu-Lapu",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/37-lapu-lapu.png",
+      "portrait": "/heroes/portraits/37-lapu-lapu.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-18",
+      "heroId": 18,
+      "name": "Layla",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/18-layla.jpg",
+      "portrait": "/heroes/portraits/18-layla.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-67",
+      "heroId": 67,
+      "name": "Leomord",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/67-leomord.png",
+      "portrait": "/heroes/portraits/67-leomord.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-53",
+      "heroId": 53,
+      "name": "Lesley",
+      "roles": [
+        "Marksman",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/53-lesley.png",
+      "portrait": "/heroes/portraits/53-lesley.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-84",
+      "heroId": 84,
+      "name": "Ling",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/84-ling.png",
+      "portrait": "/heroes/portraits/84-ling.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-20",
+      "heroId": 20,
+      "name": "Lolita",
+      "roles": [
+        "Support",
+        "Tank"
+      ],
+      "icon": "/heroes/icons/20-lolita.jpg",
+      "portrait": "/heroes/portraits/20-lolita.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-127",
+      "heroId": 127,
+      "name": "Lukas",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/127-lukas.jpg",
+      "portrait": "/heroes/portraits/127-lukas.jpg",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-68",
+      "heroId": 68,
+      "name": "Lunox",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/68-lunox.png",
+      "portrait": "/heroes/portraits/68-lunox.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-96",
+      "heroId": 96,
+      "name": "Luo Yi",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/96-luo-yi.jpg",
+      "portrait": "/heroes/portraits/96-luo-yi.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-86",
+      "heroId": 86,
+      "name": "Lylia",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/86-lylia.png",
+      "portrait": "/heroes/portraits/86-lylia.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-132",
+      "heroId": 132,
+      "name": "Marcel",
+      "roles": [
+        "Support"
+      ],
+      "icon": "/heroes/icons/132-marcel.jpg",
+      "portrait": "/heroes/portraits/132-marcel.jpg",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-58",
+      "heroId": 58,
+      "name": "Martis",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/58-martis.png",
+      "portrait": "/heroes/portraits/58-martis.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-88",
+      "heroId": 88,
+      "name": "Masha",
+      "roles": [
+        "Fighter",
+        "Tank"
+      ],
+      "icon": "/heroes/icons/88-masha.jpg",
+      "portrait": "/heroes/portraits/88-masha.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-102",
+      "heroId": 102,
+      "name": "Mathilda",
+      "roles": [
+        "Support",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/102-mathilda.png",
+      "portrait": "/heroes/portraits/102-mathilda.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-114",
+      "heroId": 114,
+      "name": "Melissa",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/114-melissa.png",
+      "portrait": "/heroes/portraits/114-melissa.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-19",
+      "heroId": 19,
+      "name": "Minotaur",
+      "roles": [
+        "Tank",
+        "Support"
+      ],
+      "icon": "/heroes/icons/19-minotaur.png",
+      "portrait": "/heroes/portraits/19-minotaur.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-74",
+      "heroId": 74,
+      "name": "Minsitthar",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/74-minsitthar.png",
+      "portrait": "/heroes/portraits/74-minsitthar.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-1",
+      "heroId": 1,
+      "name": "Miya",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/1-miya.jpg",
+      "portrait": "/heroes/portraits/1-miya.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-31",
+      "heroId": 31,
+      "name": "Moskov",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/31-moskov.png",
+      "portrait": "/heroes/portraits/31-moskov.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-5",
+      "heroId": 5,
+      "name": "Nana",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/5-nana.png",
+      "portrait": "/heroes/portraits/5-nana.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-24",
+      "heroId": 24,
+      "name": "Natalia",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/24-natalia.png",
+      "portrait": "/heroes/portraits/24-natalia.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-107",
+      "heroId": 107,
+      "name": "Natan",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/107-natan.png",
+      "portrait": "/heroes/portraits/107-natan.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-122",
+      "heroId": 122,
+      "name": "Nolan",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/122-nolan.png",
+      "portrait": "/heroes/portraits/122-nolan.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-119",
+      "heroId": 119,
+      "name": "Novaria",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/119-novaria.png",
+      "portrait": "/heroes/portraits/119-novaria.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-130",
+      "heroId": 130,
+      "name": "Obsidia",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/130-obsidia.jpg",
+      "portrait": "/heroes/portraits/130-obsidia.jpg",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-46",
+      "heroId": 46,
+      "name": "Odette",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/46-odette.png",
+      "portrait": "/heroes/portraits/46-odette.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-103",
+      "heroId": 103,
+      "name": "Paquito",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/103-paquito.jpg",
+      "portrait": "/heroes/portraits/103-paquito.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-52",
+      "heroId": 52,
+      "name": "Pharsa",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/52-pharsa.png",
+      "portrait": "/heroes/portraits/52-pharsa.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-106",
+      "heroId": 106,
+      "name": "Phoveus",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/106-phoveus.jpg",
+      "portrait": "/heroes/portraits/106-phoveus.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-94",
+      "heroId": 94,
+      "name": "Popol and Kupa",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/94-popol-and-kupa.jpg",
+      "portrait": "/heroes/portraits/94-popol-and-kupa.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-14",
+      "heroId": 14,
+      "name": "Rafaela",
+      "roles": [
+        "Support"
+      ],
+      "icon": "/heroes/icons/14-rafaela.png",
+      "portrait": "/heroes/portraits/14-rafaela.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-39",
+      "heroId": 39,
+      "name": "Roger",
+      "roles": [
+        "Fighter",
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/39-roger.jpg",
+      "portrait": "/heroes/portraits/39-roger.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-29",
+      "heroId": 29,
+      "name": "Ruby",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/29-ruby.png",
+      "portrait": "/heroes/portraits/29-ruby.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-3",
+      "heroId": 3,
+      "name": "Saber",
+      "roles": [
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/3-saber.png",
+      "portrait": "/heroes/portraits/3-saber.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-63",
+      "heroId": 63,
+      "name": "Selena",
+      "roles": [
+        "Assassin",
+        "Mage"
+      ],
+      "icon": "/heroes/icons/63-selena.png",
+      "portrait": "/heroes/portraits/63-selena.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-90",
+      "heroId": 90,
+      "name": "Silvanna",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/90-silvanna.png",
+      "portrait": "/heroes/portraits/90-silvanna.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-131",
+      "heroId": 131,
+      "name": "Sora",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/131-sora.jpg",
+      "portrait": "/heroes/portraits/131-sora.jpg",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-27",
+      "heroId": 27,
+      "name": "Sun",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/27-sun.jpg",
+      "portrait": "/heroes/portraits/27-sun.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-126",
+      "heroId": 126,
+      "name": "Suyou",
+      "roles": [
+        "Assassin",
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/126-suyou.png",
+      "portrait": "/heroes/portraits/126-suyou.jpg",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-82",
+      "heroId": 82,
+      "name": "Terizla",
+      "roles": [
+        "Fighter",
+        "Tank"
+      ],
+      "icon": "/heroes/icons/82-terizla.png",
+      "portrait": "/heroes/portraits/82-terizla.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-72",
+      "heroId": 72,
+      "name": "Thamuz",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/72-thamuz.jpg",
+      "portrait": "/heroes/portraits/72-thamuz.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-6",
+      "heroId": 6,
+      "name": "Tigreal",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/6-tigreal.png",
+      "portrait": "/heroes/portraits/6-tigreal.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-59",
+      "heroId": 59,
+      "name": "Uranus",
+      "roles": [
+        "Tank"
+      ],
+      "icon": "/heroes/icons/59-uranus.png",
+      "portrait": "/heroes/portraits/59-uranus.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-66",
+      "heroId": 66,
+      "name": "Vale",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/66-vale.png",
+      "portrait": "/heroes/portraits/66-vale.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-110",
+      "heroId": 110,
+      "name": "Valentina",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/110-valentina.png",
+      "portrait": "/heroes/portraits/110-valentina.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-57",
+      "heroId": 57,
+      "name": "Valir",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/57-valir.png",
+      "portrait": "/heroes/portraits/57-valir.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-38",
+      "heroId": 38,
+      "name": "Vexana",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/38-vexana.png",
+      "portrait": "/heroes/portraits/38-vexana.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-89",
+      "heroId": 89,
+      "name": "Wanwan",
+      "roles": [
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/89-wanwan.png",
+      "portrait": "/heroes/portraits/89-wanwan.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-83",
+      "heroId": 83,
+      "name": "X.Borg",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/83-x-borg.jpg",
+      "portrait": "/heroes/portraits/83-x-borg.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-115",
+      "heroId": 115,
+      "name": "Xavier",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/115-xavier.png",
+      "portrait": "/heroes/portraits/115-xavier.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-30",
+      "heroId": 30,
+      "name": "Yi Sun-shin",
+      "roles": [
+        "Assassin",
+        "Marksman"
+      ],
+      "icon": "/heroes/icons/30-yi-sun-shin.png",
+      "portrait": "/heroes/portraits/30-yi-sun-shin.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-113",
+      "heroId": 113,
+      "name": "Yin",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/113-yin.png",
+      "portrait": "/heroes/portraits/113-yin.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-95",
+      "heroId": 95,
+      "name": "Yu Zhong",
+      "roles": [
+        "Fighter"
+      ],
+      "icon": "/heroes/icons/95-yu-zhong.png",
+      "portrait": "/heroes/portraits/95-yu-zhong.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-101",
+      "heroId": 101,
+      "name": "Yve",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/101-yve.jpg",
+      "portrait": "/heroes/portraits/101-yve.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-129",
+      "heroId": 129,
+      "name": "Zetian",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/129-zetian.jpg",
+      "portrait": "/heroes/portraits/129-zetian.jpg",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-50",
+      "heroId": 50,
+      "name": "Zhask",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/50-zhask.png",
+      "portrait": "/heroes/portraits/50-zhask.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-125",
+      "heroId": 125,
+      "name": "Zhuxin",
+      "roles": [
+        "Mage"
+      ],
+      "icon": "/heroes/icons/125-zhuxin.jpg",
+      "portrait": "/heroes/portraits/125-zhuxin.png",
+      "isCustom": false
+    },
+    {
+      "id": "mlbb-16",
+      "heroId": 16,
+      "name": "Zilong",
+      "roles": [
+        "Fighter",
+        "Assassin"
+      ],
+      "icon": "/heroes/icons/16-zilong.png",
+      "portrait": "/heroes/portraits/16-zilong.png",
+      "isCustom": false
+    }
+  ]
+}

@@ -22,6 +22,7 @@ import {
 } from '../../shared/tournamentEngine.js';
 import { useConfirm } from './ConfirmDialog.jsx';
 import ExcelSyncBar from './ExcelSyncBar.jsx';
+import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
 
 export default function TournamentManageView({
   tournament,
@@ -35,7 +36,7 @@ export default function TournamentManageView({
   const [tab, setTab] = useState(() => {
     try {
       const saved = window.localStorage.getItem('kg2_manage_tab');
-      if (saved && ['groups', 'qual', 'bracket', 'teams'].includes(saved)) return saved;
+      if (saved && ['groups', 'qual', 'bracket', 'draw', 'teams'].includes(saved)) return saved;
     } catch {
       // ignore
     }
@@ -627,6 +628,17 @@ export default function TournamentManageView({
           >
             Playoff Bracket
           </button>
+          <button
+            type="button"
+            onClick={() => setTab('draw')}
+            className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              tab === 'draw'
+                ? 'bg-[#25c471] text-[#070a08] font-bold'
+                : 'text-[#4be392]/80 hover:text-white'
+            }`}
+          >
+            Undian Live (Roulette)
+          </button>
         </div>
 
         <select
@@ -643,6 +655,15 @@ export default function TournamentManageView({
       {/* Content */}
       {tab === 'groups' && renderGroupSection(groups, false)}
       {tab === 'qual' && renderGroupSection(qualGroups, true)}
+      {tab === 'draw' && (
+        <StageRouletteDrawPanel
+          tournament={tournament}
+          state={state}
+          emit={emit}
+          onSavePatch={savePatch}
+          onFinishTab={(next) => setTab(next)}
+        />
+      )}
       {tab === 'bracket' && (
         <div className="space-y-8">
           {playoffMatches.length === 0 ? (

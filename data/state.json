@@ -15,14 +15,14 @@
     "enabled": true,
     "duration": 35,
     "paused": false,
-    "endsAt": null,
+    "endsAt": 1796893275156,
     "remainingWhenPaused": 0
   },
   "match": {
-    "tournamentName": "KG2 NEW TOURNAMENT",
+    "tournamentName": "KG2 CLASH INTERNAL LEAGUE",
     "matchLabel": "GROUP A · MATCH 1",
     "bestOf": 3,
-    "tournamentLogo": "/brand/kg2-main-logo.png",
+    "tournamentLogo": "/brand/kil-s1-logo.png",
     "organizerLogo": "/brand/kg2-esports-logo.png",
     "accentGraphic": "/brand/kg2-accent-wheel.png",
     "activeMatchRef": {
@@ -36,8 +36,8 @@
   },
   "teams": {
     "blue": {
-      "name": "TIM 25",
-      "shortName": "T25",
+      "name": "ABUNAWAS",
+      "shortName": "ABNW",
       "logo": "/brand/kg2-esports-logo.png",
       "score": 0,
       "players": [
@@ -71,8 +71,8 @@
       "teamId": "t-25"
     },
     "red": {
-      "name": "TIM 23",
-      "shortName": "T23",
+      "name": "NECRO PHANTOM",
+      "shortName": "NCRP",
       "logo": "/brand/kg2-esports-logo.png",
       "score": 0,
       "players": [
@@ -124,10 +124,10 @@
     "secondaryColor": "#25c471"
   },
   "broadcast": {
-    "activeScene": "opening",
+    "activeScene": "tech-pause",
     "transitionTrigger": {
-      "id": 1796829307493,
-      "targetScene": "opening",
+      "id": 1796895537298,
+      "targetScene": "tech-pause",
       "template": "prism-bars",
       "speed": "normal",
       "badgeLabel": "OFFICIAL LIVE BROADCAST"
@@ -135,7 +135,7 @@
     "autoStinger": true,
     "openingTitle": "STARTING SOON",
     "openingSubtitle": "SIAP MEREBUTKAN TAHTA TERTINGGI",
-    "openingStyle": "tactical-reticle",
+    "openingStyle": "live-now",
     "openingCountdownEndsAt": 1796823026196,
     "openingCountdownMinutes": 5,
     "countdownVideoUrl": "https://youtu.be/sj1eZT3Avvo?si=VpbGT8_BqxigvH6I",

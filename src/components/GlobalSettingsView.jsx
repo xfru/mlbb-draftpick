@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, Download, Upload, Database } from 'lucide-react';
 import CustomThemeTab from './CustomThemeTab.jsx';
 import HeroManagerTab from './HeroManagerTab.jsx';
 import BroadcastTab from './BroadcastTab.jsx';
@@ -22,6 +22,62 @@ export default function GlobalSettingsView({
   const [authEnabled, setAuthEnabled] = useState(true);
   const [newPin, setNewPin] = useState('');
   const [savedMsg, setSavedMsg] = useState('');
+  const [dbMsg, setDbMsg] = useState('');
+  const [dbBusy, setDbBusy] = useState(false);
+
+  const handleDownloadDb = async () => {
+    setDbBusy(true);
+    setDbMsg('');
+    try {
+      const res = await adminFetch('/api/backup/download');
+      if (!res.ok) throw new Error('Gagal mengunduh database.');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kg2-esports-db-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setDbMsg('Database berhasil diunduh (.json)!');
+    } catch (err) {
+      setDbMsg(err.message || 'Gagal mengunduh database.');
+    } finally {
+      setDbBusy(false);
+    }
+  };
+
+  const handleRestoreDb = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const ok = await confirm({
+      title: 'Restore Database dari File Backup?',
+      message: `File "${file.name}" akan menimpa data turnamen, klasemen, tim, landing page, dan setting OBS saat ini.`,
+      confirmText: 'Ya, Restore Database',
+      variant: 'save'
+    });
+    if (!ok) return;
+    setDbBusy(true);
+    setDbMsg('');
+    try {
+      const text = await file.text();
+      const json = JSON.parse(text);
+      const res = await adminFetch('/api/backup/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(json)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal restore database.');
+      setDbMsg('Database berhasil di-restore & langsung sinkron!');
+    } catch (err) {
+      setDbMsg(err.message || 'File JSON tidak valid.');
+    } finally {
+      setDbBusy(false);
+    }
+  };
 
   useEffect(() => {
     adminFetch('/api/auth/status')
@@ -87,6 +143,7 @@ export default function GlobalSettingsView({
         <div className="flex flex-wrap items-center gap-1 p-1 rounded-full border border-white/15 bg-white/[0.03]">
           {[
             { id: 'landing', label: 'Landing Page' },
+            { id: 'database', label: 'Database & Deploy' },
             { id: 'security', label: 'PIN Admin' },
             { id: 'theme', label: 'Tampilan OBS' },
             { id: 'sfx', label: 'Efek Suara' },
@@ -109,6 +166,74 @@ export default function GlobalSettingsView({
       </div>
 
       {subTab === 'landing' && <LandingSettingsTab />}
+
+      {subTab === 'database' && (
+        <div className="max-w-2xl bg-[#0f1311] border border-white/[0.08] p-7 space-y-6">
+          <div className="space-y-1">
+            <div className="f-eyebrow flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-[#25c471]" />
+              DATABASE BACKUP &amp; DEPLOY
+            </div>
+            <h2 className="text-lg font-normal text-white">Download &amp; Restore Database</h2>
+            <p className="text-xs text-white/55 leading-relaxed">
+              Unduh seluruh data aplikasi (Turnamen, Klasemen Grup A–F, Bagan Playoff, Tim &amp; Roster,
+              Landing Page, dan Katalog Hero) dalam 1 file JSON untuk dipindahkan saat deploy ke server/hosting.
+              File PIN &amp; sertifikat lokal tidak ikut diekspor demi keamanan.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 bg-black/40 border border-white/10 flex flex-col justify-between space-y-4">
+              <div>
+                <div className="font-mono text-[11px] font-bold uppercase text-[#25c471]">
+                  1. DOWNLOAD BACKUP
+                </div>
+                <p className="text-[11.5px] text-white/55 mt-1">
+                  Simpan snapshot database terbaru ke PC Anda dalam format <code>.json</code>.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={dbBusy}
+                onClick={handleDownloadDb}
+                className="w-full py-2.5 bg-[#25c471] hover:bg-[#2fd97f] disabled:opacity-40 text-[#070a08] font-mono text-xs font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2"
+              >
+                <Download className="w-4 h-4" />
+                Download Database (.json)
+              </button>
+            </div>
+
+            <div className="p-4 bg-black/40 border border-white/10 flex flex-col justify-between space-y-4">
+              <div>
+                <div className="font-mono text-[11px] font-bold uppercase text-[#d4b675]">
+                  2. RESTORE DI SERVER DEPLOY
+                </div>
+                <p className="text-[11.5px] text-white/55 mt-1">
+                  Upload file backup <code>.json</code> di server baru untuk langsung memulihkan semua data.
+                </p>
+              </div>
+              <label className="w-full py-2.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 text-white font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer">
+                <Upload className="w-4 h-4" />
+                Upload &amp; Restore (.json)
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleRestoreDb}
+                  disabled={dbBusy}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          </div>
+
+          {dbMsg && (
+            <div className="p-3 bg-[#12a859]/15 border border-[#25c471]/40 text-xs text-[#4be392] flex items-center gap-2">
+              <Check className="w-4 h-4 shrink-0" />
+              {dbMsg}
+            </div>
+          )}
+        </div>
+      )}
 
       {subTab === 'security' && (
         <form

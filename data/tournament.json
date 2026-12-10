@@ -1,9 +1,9 @@
 {
-  "id": "trn-mxg68k5c-41v",
-  "slug": "kg2-new-tournament",
-  "name": "KG2 NEW TOURNAMENT",
-  "subtitle": "MOBILE LEGENDS: BANG BANG",
-  "logo": "/brand/kg2-main-logo.png",
+  "id": "trn-kg2-internal-league",
+  "slug": "kil-kg2clash-internal-league",
+  "name": "KG2 CLASH INTERNAL LEAGUE",
+  "subtitle": "SEASON 1 · MOBILE LEGENDS MAIN LEAGUE",
+  "logo": "/brand/kil-s1-logo.png",
   "visibility": "public",
   "status": "live",
   "wizardStep": 3,
@@ -24,9 +24,9 @@
   "participants": [
     {
       "id": "t-1",
-      "name": "TIM 01",
-      "shortName": "T01",
-      "logo": "",
+      "name": "OBRAK ABRIK TKJ 1",
+      "shortName": "OAT1",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -44,9 +44,9 @@
     },
     {
       "id": "t-2",
-      "name": "TIM 02",
-      "shortName": "T02",
-      "logo": "",
+      "name": "TIT4N DYN4STY",
+      "shortName": "T4DN",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -64,9 +64,9 @@
     },
     {
       "id": "t-3",
-      "name": "TIM 03",
-      "shortName": "T03",
-      "logo": "",
+      "name": "BIAWAK TKJ3",
+      "shortName": "BWTK",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -84,9 +84,9 @@
     },
     {
       "id": "t-4",
-      "name": "TIM 04",
-      "shortName": "T04",
-      "logo": "",
+      "name": "BLOOD CRY",
+      "shortName": "BCRY",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -104,9 +104,9 @@
     },
     {
       "id": "t-5",
-      "name": "TIM 05",
-      "shortName": "T05",
-      "logo": "",
+      "name": "SHADOW 77",
+      "shortName": "SH77",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -124,9 +124,9 @@
     },
     {
       "id": "t-6",
-      "name": "TIM 06",
-      "shortName": "T06",
-      "logo": "",
+      "name": "*OKER",
+      "shortName": "OKER",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -144,9 +144,9 @@
     },
     {
       "id": "t-7",
-      "name": "TIM 07",
-      "shortName": "T07",
-      "logo": "",
+      "name": "TKJ IS BACK",
+      "shortName": "TKJB",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -164,9 +164,9 @@
     },
     {
       "id": "t-8",
-      "name": "TIM 08",
-      "shortName": "T08",
-      "logo": "",
+      "name": "THE GENDENG",
+      "shortName": "GDDG",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -184,9 +184,9 @@
     },
     {
       "id": "t-9",
-      "name": "TIM 09",
-      "shortName": "T09",
-      "logo": "",
+      "name": "PTPIWPIW",
+      "shortName": "PIWP",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -204,9 +204,9 @@
     },
     {
       "id": "t-10",
-      "name": "TIM 10",
-      "shortName": "T10",
-      "logo": "",
+      "name": "PACE 900",
+      "shortName": "P900",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -224,9 +224,9 @@
     },
     {
       "id": "t-11",
-      "name": "TIM 11",
-      "shortName": "T11",
-      "logo": "",
+      "name": "RRQ OTW MSC",
+      "shortName": "RRQM",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -244,9 +244,9 @@
     },
     {
       "id": "t-12",
-      "name": "TIM 12",
-      "shortName": "T12",
-      "logo": "",
+      "name": "KACIW",
+      "shortName": "KCIW",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -264,9 +264,9 @@
     },
     {
       "id": "t-13",
-      "name": "TIM 13",
-      "shortName": "T13",
-      "logo": "",
+      "name": "ONC A",
+      "shortName": "ONCA",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -284,9 +284,9 @@
     },
     {
       "id": "t-14",
-      "name": "TIM 14",
-      "shortName": "T14",
-      "logo": "",
+      "name": "ONC B",
+      "shortName": "ONCB",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -304,9 +304,9 @@
     },
     {
       "id": "t-15",
-      "name": "TIM 15",
-      "shortName": "T15",
-      "logo": "",
+      "name": "ONC C",
+      "shortName": "ONCC",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -324,9 +324,9 @@
     },
     {
       "id": "t-16",
-      "name": "TIM 16",
-      "shortName": "T16",
-      "logo": "",
+      "name": "KELUARGA RONALDO",
+      "shortName": "KRNL",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -344,9 +344,9 @@
     },
     {
       "id": "t-17",
-      "name": "TIM 17",
-      "shortName": "T17",
-      "logo": "",
+      "name": "ROKCYGERUNG",
+      "shortName": "RCKG",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -364,9 +364,9 @@
     },
     {
       "id": "t-18",
-      "name": "TIM 18",
-      "shortName": "T18",
-      "logo": "",
+      "name": "TKJ3 X HALIMA",
+      "shortName": "TKJH",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -384,9 +384,9 @@
     },
     {
       "id": "t-19",
-      "name": "TIM 19",
-      "shortName": "T19",
-      "logo": "",
+      "name": "SEC HALIMA",
+      "shortName": "SECH",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -404,9 +404,9 @@
     },
     {
       "id": "t-20",
-      "name": "TIM 20",
-      "shortName": "T20",
-      "logo": "",
+      "name": "CAPCIPCUP",
+      "shortName": "CAPC",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -424,9 +424,9 @@
     },
     {
       "id": "t-21",
-      "name": "TIM 21",
-      "shortName": "T21",
-      "logo": "",
+      "name": "AWAS ADA RAJUU",
+      "shortName": "RAJU",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -444,9 +444,9 @@
     },
     {
       "id": "t-22",
-      "name": "TIM 22",
-      "shortName": "T22",
-      "logo": "",
+      "name": "OPLOS PRIME",
+      "shortName": "OPLS",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -464,9 +464,9 @@
     },
     {
       "id": "t-23",
-      "name": "TIM 23",
-      "shortName": "T23",
-      "logo": "",
+      "name": "NECRO PHANTOM",
+      "shortName": "NCRP",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -484,9 +484,9 @@
     },
     {
       "id": "t-24",
-      "name": "TIM 24",
-      "shortName": "T24",
-      "logo": "",
+      "name": "EVOS TANGGUL",
+      "shortName": "EVTG",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -504,9 +504,9 @@
     },
     {
       "id": "t-25",
-      "name": "TIM 25",
-      "shortName": "T25",
-      "logo": "",
+      "name": "ABUNAWAS",
+      "shortName": "ABNW",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -524,9 +524,9 @@
     },
     {
       "id": "t-26",
-      "name": "TIM 26",
-      "shortName": "T26",
-      "logo": "",
+      "name": "KASI SLOW",
+      "shortName": "KSLW",
+      "logo": "/brand/kg2-esports-logo.png",
       "players": [
         "Player 1",
         "Player 2",
@@ -548,92 +548,146 @@
       "id": "grp-1",
       "name": "GROUP A",
       "teamIds": [
-        "t-17",
-        "t-19",
-        "t-26",
         "t-25",
-        "t-22"
+        "t-23",
+        "t-12",
+        "t-8",
+        "t-7"
       ],
       "matches": [
         {
           "id": "grp-1-m1",
-          "blueId": "t-17",
-          "redId": "t-19",
-          "blueScore": 0,
+          "blueId": "t-23",
+          "redId": "t-7",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "14:26",
+          "durationSec": 866,
+          "scheduleTime": "08:30",
+          "blueKills": 28,
+          "redKills": 15
         },
         {
           "id": "grp-1-m2",
-          "blueId": "t-17",
-          "redId": "t-26",
-          "blueScore": 0,
+          "blueId": "t-12",
+          "redId": "t-8",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "20:28",
+          "durationSec": 1228,
+          "scheduleTime": "08:30",
+          "blueKills": 20,
+          "redKills": 13
         },
         {
           "id": "grp-1-m3",
-          "blueId": "t-17",
-          "redId": "t-25",
+          "blueId": "t-25",
+          "redId": "t-7",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "12:42",
+          "durationSec": 762,
+          "scheduleTime": "09:15",
+          "blueKills": 7,
+          "redKills": 32
         },
         {
           "id": "grp-1-m4",
-          "blueId": "t-17",
-          "redId": "t-22",
-          "blueScore": 0,
+          "blueId": "t-23",
+          "redId": "t-12",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "14:41",
+          "durationSec": 881,
+          "scheduleTime": "09:15",
+          "blueKills": 20,
+          "redKills": 16
         },
         {
           "id": "grp-1-m5",
-          "blueId": "t-19",
-          "redId": "t-26",
+          "blueId": "t-25",
+          "redId": "t-8",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "10:00"
         },
         {
           "id": "grp-1-m6",
-          "blueId": "t-19",
-          "redId": "t-25",
+          "blueId": "t-7",
+          "redId": "t-12",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "14:14",
+          "durationSec": 854,
+          "scheduleTime": "10:00",
+          "blueKills": 14,
+          "redKills": 15
         },
         {
           "id": "grp-1-m7",
-          "blueId": "t-19",
-          "redId": "t-22",
+          "blueId": "t-25",
+          "redId": "t-12",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "10:45"
         },
         {
           "id": "grp-1-m8",
-          "blueId": "t-26",
-          "redId": "t-25",
+          "blueId": "t-8",
+          "redId": "t-23",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "10:58",
+          "durationSec": 658,
+          "scheduleTime": "10:45",
+          "blueKills": 5,
+          "redKills": 21
         },
         {
           "id": "grp-1-m9",
-          "blueId": "t-26",
-          "redId": "t-22",
+          "blueId": "t-25",
+          "redId": "t-23",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "13:00"
         },
         {
           "id": "grp-1-m10",
-          "blueId": "t-25",
-          "redId": "t-22",
+          "blueId": "t-8",
+          "redId": "t-7",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "15:40",
+          "durationSec": 940,
+          "scheduleTime": "13:00",
+          "blueKills": 18,
+          "redKills": 38
         }
       ]
     },
@@ -641,92 +695,140 @@
       "id": "grp-2",
       "name": "GROUP B",
       "teamIds": [
-        "t-3",
-        "t-15",
-        "t-10",
-        "t-24",
-        "t-21"
+        "t-22",
+        "t-11",
+        "t-19",
+        "t-14",
+        "t-16"
       ],
       "matches": [
         {
           "id": "grp-2-m1",
-          "blueId": "t-3",
-          "redId": "t-15",
-          "blueScore": 0,
+          "blueId": "t-11",
+          "redId": "t-16",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "09:42",
+          "durationSec": 582,
+          "scheduleTime": "08:30",
+          "blueKills": 19
         },
         {
           "id": "grp-2-m2",
-          "blueId": "t-3",
-          "redId": "t-10",
+          "blueId": "t-19",
+          "redId": "t-14",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "11:32",
+          "durationSec": 692,
+          "scheduleTime": "08:30",
+          "redKills": 17
         },
         {
           "id": "grp-2-m3",
-          "blueId": "t-3",
-          "redId": "t-24",
+          "blueId": "t-22",
+          "redId": "t-16",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "25:40",
+          "durationSec": 1540,
+          "scheduleTime": "09:15",
+          "redKills": 25
         },
         {
           "id": "grp-2-m4",
-          "blueId": "t-3",
-          "redId": "t-21",
-          "blueScore": 0,
+          "blueId": "t-11",
+          "redId": "t-19",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "10:29",
+          "durationSec": 629,
+          "scheduleTime": "09:15",
+          "blueKills": 15
         },
         {
           "id": "grp-2-m5",
-          "blueId": "t-15",
-          "redId": "t-10",
-          "blueScore": 0,
+          "blueId": "t-22",
+          "redId": "t-14",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "15:39",
+          "durationSec": 939,
+          "scheduleTime": "10:00",
+          "blueKills": 21
         },
         {
           "id": "grp-2-m6",
-          "blueId": "t-15",
-          "redId": "t-24",
-          "blueScore": 0,
+          "blueId": "t-16",
+          "redId": "t-19",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "10:00"
         },
         {
           "id": "grp-2-m7",
-          "blueId": "t-15",
-          "redId": "t-21",
-          "blueScore": 0,
+          "blueId": "t-22",
+          "redId": "t-19",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "10:45"
         },
         {
           "id": "grp-2-m8",
-          "blueId": "t-10",
-          "redId": "t-24",
+          "blueId": "t-14",
+          "redId": "t-11",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "13:19",
+          "durationSec": 799,
+          "scheduleTime": "10:45",
+          "redKills": 19
         },
         {
           "id": "grp-2-m9",
-          "blueId": "t-10",
-          "redId": "t-21",
+          "blueId": "t-22",
+          "redId": "t-11",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "13:23",
+          "durationSec": 803,
+          "scheduleTime": "13:00",
+          "redKills": 30
         },
         {
           "id": "grp-2-m10",
-          "blueId": "t-24",
-          "redId": "t-21",
+          "blueId": "t-14",
+          "redId": "t-16",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "14:18",
+          "durationSec": 858,
+          "scheduleTime": "13:00",
+          "redKills": 24
         }
       ]
     },
@@ -734,119 +836,181 @@
       "id": "grp-3",
       "name": "GROUP C",
       "teamIds": [
-        "t-13",
-        "t-7",
-        "t-16",
+        "t-10",
+        "t-4",
+        "t-6",
         "t-9"
       ],
       "matches": [
         {
           "id": "grp-3-m1",
-          "blueId": "t-13",
-          "redId": "t-7",
-          "blueScore": 0,
+          "blueId": "t-10",
+          "redId": "t-9",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "13:30",
+          "durationSec": 810,
+          "scheduleTime": "08:30",
+          "blueKills": 12,
+          "redKills": 3
         },
         {
           "id": "grp-3-m2",
-          "blueId": "t-13",
-          "redId": "t-16",
-          "blueScore": 0,
+          "blueId": "t-4",
+          "redId": "t-6",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "24:39",
+          "durationSec": 1479,
+          "scheduleTime": "09:15",
+          "blueKills": 23,
+          "redKills": 21
         },
         {
           "id": "grp-3-m3",
-          "blueId": "t-13",
-          "redId": "t-9",
-          "blueScore": 0,
+          "blueId": "t-10",
+          "redId": "t-6",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "24:41",
+          "durationSec": 1481,
+          "scheduleTime": "10:00",
+          "blueKills": 24,
+          "redKills": 16
         },
         {
           "id": "grp-3-m4",
-          "blueId": "t-7",
-          "redId": "t-16",
-          "blueScore": 0,
+          "blueId": "t-9",
+          "redId": "t-4",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "16:59",
+          "durationSec": 1019,
+          "scheduleTime": "10:45",
+          "blueKills": 24,
+          "redKills": 18
         },
         {
           "id": "grp-3-m5",
-          "blueId": "t-7",
-          "redId": "t-9",
+          "blueId": "t-10",
+          "redId": "t-4",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "15:14",
+          "durationSec": 914,
+          "scheduleTime": "13:00",
+          "blueKills": 2,
+          "redKills": 12
         },
         {
           "id": "grp-3-m6",
-          "blueId": "t-16",
+          "blueId": "t-6",
           "redId": "t-9",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "13:45"
         }
-      ]
+      ],
+      "tieBreakerOrder": "minileague-kill-duration"
     },
     {
       "id": "grp-4",
       "name": "GROUP D",
       "teamIds": [
-        "t-20",
-        "t-14",
-        "t-4",
-        "t-6"
+        "t-5",
+        "t-1",
+        "t-21",
+        "t-15"
       ],
       "matches": [
         {
           "id": "grp-4-m1",
-          "blueId": "t-20",
-          "redId": "t-14",
+          "blueId": "t-5",
+          "redId": "t-15",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "08:30"
         },
         {
           "id": "grp-4-m2",
-          "blueId": "t-20",
-          "redId": "t-4",
+          "blueId": "t-1",
+          "redId": "t-21",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "15:23",
+          "durationSec": 923,
+          "scheduleTime": "09:15",
+          "redKills": 22
         },
         {
           "id": "grp-4-m3",
-          "blueId": "t-20",
-          "redId": "t-6",
+          "blueId": "t-5",
+          "redId": "t-21",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "10:00"
         },
         {
           "id": "grp-4-m4",
-          "blueId": "t-14",
-          "redId": "t-4",
+          "blueId": "t-15",
+          "redId": "t-1",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "12:01",
+          "durationSec": 721,
+          "scheduleTime": "10:45",
+          "redKills": 20
         },
         {
           "id": "grp-4-m5",
-          "blueId": "t-14",
-          "redId": "t-6",
+          "blueId": "t-5",
+          "redId": "t-1",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "13:00"
         },
         {
           "id": "grp-4-m6",
-          "blueId": "t-4",
-          "redId": "t-6",
-          "blueScore": 0,
+          "blueId": "t-21",
+          "redId": "t-15",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "14:46",
+          "durationSec": 886,
+          "scheduleTime": "13:45",
+          "blueKills": 23
         }
       ]
     },
@@ -854,59 +1018,89 @@
       "id": "grp-5",
       "name": "GROUP E",
       "teamIds": [
-        "t-12",
-        "t-23",
-        "t-5",
-        "t-2"
+        "t-13",
+        "t-18",
+        "t-3",
+        "t-26"
       ],
       "matches": [
         {
           "id": "grp-5-m1",
-          "blueId": "t-12",
-          "redId": "t-23",
-          "blueScore": 0,
+          "blueId": "t-13",
+          "redId": "t-26",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "08:30"
         },
         {
           "id": "grp-5-m2",
-          "blueId": "t-12",
-          "redId": "t-5",
-          "blueScore": 0,
+          "blueId": "t-18",
+          "redId": "t-3",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "12:31",
+          "durationSec": 751,
+          "scheduleTime": "09:15",
+          "blueKills": 23,
+          "redKills": 5
         },
         {
           "id": "grp-5-m3",
-          "blueId": "t-12",
-          "redId": "t-2",
-          "blueScore": 0,
+          "blueId": "t-13",
+          "redId": "t-3",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "19:37",
+          "durationSec": 1177,
+          "scheduleTime": "10:00",
+          "blueKills": 21,
+          "redKills": 17
         },
         {
           "id": "grp-5-m4",
-          "blueId": "t-23",
-          "redId": "t-5",
+          "blueId": "t-26",
+          "redId": "t-18",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "10:45"
         },
         {
           "id": "grp-5-m5",
-          "blueId": "t-23",
-          "redId": "t-2",
+          "blueId": "t-13",
+          "redId": "t-18",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "17:07",
+          "durationSec": 1027,
+          "scheduleTime": "13:00",
+          "blueKills": 4,
+          "redKills": 16
         },
         {
           "id": "grp-5-m6",
-          "blueId": "t-5",
-          "redId": "t-2",
-          "blueScore": 0,
+          "blueId": "t-3",
+          "redId": "t-26",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "13:45"
         }
       ]
     },
@@ -914,59 +1108,88 @@
       "id": "grp-6",
       "name": "GROUP F",
       "teamIds": [
-        "t-1",
-        "t-8",
-        "t-11",
-        "t-18"
+        "t-17",
+        "t-20",
+        "t-2",
+        "t-24"
       ],
       "matches": [
         {
           "id": "grp-6-m1",
-          "blueId": "t-1",
-          "redId": "t-8",
+          "blueId": "t-17",
+          "redId": "t-24",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "17:41",
+          "durationSec": 1061,
+          "scheduleTime": "08:30",
+          "redKills": 22
         },
         {
           "id": "grp-6-m2",
-          "blueId": "t-1",
-          "redId": "t-11",
+          "blueId": "t-20",
+          "redId": "t-2",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "13:03",
+          "durationSec": 783,
+          "scheduleTime": "09:15",
+          "redKills": 17
         },
         {
           "id": "grp-6-m3",
-          "blueId": "t-1",
-          "redId": "t-18",
+          "blueId": "t-17",
+          "redId": "t-2",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "15:17",
+          "durationSec": 917,
+          "scheduleTime": "10:00",
+          "redKills": 22
         },
         {
           "id": "grp-6-m4",
-          "blueId": "t-8",
-          "redId": "t-11",
-          "blueScore": 0,
+          "blueId": "t-24",
+          "redId": "t-20",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "11:18",
+          "durationSec": 678,
+          "scheduleTime": "10:45",
+          "blueKills": 12
         },
         {
           "id": "grp-6-m5",
-          "blueId": "t-8",
-          "redId": "t-18",
+          "blueId": "t-17",
+          "redId": "t-20",
           "blueScore": 0,
-          "redScore": 0,
-          "completed": false
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "13:00"
         },
         {
           "id": "grp-6-m6",
-          "blueId": "t-11",
-          "redId": "t-18",
-          "blueScore": 0,
+          "blueId": "t-2",
+          "redId": "t-24",
+          "blueScore": 1,
           "redScore": 0,
-          "completed": false
+          "completed": true,
+          "isWo": false,
+          "durationStr": "12:25",
+          "durationSec": 745,
+          "scheduleTime": "13:45",
+          "blueKills": 19
         }
       ]
     }
@@ -974,73 +1197,15 @@
   "qualGroups": [
     {
       "id": "qual-1",
-      "name": "QUAL GROUP 1",
-      "teamIds": [
-        "t-15",
-        "t-14",
-        "t-8"
-      ],
-      "matches": [
-        {
-          "id": "qual-1-m1",
-          "blueId": "t-15",
-          "redId": "t-14",
-          "blueScore": 0,
-          "redScore": 0,
-          "completed": false
-        },
-        {
-          "id": "qual-1-m2",
-          "blueId": "t-15",
-          "redId": "t-8",
-          "blueScore": 0,
-          "redScore": 0,
-          "completed": false
-        },
-        {
-          "id": "qual-1-m3",
-          "blueId": "t-14",
-          "redId": "t-8",
-          "blueScore": 0,
-          "redScore": 0,
-          "completed": false
-        }
-      ]
+      "name": "QUAL GROUP 1 (MENUNGGU UNDIAN LIVE)",
+      "teamIds": [],
+      "matches": []
     },
     {
       "id": "qual-2",
-      "name": "QUAL GROUP 2",
-      "teamIds": [
-        "t-19",
-        "t-23",
-        "t-7"
-      ],
-      "matches": [
-        {
-          "id": "qual-2-m1",
-          "blueId": "t-19",
-          "redId": "t-23",
-          "blueScore": 0,
-          "redScore": 0,
-          "completed": false
-        },
-        {
-          "id": "qual-2-m2",
-          "blueId": "t-19",
-          "redId": "t-7",
-          "blueScore": 0,
-          "redScore": 0,
-          "completed": false
-        },
-        {
-          "id": "qual-2-m3",
-          "blueId": "t-23",
-          "redId": "t-7",
-          "blueScore": 0,
-          "redScore": 0,
-          "completed": false
-        }
-      ]
+      "name": "QUAL GROUP 2 (MENUNGGU UNDIAN LIVE)",
+      "teamIds": [],
+      "matches": []
     }
   ],
   "playoffMatches": [
@@ -1049,8 +1214,8 @@
       "round": "UB QUARTERFINAL",
       "bracket": "upper",
       "label": "UB QF 1",
-      "blueId": "t-17",
-      "redId": "t-19",
+      "blueId": null,
+      "redId": null,
       "blueScore": 0,
       "redScore": 0,
       "completed": false,
@@ -1068,8 +1233,8 @@
       "round": "UB QUARTERFINAL",
       "bracket": "upper",
       "label": "UB QF 2",
-      "blueId": "t-20",
-      "redId": "t-12",
+      "blueId": null,
+      "redId": null,
       "blueScore": 0,
       "redScore": 0,
       "completed": false,
@@ -1087,8 +1252,8 @@
       "round": "UB QUARTERFINAL",
       "bracket": "upper",
       "label": "UB QF 3",
-      "blueId": "t-3",
-      "redId": "t-15",
+      "blueId": null,
+      "redId": null,
       "blueScore": 0,
       "redScore": 0,
       "completed": false,
@@ -1106,8 +1271,8 @@
       "round": "UB QUARTERFINAL",
       "bracket": "upper",
       "label": "UB QF 4",
-      "blueId": "t-13",
-      "redId": "t-1",
+      "blueId": null,
+      "redId": null,
       "blueScore": 0,
       "redScore": 0,
       "completed": false,
@@ -1280,7 +1445,24 @@
     }
   ],
   "overlayGroupPage": "groups",
-  "createdAt": 1796823363072,
-  "updatedAt": 1796823408663,
-  "teamCount": 8
+  "createdAt": 1796316688798,
+  "updatedAt": 1796897245488,
+  "qualifiedPool": {
+    "groupWinners": [
+      "t-23",
+      "t-11",
+      "t-4",
+      "t-21",
+      "t-18",
+      "t-2"
+    ],
+    "runnerUps": [
+      "t-12",
+      "t-16",
+      "t-10",
+      "t-1",
+      "t-13",
+      "t-24"
+    ]
+  }
 }
