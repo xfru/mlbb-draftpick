@@ -405,10 +405,7 @@ export default function NextMatchScene({ state, tournament, now }) {
         {/* DUAL TEAM FACE-OFF MONOLITHS */}
         <div className="grid grid-cols-11 items-stretch gap-5">
           {/* BLUE SIDE CARD */}
-          <div
-            className="col-span-5 relative bg-black/82 border border-white/15 p-9 flex flex-col justify-between overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)]"
-            style={{ borderTop: `5px solid ${blue}` }}
-          >
+          <div className="col-span-5 relative bg-black/82 border border-white/15 p-9 flex flex-col justify-between overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)]">
             {isAnimated && (
               <div
                 className="pointer-events-none absolute inset-y-0 w-[160px] animate-card-sheen"
@@ -491,10 +488,7 @@ export default function NextMatchScene({ state, tournament, now }) {
           </div>
 
           {/* RED SIDE CARD */}
-          <div
-            className="col-span-5 relative bg-black/82 border border-white/15 p-9 flex flex-col justify-between overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)]"
-            style={{ borderTop: `5px solid ${red}` }}
-          >
+          <div className="col-span-5 relative bg-black/82 border border-white/15 p-9 flex flex-col justify-between overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)]">
             {isAnimated && (
               <div
                 className="pointer-events-none absolute inset-y-0 w-[160px] animate-card-sheen"
@@ -567,7 +561,6 @@ export default function NextMatchScene({ state, tournament, now }) {
                 <div
                   key={q.uid}
                   className="bg-black/78 border border-white/12 px-5 py-3.5 flex items-center justify-between gap-3"
-                  style={{ borderLeft: `3px solid ${primary}` }}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/50 truncate">

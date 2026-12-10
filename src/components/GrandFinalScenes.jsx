@@ -675,31 +675,57 @@ export function GrandFinalChampionScene({ state }) {
         </div>
       </div>
 
-      {/* Colossal Monolith Champion Name Behind 5 Player Photos */}
-      <div className="pointer-events-none absolute inset-x-[60px] top-[96px] z-10 flex items-center justify-center overflow-hidden">
+      {/* Colossal Subtle Watermark Team Name Behind 5 Player Photos */}
+      <div className="pointer-events-none absolute inset-x-[60px] top-[76px] z-10 flex items-center justify-center overflow-hidden opacity-[0.16]">
         <div
           className="font-display font-black uppercase tracking-[-0.02em] leading-[0.86] whitespace-nowrap text-center"
           style={{
             fontSize: monolithSize,
-            backgroundImage: `linear-gradient(180deg, #fff6d6 0%, ${accent} 52%, ${primary} 100%)`,
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            filter: `drop-shadow(0 14px 40px ${accent}44)`
+            color: 'transparent',
+            WebkitTextStroke: `2.5px ${accent}`
           }}
         >
           {winnerName}
         </div>
       </div>
 
-      {/* Center Champion Crown Badge */}
-      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[116px] z-20 px-7 py-3 bg-black/85 border-2 flex items-center gap-3.5 shadow-2xl" style={{ borderColor: accent }}>
-        <img src={esportsLogo} alt="KG2" className="h-[62px] w-auto object-contain" />
-        <div>
-          <div className="font-mono text-[11px] font-black uppercase tracking-[0.3em]" style={{ color: primary }}>
-            OFFICIAL GRAND CHAMPION
-          </div>
-          <div className="font-display text-[30px] font-black uppercase tracking-[0.06em] text-white leading-none mt-0.5">
-            KIL SEASON 1
+      {/* MASSIVE CENTERPIECE "CHAMPION" HEADLINE + WINNING TEAM LOCKUP */}
+      <div className="pointer-events-none absolute inset-x-0 top-[92px] z-20 flex flex-col items-center text-center">
+        <div className="inline-flex items-center gap-4 mb-1">
+          <span className="w-16 h-[2px]" style={{ backgroundColor: primary }} />
+          <span
+            className="font-mono text-[15px] font-black uppercase tracking-[0.38em]"
+            style={{ color: primary }}
+          >
+            {match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE'} · GRAND FINAL
+          </span>
+          <span className="w-16 h-[2px]" style={{ backgroundColor: accent }} />
+        </div>
+
+        <h1
+          className="font-display text-[176px] font-black uppercase tracking-[0.06em] leading-[0.8]"
+          style={{
+            backgroundImage: `linear-gradient(180deg, #fffdf2 0%, ${accent} 52%, #8e6f32 100%)`,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            filter: `drop-shadow(0 16px 44px rgba(0,0,0,0.95)) drop-shadow(0 0 36px ${accent}44)`
+          }}
+        >
+          CHAMPION
+        </h1>
+
+        <div
+          className="mt-3 px-9 py-3 bg-black/88 border flex items-center gap-4 shadow-2xl"
+          style={{ borderColor: `${accent}88` }}
+        >
+          <img
+            src={winner.logo || esportsLogo}
+            alt={winnerName}
+            className="h-[46px] w-auto object-contain"
+          />
+          <span className="w-[1px] h-8 bg-white/20" />
+          <div className="font-display text-[48px] font-black uppercase tracking-[0.06em] text-white leading-none">
+            {winnerName}
           </div>
         </div>
       </div>

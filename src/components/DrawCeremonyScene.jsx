@@ -241,10 +241,7 @@ export default function DrawCeremonyScene({ state, tournament }) {
         {/* ---------- LEFT (5 COLS): KINETIC SLOT REEL MONOLITH ---------- */}
         <div className="col-span-5 flex flex-col justify-between gap-4 min-h-0">
           {/* Target Slot Header Strip */}
-          <div
-            className="px-6 py-4 bg-black/80 border-l-4 border border-white/12 flex items-center justify-between gap-4"
-            style={{ borderLeftColor: accent }}
-          >
+          <div className="px-6 py-4 bg-black/80 border border-white/12 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="font-mono text-[10.5px] font-extrabold uppercase tracking-[0.28em] text-white/50">
                 TARGET SLOT UNDIAN

@@ -721,10 +721,7 @@ export function TechnicalPauseScene({ state }) {
       <div className="relative z-20 flex-1 px-[68px] py-[28px] flex items-center">
         <div className="w-full grid grid-cols-12 gap-7 items-stretch">
           {/* LEFT 7 COLS: TACTICAL PAUSE NOTICE */}
-          <div
-            className="col-span-7 relative bg-black/82 border border-white/15 p-[52px] flex flex-col justify-between overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)]"
-            style={{ borderLeft: `6px solid ${warnHex}` }}
-          >
+          <div className="col-span-7 relative bg-black/82 border border-white/15 p-[52px] flex flex-col justify-between overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.88)]">
             {/* Corner Reticles */}
             <span className="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] border-amber-400" />
             <span className="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px]" style={{ borderColor: primary }} />
@@ -799,10 +796,7 @@ export function TechnicalPauseScene({ state }) {
           </div>
 
           {/* RIGHT 5 COLS: FROZEN MATCHUP TELEMETRY */}
-          <div
-            className="col-span-5 bg-black/82 border border-white/15 p-[42px] flex flex-col justify-between shadow-2xl"
-            style={{ borderTop: `4px solid ${accent}` }}
-          >
+          <div className="col-span-5 bg-black/82 border border-white/15 p-[42px] flex flex-col justify-between shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-white/12">
               <div>
                 <div className="font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-white/45">
@@ -822,10 +816,7 @@ export function TechnicalPauseScene({ state }) {
 
             {/* Blue Side Frozen Plate */}
             <div className="my-auto space-y-4 py-4">
-              <div
-                className="flex items-center justify-between gap-4 px-6 py-5 bg-white/[0.03] border border-white/10 border-l-[5px]"
-                style={{ borderLeftColor: blue }}
-              >
+              <div className="flex items-center justify-between gap-4 px-6 py-5 bg-white/[0.03] border border-white/10">
                 <div className="flex items-center gap-4 min-w-0">
                   {teams.blue.logo && (
                     <img
@@ -858,10 +849,7 @@ export function TechnicalPauseScene({ state }) {
               </div>
 
               {/* Red Side Frozen Plate */}
-              <div
-                className="flex items-center justify-between gap-4 px-6 py-5 bg-white/[0.03] border border-white/10 border-l-[5px]"
-                style={{ borderLeftColor: red }}
-              >
+              <div className="flex items-center justify-between gap-4 px-6 py-5 bg-white/[0.03] border border-white/10">
                 <div className="flex items-center gap-4 min-w-0">
                   {teams.red.logo && (
                     <img
@@ -1042,10 +1030,7 @@ export function BreakBrbScene({ state, now }) {
             </h1>
 
             {/* Countdown Monolith Card */}
-            <div
-              className="relative px-8 py-6 bg-black/78 border border-white/12 overflow-hidden shadow-2xl"
-              style={{ borderLeft: `5px solid ${primary}` }}
-            >
+            <div className="relative px-8 py-6 bg-black/78 border border-white/12 overflow-hidden shadow-2xl">
               {isAnimated && (
                 <div
                   className="pointer-events-none absolute inset-y-0 w-[160px] animate-card-sheen"
@@ -1548,10 +1533,7 @@ export function BrandSplashScene({ state }) {
             </h1>
 
             {/* High-Contrast School Identity Plate with Sweeping Sheen */}
-            <div
-              className="relative flex items-center justify-between gap-5 px-8 py-4 bg-black/82 border-l-4 border border-white/15 overflow-hidden shadow-2xl"
-              style={{ borderLeftColor: primary }}
-            >
+            <div className="relative flex items-center justify-between gap-5 px-8 py-4 bg-black/82 border border-white/15 overflow-hidden shadow-2xl">
               {isAnimated && (
                 <div
                   className="pointer-events-none absolute inset-y-0 w-[160px] animate-card-sheen"

@@ -882,10 +882,7 @@ export default function OpeningScene({ state, now, previewBackdrop = false }) {
         {/* ==================== FLOATING DUAL-TEAM CLASH DOCK ==================== */}
         <div className="mt-7 w-[1320px] grid grid-cols-11 items-stretch bg-black/82 border border-white/15 shadow-2xl">
           {/* BLUE TEAM PLATE */}
-          <div
-            className="col-span-5 flex items-center justify-between gap-4 px-7 py-4 border-l-[5px]"
-            style={{ borderLeftColor: blueHex }}
-          >
+          <div className="col-span-5 flex items-center justify-between gap-4 px-7 py-4">
             <div className="flex items-center gap-4 min-w-0">
               {teams.blue.logo && (
                 <img
@@ -928,10 +925,7 @@ export default function OpeningScene({ state, now, previewBackdrop = false }) {
           </div>
 
           {/* RED TEAM PLATE */}
-          <div
-            className="col-span-5 flex items-center justify-between gap-4 px-7 py-4 border-r-[5px]"
-            style={{ borderRightColor: redHex }}
-          >
+          <div className="col-span-5 flex items-center justify-between gap-4 px-7 py-4">
             <div
               className="font-display text-[54px] font-black leading-none tabular-nums px-3"
               style={{ color: redHex }}
