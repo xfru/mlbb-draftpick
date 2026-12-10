@@ -325,27 +325,23 @@ export default function NextMatchScene({ state, tournament, now }) {
         <div className="col-span-5 flex flex-col justify-between py-4 animate-vs-left">
           {/* Top Brand & Tournament Lockup */}
           <div className="space-y-6">
-            <div className="flex items-center gap-4">
-              <div
-                className={`w-[74px] h-[74px] flex items-center justify-center p-2.5 bg-[#0c120f] shadow-xl ${
+            <div className="flex items-center gap-5">
+              <img
+                src={tournamentLogo}
+                alt="Tournament"
+                className={`h-[68px] max-w-[230px] w-auto object-contain shrink-0 drop-shadow-[0_8px_22px_rgba(0,0,0,0.85)] ${
                   isAnimated ? 'animate-logo-float' : ''
                 }`}
-                style={{ border: `1.5px solid ${goldHex}66` }}
-              >
-                <img
-                  src={tournamentLogo}
-                  alt="Tournament"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div>
+              />
+              <span className="w-[1.5px] h-12 bg-white/18 shrink-0" />
+              <div className="min-w-0">
                 <div
-                  className="font-mono text-[13px] font-bold uppercase tracking-[0.26em]"
+                  className="font-mono text-[12px] font-bold uppercase tracking-[0.26em]"
                   style={{ color: primaryHex }}
                 >
                   {mode === 'auto' ? 'AUTO SCHEDULE SYNC' : 'OFFICIAL BROADCAST'}
                 </div>
-                <div className="font-display text-[32px] font-black uppercase tracking-[0.06em] text-white leading-tight">
+                <div className="font-display text-[30px] font-black uppercase tracking-[0.05em] text-white leading-tight truncate mt-0.5">
                   {tournamentName}
                 </div>
               </div>
@@ -401,14 +397,23 @@ export default function NextMatchScene({ state, tournament, now }) {
 
           {/* Bottom Meta Footer */}
           <div className="flex items-center justify-between pt-5 border-t border-white/[0.1]">
-            <div className="flex items-center gap-3">
-              <img src={esportsLogo} alt="KG2 Esports" className="h-9 w-auto object-contain" />
-              <div className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-white/75">
-                KG2 ESPORTS STUDIO
+            <div className="flex items-center gap-3.5">
+              <img
+                src={esportsLogo}
+                alt="KG2 Esports"
+                className="h-[44px] w-auto object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
+              />
+              <div>
+                <div className="font-display text-[20px] font-black uppercase tracking-[0.08em] text-white leading-none">
+                  KG2 ESPORTS
+                </div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white/55 mt-1">
+                  SMK KARYA GUNA 2 BEKASI
+                </div>
               </div>
             </div>
 
-            <div className="font-mono text-[13px] font-bold uppercase tracking-[0.16em] text-white/55">
+            <div className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-white/55">
               {new Date().getFullYear()} · LIVE OBS
             </div>
           </div>
@@ -485,10 +490,7 @@ export default function NextMatchScene({ state, tournament, now }) {
             <div className="relative z-10 flex items-center justify-between gap-6 py-3">
               {/* Blue Team */}
               <div className="flex items-center gap-5 min-w-0 flex-1">
-                <div
-                  className="w-[86px] h-[86px] bg-black/55 p-2.5 flex items-center justify-center shrink-0"
-                  style={{ border: `1px solid ${blueHex}66` }}
-                >
+                <div className="w-[82px] h-[82px] bg-black/55 border border-white/15 p-2 flex items-center justify-center shrink-0">
                   <img
                     src={nextMatch.blueLogo || esportsLogo}
                     alt={nextMatch.blueName}
@@ -540,10 +542,7 @@ export default function NextMatchScene({ state, tournament, now }) {
                     {nextMatch.redName}
                   </div>
                 </div>
-                <div
-                  className="w-[86px] h-[86px] bg-black/55 p-2.5 flex items-center justify-center shrink-0"
-                  style={{ border: `1px solid ${redHex}66` }}
-                >
+                <div className="w-[82px] h-[82px] bg-black/55 border border-white/15 p-2 flex items-center justify-center shrink-0">
                   <img
                     src={nextMatch.redLogo || esportsLogo}
                     alt={nextMatch.redName}
@@ -648,10 +647,7 @@ export default function NextMatchScene({ state, tournament, now }) {
                     {/* Team Blue | VS | Team Red */}
                     <div className="relative z-10 flex items-center justify-between gap-6">
                       <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                        <div
-                          className="w-[46px] h-[46px] bg-black/50 p-1.5 flex items-center justify-center shrink-0"
-                          style={{ border: `1px solid ${blueHex}55` }}
-                        >
+                        <div className="w-[50px] h-[50px] bg-black/55 border border-white/12 p-1.5 flex items-center justify-center shrink-0">
                           <img
                             src={q.blueLogo || esportsLogo}
                             alt=""
@@ -682,10 +678,7 @@ export default function NextMatchScene({ state, tournament, now }) {
                         <span className="font-display text-[32px] font-black uppercase tracking-[0.04em] text-white leading-none truncate">
                           {q.redName}
                         </span>
-                        <div
-                          className="w-[46px] h-[46px] bg-black/50 p-1.5 flex items-center justify-center shrink-0"
-                          style={{ border: `1px solid ${redHex}55` }}
-                        >
+                        <div className="w-[50px] h-[50px] bg-black/55 border border-white/12 p-1.5 flex items-center justify-center shrink-0">
                           <img
                             src={q.redLogo || esportsLogo}
                             alt=""

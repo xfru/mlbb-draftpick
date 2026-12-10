@@ -250,29 +250,25 @@ export default function MatchScheduleScene({ state, tournament }) {
       <div className="relative z-10 w-full h-full px-[88px] py-[68px] grid grid-cols-12 gap-[56px]">
         {/* ================= LEFT COLUMN (5 COLS): EDITORIAL SCHEDULE HEADER ================= */}
         <div className="col-span-5 flex flex-col justify-between py-4 animate-vs-left">
-          {/* Top Brand & Tournament Pill */}
+          {/* Top Brand & Tournament Lockup */}
           <div className="space-y-6">
-            <div className="flex items-center gap-4">
-              <div
-                className={`w-[74px] h-[74px] flex items-center justify-center p-2.5 bg-[#0c120f] shadow-xl ${
+            <div className="flex items-center gap-5">
+              <img
+                src={tournamentLogo}
+                alt="Tournament"
+                className={`h-[68px] max-w-[230px] w-auto object-contain shrink-0 drop-shadow-[0_8px_22px_rgba(0,0,0,0.85)] ${
                   isAnimated ? 'animate-logo-float' : ''
                 }`}
-                style={{ border: `1.5px solid ${goldHex}66` }}
-              >
-                <img
-                  src={tournamentLogo}
-                  alt="Tournament"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div>
+              />
+              <span className="w-[1.5px] h-12 bg-white/18 shrink-0" />
+              <div className="min-w-0">
                 <div
-                  className="font-mono text-[13px] font-bold uppercase tracking-[0.26em]"
+                  className="font-mono text-[12px] font-bold uppercase tracking-[0.26em]"
                   style={{ color: primaryHex }}
                 >
                   OFFICIAL BROADCAST
                 </div>
-                <div className="font-display text-[32px] font-black uppercase tracking-[0.06em] text-white leading-tight">
+                <div className="font-display text-[30px] font-black uppercase tracking-[0.05em] text-white leading-tight truncate mt-0.5">
                   {match?.tournamentName || 'KG2 CLASH LEAGUE'}
                 </div>
               </div>
@@ -327,18 +323,23 @@ export default function MatchScheduleScene({ state, tournament }) {
 
           {/* Bottom Meta Footer */}
           <div className="flex items-center justify-between pt-5 border-t border-white/[0.1]">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <img
                 src={esportsLogo}
                 alt="KG2 Esports"
-                className="h-9 w-auto object-contain"
+                className="h-[44px] w-auto object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
               />
-              <div className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-white/75">
-                KG2 ESPORTS STUDIO
+              <div>
+                <div className="font-display text-[20px] font-black uppercase tracking-[0.08em] text-white leading-none">
+                  KG2 ESPORTS
+                </div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white/55 mt-1">
+                  SMK KARYA GUNA 2 BEKASI
+                </div>
               </div>
             </div>
 
-            <div className="font-mono text-[13px] font-bold uppercase tracking-[0.16em] text-white/55">
+            <div className="font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-white/55">
               {new Date().getFullYear()} · LIVE OBS
             </div>
           </div>
@@ -378,18 +379,6 @@ export default function MatchScheduleScene({ state, tournament }) {
                     }}
                   />
                 )}
-
-                {/* Left Color Accent Strip */}
-                <span
-                  className="absolute left-0 inset-y-0 w-[5px]"
-                  style={{
-                    backgroundColor: isActiveMatch
-                      ? primaryHex
-                      : idx % 2 === 0
-                        ? goldHex
-                        : `${primaryHex}aa`
-                  }}
-                />
 
                 {/* Subtle Animated 4K Hero Art on Far Right */}
                 <img
@@ -448,10 +437,7 @@ export default function MatchScheduleScene({ state, tournament }) {
                 <div className="relative z-10 flex items-center justify-between gap-6">
                   {/* Blue Team */}
                   <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div
-                      className="w-[50px] h-[50px] bg-black/50 p-1.5 flex items-center justify-center shrink-0"
-                      style={{ border: `1px solid ${blueHex}55` }}
-                    >
+                    <div className="w-[54px] h-[54px] bg-black/55 border border-white/12 p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src={item.blueLogo}
                         alt=""
@@ -488,10 +474,7 @@ export default function MatchScheduleScene({ state, tournament }) {
                     <span className="font-display text-[34px] font-black uppercase tracking-[0.04em] text-white leading-none truncate">
                       {item.redFull}
                     </span>
-                    <div
-                      className="w-[50px] h-[50px] bg-black/50 p-1.5 flex items-center justify-center shrink-0"
-                      style={{ border: `1px solid ${redHex}55` }}
-                    >
+                    <div className="w-[54px] h-[54px] bg-black/55 border border-white/12 p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src={item.redLogo}
                         alt=""
