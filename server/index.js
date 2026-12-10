@@ -1922,6 +1922,7 @@ io.on('connection', (socket) => {
       'lineup',
       'ingame-clean',
       'ingame',
+      'ingame-caster',
       'fullcam',
       'audience',
       'break-score',

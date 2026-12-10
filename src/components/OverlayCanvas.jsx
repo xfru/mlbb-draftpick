@@ -2294,7 +2294,9 @@ export default function OverlayCanvas({
               className="text-xl font-bold tracking-[0.3em] uppercase"
               style={{ color: goldHex }}
             >
-              {displayedScene === 'ingame' || displayedScene === 'ingame-clean'
+              {displayedScene === 'ingame' ||
+              displayedScene === 'ingame-clean' ||
+              displayedScene === 'ingame-caster'
                 ? 'AREA GAMEPLAY MOBILE LEGENDS (100% TRANSPARAN DI OBS)'
                 : displayedScene === 'hidden'
                   ? 'OVERLAY DISEMBUNYIKAN (LAYAR BERSIH)'
@@ -2367,12 +2369,21 @@ export default function OverlayCanvas({
           {displayedScene === 'champion' && (
             <ChampionScene state={state} tournament={tournament} heroMap={heroMap} />
           )}
-          {(displayedScene === 'ingame' || displayedScene === 'ingame-clean') && (
+          {(displayedScene === 'ingame' ||
+            displayedScene === 'ingame-clean' ||
+            displayedScene === 'ingame-caster') && (
             <InGameHudScene
               state={state}
               heroMap={heroMap}
               previewBackdrop={previewBackdrop}
               forceHideCameras={displayedScene === 'ingame-clean'}
+              cameraMode={
+                displayedScene === 'ingame-clean'
+                  ? 'none'
+                  : displayedScene === 'ingame-caster'
+                    ? 'caster'
+                    : 'teams'
+              }
             />
           )}
         </div>

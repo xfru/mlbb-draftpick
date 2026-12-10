@@ -78,7 +78,8 @@ export const HEADER_STYLES = [
 export default function InGameHudScene({
   state,
   previewBackdrop = false,
-  forceHideCameras = false
+  forceHideCameras = false,
+  cameraMode = null // 'none' | 'teams' | 'caster'
 }) {
   const { teams, match, theme, broadcast } = state;
   const pal = resolveThemePalette(theme);
@@ -96,7 +97,9 @@ export default function InGameHudScene({
   const ingame = broadcast?.ingame || {};
   const mode = ingame.mode || 'custom';
   const headerStyle = ingame.headerStyle || 'm7-lightning';
-  const showCameras = !forceHideCameras && ingame.showCameras !== false;
+  const resolvedCamMode =
+    cameraMode || (forceHideCameras ? 'none' : ingame.showCameras === false ? 'none' : 'teams');
+  const casterCamSlot = ingame.casterCamSlot || 'casterFull'; // 'casterFull' | 'dual' | 'caster1' | 'caster2'
   const accentWheelUrl = match.accentGraphic || '/brand/kg2-accent-wheel.png';
 
   const winsNeeded = Math.ceil((Number(match.bestOf) || 1) / 2);
@@ -422,6 +425,95 @@ export default function InGameHudScene({
       </div>
     </div>
   );
+
+  // Picture-in-Picture Live Caster Camera Frame for "Header + Caster" Key (K11B)
+  const renderCasterPipFrame = (slotKey, position = 'right', labelOverride = null) => {
+    const isLeft = position === 'left';
+    const camConfig = getCameraSlotConfig(broadcast, slotKey);
+    const frameAccent = isLeft ? primaryHex : accentHex;
+    const defaultLabel =
+      slotKey === 'caster1'
+        ? broadcast?.caster1 || 'CASTER 1'
+        : slotKey === 'caster2'
+          ? broadcast?.caster2 || 'CASTER 2'
+          : ingame.casters && String(ingame.casters).trim()
+            ? ingame.casters
+            : 'LIVE CASTER DESK';
+    const titleLabel = labelOverride || defaultLabel;
+
+    return (
+      <div
+        className={`absolute bottom-0 ${
+          isLeft ? 'left-0' : 'right-0'
+        } ${
+          slotKey === 'casterFull' ? 'w-[438px] h-[282px]' : 'w-[404px] h-[270px]'
+        } flex flex-col shadow-2xl z-20 overflow-hidden animate-cam-switch`}
+        style={{
+          borderTop: `2px solid ${frameAccent}`,
+          borderRight: isLeft ? `2px solid ${frameAccent}` : 'none',
+          borderLeft: !isLeft ? `2px solid ${frameAccent}` : 'none'
+        }}
+      >
+        <div
+          className="flex-1 relative flex flex-col items-center justify-center overflow-hidden"
+          style={{
+            backgroundColor: previewBackdrop ? `${bgHex}99` : 'transparent'
+          }}
+        >
+          <LiveCameraFeed
+            slot={slotKey}
+            mode={camConfig.mode}
+            externalUrl={camConfig.url}
+            audioEnabled={camConfig.audioEnabled}
+            volume={camConfig.volume}
+            forceMuted={previewBackdrop}
+          />
+
+          <div
+            className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 z-20 pointer-events-none"
+            style={{ borderColor: frameAccent }}
+          />
+          <div
+            className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 z-20 pointer-events-none"
+            style={{ borderColor: frameAccent }}
+          />
+
+          {previewBackdrop && (
+            <div className="flex flex-col items-center gap-1 opacity-60 pointer-events-none">
+              <Mic className="w-7 h-7" style={{ color: frameAccent }} />
+              <span
+                className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase"
+                style={{ color: frameAccent }}
+              >
+                KAMERA {slotKey === 'casterFull' ? 'CASTER FULL' : slotKey.toUpperCase()}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div
+          className="h-[42px] px-4 flex items-center justify-between overflow-hidden shrink-0"
+          style={{
+            background: `linear-gradient(90deg, ${bgHex} 0%, ${bgMid} 100%)`,
+            borderTop: `2px solid ${frameAccent}`
+          }}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Mic className="w-4 h-4 shrink-0" style={{ color: frameAccent }} />
+            <span className="font-display text-[22px] font-black uppercase tracking-[0.06em] text-white truncate leading-none">
+              {titleLabel}
+            </span>
+          </div>
+          <span
+            className="font-mono text-[10px] font-black uppercase tracking-[0.18em] px-2 py-0.5 shrink-0"
+            style={{ backgroundColor: frameAccent, color: bgHex }}
+          >
+            CASTER
+          </span>
+        </div>
+      </div>
+    );
+  };
 
   // Bottom-Left & Bottom-Right Live Player Camera Frames
   const renderCameraFrame = (side) => {
@@ -1088,11 +1180,23 @@ export default function InGameHudScene({
         renderProTacticalHeader()
       )}
 
-      {/* BOTTOM-LEFT & BOTTOM-RIGHT PLAYER CAMERA FRAMES */}
-      {showCameras && (
+      {/* BOTTOM LIVE CAMERA FRAMES: TEAM CAMS OR CASTER CAM(S) */}
+      {resolvedCamMode === 'teams' && (
         <>
           {renderCameraFrame('blue')}
           {renderCameraFrame('red')}
+        </>
+      )}
+      {resolvedCamMode === 'caster' && (
+        <>
+          {casterCamSlot === 'dual' ? (
+            <>
+              {renderCasterPipFrame('caster1', 'left')}
+              {renderCasterPipFrame('caster2', 'right')}
+            </>
+          ) : (
+            renderCasterPipFrame(casterCamSlot, 'right')
+          )}
         </>
       )}
     </div>

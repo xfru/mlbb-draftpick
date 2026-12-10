@@ -122,7 +122,8 @@ const DECK_PADS = [
 
   // Group 03: In-Game HUD, UI Caster Cameras & Crowd Cam
   { id: 'ingame-clean', group: 'ingame', scene: 'ingame-clean', key: 'K10', label: 'Header Saja', sub: 'HUD Tanpa Cam', icon: Monitor, accent: '#38bdf8' },
-  { id: 'ingame', group: 'ingame', scene: 'ingame', key: 'K11', label: 'Header + Cam', sub: 'HUD & Dual Cam', icon: Video, accent: '#25c471' },
+  { id: 'ingame', group: 'ingame', scene: 'ingame', key: 'K11', label: 'Header + Tim', sub: 'HUD & Cam Tim', icon: Video, accent: '#25c471' },
+  { id: 'ingame-caster', group: 'ingame', scene: 'ingame-caster', key: 'K11B', label: 'Header + Caster', sub: 'HUD & Cam Caster', icon: Mic, accent: '#d4b675' },
   { id: 'fullcam-dual', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'dual' }, key: 'K12', label: 'UI Caster (2)', sub: 'Caster 1 & 2', icon: Video, accent: '#20c474' },
   { id: 'fullcam-single', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'single' }, key: 'K13', label: 'Caster Full', sub: 'Desk Wide Cam', icon: Camera, accent: '#60a5fa' },
   { id: 'audience', group: 'ingame', scene: 'audience', key: 'K14', label: 'Penonton', sub: 'Crowd / Venue Cam', icon: Users, accent: '#d4b675' },
@@ -998,22 +999,50 @@ export default function LiveModeView({
                 </select>
               )}
 
-              {(controlScene === 'ingame' || controlScene === 'ingame-clean') && (
-                <select
-                  value={ingame.headerStyle || 'm7-lightning'}
-                  onChange={(e) =>
-                    emit('broadcast:update', {
-                      ingame: { headerStyle: e.target.value, mode: 'custom' }
-                    })
-                  }
-                  className="bg-[#080a09] border border-white/15 text-white/85 text-[11px] font-semibold px-3 py-1.5 focus:outline-none"
-                >
-                  {HEADER_STYLES.map((h) => (
-                    <option key={h.id} value={h.id} className="bg-[#0f1311] text-white">
-                      {h.name}
-                    </option>
-                  ))}
-                </select>
+              {(controlScene === 'ingame' ||
+                controlScene === 'ingame-clean' ||
+                controlScene === 'ingame-caster') && (
+                <>
+                  <select
+                    value={ingame.headerStyle || 'm7-lightning'}
+                    onChange={(e) =>
+                      emit('broadcast:update', {
+                        ingame: { headerStyle: e.target.value, mode: 'custom' }
+                      })
+                    }
+                    className="bg-[#080a09] border border-white/15 text-white/85 text-[11px] font-semibold px-3 py-1.5 focus:outline-none"
+                  >
+                    {HEADER_STYLES.map((h) => (
+                      <option key={h.id} value={h.id} className="bg-[#0f1311] text-white">
+                        {h.name}
+                      </option>
+                    ))}
+                  </select>
+                  {controlScene === 'ingame-caster' && (
+                    <select
+                      value={ingame.casterCamSlot || 'casterFull'}
+                      onChange={(e) =>
+                        emit('broadcast:update', {
+                          ingame: { casterCamSlot: e.target.value }
+                        })
+                      }
+                      className="bg-[#080a09] border border-[#d4b675]/45 text-[#d4b675] text-[11px] font-semibold px-3 py-1.5 focus:outline-none"
+                    >
+                      <option value="casterFull" className="bg-[#0f1311] text-white">
+                        Cam: Caster Full (Desk)
+                      </option>
+                      <option value="dual" className="bg-[#0f1311] text-white">
+                        Cam: Dual Caster 1 &amp; 2
+                      </option>
+                      <option value="caster1" className="bg-[#0f1311] text-white">
+                        Cam: Caster 1 Saja
+                      </option>
+                      <option value="caster2" className="bg-[#0f1311] text-white">
+                        Cam: Caster 2 Saja
+                      </option>
+                    </select>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -2620,6 +2649,7 @@ export default function LiveModeView({
 
       {(controlScene === 'ingame' ||
         controlScene === 'ingame-clean' ||
+        controlScene === 'ingame-caster' ||
         controlScene === 'fullcam') && (
           <BroadcastTab
             state={state}
