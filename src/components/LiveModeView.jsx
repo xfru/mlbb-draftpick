@@ -42,6 +42,8 @@ import DraftConsolePanel from './DraftConsolePanel.jsx';
 import BroadcastTab from './BroadcastTab.jsx';
 import CameraAudioHub from './CameraAudioHub.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
+import SceneBacksoundControl from './SceneBacksoundControl.jsx';
+import { resolveActiveAudioKey } from './SceneBacksoundPlayer.jsx';
 import { resolveNextMatchData } from './NextMatchScene.jsx';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { STINGER_TEMPLATES } from './StingerTransition.jsx';
@@ -1373,6 +1375,22 @@ export default function LiveModeView({
                 </div>
               </div>
             )}
+
+            {/* ================= UNIVERSAL BACKSOUND PER STREAM KEY ================= */}
+            {controlScene !== 'hidden' && (() => {
+              const targetPad = isEditingPvw ? queuedPad : livePad;
+              const targetAudioKey =
+                targetPad?.id || resolveActiveAudioKey(state, controlScene);
+              return (
+                <SceneBacksoundControl
+                  audioKey={targetAudioKey}
+                  padLabel={targetPad?.label || controlScene}
+                  padKeyCode={targetPad?.key || ''}
+                  sceneAudio={state.broadcast?.sceneAudio || {}}
+                  emit={emit}
+                />
+              );
+            })()}
 
             {/* ================= CONTEXT-AWARE ADAPTIVE WORKSPACE ================= */}
             {controlScene === 'audience' && (

@@ -32,6 +32,7 @@ import DraftLineupScene from './DraftLineupScene.jsx';
 import MatchScheduleScene from './MatchScheduleScene.jsx';
 import NextMatchScene from './NextMatchScene.jsx';
 import FreeFireComingSoonScene from './FreeFireComingSoonScene.jsx';
+import SceneBacksoundPlayer from './SceneBacksoundPlayer.jsx';
 import ChampionScene from './ChampionScene.jsx';
 import { getActiveThemePack } from '../constants/templates.js';
 import { useDraft } from '../context/DraftContext.jsx';
@@ -2401,6 +2402,11 @@ export default function OverlayCanvas({
           {displayedScene === 'ff-soon' && (
             <FreeFireComingSoonScene state={state} />
           )}
+          <SceneBacksoundPlayer
+            state={state}
+            displayedScene={displayedScene}
+            previewBackdrop={previewBackdrop}
+          />
           {displayedScene === 'champion' && (
             <ChampionScene state={state} tournament={tournament} heroMap={heroMap} />
           )}

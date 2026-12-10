@@ -130,6 +130,7 @@ export const DEFAULT_BROADCAST = {
     dateStack: 'SOON|20|26',
     note: 'PENDAFTARAN SEGERA DIBUKA · SQUAD BATTLE ROYALE'
   },
+  sceneAudio: {},
   closing: {
     title: 'THANKS FOR WATCHING',
     subtitle: 'SAMPAI JUMPA DI PERTANDINGAN BERIKUTNYA',
@@ -1285,6 +1286,29 @@ app.post('/api/upload-video', requireAdmin, videoUpload.single('file'), (req, re
   res.json({ ok: true, url, name: req.file.originalname });
 });
 
+// ================= AUDIO BACKSOUND UPLOAD PER STREAM KEY (ADMIN ONLY) =================
+const audioUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '.mp3').toLowerCase() || '.mp3';
+      const safeExt = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.webm'].includes(ext)
+        ? ext
+        : '.mp3';
+      cb(null, `audio-${Date.now()}-${Math.floor(Math.random() * 999)}${safeExt}`);
+    }
+  }),
+  limits: { fileSize: 40 * 1024 * 1024 } // up to 40MB
+});
+
+app.post('/api/upload-audio', requireAdmin, audioUpload.single('file'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ ok: false, error: 'File audio tidak ditemukan.' });
+  }
+  const url = `/uploads/${req.file.filename}`;
+  res.json({ ok: true, url, name: req.file.originalname });
+});
+
 // ================= ROSTER PHOTO UPLOAD FOR GRAND FINAL OVERLAYS (ADMIN ONLY) =================
 const photoUpload = multer({
   storage: multer.diskStorage({
@@ -2077,6 +2101,10 @@ io.on('connection', (socket) => {
       ffSoon: patch.ffSoon
         ? { ...DEFAULT_BROADCAST.ffSoon, ...(cur.ffSoon || {}), ...patch.ffSoon }
         : { ...DEFAULT_BROADCAST.ffSoon, ...(cur.ffSoon || {}) },
+      sceneAudio:
+        patch.sceneAudio && typeof patch.sceneAudio === 'object'
+          ? patch.sceneAudio
+          : cur.sceneAudio || {},
       closing: patch.closing
         ? { ...DEFAULT_BROADCAST.closing, ...(cur.closing || {}), ...patch.closing }
         : { ...DEFAULT_BROADCAST.closing, ...(cur.closing || {}) },
