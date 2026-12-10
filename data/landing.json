@@ -1,0 +1,88 @@
+{
+  "brandMain": "KG2",
+  "brandAccent": "esports",
+  "heroPill": "SMK KARYA GUNA 2 BEKASI",
+  "heroLine1Prefix": "One",
+  "heroLine1Italic": "community",
+  "heroLine2Italic": "three competitions",
+  "heroLine2Suffix": "on stage",
+  "heroSubtitle": "KG2 Esports SMK Karya Guna 2 Bekasi adalah rumah kompetisi multi-game — Mobile Legends, Free Fire, PUBG Mobile, Valorant, Point Blank, Blood Strike, hingga eFootball — dalam tiga panggung resmi KIC, KIL, dan KSL.",
+  "showCompetitions": true,
+  "showGallery": true,
+  "showTournaments": true,
+  "showPartnerSection": true,
+  "competitions": [
+    {
+      "key": "kic",
+      "code": "KIC",
+      "scope": "INTERNAL",
+      "tierBadge": "S1",
+      "gameLabel": "Multi-Game Esports",
+      "title": "KG2 Clash Internal Cup",
+      "handle": "Khusus Internal KG2",
+      "desc": "Turnamen piala multi-game khusus anggota internal KG2 Esports dengan format cepat dan sistem gugur yang seru & kompetitif.",
+      "crestBg": "#12a859",
+      "crestFg": "#ffffff",
+      "logo": "/brand/kic-s1-logo.png",
+      "tags": [
+        "Internal",
+        "Cup Series",
+        "Multi-Game"
+      ]
+    },
+    {
+      "key": "kil",
+      "code": "KIL",
+      "scope": "INTERNAL",
+      "tierBadge": "S1",
+      "gameLabel": "Multi-Game League",
+      "title": "KG2 Clash Internal League",
+      "handle": "Khusus Internal KG2",
+      "desc": "Kasta utama liga internal KG2 Esports. Fase grup penuh, kualifikasi runner-up, hingga Upper & Lower Bracket Grand Final.",
+      "crestBg": "#c8ab6a",
+      "crestFg": "#ffffff",
+      "logo": "/brand/kil-s1-logo.png",
+      "tags": [
+        "Internal",
+        "Main League",
+        "Season 1"
+      ]
+    },
+    {
+      "key": "ksl",
+      "code": "KSL",
+      "scope": "UMUM",
+      "tierBadge": "S1",
+      "gameLabel": "Multi-Game Open",
+      "title": "KG2 Clash Showdown League",
+      "handle": "Terbuka Untuk Umum",
+      "desc": "Kompetisi terbuka untuk umum lintas cabang game yang mempertemukan tim komunitas & sekolah terbaik di panggung KG2 Esports.",
+      "crestBg": "#f4f2ec",
+      "crestFg": "#c5a663",
+      "logo": "/brand/ksl-s1-logo.png",
+      "tags": [
+        "Umum",
+        "Open League",
+        "Multi-Game"
+      ]
+    }
+  ],
+  "tournamentsEyebrow": "[KG2] LIVE TOURNAMENTS & BRACKETS",
+  "tournamentsTitle": "Turnamen Berjalan &",
+  "tournamentsTitleItalic": "Link Bracket",
+  "tournamentsSubtitle": "Klik salah satu turnamen aktif di bawah untuk melihat klasemen grup & bagan playoff secara real-time.",
+  "partnerEyebrow": "Call Sponsor & Partner",
+  "partnerSealText": "• KG2 ESPORTS • ONE COMMUNITY • THREE COMPETITIONS",
+  "partnerBadge": "Call Sponsor & Partner",
+  "partnerTitleLine1": "Join the",
+  "partnerTitleItalic": "Community",
+  "partnerCtaText": "Lihat Bracket & Kompetisi",
+  "partnerCtaUrl": "#turnamen",
+  "footerLeftNote": "+ One Community",
+  "footerRightNote": "+ Three Competitions",
+  "footerDescription": "Kami membangun panggung kompetisi komunitas untuk mempertemukan tim-tim terbaik dalam satu ekosistem turnamen KG2 Esports.",
+  "footerCopyright": "KG2 Esports © 2026. All Rights Reserved",
+  "socialWebsite": "#turnamen",
+  "socialInstagram": "https://instagram.com/kg2esports",
+  "socialYoutube": "https://youtube.com"
+}

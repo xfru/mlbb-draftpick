@@ -1,0 +1,25 @@
+# Dependencies & Build
+node_modules/
+dist/
+
+# Logs & Environment
+*.log
+npm-debug.log*
+.env
+.env.local
+
+# Security-sensitive runtime files (NEVER commit)
+data/admin-auth.json
+data/admin-sessions.json
+data/certs/
+
+# Large user-uploaded broadcast videos
+data/uploads/*.mp4
+data/uploads/*.webm
+data/uploads/*.mov
+data/uploads/*.mkv
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

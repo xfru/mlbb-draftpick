@@ -1,0 +1,1286 @@
+{
+  "id": "trn-mxg68k5c-41v",
+  "slug": "kg2-new-tournament",
+  "name": "KG2 NEW TOURNAMENT",
+  "subtitle": "MOBILE LEGENDS: BANG BANG",
+  "logo": "/brand/kg2-main-logo.png",
+  "visibility": "public",
+  "status": "live",
+  "wizardStep": 3,
+  "config": {
+    "enableGroupStage": true,
+    "groupCount": 6,
+    "groupAdvanceCount": 1,
+    "enableRunnerUpQual": true,
+    "qualGroupCount": 2,
+    "qualAdvanceCount": 1,
+    "playoffSize": 8,
+    "playoffFormat": "double",
+    "groupBestOf": 1,
+    "qualBestOf": 3,
+    "playoffBestOf": 3,
+    "grandFinalBestOf": 5
+  },
+  "participants": [
+    {
+      "id": "t-1",
+      "name": "TIM 01",
+      "shortName": "T01",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-2",
+      "name": "TIM 02",
+      "shortName": "T02",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-3",
+      "name": "TIM 03",
+      "shortName": "T03",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-4",
+      "name": "TIM 04",
+      "shortName": "T04",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-5",
+      "name": "TIM 05",
+      "shortName": "T05",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-6",
+      "name": "TIM 06",
+      "shortName": "T06",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-7",
+      "name": "TIM 07",
+      "shortName": "T07",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-8",
+      "name": "TIM 08",
+      "shortName": "T08",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-9",
+      "name": "TIM 09",
+      "shortName": "T09",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-10",
+      "name": "TIM 10",
+      "shortName": "T10",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-11",
+      "name": "TIM 11",
+      "shortName": "T11",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-12",
+      "name": "TIM 12",
+      "shortName": "T12",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-13",
+      "name": "TIM 13",
+      "shortName": "T13",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-14",
+      "name": "TIM 14",
+      "shortName": "T14",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-15",
+      "name": "TIM 15",
+      "shortName": "T15",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-16",
+      "name": "TIM 16",
+      "shortName": "T16",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-17",
+      "name": "TIM 17",
+      "shortName": "T17",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-18",
+      "name": "TIM 18",
+      "shortName": "T18",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-19",
+      "name": "TIM 19",
+      "shortName": "T19",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-20",
+      "name": "TIM 20",
+      "shortName": "T20",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-21",
+      "name": "TIM 21",
+      "shortName": "T21",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-22",
+      "name": "TIM 22",
+      "shortName": "T22",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-23",
+      "name": "TIM 23",
+      "shortName": "T23",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-24",
+      "name": "TIM 24",
+      "shortName": "T24",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-25",
+      "name": "TIM 25",
+      "shortName": "T25",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    },
+    {
+      "id": "t-26",
+      "name": "TIM 26",
+      "shortName": "T26",
+      "logo": "",
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp-1",
+      "name": "GROUP A",
+      "teamIds": [
+        "t-17",
+        "t-19",
+        "t-26",
+        "t-25",
+        "t-22"
+      ],
+      "matches": [
+        {
+          "id": "grp-1-m1",
+          "blueId": "t-17",
+          "redId": "t-19",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m2",
+          "blueId": "t-17",
+          "redId": "t-26",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m3",
+          "blueId": "t-17",
+          "redId": "t-25",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m4",
+          "blueId": "t-17",
+          "redId": "t-22",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m5",
+          "blueId": "t-19",
+          "redId": "t-26",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m6",
+          "blueId": "t-19",
+          "redId": "t-25",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m7",
+          "blueId": "t-19",
+          "redId": "t-22",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m8",
+          "blueId": "t-26",
+          "redId": "t-25",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m9",
+          "blueId": "t-26",
+          "redId": "t-22",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-1-m10",
+          "blueId": "t-25",
+          "redId": "t-22",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "grp-2",
+      "name": "GROUP B",
+      "teamIds": [
+        "t-3",
+        "t-15",
+        "t-10",
+        "t-24",
+        "t-21"
+      ],
+      "matches": [
+        {
+          "id": "grp-2-m1",
+          "blueId": "t-3",
+          "redId": "t-15",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m2",
+          "blueId": "t-3",
+          "redId": "t-10",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m3",
+          "blueId": "t-3",
+          "redId": "t-24",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m4",
+          "blueId": "t-3",
+          "redId": "t-21",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m5",
+          "blueId": "t-15",
+          "redId": "t-10",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m6",
+          "blueId": "t-15",
+          "redId": "t-24",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m7",
+          "blueId": "t-15",
+          "redId": "t-21",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m8",
+          "blueId": "t-10",
+          "redId": "t-24",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m9",
+          "blueId": "t-10",
+          "redId": "t-21",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-2-m10",
+          "blueId": "t-24",
+          "redId": "t-21",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "grp-3",
+      "name": "GROUP C",
+      "teamIds": [
+        "t-13",
+        "t-7",
+        "t-16",
+        "t-9"
+      ],
+      "matches": [
+        {
+          "id": "grp-3-m1",
+          "blueId": "t-13",
+          "redId": "t-7",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-3-m2",
+          "blueId": "t-13",
+          "redId": "t-16",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-3-m3",
+          "blueId": "t-13",
+          "redId": "t-9",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-3-m4",
+          "blueId": "t-7",
+          "redId": "t-16",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-3-m5",
+          "blueId": "t-7",
+          "redId": "t-9",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-3-m6",
+          "blueId": "t-16",
+          "redId": "t-9",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "grp-4",
+      "name": "GROUP D",
+      "teamIds": [
+        "t-20",
+        "t-14",
+        "t-4",
+        "t-6"
+      ],
+      "matches": [
+        {
+          "id": "grp-4-m1",
+          "blueId": "t-20",
+          "redId": "t-14",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-4-m2",
+          "blueId": "t-20",
+          "redId": "t-4",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-4-m3",
+          "blueId": "t-20",
+          "redId": "t-6",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-4-m4",
+          "blueId": "t-14",
+          "redId": "t-4",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-4-m5",
+          "blueId": "t-14",
+          "redId": "t-6",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-4-m6",
+          "blueId": "t-4",
+          "redId": "t-6",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "grp-5",
+      "name": "GROUP E",
+      "teamIds": [
+        "t-12",
+        "t-23",
+        "t-5",
+        "t-2"
+      ],
+      "matches": [
+        {
+          "id": "grp-5-m1",
+          "blueId": "t-12",
+          "redId": "t-23",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-5-m2",
+          "blueId": "t-12",
+          "redId": "t-5",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-5-m3",
+          "blueId": "t-12",
+          "redId": "t-2",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-5-m4",
+          "blueId": "t-23",
+          "redId": "t-5",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-5-m5",
+          "blueId": "t-23",
+          "redId": "t-2",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-5-m6",
+          "blueId": "t-5",
+          "redId": "t-2",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "grp-6",
+      "name": "GROUP F",
+      "teamIds": [
+        "t-1",
+        "t-8",
+        "t-11",
+        "t-18"
+      ],
+      "matches": [
+        {
+          "id": "grp-6-m1",
+          "blueId": "t-1",
+          "redId": "t-8",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-6-m2",
+          "blueId": "t-1",
+          "redId": "t-11",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-6-m3",
+          "blueId": "t-1",
+          "redId": "t-18",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-6-m4",
+          "blueId": "t-8",
+          "redId": "t-11",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-6-m5",
+          "blueId": "t-8",
+          "redId": "t-18",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "grp-6-m6",
+          "blueId": "t-11",
+          "redId": "t-18",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        }
+      ]
+    }
+  ],
+  "qualGroups": [
+    {
+      "id": "qual-1",
+      "name": "QUAL GROUP 1",
+      "teamIds": [
+        "t-15",
+        "t-14",
+        "t-8"
+      ],
+      "matches": [
+        {
+          "id": "qual-1-m1",
+          "blueId": "t-15",
+          "redId": "t-14",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "qual-1-m2",
+          "blueId": "t-15",
+          "redId": "t-8",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "qual-1-m3",
+          "blueId": "t-14",
+          "redId": "t-8",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "qual-2",
+      "name": "QUAL GROUP 2",
+      "teamIds": [
+        "t-19",
+        "t-23",
+        "t-7"
+      ],
+      "matches": [
+        {
+          "id": "qual-2-m1",
+          "blueId": "t-19",
+          "redId": "t-23",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "qual-2-m2",
+          "blueId": "t-19",
+          "redId": "t-7",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        },
+        {
+          "id": "qual-2-m3",
+          "blueId": "t-23",
+          "redId": "t-7",
+          "blueScore": 0,
+          "redScore": 0,
+          "completed": false
+        }
+      ]
+    }
+  ],
+  "playoffMatches": [
+    {
+      "id": "ub-qf1",
+      "round": "UB QUARTERFINAL",
+      "bracket": "upper",
+      "label": "UB QF 1",
+      "blueId": "t-17",
+      "redId": "t-19",
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "ub-sf1",
+        "slot": "blue"
+      },
+      "loseNext": {
+        "matchId": "lb-r1-1",
+        "slot": "blue"
+      }
+    },
+    {
+      "id": "ub-qf2",
+      "round": "UB QUARTERFINAL",
+      "bracket": "upper",
+      "label": "UB QF 2",
+      "blueId": "t-20",
+      "redId": "t-12",
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "ub-sf1",
+        "slot": "red"
+      },
+      "loseNext": {
+        "matchId": "lb-r1-1",
+        "slot": "red"
+      }
+    },
+    {
+      "id": "ub-qf3",
+      "round": "UB QUARTERFINAL",
+      "bracket": "upper",
+      "label": "UB QF 3",
+      "blueId": "t-3",
+      "redId": "t-15",
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "ub-sf2",
+        "slot": "blue"
+      },
+      "loseNext": {
+        "matchId": "lb-r1-2",
+        "slot": "blue"
+      }
+    },
+    {
+      "id": "ub-qf4",
+      "round": "UB QUARTERFINAL",
+      "bracket": "upper",
+      "label": "UB QF 4",
+      "blueId": "t-13",
+      "redId": "t-1",
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "ub-sf2",
+        "slot": "red"
+      },
+      "loseNext": {
+        "matchId": "lb-r1-2",
+        "slot": "red"
+      }
+    },
+    {
+      "id": "ub-sf1",
+      "round": "UB SEMIFINAL",
+      "bracket": "upper",
+      "label": "UB SF 1",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "ub-f",
+        "slot": "blue"
+      },
+      "loseNext": {
+        "matchId": "lb-qf2",
+        "slot": "blue"
+      }
+    },
+    {
+      "id": "ub-sf2",
+      "round": "UB SEMIFINAL",
+      "bracket": "upper",
+      "label": "UB SF 2",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "ub-f",
+        "slot": "red"
+      },
+      "loseNext": {
+        "matchId": "lb-qf1",
+        "slot": "blue"
+      }
+    },
+    {
+      "id": "ub-f",
+      "round": "UPPER FINAL",
+      "bracket": "upper",
+      "label": "Upper Final",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "gf",
+        "slot": "blue"
+      },
+      "loseNext": {
+        "matchId": "lb-f",
+        "slot": "blue"
+      }
+    },
+    {
+      "id": "lb-r1-1",
+      "round": "LB ROUND 1",
+      "bracket": "lower",
+      "label": "LB R1-1",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "lb-qf1",
+        "slot": "red"
+      }
+    },
+    {
+      "id": "lb-r1-2",
+      "round": "LB ROUND 1",
+      "bracket": "lower",
+      "label": "LB R1-2",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "lb-qf2",
+        "slot": "red"
+      }
+    },
+    {
+      "id": "lb-qf1",
+      "round": "LB QUARTERFINAL",
+      "bracket": "lower",
+      "label": "LB QF 1",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "lb-sf",
+        "slot": "blue"
+      }
+    },
+    {
+      "id": "lb-qf2",
+      "round": "LB QUARTERFINAL",
+      "bracket": "lower",
+      "label": "LB QF 2",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "lb-sf",
+        "slot": "red"
+      }
+    },
+    {
+      "id": "lb-sf",
+      "round": "LB SEMIFINAL",
+      "bracket": "lower",
+      "label": "LB Semifinal",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "lb-f",
+        "slot": "red"
+      }
+    },
+    {
+      "id": "lb-f",
+      "round": "LOWER FINAL",
+      "bracket": "lower",
+      "label": "Lower Final",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false,
+      "winNext": {
+        "matchId": "gf",
+        "slot": "red"
+      }
+    },
+    {
+      "id": "gf",
+      "round": "GRAND FINAL",
+      "bracket": "final",
+      "label": "GRAND FINAL",
+      "blueId": null,
+      "redId": null,
+      "blueScore": 0,
+      "redScore": 0,
+      "completed": false
+    }
+  ],
+  "overlayGroupPage": "groups",
+  "createdAt": 1796823363072,
+  "updatedAt": 1796823408663,
+  "teamCount": 8
+}

@@ -1,0 +1,329 @@
+{
+  "banMode": 5,
+  "selectionMode": "instant",
+  "currentStepIndex": 20,
+  "manualTarget": null,
+  "previewHeroId": null,
+  "lastLocked": {
+    "heroId": "mlbb-97",
+    "side": "red",
+    "type": "pick",
+    "index": 4,
+    "timestamp": 1796829179518
+  },
+  "timer": {
+    "enabled": true,
+    "duration": 35,
+    "paused": false,
+    "endsAt": null,
+    "remainingWhenPaused": 0
+  },
+  "match": {
+    "tournamentName": "KG2 NEW TOURNAMENT",
+    "matchLabel": "GROUP A · MATCH 1",
+    "bestOf": 3,
+    "tournamentLogo": "/brand/kg2-main-logo.png",
+    "organizerLogo": "/brand/kg2-esports-logo.png",
+    "accentGraphic": "/brand/kg2-accent-wheel.png",
+    "activeMatchRef": {
+      "tournamentId": "trn-kg2-internal-league",
+      "source": "group",
+      "groupId": "grp-1",
+      "matchId": "grp-1-m1",
+      "blueId": "t-25",
+      "redId": "t-23"
+    }
+  },
+  "teams": {
+    "blue": {
+      "name": "TIM 25",
+      "shortName": "T25",
+      "logo": "/brand/kg2-esports-logo.png",
+      "score": 0,
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ],
+      "bans": [
+        "mlbb-109",
+        "mlbb-64",
+        "mlbb-28",
+        "mlbb-108",
+        "mlbb-120"
+      ],
+      "picks": [
+        "mlbb-55",
+        "mlbb-11",
+        "mlbb-2",
+        "mlbb-105",
+        "mlbb-70"
+      ],
+      "teamId": "t-25"
+    },
+    "red": {
+      "name": "TIM 23",
+      "shortName": "T23",
+      "logo": "/brand/kg2-esports-logo.png",
+      "score": 0,
+      "players": [
+        "Player 1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5"
+      ],
+      "roles": [
+        "exp",
+        "jungle",
+        "mid",
+        "gold",
+        "roam"
+      ],
+      "bans": [
+        "mlbb-9",
+        "mlbb-4",
+        "mlbb-7",
+        "mlbb-36",
+        "mlbb-93"
+      ],
+      "picks": [
+        "mlbb-45",
+        "mlbb-99",
+        "mlbb-77",
+        "mlbb-87",
+        "mlbb-97"
+      ],
+      "teamId": "t-23"
+    }
+  },
+  "theme": {
+    "template": "kg2-arena",
+    "bgColor": "#110d07",
+    "bgOpacity": 95,
+    "blueColor": "#e0c888",
+    "redColor": "#be9b5b",
+    "accentColor": "#d6bd7c",
+    "showHeroNames": true,
+    "showSpotlight": true,
+    "showTopHeader": true,
+    "showCornerLogos": true,
+    "animateOverlay": true,
+    "zigzagCards": true,
+    "name": "KG2 Pure Champagne Gold (Sesuai Poster)",
+    "packId": "kg2-mythic-emerald",
+    "secondaryColor": "#25c471"
+  },
+  "broadcast": {
+    "activeScene": "opening",
+    "transitionTrigger": {
+      "id": 1796829307493,
+      "targetScene": "opening",
+      "template": "prism-bars",
+      "speed": "normal",
+      "badgeLabel": "OFFICIAL LIVE BROADCAST"
+    },
+    "autoStinger": true,
+    "openingTitle": "STARTING SOON",
+    "openingSubtitle": "SIAP MEREBUTKAN TAHTA TERTINGGI",
+    "openingStyle": "tactical-reticle",
+    "openingCountdownEndsAt": 1796823026196,
+    "openingCountdownMinutes": 5,
+    "countdownVideoUrl": "https://youtu.be/sj1eZT3Avvo?si=VpbGT8_BqxigvH6I",
+    "countdownVideoMuted": false,
+    "countdownTagline": "ESPORT SMK KARYA GUNA 2 BEKASI",
+    "countdownLocation": "BEKASI - INDONESIA",
+    "sfxEnabled": true,
+    "sfxVolume": 0.75,
+    "sfxCustomUrls": {},
+    "fullCamLayout": "single",
+    "caster1Role": "SHOUTCASTER",
+    "caster2Role": "ANALYST",
+    "championSide": "auto",
+    "schedule": {
+      "dayLabel": "DAY 01",
+      "stageLabel": "GROUP STAGE",
+      "page": 0
+    },
+    "lineup": {
+      "mode": "blue",
+      "showHeroNames": true,
+      "showBans": true
+    },
+    "breakScore": {
+      "layout": "bottom-center",
+      "stageLabel": "",
+      "matchNumberLabel": "",
+      "casters": "MAS UDAH MAS | MAS MAS JAWA",
+      "showTeamNames": true,
+      "bgCamSlot": "blue"
+    },
+    "audienceOverlay": {
+      "showScoreBar": true,
+      "badgeText": "LIVE VENUE · CROWD CAM"
+    },
+    "victory": {
+      "winnerSide": "red",
+      "subtitle": "MATCH VICTORY"
+    },
+    "mvp": {
+      "side": "red",
+      "playerIndex": 4,
+      "heroId": "mlbb-12",
+      "kda": "14/2/4",
+      "note": "PLAYER OF THE MATCH"
+    },
+    "techPause": {
+      "reason": "PENYESUAIAN AUDIO & KAMERA",
+      "note": "PERTANDINGAN AKAN SEGERA DILANJUTKAN"
+    },
+    "brb": {
+      "title": "BE RIGHT BACK",
+      "subtitle": "ISTIRAHAT ANTAR PERTANDINGAN"
+    },
+    "closing": {
+      "title": "THANKS FOR WATCHING",
+      "subtitle": "SAMPAI JUMPA DI PERTANDINGAN BERIKUTNYA",
+      "socials": "@KG2ESPORTS · YOUTUBE · INSTAGRAM · TIKTOK"
+    },
+    "brandSplash": {
+      "title": "KG2 ESPORTS",
+      "subtitle": "ESPORT SMK KARYA GUNA 2 BEKASI",
+      "badgeLeft": "OFFICIAL BROADCAST",
+      "badgeTag": "KIL S1"
+    },
+    "grandFinal": {
+      "title": "GRAND FINAL",
+      "matchTime": "13:00 WIB",
+      "featuredIndex": 0,
+      "autoRotate": true,
+      "bluePhotos": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "redPhotos": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "cameras": {
+      "blue": {
+        "mode": "webrtc",
+        "url": "",
+        "audioEnabled": false,
+        "volume": 0.85
+      },
+      "red": {
+        "mode": "webrtc",
+        "url": "",
+        "audioEnabled": false,
+        "volume": 0.85
+      },
+      "caster1": {
+        "mode": "webrtc",
+        "url": "",
+        "audioEnabled": false,
+        "volume": 0.85
+      },
+      "caster2": {
+        "mode": "webrtc",
+        "url": "",
+        "audioEnabled": false,
+        "volume": 0.85
+      },
+      "casterFull": {
+        "mode": "webrtc",
+        "url": "",
+        "audioEnabled": true,
+        "volume": 0.85
+      },
+      "audience": {
+        "mode": "webrtc",
+        "url": "",
+        "audioEnabled": true,
+        "volume": 0.85
+      },
+      "breakCam": {
+        "mode": "webrtc",
+        "url": "",
+        "audioEnabled": false,
+        "volume": 0.85
+      },
+      "draftCam": {
+        "mode": "webrtc",
+        "url": "",
+        "audioEnabled": false,
+        "volume": 0.85
+      }
+    },
+    "stingerTemplates": [
+      "prism-bars"
+    ],
+    "stingerMode": "random",
+    "stingerLastIndex": 0,
+    "cameraTransition": true,
+    "draftSfxEnabled": true,
+    "stingerSfxEnabled": true,
+    "ingame": {
+      "mode": "custom",
+      "headerStyle": "m7-lightning",
+      "blueKills": 12,
+      "redKills": 29,
+      "blueGold": "32.1K",
+      "redGold": "43K",
+      "blueTurrets": 2,
+      "redTurrets": 7,
+      "blueLords": 0,
+      "redLords": 1,
+      "blueTurtles": 0,
+      "redTurtles": 0,
+      "gameTime": "11:28",
+      "casters": "MAS UDAH MAS | MAS MAS JAWA",
+      "showCameras": true,
+      "leftCamUrl": "",
+      "rightCamUrl": ""
+    },
+    "draftBgCamSlot": "dual-teams",
+    "openingCountdownDurationSec": 300,
+    "openingCountdownPausedSec": null
+  },
+  "draw": {
+    "tournamentId": "trn-mxg68k5c-41v",
+    "tournamentName": "KG2 NEW TOURNAMENT",
+    "spinning": false,
+    "targetGroupIndex": 1,
+    "targetGroupName": "GROUP B",
+    "winnerTeamId": "t-16",
+    "winnerTeamName": "KELUARGA RONALDO",
+    "winnerTeamLogo": "/brand/kg2-esports-logo.png",
+    "remainingTeamIds": [],
+    "spinNonce": 1796787137725,
+    "lastAssigned": {
+      "teamId": null,
+      "teamName": "SEMUA TIM",
+      "groupName": "6 GRUP",
+      "at": 1796823393129
+    }
+  },
+  "lastSwap": {
+    "side": "blue",
+    "fromIndex": 0,
+    "toIndex": 4,
+    "timestamp": 1796744017839
+  }
+}

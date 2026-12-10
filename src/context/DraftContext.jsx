@@ -1,0 +1,159 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { io } from 'socket.io-client';
+import { getAdminToken } from '../utils/adminAuth.js';
+
+const DraftContext = createContext(null);
+
+export function DraftProvider({ children }) {
+  const [socket, setSocket] = useState(null);
+  const [connected, setConnected] = useState(false);
+  const [state, setState] = useState(null);
+  const [heroes, setHeroes] = useState([]);
+  const [savedTeams, setSavedTeams] = useState([]);
+  const [tournament, setTournament] = useState(null);
+  const [tournamentsList, setTournamentsList] = useState([]);
+  const [activeTournamentId, setActiveTournamentId] = useState(null);
+  const [publicTournamentsList, setPublicTournamentsList] = useState([]);
+  const [landingConfig, setLandingConfig] = useState(null);
+  const [clockOffset, setClockOffset] = useState(0);
+  const [camStatus, setCamStatus] = useState({ blue: false, red: false });
+  const socketRef = useRef(null);
+
+  useEffect(() => {
+    const s = io({
+      transports: ['websocket', 'polling'],
+      auth: (cb) => cb({ token: getAdminToken() })
+    });
+    socketRef.current = s;
+    setSocket(s);
+
+    s.on('connect', () => {
+      setConnected(true);
+      const token = getAdminToken();
+      if (token) {
+        s.emit('auth:authenticate', { token });
+      }
+    });
+    s.on('disconnect', () => setConnected(false));
+
+    s.on('state:update', (nextState) => {
+      if (nextState?.serverTime) {
+        setClockOffset(nextState.serverTime - Date.now());
+      }
+      setState(nextState);
+    });
+
+    s.on('heroes:update', (list) => {
+      setHeroes(Array.isArray(list) ? list : []);
+    });
+
+    s.on('teams:update', (list) => {
+      setSavedTeams(Array.isArray(list) ? list : []);
+    });
+
+    s.on('tournament:update', (data) => {
+      if (data) setTournament(data);
+    });
+
+    s.on('tournaments:list', (payload) => {
+      if (payload && Array.isArray(payload.list)) {
+        setTournamentsList(payload.list);
+        setActiveTournamentId(payload.activeTournamentId || null);
+      }
+    });
+
+    s.on('tournaments:publicList', (list) => {
+      if (Array.isArray(list)) setPublicTournamentsList(list);
+    });
+
+    s.on('landing:update', (cfg) => {
+      if (cfg && typeof cfg === 'object') setLandingConfig(cfg);
+    });
+
+    s.on('cam:status', (status) => {
+      if (status) setCamStatus(status);
+    });
+
+    // Initial HTTP fallback fetch for fast load
+    fetch('/api/heroes')
+      .then((r) => r.json())
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) setHeroes(list);
+      })
+      .catch(() => {});
+
+    fetch('/api/landing')
+      .then((r) => r.json())
+      .then((cfg) => {
+        if (cfg && typeof cfg === 'object') setLandingConfig(cfg);
+      })
+      .catch(() => {});
+
+    return () => {
+      s.disconnect();
+    };
+  }, []);
+
+  const heroMap = useMemo(() => {
+    const map = new Map();
+    for (const h of heroes) {
+      map.set(h.id, h);
+    }
+    return map;
+  }, [heroes]);
+
+  const emit = (event, payload, ack) => {
+    if (!socket) return;
+    if (typeof ack === 'function') {
+      socket.emit(event, payload, ack);
+    } else {
+      socket.emit(event, payload);
+    }
+  };
+
+  const authenticateSocket = useCallback((token) => {
+    const s = socketRef.current;
+    if (!s) return Promise.resolve({ ok: false });
+    return new Promise((resolve) => {
+      s.emit('auth:authenticate', { token: token || getAdminToken() }, (res) => {
+        resolve(res || { ok: false });
+      });
+    });
+  }, []);
+
+  const logoutSocket = useCallback(() => {
+    const s = socketRef.current;
+    if (!s) return;
+    s.emit('auth:logout');
+  }, []);
+
+  return (
+    <DraftContext.Provider
+      value={{
+        socket,
+        connected,
+        state,
+        heroes,
+        heroMap,
+        savedTeams,
+        tournament,
+        tournamentsList,
+        activeTournamentId,
+        publicTournamentsList,
+        landingConfig,
+        clockOffset,
+        camStatus,
+        emit,
+        authenticateSocket,
+        logoutSocket
+      }}
+    >
+      {children}
+    </DraftContext.Provider>
+  );
+}
+
+export function useDraft() {
+  return useContext(DraftContext);
+}
+

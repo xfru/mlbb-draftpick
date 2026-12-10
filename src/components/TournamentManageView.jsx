@@ -1,0 +1,799 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Globe,
+  Lock,
+  Copy,
+  Check,
+  ExternalLink,
+  Radio,
+  Trophy,
+  Sparkles,
+  CheckCircle2,
+  Sliders,
+  Plus,
+  Minus
+} from 'lucide-react';
+import {
+  computeGroupStandings,
+  drawGroups,
+  generatePlayoffBracket,
+  propagatePlayoffBracket
+} from '../../shared/tournamentEngine.js';
+import { useConfirm } from './ConfirmDialog.jsx';
+import ExcelSyncBar from './ExcelSyncBar.jsx';
+
+export default function TournamentManageView({
+  tournament,
+  state,
+  emit,
+  onBackToHub,
+  onOpenWizard,
+  onStreamMatch
+}) {
+  const enableGroupStage = tournament?.config?.enableGroupStage !== false;
+  const [tab, setTab] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('kg2_manage_tab');
+      if (saved && ['groups', 'qual', 'bracket', 'teams'].includes(saved)) return saved;
+    } catch {
+      // ignore
+    }
+    return enableGroupStage ? 'groups' : 'bracket';
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('kg2_manage_tab', tab);
+    } catch {
+      // ignore
+    }
+  }, [tab]);
+  const [copied, setCopied] = useState(false);
+  const confirm = useConfirm();
+
+  const teamMap = useMemo(() => {
+    const m = new Map();
+    (tournament?.participants || []).forEach((t) => m.set(t.id, t));
+    return m;
+  }, [tournament?.participants]);
+
+  if (!tournament) return null;
+
+  const { config = {}, groups = [], qualGroups = [], playoffMatches = [] } = tournament;
+  const activeRef = state?.match?.activeMatchRef || null;
+
+  const savePatch = (patch) => {
+    emit('tournaments:update', { id: tournament.id, ...patch });
+  };
+
+  const copyPublicUrl = () => {
+    const url = `${window.location.origin}/t/${tournament.slug}`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const updateGroupMatch = (isQual, groupId, matchId, patch) => {
+    const key = isQual ? 'qualGroups' : 'groups';
+    const nextGroups = (tournament[key] || []).map((g) => {
+      if (g.id !== groupId) return g;
+      return {
+        ...g,
+        matches: (g.matches || []).map((m) =>
+          m.id === matchId ? { ...m, ...patch } : m
+        )
+      };
+    });
+    savePatch({ [key]: nextGroups });
+  };
+
+  const updatePlayoffMatch = (matchId, patch) => {
+    const updated = playoffMatches.map((m) =>
+      m.id === matchId ? { ...m, ...patch } : m
+    );
+    const propagated = propagatePlayoffBracket(updated);
+    const gf = propagated.find((m) => m.id === 'gf');
+    const isFinished = Boolean(gf?.completed && gf.blueScore !== gf.redScore);
+    savePatch({
+      playoffMatches: propagated,
+      status: isFinished ? 'completed' : tournament.status
+    });
+  };
+
+  const handleGenerateRunnerUpQual = async () => {
+    const runnerUps = [];
+    groups.forEach((g) => {
+      const st = computeGroupStandings(g);
+      if (st[1]?.teamId) runnerUps.push(st[1].teamId);
+    });
+    if (runnerUps.length < 2) {
+      window.alert('Minimal 2 grup harus memiliki runner-up terlebih dahulu.');
+      return;
+    }
+    const ok = await confirm({
+      title: 'Generate & Simpan Grup Kualifikasi Runner-Up?',
+      message: `${runnerUps.length} tim peringkat #2 dari Group Stage akan diundi ke babak Kualifikasi Runner-Up.`,
+      confirmText: 'Ya, Generate Kualifikasi',
+      variant: 'save'
+    });
+    if (!ok) return;
+    const qGroups = drawGroups(
+      runnerUps,
+      config.qualGroupCount || 2,
+      'qual',
+      'QUAL GROUP'
+    );
+    savePatch({ qualGroups: qGroups });
+    setTab('qual');
+  };
+
+  const handleGeneratePlayoff = async () => {
+    const ok = await confirm({
+      title: 'Generate & Simpan Playoff Bracket?',
+      message:
+        playoffMatches.length > 0
+          ? 'Playoff Bracket yang sudah ada akan dibuat ulang (di-reset) berdasarkan peringkat klasemen grup saat ini.'
+          : 'Playoff Bracket baru akan dibuat berdasarkan peringkat teratas klasemen saat ini.',
+      confirmText: 'Ya, Generate Bracket',
+      variant: playoffMatches.length > 0 ? 'reset' : 'save'
+    });
+    if (!ok) return;
+    const seeds = [];
+    groups.forEach((g) => {
+      const st = computeGroupStandings(g);
+      if (st[0]?.teamId) seeds.push(st[0].teamId);
+    });
+    if (config.enableRunnerUpQual && qualGroups.length > 0) {
+      qualGroups.forEach((qg) => {
+        const st = computeGroupStandings(qg);
+        if (st[0]?.teamId) seeds.push(st[0].teamId);
+      });
+    } else if (seeds.length < (config.playoffSize || 8)) {
+      groups.forEach((g) => {
+        const st = computeGroupStandings(g);
+        if (st[1]?.teamId && !seeds.includes(st[1].teamId)) {
+          seeds.push(st[1].teamId);
+        }
+      });
+    }
+    const bracket = generatePlayoffBracket(
+      seeds,
+      config.playoffFormat || 'double',
+      config.playoffSize || 8
+    );
+    savePatch({ playoffMatches: bracket });
+    setTab('bracket');
+  };
+
+  // Atomic synced load into OBS & Stream Deck (exact server payload!)
+  const handleSendToStream = async ({ source, groupId, match, label, bestOf }) => {
+    const blueTeam = teamMap.get(match.blueId);
+    const redTeam = teamMap.get(match.redId);
+    if (!blueTeam || !redTeam) return;
+
+    const ok = await confirm({
+      title: `Tayangkan "${blueTeam.name} vs ${redTeam.name}" ke Stream Deck?`,
+      message: 'Match ini akan dimuat ke OBS Live, Draft Pick & statistik In-Game sebelumnya akan di-reset.',
+      confirmText: 'Ya, Muat ke Stream Deck',
+      variant: 'save'
+    });
+    if (!ok) return;
+
+    emit('match:update', {
+      match: {
+        tournamentName: tournament.name,
+        tournamentLogo: tournament.logo || '/brand/kg2-main-logo.png',
+        matchLabel: label,
+        bestOf: bestOf || 3,
+        activeMatchRef: {
+          tournamentId: tournament.id,
+          source,
+          groupId: groupId || null,
+          matchId: match.id,
+          blueId: blueTeam.id,
+          redId: redTeam.id
+        }
+      },
+      blue: {
+        teamId: blueTeam.id,
+        name: blueTeam.name,
+        shortName: blueTeam.shortName || blueTeam.name.slice(0, 4).toUpperCase(),
+        logo: blueTeam.logo || '',
+        score: Number(match.blueScore) || 0,
+        players: blueTeam.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
+        roles: blueTeam.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+      },
+      red: {
+        teamId: redTeam.id,
+        name: redTeam.name,
+        shortName: redTeam.shortName || redTeam.name.slice(0, 4).toUpperCase(),
+        logo: redTeam.logo || '',
+        score: Number(match.redScore) || 0,
+        players: redTeam.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
+        roles: redTeam.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+      }
+    });
+
+    emit('draft:resetDraft');
+    emit('broadcast:resetIngame');
+    emit('broadcast:setScene', { scene: 'vs' });
+    onStreamMatch?.();
+  };
+
+  const isMatchStreaming = (source, matchId) =>
+    Boolean(activeRef) &&
+    activeRef.source === source &&
+    activeRef.matchId === matchId &&
+    (!activeRef.tournamentId || activeRef.tournamentId === tournament.id);
+
+  const renderGroupSection = (list, isQual = false) => {
+    if (!list || list.length === 0) {
+      return (
+        <div className="border border-white/[0.09] rounded-[18px] py-16 text-center space-y-4 bg-[#0c100e]">
+          <p className="font-mono text-xs uppercase text-white/45">
+            {isQual ? 'KUALIFIKASI RUNNER-UP BELUM DIBUAT.' : 'GRUP BELUM DIUNDI.'}
+          </p>
+          {isQual ? (
+            <button
+              type="button"
+              onClick={handleGenerateRunnerUpQual}
+              className="f-btn-light px-4 py-2 text-xs"
+            >
+              Undi Kualifikasi Runner-Up
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenWizard(3)}
+              className="f-btn-light px-4 py-2 text-xs"
+            >
+              Buka Roulette Undian Grup
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    const source = isQual ? 'qual' : 'group';
+    const bo = isQual ? config.qualBestOf || 3 : config.groupBestOf || 3;
+
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-white/45">
+            Ubah skor langsung pada kartu match (otomatis sinkron ke OBS jika sedang LIVE), atau klik{' '}
+            <span className="font-mono text-[#f3f3f1]">STREAM</span> untuk menayangkan match.
+          </div>
+          <div className="flex items-center gap-2">
+            {!isQual && config.enableRunnerUpQual && (
+              <button
+                type="button"
+                onClick={handleGenerateRunnerUpQual}
+                className="f-btn-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-white/70" />
+                Generate Runner-Up Qual
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleGeneratePlayoff}
+              className="f-btn-light inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              Generate Playoff Bracket
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {list.map((g) => {
+            const standings = computeGroupStandings(g);
+            return (
+              <div
+                key={g.id}
+                className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] overflow-hidden flex flex-col"
+              >
+                <div className="px-4 py-2.5 bg-[#0c100e] border-b border-white/[0.09] flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em]">
+                  <span className="text-[#f3f3f1]">{g.name}</span>
+                  <span className="text-white/45">
+                    {(g.matches || []).filter((m) => m.completed).length}/
+                    {(g.matches || []).length} SELESAI
+                  </span>
+                </div>
+
+                {/* Standings */}
+                <div className="p-4 border-b border-white/[0.09]">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="font-mono text-[10px] text-white/45 uppercase border-b border-white/[0.09]">
+                        <th className="py-1 text-left w-6 font-normal">#</th>
+                        <th className="py-1 text-left font-normal">TIM</th>
+                        <th className="py-1 text-center w-10 font-normal">W-L</th>
+                        <th className="py-1 text-center w-9 font-normal">DIFF</th>
+                        <th className="py-1 text-right w-9 font-normal">PTS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {standings.map((row, idx) => {
+                        const team = teamMap.get(row.teamId);
+                        return (
+                          <tr
+                            key={row.teamId}
+                            className="border-b border-white/[0.09] last:border-0"
+                          >
+                            <td className="py-1.5 font-mono text-[11px] text-white/45">
+                              {idx + 1}
+                            </td>
+                            <td className="py-1.5 text-[#f3f3f1] flex items-center gap-2">
+                              {team?.logo && (
+                                <img
+                                  src={team.logo}
+                                  alt=""
+                                  className="w-4 h-4 object-contain shrink-0"
+                                />
+                              )}
+                              <span className="truncate">{team?.name || row.teamId}</span>
+                            </td>
+                            <td className="py-1.5 text-center font-mono text-[11px] text-white/70 tabular-nums">
+                              {row.wins}-{row.losses}
+                            </td>
+                            <td className="py-1.5 text-center font-mono text-[11px] text-white/45 tabular-nums">
+                              {row.gameDiff > 0 ? `+${row.gameDiff}` : row.gameDiff}
+                            </td>
+                            <td
+                              className="py-1.5 text-right font-mono text-xs tabular-nums"
+                              style={{ color: idx === 0 ? '#25c471' : '#eeeeee' }}
+                            >
+                              {row.points}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Matches */}
+                <div className="p-3 space-y-2 max-h-72 overflow-y-auto">
+                  {(g.matches || []).map((m, mIdx) => {
+                    const b = teamMap.get(m.blueId);
+                    const r = teamMap.get(m.redId);
+                    const onStream = isMatchStreaming(source, m.id);
+                    return (
+                      <div
+                        key={m.id}
+                        className={`px-3 py-2 rounded-[12px] border flex flex-wrap items-center justify-between gap-2 transition-colors ${
+                          onStream
+                            ? 'bg-[#080a09] border-[#d4b675]'
+                            : m.completed
+                              ? 'bg-[#0c100e] border-white/[0.09]'
+                              : 'bg-[#080a09] border-white/[0.09]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 flex-1 min-w-[190px]">
+                          <span className="text-xs text-[#f3f3f1] truncate flex-1 text-right">
+                            {b?.shortName || b?.name || 'TBD'}
+                          </span>
+
+                          <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] rounded-[8px] px-1 py-0.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateGroupMatch(isQual, g.id, m.id, {
+                                  blueScore: Math.max(0, (Number(m.blueScore) || 0) - 1)
+                                })
+                              }
+                              className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="font-mono text-xs text-[#f3f3f1] w-4 text-center tabular-nums">
+                              {m.blueScore ?? 0}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateGroupMatch(isQual, g.id, m.id, {
+                                  blueScore: (Number(m.blueScore) || 0) + 1
+                                })
+                              }
+                              className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+
+                          <span className="font-mono text-[10px] text-white/45">:</span>
+
+                          <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] rounded-[8px] px-1 py-0.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateGroupMatch(isQual, g.id, m.id, {
+                                  redScore: Math.max(0, (Number(m.redScore) || 0) - 1)
+                                })
+                              }
+                              className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="font-mono text-xs text-[#f3f3f1] w-4 text-center tabular-nums">
+                              {m.redScore ?? 0}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateGroupMatch(isQual, g.id, m.id, {
+                                  redScore: (Number(m.redScore) || 0) + 1
+                                })
+                              }
+                              className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+
+                          <span className="text-xs text-[#f3f3f1] truncate flex-1">
+                            {r?.shortName || r?.name || 'TBD'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateGroupMatch(isQual, g.id, m.id, {
+                                completed: !m.completed
+                              })
+                            }
+                            className="p-1.5 rounded-[12px] border border-white/[0.09] bg-[#0f1311] transition-colors"
+                            style={{ color: m.completed ? '#25c471' : '#8a8380' }}
+                            title={m.completed ? 'Tandai Belum Selesai' : 'Tandai Selesai'}
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleSendToStream({
+                                source,
+                                groupId: g.id,
+                                match: m,
+                                label: `${g.name} · MATCH ${mIdx + 1}`,
+                                bestOf: bo
+                              })
+                            }
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[12px] font-mono text-[10px] uppercase tracking-[0.06em] border transition-colors ${
+                              onStream
+                                ? 'bg-[#080a09] border-[#d4b675] text-[#d4b675]'
+                                : 'bg-white hover:bg-[#d4b675] border-white text-[#080a09] font-medium'
+                            }`}
+                          >
+                            <Radio className="w-3 h-3" />
+                            {onStream ? 'ON STREAM' : 'STREAM'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+      {/* Top Bar */}
+      <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <button
+            type="button"
+            onClick={onBackToHub}
+            className="p-2 rounded-[12px] bg-[#080a09] hover:bg-white/[0.11] border border-white/[0.09] text-white/70 hover:text-[#f3f3f1]"
+            title="Kembali ke Semua Turnamen"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </button>
+
+          {tournament.logo && (
+            <img
+              src={tournament.logo}
+              alt=""
+              className="w-9 h-9 object-contain rounded-[12px] bg-[#080a09] p-1 border border-white/[0.09]"
+            />
+          )}
+
+          <div>
+            <h1 className="text-lg font-normal tracking-[-0.02em] text-[#f3f3f1] leading-tight">
+              {tournament.name}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-white/45 mt-0.5">
+              <span>{tournament.participants?.length || 0} TIM</span>
+              <span>·</span>
+              <span className="text-white/70">/t/{tournament.slug}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              savePatch({
+                visibility: tournament.visibility === 'public' ? 'private' : 'public'
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#080a09] border border-white/[0.09] hover:border-[#d4b675]/50 font-mono text-[11px] uppercase tracking-[0.06em]"
+            style={{
+              color: tournament.visibility === 'public' ? '#25c471' : '#8a8380'
+            }}
+          >
+            {tournament.visibility === 'public' ? (
+              <>
+                <Globe className="w-3.5 h-3.5" /> PUBLIC
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5" /> PRIVATE
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={copyPublicUrl}
+            className="f-btn-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+          >
+            {copied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-[#25c471]" /> Tersalin
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5 text-white/45" /> Salin Link
+              </>
+            )}
+          </button>
+
+          <a
+            href={`/t/${tournament.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="f-btn-dark p-1.5 text-white/70 hover:text-[#f3f3f1]"
+            title="Buka Halaman Publik"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => onOpenWizard(1)}
+            className="f-btn-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-white/70"
+          >
+            <Sliders className="w-3.5 h-3.5" />
+            Setup / Undian
+          </button>
+        </div>
+      </div>
+
+      {/* Excel Template & Auto-Sync Bar */}
+      <ExcelSyncBar />
+
+      {/* Phase Tabs + Status */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 rounded-full border border-white/15 bg-white/[0.03]">
+          {enableGroupStage && (
+            <button
+              type="button"
+              onClick={() => setTab('groups')}
+              className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+                tab === 'groups'
+                  ? 'bg-white text-[#080a09] font-medium'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              Group Stage
+            </button>
+          )}
+          {enableGroupStage && config.enableRunnerUpQual && (
+            <button
+              type="button"
+              onClick={() => setTab('qual')}
+              className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+                tab === 'qual'
+                  ? 'bg-white text-[#080a09] font-medium'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              Runner-Up Qual
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setTab('bracket')}
+            className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+              tab === 'bracket'
+                ? 'bg-white text-[#080a09] font-medium'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            Playoff Bracket
+          </button>
+        </div>
+
+        <select
+          value={tournament.status || 'live'}
+          onChange={(e) => savePatch({ status: e.target.value })}
+          className="f-input px-3 py-1.5 font-mono text-[11px] uppercase"
+        >
+          <option value="live">STATUS: BERLANGSUNG</option>
+          <option value="completed">STATUS: SELESAI</option>
+          <option value="draw">STATUS: UNDIAN GRUP</option>
+        </select>
+      </div>
+
+      {/* Content */}
+      {tab === 'groups' && renderGroupSection(groups, false)}
+      {tab === 'qual' && renderGroupSection(qualGroups, true)}
+      {tab === 'bracket' && (
+        <div className="space-y-8">
+          {playoffMatches.length === 0 ? (
+            <div className="border border-white/[0.09] rounded-[18px] py-16 text-center space-y-4 bg-[#0c100e]">
+              <div className="font-mono text-xs uppercase text-white/45">
+                PLAYOFF BRACKET BELUM DIBUAT.
+              </div>
+              <button
+                type="button"
+                onClick={handleGeneratePlayoff}
+                className="f-btn-light px-4 py-2 text-xs"
+              >
+                Generate Playoff Bracket
+              </button>
+            </div>
+          ) : (
+            [
+              { key: 'upper', title: 'UPPER BRACKET' },
+              { key: 'lower', title: 'LOWER BRACKET' },
+              { key: 'final', title: 'GRAND FINAL' }
+            ].map((sec) => {
+              const items = playoffMatches.filter((m) => m.bracket === sec.key);
+              if (items.length === 0) return null;
+              return (
+                <div key={sec.key} className="space-y-3">
+                  <div className="f-eyebrow">{sec.title}</div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {items.map((m) => {
+                      const b = m.blueId ? teamMap.get(m.blueId) : null;
+                      const r = m.redId ? teamMap.get(m.redId) : null;
+                      const onStream = isMatchStreaming('playoff', m.id);
+                      const bo =
+                        m.bracket === 'final'
+                          ? config.grandFinalBestOf || 5
+                          : config.playoffBestOf || 3;
+                      return (
+                        <div
+                          key={m.id}
+                          className={`bg-[#0f1311] border rounded-[18px] overflow-hidden ${
+                            onStream
+                              ? 'border-[#d4b675]'
+                              : m.bracket === 'final'
+                                ? 'border-[#d4b675]/50'
+                                : 'border-white/[0.09]'
+                          }`}
+                        >
+                          <div className="px-3.5 py-2 bg-[#0c100e] border-b border-white/[0.09] flex items-center justify-between gap-2">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/70">
+                              {m.label} · BO{bo}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updatePlayoffMatch(m.id, { completed: !m.completed })
+                                }
+                                className="px-2 py-0.5 rounded-[8px] font-mono text-[10px] uppercase border border-white/[0.09] bg-[#080a09]"
+                                style={{ color: m.completed ? '#25c471' : '#8a8380' }}
+                              >
+                                {m.completed ? 'SELESAI' : 'TANDAI'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!b || !r}
+                                onClick={() =>
+                                  handleSendToStream({
+                                    source: 'playoff',
+                                    match: m,
+                                    label: `${m.round} · ${m.label}`,
+                                    bestOf: bo
+                                  })
+                                }
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[8px] font-mono text-[10px] uppercase border disabled:opacity-30 ${
+                                  onStream
+                                    ? 'bg-[#080a09] border-[#d4b675] text-[#d4b675]'
+                                    : 'bg-white border-white text-[#080a09] font-medium'
+                                }`}
+                              >
+                                <Radio className="w-3 h-3" />
+                                {onStream ? 'LIVE' : 'STREAM'}
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="p-3 space-y-2">
+                            {[
+                              { side: 'blue', team: b, score: m.blueScore, key: 'blueScore' },
+                              { side: 'red', team: r, score: m.redScore, key: 'redScore' }
+                            ].map((row) => (
+                              <div
+                                key={row.side}
+                                className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[12px] bg-[#080a09] border border-white/[0.09]"
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  {row.team?.logo && (
+                                    <img
+                                      src={row.team.logo}
+                                      alt=""
+                                      className="w-4 h-4 object-contain shrink-0"
+                                    />
+                                  )}
+                                  <span
+                                    className={`text-xs truncate ${
+                                      row.team ? 'text-[#f3f3f1]' : 'text-white/45'
+                                    }`}
+                                  >
+                                    {row.team?.name || 'TBD'}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={!row.team}
+                                    onClick={() =>
+                                      updatePlayoffMatch(m.id, {
+                                        [row.key]: Math.max(0, (Number(row.score) || 0) - 1)
+                                      })
+                                    }
+                                    className="p-1 text-white/45 hover:text-[#f3f3f1] disabled:opacity-30"
+                                  >
+                                    <Minus className="w-3 h-3" />
+                                  </button>
+                                  <span className="font-mono text-sm text-[#f3f3f1] w-5 text-center tabular-nums">
+                                    {row.score ?? 0}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={!row.team}
+                                    onClick={() =>
+                                      updatePlayoffMatch(m.id, {
+                                        [row.key]: (Number(row.score) || 0) + 1
+                                      })
+                                    }
+                                    className="p-1 text-white/45 hover:text-[#f3f3f1] disabled:opacity-30"
+                                  >
+                                    <Plus className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

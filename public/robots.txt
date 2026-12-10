@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /cam/
+Disallow: /draft-only
+Disallow: /api/

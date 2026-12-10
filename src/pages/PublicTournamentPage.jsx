@@ -1,0 +1,469 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Trophy, Lock, ArrowLeft, Radio, Users } from 'lucide-react';
+import { useDraft } from '../context/DraftContext.jsx';
+import { computeGroupStandings } from '../../shared/tournamentEngine.js';
+import PlayoffBracketTree from '../components/PlayoffBracketTree.jsx';
+
+export default function PublicTournamentPage() {
+  const { slug } = useParams();
+  const { state, tournament: activeTournament, connected } = useDraft();
+  const [section, setSection] = useState('groups');
+  const [loadedTournament, setLoadedTournament] = useState(null);
+  const [accessState, setAccessState] = useState('loading');
+  const [privateTitle, setPrivateTitle] = useState('');
+
+  const targetSlug = slug || 'latest';
+
+  const fetchTournament = () => {
+    const token = localStorage.getItem('kg2_admin_token') || '';
+    fetch(`/api/public/tournaments/${encodeURIComponent(targetSlug)}`, {
+      headers: token ? { 'x-admin-token': token } : {}
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 403 && data.private) {
+          setPrivateTitle(data.name || '');
+          setAccessState('private');
+          return;
+        }
+        if (!res.ok || !data.tournament) {
+          setAccessState('not_found');
+          return;
+        }
+        setLoadedTournament(data.tournament);
+        setAccessState('ok');
+      })
+      .catch(() => setAccessState('not_found'));
+  };
+
+  useEffect(() => {
+    setAccessState('loading');
+    fetchTournament();
+  }, [targetSlug]);
+
+  useEffect(() => {
+    if (!activeTournament || !loadedTournament) return;
+    if (activeTournament.id === loadedTournament.id) {
+      if (activeTournament.visibility === 'private' && !localStorage.getItem('kg2_admin_token')) {
+        setPrivateTitle(activeTournament.name || '');
+        setAccessState('private');
+        return;
+      }
+      setLoadedTournament(activeTournament);
+    }
+  }, [activeTournament]);
+
+  const tournament = loadedTournament;
+
+  useEffect(() => {
+    if (tournament?.name) {
+      document.title = `${tournament.name} — KG2 Esports Live Bracket`;
+      if (tournament.config?.enableGroupStage === false && section === 'groups') {
+        setSection('bracket');
+      }
+    }
+  }, [tournament?.name, tournament?.config?.enableGroupStage]);
+
+  const teamMap = useMemo(() => {
+    const m = new Map();
+    (tournament?.participants || []).forEach((t) => m.set(t.id, t));
+    return m;
+  }, [tournament?.participants]);
+
+  if (accessState === 'private') {
+    return (
+      <div className="relative min-h-screen bg-[#080a09] text-[#f3f3f1] flex items-center justify-center p-6 overflow-hidden">
+        <div
+          className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[640px] h-[340px] rounded-full opacity-30 blur-3xl"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(22,168,92,0.32) 0%, rgba(202,171,104,0.16) 50%, transparent 75%)'
+          }}
+        />
+        <div className="relative z-10 max-w-md w-full bg-[#0f1311] border border-white/[0.08] rounded-[20px] p-8 text-center space-y-5">
+          <div className="w-12 h-12 rounded-full bg-white/[0.05] border border-white/15 flex items-center justify-center mx-auto">
+            <Lock className="w-5 h-5 text-[#d4b675]" />
+          </div>
+          <div className="space-y-1.5">
+            <div className="f-eyebrow">PRIVATE COMPETITION</div>
+            <h1 className="text-2xl font-normal tracking-[-0.025em] text-white">
+              Turnamen Bersifat <span className="font-editorial italic text-[#d4b675]">Privat</span>
+            </h1>
+            {privateTitle && (
+              <p className="font-mono text-xs text-white/70">{privateTitle}</p>
+            )}
+            <p className="text-xs text-white/50 pt-1 leading-relaxed">
+              Admin mengatur turnamen ini ke mode Private sehingga klasemen dan bracket belum dibuka untuk publik.
+            </p>
+          </div>
+          <Link
+            to="/"
+            className="f-btn-light inline-flex items-center gap-2 px-5 py-2.5 text-xs"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Kembali ke Beranda KG2
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (accessState === 'not_found') {
+    return (
+      <div className="min-h-screen bg-[#080a09] text-[#f3f3f1] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-[#0f1311] border border-white/[0.08] rounded-[20px] p-8 text-center space-y-5">
+          <Trophy className="w-7 h-7 text-[#d4b675] mx-auto" />
+          <div className="space-y-1">
+            <div className="f-eyebrow">404 NOT FOUND</div>
+            <h1 className="text-2xl font-normal tracking-[-0.025em] text-white">
+              Turnamen Tidak Ditemukan
+            </h1>
+            <p className="text-xs text-white/50">
+              Link tidak valid atau turnamen sudah dihapus oleh Admin.
+            </p>
+          </div>
+          <Link
+            to="/"
+            className="f-btn-light inline-flex items-center gap-2 px-5 py-2.5 text-xs"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Lihat Semua Turnamen KG2
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!tournament || !state) {
+    return (
+      <div className="min-h-screen bg-[#080a09] text-white/50 flex items-center justify-center font-mono text-xs uppercase tracking-widest">
+        MEMUAT BRACKET KG2 ESPORTS...
+      </div>
+    );
+  }
+
+  const { config = {}, groups = [], qualGroups = [], playoffMatches = [] } = tournament;
+  const { match, teams } = state;
+
+  const activeRef = state?.match?.activeMatchRef || null;
+  const isThisTournamentStreaming =
+    Boolean(activeRef) &&
+    activeRef.source !== 'quick' &&
+    (activeRef.tournamentId
+      ? activeRef.tournamentId === tournament.id
+      : activeTournament?.id === tournament.id);
+
+  const gf = playoffMatches.find((m) => m.id === 'gf');
+  const champId =
+    gf?.completed && gf.blueScore !== gf.redScore
+      ? gf.blueScore > gf.redScore
+        ? gf.blueId
+        : gf.redId
+      : null;
+  const champTeam = champId ? teamMap.get(champId) : null;
+
+  const renderGroupCards = (list, isQual = false) => {
+    if (!list || list.length === 0) {
+      return (
+        <div className="border border-white/[0.08] rounded-[20px] py-16 text-center font-mono text-xs text-white/45 bg-[#0f1311]">
+          {isQual
+            ? 'BABAK RUNNER-UP QUALIFICATION BELUM DIMULAI.'
+            : 'PEMBAGIAN GRUP BELUM DIUMUMKAN.'}
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {list.map((g) => {
+          const standings = computeGroupStandings(g);
+          const completedMatches = (g.matches || []).filter((m) => m.completed);
+          return (
+            <div
+              key={g.id}
+              className="bg-[#0f1311] border border-white/[0.08] hover:border-white/[0.16] rounded-[20px] overflow-hidden flex flex-col transition-colors"
+            >
+              <div className="px-5 py-3.5 bg-white/[0.02] border-b border-white/[0.07] flex items-center justify-between">
+                <span className="text-sm font-medium tracking-[-0.01em] text-white">
+                  {g.name}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10 font-mono text-[10px] uppercase text-[#d4b675]">
+                  {isQual ? 'Top 1 → Playoff' : 'Rank 1 Playoff'}
+                </span>
+              </div>
+
+              <div className="p-4">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="font-mono text-[10px] text-white/40 uppercase border-b border-white/[0.07]">
+                      <th className="py-1.5 text-left w-6 font-normal">#</th>
+                      <th className="py-1.5 text-left font-normal">TIM</th>
+                      <th className="py-1.5 text-center w-10 font-normal">W-L</th>
+                      <th className="py-1.5 text-center w-9 font-normal">DIFF</th>
+                      <th className="py-1.5 text-right w-9 font-normal">PTS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {standings.map((r, idx) => {
+                      const team = teamMap.get(r.teamId);
+                      const isTop1 = idx === 0;
+                      const isQualSlot = !isQual && idx === 1 && config.enableRunnerUpQual;
+                      return (
+                        <tr
+                          key={r.teamId}
+                          className={`border-b border-white/[0.04] last:border-0 ${
+                            isTop1 ? 'bg-[#12a859]/[0.08]' : ''
+                          }`}
+                        >
+                          <td className="py-2 font-mono text-[11px] text-white/45 pl-1">
+                            {idx + 1}
+                          </td>
+                          <td className="py-2 text-white flex items-center gap-2">
+                            {team?.logo && (
+                              <img
+                                src={team.logo}
+                                alt=""
+                                className="w-4 h-4 object-contain shrink-0"
+                              />
+                            )}
+                            <span className="truncate">{team?.name || r.teamId}</span>
+                            {isTop1 && (
+                              <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-[#12a859]/20 border border-[#25c471]/40 text-[#4be392]">
+                                Q
+                              </span>
+                            )}
+                            {isQualSlot && (
+                              <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-[#c8ab6a]/20 border border-[#d4b675]/40 text-[#d4b675]">
+                                PI
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2 text-center font-mono text-[11px] text-white/70 tabular-nums">
+                            {r.wins}-{r.losses}
+                          </td>
+                          <td className="py-2 text-center font-mono text-[11px] text-white/50 tabular-nums">
+                            {r.gameDiff > 0 ? `+${r.gameDiff}` : r.gameDiff}
+                          </td>
+                          <td
+                            className="py-2 text-right font-mono text-xs font-medium tabular-nums pr-1"
+                            style={{ color: isTop1 ? '#4be392' : '#d4b675' }}
+                          >
+                            {r.points}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {completedMatches.length > 0 && (
+                <div className="px-5 py-3 bg-black/25 border-t border-white/[0.06] space-y-1.5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/40">
+                    HASIL MATCH ({completedMatches.length}/{(g.matches || []).length})
+                  </div>
+                  {completedMatches.slice(-4).map((m) => {
+                    const b = teamMap.get(m.blueId);
+                    const r = teamMap.get(m.redId);
+                    return (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between text-[11.5px] text-white/65"
+                      >
+                        <span className="truncate flex-1">{b?.shortName || b?.name}</span>
+                        <span className="font-mono text-[#d4b675] px-2 tabular-nums">
+                          {m.blueScore} - {m.redScore}
+                        </span>
+                        <span className="truncate flex-1 text-right">
+                          {r?.shortName || r?.name}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  return (
+    <div className="relative min-h-screen w-full bg-[#080a09] text-[#f3f3f1] overflow-x-hidden">
+      {/* Top Ambient Emerald + Gold Stage Light */}
+      <div
+        className="pointer-events-none absolute -top-36 left-1/2 -translate-x-1/2 w-[900px] h-[380px] rounded-full opacity-30 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(22,168,92,0.3) 0%, rgba(202,171,104,0.16) 48%, transparent 75%)'
+        }}
+      />
+
+      {/* Top Header Matching Landing Page */}
+      <header className="sticky top-0 z-30 bg-[#080a09]/85 backdrop-blur-md border-b border-white/[0.07] px-6 sm:px-10 py-4">
+        <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Link
+              to="/"
+              className="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 flex items-center justify-center text-white/80 hover:text-white transition-colors"
+              title="Kembali ke Beranda KG2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+
+            <Link to="/" className="hidden sm:flex items-baseline gap-1 pr-3 border-r border-white/10">
+              <span className="text-[17px] font-semibold tracking-[-0.03em] text-white">
+                KG2
+              </span>
+              <span className="font-editorial italic text-[19px] text-[#c8ab6a]">
+                esports
+              </span>
+            </Link>
+
+            <div>
+              <h1 className="text-sm sm:text-base font-medium tracking-[-0.015em] text-white">
+                {tournament.name}
+              </h1>
+              <div className="flex items-center gap-2 text-[11px] text-white/45">
+                <span className="inline-flex items-center gap-1.5 text-[#4be392]">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: connected ? '#25c471' : '#c8ab6a' }}
+                  />
+                  {connected ? 'Live Sync' : 'Reconnecting'}
+                </span>
+                <span>·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Users className="w-3 h-3" />
+                  {tournament.participants?.length || 0} Tim
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Pill Phase Switcher */}
+          <nav className="flex items-center gap-1 p-1 rounded-full border border-white/15 bg-white/[0.03]">
+            {config.enableGroupStage !== false && (
+              <button
+                type="button"
+                onClick={() => setSection('groups')}
+                className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+                  section === 'groups'
+                    ? 'bg-white text-[#080a09] font-medium'
+                    : 'text-white/65 hover:text-white'
+                }`}
+              >
+                Group Stage
+              </button>
+            )}
+            {config.enableGroupStage !== false && config.enableRunnerUpQual && (
+              <button
+                type="button"
+                onClick={() => setSection('qual')}
+                className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+                  section === 'qual'
+                    ? 'bg-white text-[#080a09] font-medium'
+                    : 'text-white/65 hover:text-white'
+                }`}
+              >
+                Runner-Up Qual
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setSection('bracket')}
+              className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+                section === 'bracket'
+                  ? 'bg-white text-[#080a09] font-medium'
+                  : 'text-white/65 hover:text-white'
+              }`}
+            >
+              Playoff Bracket
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main className="relative z-10 max-w-[1200px] mx-auto px-6 sm:px-10 py-10 space-y-8">
+        {/* Hero Title Banner */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full border border-white/15 bg-white/[0.04] text-[10.5px] text-[#d4b675] mb-3">
+              {tournament.subtitle || 'SEASON 1 · OFFICIAL BRACKET'}
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-normal tracking-[-0.03em] text-white">
+              {tournament.name}{' '}
+              <span className="font-editorial italic text-[#25c471]">
+                Standings
+              </span>
+            </h2>
+          </div>
+          <div className="font-mono text-xs text-white/45">
+            /t/{tournament.slug}
+          </div>
+        </div>
+
+        {/* Live Match Highlight (when actively streaming) */}
+        {isThisTournamentStreaming && (
+          <div
+            className="rounded-[20px] border border-[#38b877]/45 px-6 py-4 flex flex-wrap items-center justify-between gap-4"
+            style={{
+              background:
+                'radial-gradient(120% 100% at 50% 100%, rgba(29, 138, 82, 0.35) 0%, rgba(164, 138, 78, 0.2) 50%, rgba(15, 20, 17, 0.96) 100%)'
+            }}
+          >
+            <div className="flex items-center gap-2 text-xs text-[#4be392]">
+              <Radio className="w-4 h-4 animate-pulse" />
+              <span className="font-mono uppercase tracking-wider">
+                ON STREAM · {match?.matchLabel} (BO{match?.bestOf || 3})
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium text-white">{teams.blue.name}</span>
+              <span className="font-mono text-lg px-3.5 py-1 rounded-full bg-black/50 border border-white/15 text-[#d4b675] tabular-nums">
+                {teams.blue.score ?? 0} : {teams.red.score ?? 0}
+              </span>
+              <span className="text-sm font-medium text-white">{teams.red.name}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Champion Banner */}
+        {champTeam && (
+          <div
+            className="rounded-[20px] border border-[#d4b675]/50 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            style={{
+              background:
+                'radial-gradient(120% 100% at 50% 100%, rgba(200,171,106,0.32) 0%, rgba(18,168,89,0.18) 55%, rgba(15,19,17,0.96) 100%)'
+            }}
+          >
+            <div className="space-y-1">
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#d4b675]">
+                TOURNAMENT CHAMPION
+              </div>
+              <div className="text-3xl font-normal tracking-[-0.03em] text-white">
+                {champTeam.name}
+              </div>
+            </div>
+            <Trophy className="w-9 h-9 text-[#d4b675]" />
+          </div>
+        )}
+
+        {/* Active Section */}
+        {section === 'groups' && renderGroupCards(groups, false)}
+        {section === 'qual' && renderGroupCards(qualGroups, true)}
+        {section === 'bracket' && (
+          <PlayoffBracketTree
+            playoffMatches={playoffMatches}
+            teamMap={teamMap}
+            activeRef={activeRef}
+            isStreaming={isThisTournamentStreaming}
+          />
+        )}
+      </main>
+    </div>
+  );
+}

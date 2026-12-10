@@ -1,0 +1,28 @@
+[
+  {
+    "id": "preset-onic",
+    "name": "ONIC ESPORTS",
+    "shortName": "ONIC",
+    "logo": "",
+    "players": [
+      "Lutpiii",
+      "Kairi",
+      "SANZ",
+      "CW",
+      "Kiboy"
+    ]
+  },
+  {
+    "id": "preset-rrq",
+    "name": "RRQ HOSHI",
+    "shortName": "RRQ",
+    "logo": "",
+    "players": [
+      "Dyrennn",
+      "Sutsujin",
+      "Rinz",
+      "Skylar",
+      "Idok"
+    ]
+  }
+]

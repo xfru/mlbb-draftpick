@@ -1,0 +1,1533 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #080a09;
+  --bg-surface: #0f1311;
+  --bg-elevated: #141a17;
+  --border-stroke: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --text-primary: #f3f3f1;
+  --text-secondary: #c4c7c5;
+  --text-muted: rgba(255, 255, 255, 0.48);
+  --kg2-emerald: #25c471;
+  --kg2-emerald-deep: #12a859;
+  --kg2-gold: #d4b675;
+  --kg2-gold-muted: #c8ab6a;
+}
+
+@layer base {
+  body {
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-weight: 400;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+.font-display {
+  font-family: 'Rajdhani', 'Geist', sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+@keyframes slowSpinRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-ring-spin {
+  animation: slowSpinRing 28s linear infinite;
+}
+
+/* KG2 Unified Design Primitives (Obsidian + Emerald + Champagne Gold — Sharp 0px Corners) */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+.f-surface {
+  background-color: #0f1311;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+}
+
+.f-panel {
+  background-color: #0b0e0c;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0;
+}
+
+.f-eyebrow {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10.5px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #25c471;
+}
+
+.f-btn-light {
+  background-color: #ffffff;
+  color: #080a09;
+  border: 1px solid #ffffff;
+  border-radius: 0;
+  font-weight: 500;
+  transition: all 160ms ease;
+}
+.f-btn-light:hover {
+  background-color: #d4b675;
+  border-color: #d4b675;
+  color: #080a09;
+}
+
+.f-btn-dark {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #f3f3f1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  font-weight: 400;
+  transition: all 160ms ease;
+}
+.f-btn-dark:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(212, 182, 117, 0.45);
+}
+
+.f-input {
+  background-color: rgba(0, 0, 0, 0.42);
+  color: #f3f3f1;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  transition: border-color 150ms ease;
+}
+.f-input:focus {
+  outline: none;
+  border-color: #c8ab6a;
+}
+
+/* OBS transparent mode when rendering /overlay */
+html.obs-transparent,
+html.obs-transparent body {
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
+/* High-Impact MPL Hero Card Lock-in Animation */
+@keyframes heroCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(1.24);
+    filter: brightness(2.2) saturate(1.4);
+  }
+  38% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.03);
+    filter: brightness(1.38) saturate(1.15);
+  }
+  70% {
+    transform: translateY(1px) scale(0.995);
+    filter: brightness(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes lockShockwave {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.25);
+    border-width: 5px;
+  }
+  65% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1.35);
+    border-width: 2px;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.75);
+    border-width: 1px;
+  }
+}
+
+@keyframes lockFlashOverlay {
+  0% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(250%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes banEnter {
+  0% {
+    opacity: 0;
+    transform: scale(1.35);
+    filter: grayscale(0%) brightness(2);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.96);
+    filter: grayscale(70%) brightness(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: grayscale(100%) contrast(1.15);
+  }
+}
+
+@keyframes banSlashDraw {
+  0% {
+    transform: rotate(-45deg) scaleX(0);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-45deg) scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes phaseBannerPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -18px) scaleX(0.72);
+    filter: brightness(1.8);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scaleX(1.02);
+    filter: brightness(1.15);
+  }
+  26% {
+    transform: translate(-50%, 0px) scaleX(1);
+    filter: brightness(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scaleX(0.92);
+  }
+}
+
+@keyframes phaseRailExpand {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  22% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  80% {
+    transform: scaleX(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleX(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes scanBeamVertical {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(280%);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkRise {
+  0% {
+    transform: translateY(14px) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-115px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes chevronPulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes swapFlash {
+  0% {
+    opacity: 0.9;
+    transform: scale(1.08);
+    filter: brightness(1.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes spotlightPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.92);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -54%) scale(0.97);
+  }
+}
+
+@keyframes activePulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-hero-enter {
+  animation: heroCardEnter 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lock-shockwave {
+  animation: lockShockwave 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lock-flash {
+  animation: lockFlashOverlay 0.65s ease-out forwards;
+}
+
+.animate-sheen {
+  animation: sheenSweep 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheen-delayed {
+  animation: sheenSweep 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+
+.animate-ban-enter {
+  animation: banEnter 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ban-slash {
+  animation: banSlashDraw 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.animate-phase-banner {
+  animation: phaseBannerPop 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-phase-rail {
+  animation: phaseRailExpand 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scan-beam {
+  animation: scanBeamVertical 2.1s ease-in-out infinite;
+}
+
+.animate-spark {
+  animation: sparkRise 3.2s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-chevron {
+  animation: chevronPulse 1.1s ease-in-out infinite;
+}
+
+.animate-swap-flash {
+  animation: swapFlash 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-spotlight {
+  animation: spotlightPop 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slot-pulse {
+  animation: activePulse 1.6s ease-in-out infinite;
+}
+
+/* KG2 Brand & Accent Continuous Broadcast Motion (60fps GPU) */
+@keyframes wheelSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wheelSpinReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes logoFloatGlow {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 2px 10px rgba(214, 189, 124, 0.22));
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.018);
+    filter: drop-shadow(0 6px 18px rgba(214, 189, 124, 0.52));
+  }
+}
+
+@keyframes barGoldSweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  42% {
+    transform: translateX(260%) skewX(-24deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(260%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes borderBreath {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-wheel-slow {
+  animation: wheelSpin 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-wheel-reverse-slow {
+  animation: wheelSpinReverse 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-wheel-fast {
+  animation: wheelSpin 8.5s linear infinite;
+  will-change: transform;
+}
+
+.animate-logo-float {
+  animation: logoFloatGlow 4s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+.animate-gold-sweep {
+  animation: barGoldSweep 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-border-breath {
+  animation: borderBreath 2.6s ease-in-out infinite;
+}
+
+/* Hero portrait lively floating (scaled so edges never reveal) */
+@keyframes heroFloat {
+  0%, 100% {
+    transform: scale(1.09) translate3d(0px, 4px, 0);
+  }
+  25% {
+    transform: scale(1.11) translate3d(2px, -2px, 0);
+  }
+  50% {
+    transform: scale(1.12) translate3d(0px, -6px, 0);
+  }
+  75% {
+    transform: scale(1.105) translate3d(-2px, -1px, 0);
+  }
+}
+
+.animate-hero-float {
+  animation: heroFloat 3.8s ease-in-out infinite;
+  transform-origin: 50% 30%;
+  will-change: transform;
+}
+
+/* KG2 Ultra-Smooth 60fps Broadcast Stinger Wipe Transition (1.45s, GPU-accelerated) */
+@keyframes stingerBladeLead {
+  0% {
+    transform: translate3d(-135%, 0, 0) skewX(-14deg);
+    opacity: 0.7;
+  }
+  45% {
+    transform: translate3d(-4%, 0, 0) skewX(-14deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(4%, 0, 0) skewX(-14deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(135%, 0, 0) skewX(-14deg);
+    opacity: 0.7;
+  }
+}
+
+@keyframes stingerCurtainMain {
+  0% {
+    transform: translate3d(-132%, 0, 0) skewX(-14deg);
+  }
+  36% {
+    transform: translate3d(-2%, 0, 0) skewX(-14deg);
+  }
+  64% {
+    transform: translate3d(2%, 0, 0) skewX(-14deg);
+  }
+  100% {
+    transform: translate3d(132%, 0, 0) skewX(-14deg);
+  }
+}
+
+@keyframes stingerLogoPop {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.84, 0.84, 1) translate3d(-24px, 0, 0);
+    filter: blur(6px);
+  }
+  30% {
+    opacity: 0;
+    transform: scale3d(0.9, 0.9, 1) translate3d(-10px, 0, 0);
+    filter: blur(3px);
+  }
+  44% {
+    opacity: 1;
+    transform: scale3d(1.02, 1.02, 1) translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+  62% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+  80% {
+    opacity: 0;
+    transform: scale3d(1.08, 1.08, 1) translate3d(18px, 0, 0);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(1.1, 1.1, 1) translate3d(24px, 0, 0);
+    filter: blur(6px);
+  }
+}
+
+/* Smooth Broadcast Scene Entrance (applies to every overlay scene!) */
+@keyframes sceneSmoothEnter {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.985, 0.985, 1) translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes openingItemReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale3d(0.97, 0.97, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes hudDropIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hudRiseIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes breakWingExpand {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.92, 0.96, 1) translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ambientBreath {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale3d(1, 1, 1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale3d(1.06, 1.06, 1);
+  }
+}
+
+@keyframes vsSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-75px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vsSlideRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(75px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-stinger-lead {
+  animation: stingerBladeLead 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-stinger-curtain {
+  animation: stingerCurtainMain 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+.animate-stinger-logo {
+  animation: stingerLogoPop 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.animate-scene-enter {
+  animation: sceneSmoothEnter 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-opening-1 {
+  animation: openingItemReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+  will-change: transform, opacity;
+}
+.animate-opening-2 {
+  animation: openingItemReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+  will-change: transform, opacity;
+}
+.animate-opening-3 {
+  animation: openingItemReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+  will-change: transform, opacity;
+}
+.animate-opening-4 {
+  animation: openingItemReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
+  will-change: transform, opacity;
+}
+.animate-opening-5 {
+  animation: openingItemReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+  will-change: transform, opacity;
+}
+
+.animate-hud-drop {
+  animation: hudDropIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-hud-rise {
+  animation: hudRiseIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+  will-change: transform, opacity;
+}
+
+.animate-break-wing {
+  animation: breakWingExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+  will-change: transform, opacity;
+}
+
+.animate-ambient-breath {
+  animation: ambientBreath 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-vs-left {
+  animation: vsSlideLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-vs-right {
+  animation: vsSlideRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Mobile Legends Sanctuary Winged Gate Intro Transition (Opening Scene) */
+@keyframes mlbbGateLeftOpen {
+  0% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 1;
+  }
+  20% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-108%, 0, 0);
+    opacity: 0.92;
+  }
+}
+
+@keyframes mlbbGateRightOpen {
+  0% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 1;
+  }
+  20% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(108%, 0, 0);
+    opacity: 0.92;
+  }
+}
+
+@keyframes mlbbCrestBurst {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.65, 0.65, 1) rotate(-45deg);
+  }
+  22% {
+    opacity: 1;
+    transform: scale3d(1.08, 1.08, 1) rotate(0deg);
+  }
+  52% {
+    opacity: 0.9;
+    transform: scale3d(1.22, 1.22, 1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(1.75, 1.75, 1) rotate(0deg);
+  }
+}
+
+@keyframes mlbbEnergySweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.animate-mlbb-gate-left {
+  animation: mlbbGateLeftOpen 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-mlbb-gate-right {
+  animation: mlbbGateRightOpen 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-mlbb-crest-burst {
+  animation: mlbbCrestBurst 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-mlbb-sweep {
+  animation: mlbbEnergySweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Custom thin scrollbars for operator panel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.45);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.7);
+}
+
+/* Single-row horizontal tablist for Stream Deck phase grouping */
+.deck-tablist {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.deck-tablist::-webkit-scrollbar {
+  display: none;
+}
+.deck-tablist > [role="tab"] {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* ================= VISIBLE MLBB STAGE ANIMATIONS (GPU-ONLY) ================= */
+@keyframes mlbbHeroFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.07);
+  }
+}
+
+@keyframes mlbbHeroFloatAlt {
+  0%, 100% {
+    transform: translate3d(0, -8px, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0) scale(1.08);
+  }
+}
+
+@keyframes mlbbEmberRise {
+  0% {
+    transform: translate3d(0, 40px, 0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(26px, -420px, 0) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes mlbbClashBeamLeft {
+  0%, 100% {
+    transform: translate3d(-12%, 0, 0) skewX(-28deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(6%, 0, 0) skewX(-28deg);
+    opacity: 0.85;
+  }
+}
+
+@keyframes mlbbClashBeamRight {
+  0%, 100% {
+    transform: translate3d(12%, 0, 0) skewX(28deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(-6%, 0, 0) skewX(28deg);
+    opacity: 0.85;
+  }
+}
+
+@keyframes mlbbVsPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 18px currentColor);
+  }
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 34px currentColor);
+  }
+}
+
+@keyframes mlbbScanLine {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.65;
+  }
+  82% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.animate-mlbb-hero-float {
+  animation: mlbbHeroFloat 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mlbb-hero-float-alt {
+  animation: mlbbHeroFloatAlt 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mlbb-ember {
+  animation: mlbbEmberRise 5.5s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-mlbb-clash-left {
+  animation: mlbbClashBeamLeft 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-mlbb-clash-right {
+  animation: mlbbClashBeamRight 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-mlbb-vs-pulse {
+  animation: mlbbVsPulse 2.8s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+.animate-mlbb-scan {
+  animation: mlbbScanLine 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes mlbbGridDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 64px 64px;
+  }
+}
+
+@keyframes mlbbBarPulse {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mlbbBorderGlow {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-mlbb-grid {
+  animation: mlbbGridDrift 6s linear infinite;
+  will-change: background-position;
+}
+
+.animate-mlbb-bar {
+  animation: mlbbBarPulse 1.15s ease-in-out infinite;
+  transform-origin: bottom;
+  will-change: transform, opacity;
+}
+
+.animate-mlbb-glow {
+  animation: mlbbBorderGlow 2.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* ================= PRO DUAL-GATE ENERGY SLASH STINGER (1.15s GPU) ================= */
+@keyframes stingerGateLeft {
+  0% {
+    transform: translate3d(-115%, 0, 0);
+  }
+  32% {
+    transform: translate3d(0%, 0, 0);
+  }
+  62% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-115%, 0, 0);
+  }
+}
+
+@keyframes stingerGateRight {
+  0% {
+    transform: translate3d(115%, 0, 0);
+  }
+  32% {
+    transform: translate3d(0%, 0, 0);
+  }
+  62% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(115%, 0, 0);
+  }
+}
+
+@keyframes stingerLaserFlash {
+  0%, 24% {
+    opacity: 0;
+    transform: scaleX(0.15) scaleY(3);
+  }
+  34% {
+    opacity: 1;
+    transform: scaleX(1.05) scaleY(1);
+  }
+  58% {
+    opacity: 0.7;
+    transform: scaleX(1) scaleY(0.6);
+  }
+  72%, 100% {
+    opacity: 0;
+    transform: scaleX(1.3) scaleY(0.1);
+  }
+}
+
+@keyframes stingerCrestSnap {
+  0%, 22% {
+    opacity: 0;
+    transform: scale3d(0.76, 0.76, 1);
+  }
+  36% {
+    opacity: 1;
+    transform: scale3d(1.03, 1.03, 1);
+  }
+  58% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+  78%, 100% {
+    opacity: 0;
+    transform: scale3d(1.12, 1.12, 1);
+  }
+}
+
+.animate-stinger-gate-l {
+  animation: stingerGateLeft var(--stinger-dur, 1.15s) cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-stinger-gate-r {
+  animation: stingerGateRight var(--stinger-dur, 1.15s) cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-stinger-flash {
+  animation: stingerLaserFlash var(--stinger-dur, 1.15s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-stinger-crest {
+  animation: stingerCrestSnap var(--stinger-dur, 1.15s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Template 2: Diagonal Cyber Wipe (3 staggered speed blades) */
+@keyframes stingerDiagSweep {
+  0% {
+    transform: translate3d(-145%, 0, 0) skewX(-22deg);
+  }
+  38% {
+    transform: translate3d(-4%, 0, 0) skewX(-22deg);
+  }
+  62% {
+    transform: translate3d(4%, 0, 0) skewX(-22deg);
+  }
+  100% {
+    transform: translate3d(145%, 0, 0) skewX(-22deg);
+  }
+}
+
+.animate-stinger-diag {
+  animation: stingerDiagSweep var(--stinger-dur, 1.15s) cubic-bezier(0.77, 0, 0.175, 1) forwards;
+  will-change: transform;
+}
+
+/* Template 3: Vertical Arena Shutter Slam (Top + Bottom) */
+@keyframes stingerShutTop {
+  0% {
+    transform: translate3d(0, -110%, 0);
+  }
+  32% {
+    transform: translate3d(0, 0%, 0);
+  }
+  62% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, -110%, 0);
+  }
+}
+
+@keyframes stingerShutBottom {
+  0% {
+    transform: translate3d(0, 110%, 0);
+  }
+  32% {
+    transform: translate3d(0, 0%, 0);
+  }
+  62% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, 110%, 0);
+  }
+}
+
+.animate-stinger-shut-t {
+  animation: stingerShutTop var(--stinger-dur, 1.15s) cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+.animate-stinger-shut-b {
+  animation: stingerShutBottom var(--stinger-dur, 1.15s) cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+/* Template 4: Venetian Prism Bars (6 staggered vertical slices) */
+@keyframes stingerPrismSlice {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  34% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  62% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+.animate-stinger-prism {
+  animation: stingerPrismSlice var(--stinger-dur, 1.15s) cubic-bezier(0.76, 0, 0.24, 1) both;
+  will-change: transform;
+}
+
+/* Template 5: Tactical Scan Flash (Broadcast Camera Cut & Glitch Sweep) */
+@keyframes stingerGlitchBackdrop {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.96;
+  }
+  65% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes stingerGlitchScan {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 1200%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes stingerGlitchBar {
+  0%, 100% {
+    opacity: 0;
+    transform: translate3d(-40px, 0, 0);
+  }
+  28% {
+    opacity: 0.95;
+    transform: translate3d(18px, 0, 0);
+  }
+  55% {
+    opacity: 0.9;
+    transform: translate3d(-12px, 0, 0);
+  }
+  78% {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0);
+  }
+}
+
+.animate-stinger-glitch-bg {
+  animation: stingerGlitchBackdrop var(--stinger-dur, 1.15s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: opacity;
+}
+
+.animate-stinger-glitch-scan {
+  animation: stingerGlitchScan var(--stinger-dur, 1.15s) linear forwards;
+  will-change: transform, opacity;
+}
+
+.animate-stinger-glitch-bar {
+  animation: stingerGlitchBar var(--stinger-dur, 1.15s) steps(4, end) forwards;
+  will-change: transform, opacity;
+}
+
+/* Smooth Camera Slot Switch Entrance */
+@keyframes camSwitchReveal {
+  0% {
+    opacity: 0.15;
+    transform: scale(1.03);
+    filter: brightness(1.35);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-cam-switch {
+  animation: camSwitchReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+/* ================= PRO IN-GAME HUD REACTIVE BROADCAST ANIMATIONS ================= */
+@keyframes hudSheenSweep {
+  0% {
+    transform: translate3d(-160%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate3d(420%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hudDeltaPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 6px, 0) scale(0.75);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-50%, -2px, 0) scale(1.12);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(-50%, -12px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -22px, 0) scale(0.92);
+  }
+}
+
+@keyframes statGoldFlash {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  25% {
+    transform: scale(1.18);
+    filter: brightness(1.85) drop-shadow(0 0 14px rgba(250, 204, 21, 0.95));
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes statKillPop {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  22% {
+    transform: scale(1.38);
+    filter: brightness(2) drop-shadow(0 0 22px currentColor);
+  }
+  58% {
+    transform: scale(1.06);
+    filter: brightness(1.25);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes hudAlertSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.95);
+  }
+  14% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.97);
+  }
+}
+
+.animate-hud-sheen {
+  animation: hudSheenSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-hud-delta {
+  animation: hudDeltaPop 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-stat-gold {
+  animation: statGoldFlash 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, filter;
+}
+
+.animate-stat-kill {
+  animation: statKillPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, filter;
+}
+
+.animate-hud-alert {
+  animation: hudAlertSlide 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* ================= TIME-TUNNEL / WARP VORTEX TRANSITION (FOR MVP REVEAL) ================= */
+@keyframes tunnelRingZoom {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.06) rotate(-24deg);
+  }
+  22% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.2) rotate(18deg);
+  }
+}
+
+@keyframes tunnelRaysSpin {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+  }
+  28% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1.25) rotate(85deg);
+  }
+  72% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.7) rotate(210deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4) rotate(320deg);
+  }
+}
+
+@keyframes tunnelCoreBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  40% {
+    opacity: 0.98;
+    transform: scale(1.05);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.animate-tunnel-ring {
+  animation: tunnelRingZoom 1.25s cubic-bezier(0.32, 0, 0.2, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-tunnel-rays {
+  animation: tunnelRaysSpin 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-tunnel-core {
+  animation: tunnelCoreBurst 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* ==================== CONTINUOUS LIVING BROADCAST MOTION ==================== */
+@keyframes broadcastTickerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes kenBurnsSlow {
+  0%,
+  100% {
+    transform: scale(1.03) translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-10px, -6px, 0);
+  }
+}
+
+@keyframes cardSheenLoop {
+  0%,
+  72% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.animate-broadcast-ticker {
+  display: inline-flex;
+  width: max-content;
+  animation: broadcastTickerScroll 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-card-sheen {
+  animation: cardSheenLoop 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+
+
+
+

@@ -1,0 +1,3002 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Tv,
+  Swords,
+  Users,
+  Video,
+  Trophy,
+  LayoutGrid,
+  EyeOff,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  ArrowLeftRight,
+  RotateCcw,
+  Plus,
+  Minus,
+  ChevronRight,
+  Monitor,
+  Check,
+  X,
+  Calendar,
+  Zap,
+  ExternalLink,
+  Dices,
+  Camera,
+  Mic,
+  AlignLeft,
+  AlignCenter,
+  ChevronsRight,
+  Crown,
+  Layers,
+  SlidersHorizontal,
+  Clock,
+  Play,
+  Pause,
+  Award,
+  AlertTriangle,
+  Coffee
+} from 'lucide-react';
+import OverlayCanvas from './OverlayCanvas.jsx';
+import DraftConsolePanel from './DraftConsolePanel.jsx';
+import BroadcastTab from './BroadcastTab.jsx';
+import CameraAudioHub from './CameraAudioHub.jsx';
+import { HEADER_STYLES } from './InGameHudScene.jsx';
+import { STINGER_TEMPLATES } from './StingerTransition.jsx';
+import { CAMERA_SLOTS } from '../constants/cameras.js';
+import { BREAK_SCORE_LAYOUTS } from './BreakScoreScene.jsx';
+import { LINEUP_MODES } from './DraftLineupScene.jsx';
+import { OPENING_STYLES } from './OpeningScene.jsx';
+import { OVERLAY_TEMPLATES, MLBB_THEME_PACKS } from '../constants/templates.js';
+import { DEFAULT_PLAYER_ROLES } from './RoleIcon.jsx';
+import { useConfirm } from './ConfirmDialog.jsx';
+import { adminFetch } from '../utils/adminAuth.js';
+
+// 5 Logical Broadcast Phase Groups for the 20 Stream Deck Keys
+const DECK_GROUPS = [
+  {
+    id: 'prematch',
+    step: '01',
+    title: 'Pembukaan & Pre-Match',
+    shortLabel: 'Pembukaan',
+    desc: 'Layar opening, jadwal match & intro VS kedua tim',
+    accent: '#25c471'
+  },
+  {
+    id: 'draft',
+    step: '02',
+    title: 'Draft Pick & Lineup Hero',
+    shortLabel: 'Draft & Lineup',
+    desc: 'Fase ban/pick live & tampilan susunan hero hasil draft',
+    accent: '#38bdf8'
+  },
+  {
+    id: 'ingame',
+    step: '03',
+    title: 'In-Game HUD & Caster',
+    shortLabel: 'In-Game & Caster',
+    desc: 'Header skor di dalam game & layar penuh kamera caster',
+    accent: '#2dd4bf'
+  },
+  {
+    id: 'break',
+    step: '04',
+    title: 'Jeda, Victory, MVP & Pause',
+    shortLabel: 'Jeda & Win',
+    desc: 'Skor jeda, Match Winner, MVP, Technical Pause & Break BRB',
+    accent: '#d4b675'
+  },
+  {
+    id: 'tournament',
+    step: '05',
+    title: 'Turnamen & Penutup',
+    shortLabel: 'Turnamen',
+    desc: 'Klasemen, bracket, undian roulette, juara, closing & bersih',
+    accent: '#a78bfa'
+  },
+  {
+    id: 'grandfinal',
+    step: '06',
+    title: 'Paket Grand Final (Foto Roster)',
+    shortLabel: 'Grand Final',
+    desc: '5 overlay khusus Grand Final dengan foto pemain Blue & Red',
+    accent: '#facc15'
+  }
+];
+
+// 22 Distinct Tactile Stream Deck Keys Organized by Broadcast Group
+const DECK_PADS = [
+  // Group 01: Opening Variants, Countdown, Schedule & Match Intro
+  { id: 'brand-splash', group: 'prematch', scene: 'brand-splash', key: 'K0', label: 'KG2 Showcase', sub: '4-Panel SMK KG2', icon: Crown, accent: '#25c471' },
+  { id: 'opening-reticle', group: 'prematch', scene: 'opening', patch: { openingStyle: 'tactical-reticle' }, key: 'K1', label: 'Opening Split', sub: 'Tactical Reticle', icon: Tv, accent: '#20c474' },
+  { id: 'opening-countdown', group: 'prematch', scene: 'opening', patch: { openingStyle: 'countdown' }, key: 'K2', label: 'Countdown', sub: 'Hitung Mundur Live', icon: Clock, accent: '#38bdf8' },
+  { id: 'opening-livenow', group: 'prematch', scene: 'opening', patch: { openingStyle: 'live-now' }, key: 'K3', label: 'LIVE NOW!', sub: 'Heroic Splash', icon: Zap, accent: '#d4b675' },
+  { id: 'schedule', group: 'prematch', scene: 'schedule', key: 'K4', label: 'Match Schedule', sub: '6 Strip Jadwal', icon: Calendar, accent: '#25c471' },
+  { id: 'vs', group: 'prematch', scene: 'vs', key: 'K5', label: 'Match VS', sub: 'Tim & Roster', icon: Users, accent: '#d4b675' },
+
+  // Group 02: Draft Pick & Post-Draft Lineup Showcases
+  { id: 'draft', group: 'draft', scene: 'draft', key: 'K6', label: 'Draft Pick', sub: 'Ban & Pick Live', icon: Swords, accent: '#25c471' },
+  { id: 'lineup-blue', group: 'draft', scene: 'lineup', patch: { lineup: { mode: 'blue' } }, key: 'K7', label: 'Lineup Blue', sub: '1 Tim (5 Hero)', icon: Users, accent: '#38bdf8' },
+  { id: 'lineup-red', group: 'draft', scene: 'lineup', patch: { lineup: { mode: 'red' } }, key: 'K8', label: 'Lineup Red', sub: '1 Tim (5 Hero)', icon: Users, accent: '#f43f5e' },
+  { id: 'lineup-both', group: 'draft', scene: 'lineup', patch: { lineup: { mode: 'both' } }, key: 'K9', label: 'Lineup 2 Tim', sub: 'Full 10 Hero', icon: LayoutGrid, accent: '#25c471' },
+
+  // Group 03: In-Game HUD, UI Caster Cameras & Crowd Cam
+  { id: 'ingame-clean', group: 'ingame', scene: 'ingame-clean', key: 'K10', label: 'Header Saja', sub: 'HUD Tanpa Cam', icon: Monitor, accent: '#38bdf8' },
+  { id: 'ingame', group: 'ingame', scene: 'ingame', key: 'K11', label: 'Header + Cam', sub: 'HUD & Dual Cam', icon: Video, accent: '#25c471' },
+  { id: 'fullcam-dual', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'dual' }, key: 'K12', label: 'UI Caster (2)', sub: 'Caster 1 & 2', icon: Video, accent: '#20c474' },
+  { id: 'fullcam-single', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'single' }, key: 'K13', label: 'Caster Full', sub: 'Desk Wide Cam', icon: Camera, accent: '#60a5fa' },
+  { id: 'audience', group: 'ingame', scene: 'audience', key: 'K14', label: 'Penonton', sub: 'Crowd / Venue Cam', icon: Users, accent: '#d4b675' },
+
+  // Group 04: Intermission Break Scores, Victory, MVP, Tech Pause & BRB
+  { id: 'victory', group: 'break', scene: 'victory', key: 'K15', label: 'Match Winner', sub: 'Pemenang & Roster', icon: Trophy, accent: '#25c471' },
+  { id: 'mvp', group: 'break', scene: 'mvp', key: 'K16', label: 'MVP Match', sub: 'Pemain Terbaik', icon: Award, accent: '#facc15' },
+  { id: 'tech-pause', group: 'break', scene: 'tech-pause', key: 'K17', label: 'Tech Pause', sub: 'Jeda Kendala Teknis', icon: AlertTriangle, accent: '#f59e0b' },
+  { id: 'brb', group: 'break', scene: 'brb', key: 'K18', label: 'Break / BRB', sub: 'Istirahat + Timer', icon: Coffee, accent: '#38bdf8' },
+  { id: 'break-center', group: 'break', scene: 'break-score', patch: { breakScore: { layout: 'bottom-center' } }, key: 'K19', label: 'Skor Tengah', sub: 'Jeda Bawah Tengah', icon: AlignCenter, accent: '#d4b675' },
+  { id: 'break-left', group: 'break', scene: 'break-score', patch: { breakScore: { layout: 'bottom-left' } }, key: 'K20', label: 'Skor Kiri', sub: 'Jeda Pojok Kiri', icon: AlignLeft, accent: '#c8ab6a' },
+  { id: 'break-caster', group: 'break', scene: 'break-score', patch: { breakScore: { layout: 'bottom-center-caster' } }, key: 'K21', label: 'Skor + Caster', sub: 'Dengan Nama Caster', icon: Mic, accent: '#25c471' },
+
+  // Group 05: Tournament, Roulette, Champion, Closing & Clean Screen
+  { id: 'standings', group: 'tournament', scene: 'standings', key: 'K22', label: 'Klasemen', sub: 'Tabel Grup', icon: LayoutGrid, accent: '#a78bfa' },
+  { id: 'bracket', group: 'tournament', scene: 'bracket', key: 'K23', label: 'Bracket', sub: 'Bagan Playoff', icon: Trophy, accent: '#fbbf24' },
+  { id: 'draw', group: 'tournament', scene: 'draw', key: 'K24', label: 'Undian Grup', sub: 'Roulette Live', icon: Dices, accent: '#c8ab6a' },
+  { id: 'champion', group: 'tournament', scene: 'champion', key: 'K25', label: 'Champion #1', sub: 'Layar Pemenang', icon: Crown, accent: '#facc15' },
+  { id: 'closing', group: 'tournament', scene: 'closing', key: 'K26', label: 'Closing', sub: 'Thanks For Watching', icon: Sparkles, accent: '#25c471' },
+  { id: 'hidden', group: 'tournament', scene: 'hidden', key: 'K27', label: 'Layar Bersih', sub: 'Tutup Overlay', icon: EyeOff, accent: '#94a3b8' },
+
+  // Group 06: Dedicated Grand Final Roster Package (5 Distinct Keys with Real Player Photos!)
+  { id: 'gf-countdown', group: 'grandfinal', scene: 'gf-countdown', key: 'GF1', label: 'GF Countdown', sub: 'M6 Roster + Timer', icon: Clock, accent: '#facc15' },
+  { id: 'gf-faceoff', group: 'grandfinal', scene: 'gf-faceoff', key: 'GF2', label: 'GF Face-Off', sub: 'Duel 1v1 Role Foto', icon: Swords, accent: '#25c471' },
+  { id: 'gf-roster-blue', group: 'grandfinal', scene: 'gf-roster-blue', key: 'GF3', label: 'GF Roster Blue', sub: '5 Foto Tim Blue', icon: Users, accent: '#38bdf8' },
+  { id: 'gf-roster-red', group: 'grandfinal', scene: 'gf-roster-red', key: 'GF4', label: 'GF Roster Red', sub: '5 Foto Tim Red', icon: Users, accent: '#fb7185' },
+  { id: 'gf-champion', group: 'grandfinal', scene: 'gf-champion', key: 'GF5', label: 'GF Champion', sub: 'Juara + 5 Foto', icon: Crown, accent: '#d4b675' }
+];
+
+const FLOW_ORDER = ['opening-reticle', 'opening-countdown', 'opening-livenow', 'schedule', 'vs', 'draft', 'lineup-both', 'ingame', 'victory', 'mvp', 'brb', 'standings', 'bracket', 'champion', 'closing'];
+
+export default function LiveModeView({
+  state,
+  tournament,
+  heroes,
+  heroMap,
+  clockOffset,
+  camStatus,
+  emit
+}) {
+  const [showMatchModal, setShowMatchModal] = useState(false);
+  const [modalTab, setModalTab] = useState('schedule'); // 'schedule' | 'quick'
+  const [quickBlue, setQuickBlue] = useState('');
+  const [quickRed, setQuickRed] = useState('');
+  const [quickLabel, setQuickLabel] = useState('SHOWMATCH • GAME 1');
+  const [quickBo, setQuickBo] = useState(3);
+  const [toast, setToast] = useState('');
+  const [queuedPadId, setQueuedPadId] = useState(null);
+  const [swipeVal, setSwipeVal] = useState(0);
+  const [monitorMode, setMonitorMode] = useState('pgm'); // 'pgm' | 'pvw'
+  const [selectedGroup, setSelectedGroup] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('kg2_deck_group');
+      if (
+        saved &&
+        ['prematch', 'draft', 'ingame', 'break', 'tournament', 'grandfinal', 'all'].includes(saved)
+      ) {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return 'prematch';
+  }); // 'prematch' | 'draft' | 'ingame' | 'break' | 'tournament' | 'all'
+  const [deckLayout, setDeckLayout] = useState('grouped'); // 'grouped' | 'matrix'
+  const [dockTab, setDockTab] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('kg2_dock_tab');
+      if (saved === 'scene' || saved === 'cameras') return saved;
+    } catch {
+      // ignore
+    }
+    return 'scene';
+  }); // 'scene' | 'cameras'
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('kg2_deck_group', selectedGroup);
+    } catch {
+      // ignore
+    }
+  }, [selectedGroup]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('kg2_dock_tab', dockTab);
+    } catch {
+      // ignore
+    }
+  }, [dockTab]);
+  const [cdMinutes, setCdMinutes] = useState(5);
+  const [cdSeconds, setCdSeconds] = useState(0);
+  const [showTransitionPicker, setShowTransitionPicker] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const confirm = useConfirm();
+
+  const onlineCameraCount = CAMERA_SLOTS.filter((s) => Boolean(camStatus?.[s.id])).length;
+
+  const broadcast = state.broadcast || {};
+  const ingame = broadcast.ingame || {};
+  const activeScene = broadcast.activeScene || 'draft';
+  const sfxEnabled = broadcast.sfxEnabled !== false;
+  const activeRef = state.match?.activeMatchRef || null;
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 2600);
+  };
+
+  // Apply 1 Full MLBB Theme Pack across ALL 20 Stream Deck Keys!
+  const applyThemePack = async (packId) => {
+    const pack = MLBB_THEME_PACKS.find((p) => p.id === packId);
+    if (!pack) return;
+    const ok = await confirm({
+      title: `Terapkan Paket Tema "${pack.name}"?`,
+      message: 'Seluruh 20 Key Stream Deck (Opening, Draft, Header In-Game, Caster, Jeda Skor, Klasemen, Bracket & Stinger) akan langsung mengikuti warna & gaya paket tema ini.',
+      confirmText: 'Ya, Terapkan Tema',
+      variant: 'save'
+    });
+    if (!ok) return;
+    emit('theme:update', {
+      packId: pack.id,
+      template: pack.template,
+      bgColor: pack.bgColor,
+      bgOpacity: pack.bgOpacity,
+      accentColor: pack.accentColor,
+      secondaryColor: pack.secondaryColor,
+      blueColor: pack.blueColor,
+      redColor: pack.redColor
+    });
+    emit('broadcast:update', {
+      ingame: { headerStyle: pack.headerStyle, mode: 'custom' }
+    });
+    showToast(`Tema Paket "${pack.name}" diterapkan ke seluruh 20 Key!`);
+  };
+
+  // Determine which of the 20 pads is currently LIVE (PGM)
+  const isPadLive = (pad) => {
+    if (pad.isAction) return false;
+    if (pad.scene !== activeScene) return false;
+    if (pad.id === 'opening-reticle') return (broadcast.openingStyle || 'tactical-reticle') === 'tactical-reticle';
+    if (pad.id === 'opening-countdown') return broadcast.openingStyle === 'countdown';
+    if (pad.id === 'opening-livenow') return broadcast.openingStyle === 'live-now';
+    if (pad.id === 'lineup-blue') return broadcast.lineup?.mode === 'blue';
+    if (pad.id === 'lineup-red') return broadcast.lineup?.mode === 'red';
+    if (pad.id === 'lineup-both') return (broadcast.lineup?.mode || 'both') === 'both';
+    if (pad.id === 'fullcam-dual') return (broadcast.fullCamLayout || 'dual') === 'dual';
+    if (pad.id === 'fullcam-single') return broadcast.fullCamLayout === 'single';
+    if (pad.id === 'break-center') return (broadcast.breakScore?.layout || 'bottom-center') === 'bottom-center';
+    if (pad.id === 'break-left') return broadcast.breakScore?.layout === 'bottom-left';
+    if (pad.id === 'break-caster') return broadcast.breakScore?.layout === 'bottom-center-caster';
+    return true;
+  };
+
+  const livePad = DECK_PADS.find(isPadLive) || DECK_PADS[0];
+  const queuedPad = DECK_PADS.find((p) => p.id === queuedPadId) || null;
+  const isEditingPvw = Boolean(monitorMode === 'pvw' && queuedPad && !queuedPad.isAction);
+  const controlScene = isEditingPvw ? queuedPad.scene : activeScene;
+  const controlPad = isEditingPvw ? queuedPad : livePad;
+
+  // Execute transition of queued PVW pad -> Live PGM on OBS
+  const executeTake = (targetPad, withStinger = true) => {
+    const pad = targetPad || queuedPad;
+    if (!pad) return;
+    if (pad.isAction) {
+      emit('broadcast:triggerStinger');
+      setSwipeVal(0);
+      showToast('Stinger Wipe dijalankan!');
+      return;
+    }
+    if (pad.patch) {
+      emit('broadcast:update', pad.patch);
+    }
+    emit('broadcast:setScene', { scene: pad.scene, withStinger });
+    setQueuedPadId(null);
+    setSwipeVal(0);
+    setMonitorMode('pgm');
+    showToast(`LIVE ON AIR: ${pad.label}`);
+  };
+
+  // Keyboard shortcuts: Enter/Space = Swipe/TAKE queued key, S = Stinger, M = Mute
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if ((e.key === 'Enter' || e.key === ' ') && queuedPad) {
+        e.preventDefault();
+        executeTake(queuedPad, true);
+        return;
+      }
+      if (e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        emit('broadcast:triggerStinger');
+      } else if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        emit('broadcast:update', { sfxEnabled: !sfxEnabled });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [emit, sfxEnabled, queuedPad]);
+
+  const teamMap = useMemo(() => {
+    const m = new Map();
+    (tournament?.participants || []).forEach((t) => m.set(t.id, t));
+    return m;
+  }, [tournament?.participants]);
+
+  // Collect all playable upcoming matches from Group Stage, Runner-Up Qual, and Playoff Bracket
+  const scheduleMatches = useMemo(() => {
+    if (!tournament) return [];
+    const list = [];
+    (tournament.groups || []).forEach((g) => {
+      (g.matches || []).forEach((m, idx) => {
+        if (!m.completed && m.blueId && m.redId) {
+          list.push({
+            id: `${g.id}-${m.id}`,
+            stage: `${g.name} • MATCH ${idx + 1}`,
+            bestOf: tournament.config?.groupBestOf || 3,
+            blueId: m.blueId,
+            redId: m.redId,
+            blueScore: Number(m.blueScore) || 0,
+            redScore: Number(m.redScore) || 0,
+            ref: {
+              tournamentId: tournament.id,
+              source: 'group',
+              groupId: g.id,
+              matchId: m.id,
+              blueId: m.blueId,
+              redId: m.redId
+            }
+          });
+        }
+      });
+    });
+    (tournament.qualGroups || []).forEach((g) => {
+      (g.matches || []).forEach((m, idx) => {
+        if (!m.completed && m.blueId && m.redId) {
+          list.push({
+            id: `${g.id}-${m.id}`,
+            stage: `${g.name} • MATCH ${idx + 1}`,
+            bestOf: tournament.config?.qualBestOf || 3,
+            blueId: m.blueId,
+            redId: m.redId,
+            blueScore: Number(m.blueScore) || 0,
+            redScore: Number(m.redScore) || 0,
+            ref: {
+              tournamentId: tournament.id,
+              source: 'qual',
+              groupId: g.id,
+              matchId: m.id,
+              blueId: m.blueId,
+              redId: m.redId
+            }
+          });
+        }
+      });
+    });
+    (tournament.playoffMatches || []).forEach((m) => {
+      if (!m.completed && m.blueId && m.redId) {
+        list.push({
+          id: `po-${m.id}`,
+          stage: `${m.round} • ${m.label}`,
+          bestOf:
+            m.bracket === 'final'
+              ? tournament.config?.grandFinalBestOf || 5
+              : tournament.config?.playoffBestOf || 3,
+          blueId: m.blueId,
+          redId: m.redId,
+          blueScore: Number(m.blueScore) || 0,
+          redScore: Number(m.redScore) || 0,
+          ref: {
+            tournamentId: tournament.id,
+            source: 'playoff',
+            groupId: null,
+            matchId: m.id,
+            blueId: m.blueId,
+            redId: m.redId
+          }
+        });
+      }
+    });
+    return list;
+  }, [tournament]);
+
+  const loadTournamentMatch = async (item) => {
+    const bTeam = teamMap.get(item.blueId);
+    const rTeam = teamMap.get(item.redId);
+    if (!bTeam || !rTeam) return;
+
+    const ok = await confirm({
+      title: `Muat Match "${bTeam.name} vs ${rTeam.name}"?`,
+      message: 'Draft Pick dan statistik In-Game saat ini akan di-reset untuk memulai pertandingan yang dipilih.',
+      confirmText: 'Ya, Muat & Reset Draft',
+      variant: 'reset'
+    });
+    if (!ok) return;
+
+    emit('match:update', {
+      match: {
+        tournamentName: tournament.name,
+        tournamentLogo: tournament.logo || '/brand/kg2-tournament-logo.png',
+        matchLabel: item.stage,
+        bestOf: item.bestOf,
+        activeMatchRef: item.ref
+      },
+      blue: {
+        teamId: bTeam.id,
+        name: bTeam.name,
+        shortName: bTeam.shortName || bTeam.name.slice(0, 4).toUpperCase(),
+        logo: bTeam.logo || '',
+        score: Number(item.blueScore) || 0,
+        players: bTeam.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
+        roles: bTeam.roles || [...DEFAULT_PLAYER_ROLES]
+      },
+      red: {
+        teamId: rTeam.id,
+        name: rTeam.name,
+        shortName: rTeam.shortName || rTeam.name.slice(0, 4).toUpperCase(),
+        logo: rTeam.logo || '',
+        score: Number(item.redScore) || 0,
+        players: rTeam.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
+        roles: rTeam.roles || [...DEFAULT_PLAYER_ROLES]
+      }
+    });
+    emit('draft:resetDraft');
+    emit('broadcast:resetIngame');
+    emit('broadcast:setScene', { scene: 'vs' });
+    setShowMatchModal(false);
+    showToast(`Match "${bTeam.name} vs ${rTeam.name}" aktif!`);
+  };
+
+  const startQuickMatch = async () => {
+    const b = quickBlue.trim() || 'TEAM BLUE';
+    const r = quickRed.trim() || 'TEAM RED';
+    const ok = await confirm({
+      title: `Mulai Quick Match "${b} vs ${r}"?`,
+      message: 'Draft Pick dan statistik In-Game saat ini akan di-reset untuk memulai Quick Match baru.',
+      confirmText: 'Ya, Mulai Quick Match',
+      variant: 'reset'
+    });
+    if (!ok) return;
+    emit('match:update', {
+      match: {
+        matchLabel: quickLabel.trim() || 'QUICK MATCH',
+        bestOf: Number(quickBo) || 3,
+        activeMatchRef: { source: 'quick' }
+      },
+      blue: {
+        teamId: null,
+        name: b,
+        shortName: b.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'BLU',
+        logo: '',
+        score: 0,
+        players: ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
+        roles: [...DEFAULT_PLAYER_ROLES]
+      },
+      red: {
+        teamId: null,
+        name: r,
+        shortName: r.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'RED',
+        logo: '',
+        score: 0,
+        players: ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
+        roles: [...DEFAULT_PLAYER_ROLES]
+      }
+    });
+    emit('draft:resetDraft');
+    emit('broadcast:resetIngame');
+    emit('broadcast:setScene', { scene: 'vs' });
+    setShowMatchModal(false);
+    showToast(`Quick Match "${b} vs ${r}" dimulai!`);
+  };
+
+  const updateScore = (side, delta) => {
+    const cur = Number(state.teams[side].score) || 0;
+    emit('match:update', {
+      [side]: { ...state.teams[side], score: Math.max(0, cur + delta) }
+    });
+  };
+
+  const handleNextGame = async () => {
+    const ok = await confirm({
+      title: 'Lanjut ke Game Berikutnya?',
+      message: 'Posisi Blue Side & Red Side akan ditukar dan seluruh Ban/Pick Draft serta statistik In-Game akan di-reset untuk game selanjutnya.',
+      confirmText: 'Ya, Reset & Tukar Side',
+      variant: 'reset'
+    });
+    if (!ok) return;
+    emit('draft:swapSides');
+    emit('draft:resetDraft');
+    emit('broadcast:resetIngame');
+    emit('broadcast:setScene', { scene: 'draft' });
+    showToast('Lanjut Game Berikutnya (Side ditukar & Draft direset)!');
+  };
+
+  const handleCommitMatchResult = async () => {
+    const ok = await confirm({
+      title: 'Simpan Skor ke Klasemen / Bracket?',
+      message: `Skor saat ini (${state.teams.blue.name} ${state.teams.blue.score ?? 0} - ${state.teams.red.score ?? 0} ${state.teams.red.name}) akan disimpan dan pertandingan ditandai selesai di turnamen.`,
+      confirmText: 'Ya, Simpan Skor',
+      variant: 'save'
+    });
+    if (!ok) return;
+    emit('tournament:commitActiveMatch', { completed: true });
+    emit('broadcast:setScene', {
+      scene: activeRef?.source === 'playoff' ? 'bracket' : 'standings'
+    });
+    showToast('Skor match otomatis tersimpan ke Klasemen / Playoff Bracket!');
+  };
+
+  const currentFlowIdx = FLOW_ORDER.indexOf(
+    livePad?.id || (activeScene === 'ingame-clean' ? 'ingame' : activeScene)
+  );
+  const nextFlowScene =
+    FLOW_ORDER[(currentFlowIdx + 1) % FLOW_ORDER.length] || 'draft';
+  const nextPadMeta = DECK_PADS.find((p) => p.id === nextFlowScene);
+
+  const visibleGroups = useMemo(
+    () =>
+      selectedGroup === 'all'
+        ? DECK_GROUPS
+        : DECK_GROUPS.filter((g) => g.id === selectedGroup),
+    [selectedGroup]
+  );
+
+  const filteredMatrixPads = useMemo(
+    () =>
+      selectedGroup === 'all'
+        ? DECK_PADS
+        : DECK_PADS.filter((p) => p.group === selectedGroup),
+    [selectedGroup]
+  );
+
+  const getGroupGridClass = (count, isSingleGroup) => {
+    if (isSingleGroup) {
+      if (count === 3) return 'grid-cols-1 sm:grid-cols-3';
+      if (count === 4) return 'grid-cols-2 sm:grid-cols-4';
+      return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5';
+    }
+    if (count === 3) return 'grid-cols-1 sm:grid-cols-3';
+    if (count === 5) return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5';
+    return 'grid-cols-2 sm:grid-cols-4';
+  };
+
+  const renderDeckPad = (pad, { spacious = false, showGroupTag = false } = {}) => {
+    const Icon = pad.icon;
+    const live = isPadLive(pad);
+    const queued = queuedPadId === pad.id;
+    const groupMeta = showGroupTag
+      ? DECK_GROUPS.find((g) => g.id === pad.group)
+      : null;
+
+    return (
+      <button
+        key={pad.id}
+        type="button"
+        aria-pressed={live || queued}
+        title={`${pad.label} — ${pad.sub} (${pad.key})`}
+        onClick={() => {
+          if (pad.isAction) {
+            setQueuedPadId(pad.id);
+            return;
+          }
+          setQueuedPadId(pad.id);
+          setMonitorMode('pvw');
+        }}
+        className={`group relative rounded-[12px] text-left border transition-all duration-150 flex flex-col justify-between active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25c471] ${
+          spacious ? 'p-3 min-h-[94px]' : 'p-2.5 min-h-[78px]'
+        } ${
+          live
+            ? 'bg-[#10261b] border-[#25c471] text-white shadow-[0_0_18px_rgba(37,196,113,0.16)]'
+            : queued
+              ? 'bg-[#241e10] border-[#d4b675] text-white shadow-[0_0_18px_rgba(212,182,117,0.16)]'
+              : 'bg-[#0e1310] hover:bg-[#151d18] border-white/[0.08] hover:border-white/25 text-white/85'
+        }`}
+      >
+        {/* Top Hardware LED Bar */}
+        <span
+          className="absolute top-0 left-3 right-3 h-[2.5px] rounded-b-full transition-opacity"
+          style={{
+            backgroundColor: live ? '#25c471' : queued ? '#d4b675' : pad.accent,
+            opacity: live || queued ? 1 : 0.35
+          }}
+        />
+
+        <div className="flex items-center justify-between gap-1.5 pt-0.5">
+          <span
+            className={`${spacious ? 'w-7 h-7 rounded-[8px]' : 'w-6 h-6 rounded-[7px]'} flex items-center justify-center border shrink-0`}
+            style={{
+              backgroundColor: live
+                ? 'rgba(37,196,113,0.18)'
+                : queued
+                  ? 'rgba(212,182,117,0.18)'
+                  : 'rgba(255,255,255,0.04)',
+              borderColor: live
+                ? 'rgba(37,196,113,0.45)'
+                : queued
+                  ? 'rgba(212,182,117,0.45)'
+                  : 'rgba(255,255,255,0.08)',
+              color: live ? '#4be392' : queued ? '#d4b675' : pad.accent
+            }}
+          >
+            <Icon className={spacious ? 'w-4 h-4' : 'w-3.5 h-3.5'} />
+          </span>
+
+          <span
+            className={`font-mono text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase shrink-0 ${
+              live
+                ? 'bg-[#25c471] text-[#060807]'
+                : queued
+                  ? 'bg-[#d4b675] text-[#060807]'
+                  : 'bg-white/[0.05] text-white/45'
+            }`}
+          >
+            {live ? 'LIVE' : queued ? 'PVW' : pad.key}
+          </span>
+        </div>
+
+        <div className="mt-2 min-w-0">
+          <div
+            className={`${spacious ? 'text-[12.5px]' : 'text-[11.5px]'} font-semibold leading-tight truncate text-white`}
+          >
+            {pad.label}
+          </div>
+          <div className="text-[10px] text-white/50 truncate mt-0.5">
+            {pad.sub}
+          </div>
+          {groupMeta && (
+            <div className="mt-1 inline-flex items-center gap-1 text-[8.5px] font-mono uppercase tracking-wider text-white/40">
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: groupMeta.accent }}
+              />
+              <span className="truncate">{groupMeta.shortLabel}</span>
+            </div>
+          )}
+        </div>
+      </button>
+    );
+  };
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-6 pb-14 space-y-6">
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-white text-[#080a09] text-xs font-semibold px-4 py-2.5 flex items-center gap-2">
+          <Check className="w-4 h-4" />
+          {toast}
+        </div>
+      )}
+
+      {/* ================= ZONE 1: CLEAN MATCH & SCORE BAR ================= */}
+      <div className="bg-[#0f1311] border border-white/[0.08] px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowMatchModal(true)}
+            className="inline-flex items-center gap-1.5 bg-white hover:bg-[#e5cf94] text-[#09090b] text-xs font-extrabold px-4 py-2 transition shrink-0"
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Pilih Match</span>
+          </button>
+
+          {/* Compact Scoreboard */}
+          <div className="flex flex-wrap items-center gap-2.5 bg-[#080a09] border border-white/[0.08] px-3.5 py-1.5">
+            <span className="text-xs font-bold text-[#60a5fa] uppercase truncate max-w-[160px]">
+              {state.teams.blue.name}
+            </span>
+            <div className="flex items-center gap-1 bg-white/[0.04] px-1.5 py-0.5">
+              <button
+                type="button"
+                onClick={() => updateScore('blue', -1)}
+                className="p-0.5 text-white/45 hover:text-white"
+                aria-label="Kurangi skor Blue"
+              >
+                <Minus className="w-3 h-3" />
+              </button>
+              <span className="font-display text-lg font-bold text-white px-1.5 tabular-nums leading-none">
+                {state.teams.blue.score ?? 0}
+              </span>
+              <button
+                type="button"
+                onClick={() => updateScore('blue', 1)}
+                className="p-0.5 text-white/45 hover:text-white"
+                aria-label="Tambah skor Blue"
+              >
+                <Plus className="w-3 h-3" />
+              </button>
+            </div>
+
+            <span className="text-white/30 font-bold text-xs">:</span>
+
+            <div className="flex items-center gap-1 bg-white/[0.04] px-1.5 py-0.5">
+              <button
+                type="button"
+                onClick={() => updateScore('red', -1)}
+                className="p-0.5 text-white/45 hover:text-white"
+                aria-label="Kurangi skor Red"
+              >
+                <Minus className="w-3 h-3" />
+              </button>
+              <span className="font-display text-lg font-bold text-white px-1.5 tabular-nums leading-none">
+                {state.teams.red.score ?? 0}
+              </span>
+              <button
+                type="button"
+                onClick={() => updateScore('red', 1)}
+                className="p-0.5 text-white/45 hover:text-white"
+                aria-label="Tambah skor Red"
+              >
+                <Plus className="w-3 h-3" />
+              </button>
+            </div>
+            <span className="text-xs font-bold text-[#fb7185] uppercase truncate max-w-[160px]">
+              {state.teams.red.name}
+            </span>
+            <span className="hidden sm:inline text-[10.5px] font-mono text-white/45 border-l border-white/[0.09] pl-2.5">
+              {state.match.matchLabel}
+            </span>
+            <select
+              value={Number(state.match.bestOf) || 3}
+              onChange={(e) =>
+                emit('match:update', {
+                  match: { ...state.match, bestOf: Number(e.target.value) || 3 }
+                })
+              }
+              title="Ubah format Best Of (BO) match aktif"
+              className="bg-white/[0.06] border border-white/15 text-[#d4b675] font-mono text-[10.5px] font-bold px-2 py-0.5 focus:outline-none"
+            >
+              {[1, 3, 5, 7].map((bo) => (
+                <option key={bo} value={bo} className="bg-[#0f1311] text-white">
+                  BO{bo}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleNextGame}
+            className="inline-flex items-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[#f3f3f1] text-xs font-semibold px-3.5 py-2 transition"
+            title="Tukar Side & Reset Draft untuk lanjut Game berikutnya"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-[#f3f3f1]" />
+            <span>Game Baru</span>
+          </button>
+
+          {activeRef && activeRef.source !== 'quick' && (
+            <button
+              type="button"
+              onClick={handleCommitMatchResult}
+              className="inline-flex items-center gap-1.5 bg-[#d4b675] hover:bg-[#e5cf94] text-[#080a09] text-xs font-extrabold px-3.5 py-2 transition"
+              title="Otomatis simpan skor ini ke Klasemen Grup / Playoff Bracket"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Simpan Skor</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ================= ZONE 2: SPACIOUS 2-COLUMN STUDIO ================= */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* LEFT (7 cols): CLEAN PHASE-FOCUSED SCENE DECK */}
+        <div className="xl:col-span-7 bg-[#0f1311] border border-white/[0.08] p-5 flex flex-col gap-4">
+          {/* Single-Row Phase Tabs (01 -> 05 + Semua) */}
+          <div
+            role="tablist"
+            aria-label="Alur fase siaran Stream Deck"
+            className="deck-tablist gap-1 border-b border-white/[0.08]"
+          >
+            {DECK_GROUPS.map((group) => {
+              const isSelected = selectedGroup === group.id;
+              const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+              const hasLive = groupPads.some(isPadLive);
+              const hasQueued = groupPads.some((p) => p.id === queuedPadId);
+
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={(e) => {
+                    setSelectedGroup(group.id);
+                    if (deckLayout === 'matrix') setDeckLayout('grouped');
+                    e.currentTarget.scrollIntoView({
+                      block: 'nearest',
+                      inline: 'nearest'
+                    });
+                  }}
+                  className={`relative px-3.5 py-2.5 text-xs font-semibold transition inline-flex items-center gap-1.5 border-b-2 ${
+                    isSelected
+                      ? 'bg-white/[0.06] text-white'
+                      : 'text-white/50 hover:text-white hover:bg-white/[0.03] border-transparent'
+                  }`}
+                  style={isSelected ? { borderBottomColor: group.accent } : undefined}
+                >
+                  <span
+                    className="font-mono text-[10px] font-bold"
+                    style={{ color: group.accent }}
+                  >
+                    {group.step}
+                  </span>
+                  <span>{group.shortLabel}</span>
+                  {hasLive && (
+                    <span
+                      className="w-1.5 h-1.5 bg-[#25c471]"
+                      title="Scene LIVE aktif di fase ini"
+                    />
+                  )}
+                  {!hasLive && hasQueued && (
+                    <span
+                      className="w-1.5 h-1.5 bg-[#d4b675]"
+                      title="Scene PVW diantrekan di fase ini"
+                    />
+                  )}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedGroup === 'all'}
+              onClick={(e) => {
+                setSelectedGroup('all');
+                setDeckLayout('grouped');
+                e.currentTarget.scrollIntoView({
+                  block: 'nearest',
+                  inline: 'nearest'
+                });
+              }}
+              className={`relative px-3.5 py-2.5 text-xs font-semibold transition inline-flex items-center gap-1.5 border-b-2 ${
+                selectedGroup === 'all'
+                  ? 'bg-white/[0.06] text-white border-[#25c471]'
+                  : 'text-white/50 hover:text-white hover:bg-white/[0.03] border-transparent'
+              }`}
+            >
+              <span>Semua ({DECK_PADS.length})</span>
+            </button>
+          </div>
+
+          {/* Flat, Uncluttered Stream Deck Keys */}
+          <div role="tabpanel" className="space-y-4">
+            {visibleGroups.map((group) => {
+              const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+              const isSingle = selectedGroup !== 'all';
+
+              return (
+                <div key={group.id} className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="font-mono text-[10px] font-bold uppercase tracking-wider shrink-0"
+                        style={{ color: group.accent }}
+                      >
+                        {group.step} · {group.title}
+                      </span>
+                      {isSingle && (
+                        <span className="hidden sm:inline text-[11px] text-white/40 truncate">
+                          — {group.desc}
+                        </span>
+                      )}
+                    </div>
+
+                    {isSingle && livePad && selectedGroup !== livePad.group && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedGroup(livePad.group)}
+                        className="text-[11px] font-mono font-semibold text-[#4be392] hover:underline shrink-0"
+                      >
+                        Ke Scene LIVE →
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    className={`grid gap-3 ${
+                      isSingle
+                        ? 'grid-cols-2 sm:grid-cols-3'
+                        : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
+                    }`}
+                  >
+                    {groupPads.map((pad) =>
+                      renderDeckPad(pad, { spacious: isSingle, showGroupTag: false })
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Quiet Utility Footer: Split SFX (Stinger vs Draft) + Theme + Contextual Style */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/[0.07]">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() =>
+                  emit('broadcast:update', {
+                    sfxEnabled: true,
+                    stingerSfxEnabled: broadcast.stingerSfxEnabled === false
+                  })
+                }
+                title="Nyalakan/Matikan suara efek Transisi Stinger"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold border transition ${
+                  sfxEnabled && broadcast.stingerSfxEnabled !== false
+                    ? 'bg-white/[0.04] border-white/15 text-white/85 hover:text-white'
+                    : 'bg-[#080a09] border-white/10 text-white/40 hover:text-white/75'
+                }`}
+              >
+                {sfxEnabled && broadcast.stingerSfxEnabled !== false ? (
+                  <Volume2 className="w-3.5 h-3.5 text-[#4be392]" />
+                ) : (
+                  <VolumeX className="w-3.5 h-3.5" />
+                )}
+                <span>Stinger SFX</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  emit('broadcast:update', {
+                    sfxEnabled: true,
+                    draftSfxEnabled: broadcast.draftSfxEnabled !== true
+                  })
+                }
+                title="Default MATI supaya suara Draft Pick langsung pakai audio asli In-Game MLBB"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold border transition ${
+                  sfxEnabled && broadcast.draftSfxEnabled === true
+                    ? 'bg-white/[0.04] border-white/15 text-white/85 hover:text-white'
+                    : 'bg-[#080a09] border-white/10 text-white/40 hover:text-white/75'
+                }`}
+              >
+                {sfxEnabled && broadcast.draftSfxEnabled === true ? (
+                  <Volume2 className="w-3.5 h-3.5 text-[#d4b675]" />
+                ) : (
+                  <VolumeX className="w-3.5 h-3.5" />
+                )}
+                <span>Draft SFX</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <select
+                value={state.theme.packId || 'kg2-mythic-emerald'}
+                onChange={(e) => applyThemePack(e.target.value)}
+                className="bg-[#080a09] border border-white/15 text-[#d4b675] text-[11px] font-semibold px-3 py-1.5 focus:outline-none"
+                title="Pilih 1 Paket Tema MLBB"
+              >
+                {MLBB_THEME_PACKS.map((p) => (
+                  <option key={p.id} value={p.id} className="bg-[#0f1311] text-white">
+                    Tema: {p.name}
+                  </option>
+                ))}
+              </select>
+
+              {controlScene === 'draft' && (
+                <select
+                  value={state.theme.template || 'kg2-grid'}
+                  onChange={(e) => emit('theme:update', { template: e.target.value })}
+                  className="bg-[#080a09] border border-white/15 text-white/85 text-[11px] font-semibold px-3 py-1.5 focus:outline-none"
+                >
+                  {OVERLAY_TEMPLATES.map((t) => (
+                    <option key={t.id} value={t.id} className="bg-[#0f1311] text-white">
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {(controlScene === 'ingame' || controlScene === 'ingame-clean') && (
+                <select
+                  value={ingame.headerStyle || 'm7-lightning'}
+                  onChange={(e) =>
+                    emit('broadcast:update', {
+                      ingame: { headerStyle: e.target.value, mode: 'custom' }
+                    })
+                  }
+                  className="bg-[#080a09] border border-white/15 text-white/85 text-[11px] font-semibold px-3 py-1.5 focus:outline-none"
+                >
+                  {HEADER_STYLES.map((h) => (
+                    <option key={h.id} value={h.id} className="bg-[#0f1311] text-white">
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT (5 cols): CLEAN MONITOR + TAKE CONSOLE */}
+        <div className="xl:col-span-5 xl:sticky xl:top-20 bg-[#0f1311] border border-white/[0.08] p-4 flex flex-col gap-3.5">
+          {/* Monitor Header */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1 bg-black/50 border border-white/10 p-0.5 text-[10.5px] font-mono">
+              <button
+                type="button"
+                onClick={() => setMonitorMode('pgm')}
+                className={`px-3 py-1 transition flex items-center gap-1.5 ${
+                  monitorMode === 'pgm'
+                    ? 'bg-[#25c471] text-[#060807] font-bold'
+                    : 'text-white/55 hover:text-white'
+                }`}
+              >
+                <span className="w-1.5 h-1.5 bg-current" />
+                LIVE
+              </button>
+              <button
+                type="button"
+                onClick={() => setMonitorMode('pvw')}
+                disabled={!queuedPad || queuedPad.isAction}
+                className={`px-3 py-1 transition disabled:opacity-30 ${
+                  monitorMode === 'pvw' && queuedPad && !queuedPad.isAction
+                    ? 'bg-[#d4b675] text-[#060807] font-bold'
+                    : 'text-white/55 hover:text-white'
+                }`}
+              >
+                PREVIEW
+              </button>
+            </div>
+
+            <span className="font-mono text-[11px] font-bold uppercase text-white/80 truncate">
+              {monitorMode === 'pvw' && queuedPad && !queuedPad.isAction
+                ? `PVW: ${queuedPad.label}`
+                : `LIVE: ${livePad?.label}`}
+            </span>
+          </div>
+
+          {/* 16:9 Live OBS Preview Canvas */}
+          <div
+            className={`w-full aspect-video overflow-hidden border-2 bg-black transition-colors ${
+              monitorMode === 'pvw' && queuedPad && !queuedPad.isAction
+                ? 'border-[#d4b675]/80'
+                : 'border-[#25c471]/65'
+            }`}
+          >
+            <OverlayCanvas
+              state={
+                monitorMode === 'pvw' && queuedPad && !queuedPad.isAction && queuedPad.patch
+                  ? {
+                      ...state,
+                      broadcast: {
+                        ...broadcast,
+                        ...queuedPad.patch,
+                        lineup: queuedPad.patch.lineup
+                          ? { ...(broadcast.lineup || {}), ...queuedPad.patch.lineup }
+                          : broadcast.lineup,
+                        breakScore: queuedPad.patch.breakScore
+                          ? { ...(broadcast.breakScore || {}), ...queuedPad.patch.breakScore }
+                          : broadcast.breakScore
+                      }
+                    }
+                  : state
+              }
+              overrideScene={
+                monitorMode === 'pvw' && queuedPad && !queuedPad.isAction
+                  ? queuedPad.scene
+                  : null
+              }
+              heroMap={heroMap}
+              clockOffset={clockOffset}
+              previewBackdrop={true}
+            />
+          </div>
+
+          {/* Single Clean Action Row: TAKE / CUT / STINGER */}
+          <div className="grid grid-cols-12 gap-2">
+            <button
+              type="button"
+              disabled={!queuedPad}
+              onClick={() => executeTake(queuedPad, true)}
+              className="col-span-6 py-2.5 px-3 bg-[#25c471] hover:bg-[#34d982] disabled:bg-white/[0.06] disabled:text-white/30 text-[#060807] font-mono text-[11px] font-extrabold uppercase tracking-wider transition truncate"
+              title="Pindah live dengan transisi Stinger (Enter / Space)"
+            >
+              {queuedPad ? `TAKE: ${queuedPad.label} →` : 'Pilih Scene di Kiri'}
+            </button>
+            <button
+              type="button"
+              disabled={!queuedPad}
+              onClick={() => executeTake(queuedPad, false)}
+              className="col-span-3 py-2.5 px-2 bg-white/[0.06] hover:bg-white/[0.14] disabled:opacity-30 border border-white/15 font-mono text-[11px] font-bold uppercase text-white transition"
+              title="Pindah langsung tanpa Stinger"
+            >
+              CUT
+            </button>
+            <button
+              type="button"
+              onClick={() => emit('broadcast:triggerStinger')}
+              className="col-span-3 py-2.5 px-2 bg-white/[0.04] hover:bg-white/[0.1] border border-[#d4b675]/45 font-mono text-[11px] font-bold uppercase text-[#d4b675] transition"
+              title="Mainkan Efek Transisi Stinger saja (Shortcut: S)"
+            >
+              STINGER
+            </button>
+          </div>
+
+          {/* Compact Multi-Template Transition Picker (Collapsible so Monitor stays clean) */}
+          {(() => {
+            const activeTemplates =
+              Array.isArray(broadcast.stingerTemplates) && broadcast.stingerTemplates.length > 0
+                ? broadcast.stingerTemplates
+                : STINGER_TEMPLATES.map((t) => t.id);
+            const stingerMode = broadcast.stingerMode === 'random' ? 'random' : 'cycle';
+            const camTransOn = broadcast.cameraTransition !== false;
+
+            const toggleTemplate = (id) => {
+              const has = activeTemplates.includes(id);
+              if (has && activeTemplates.length <= 1) return; // keep at least 1 active
+              const next = has
+                ? activeTemplates.filter((x) => x !== id)
+                : [...activeTemplates, id];
+              emit('broadcast:update', { stingerTemplates: next });
+            };
+
+            return (
+              <div className="border-t border-white/[0.07] pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowTransitionPicker((v) => !v)}
+                  className="w-full flex items-center justify-between gap-2 text-[11px] text-white/65 hover:text-white transition"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <Sparkles className="w-3.5 h-3.5 text-[#d4b675]" />
+                    <span>
+                      Transisi ({activeTemplates.length}/5 Aktif ·{' '}
+                      {stingerMode === 'random' ? 'Acak' : 'Bergantian'})
+                    </span>
+                  </span>
+                  <span className="font-mono text-[10px] text-[#4be392]">
+                    {showTransitionPicker ? 'Tutup ▲' : 'Atur 5 Template ▾'}
+                  </span>
+                </button>
+
+                {showTransitionPicker && (
+                  <div className="mt-3 space-y-2.5 bg-[#080b09] border border-white/[0.08] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-mono uppercase text-white/50">
+                        Centang 1–5 Template (Bisa Lebih dari 1)
+                      </span>
+                      <div className="inline-flex border border-white/10 bg-black/50 text-[10px] font-mono">
+                        <button
+                          type="button"
+                          onClick={() => emit('broadcast:update', { stingerMode: 'cycle' })}
+                          className={`px-2 py-1 transition ${
+                            stingerMode === 'cycle'
+                              ? 'bg-[#25c471]/25 text-[#4be392] font-bold'
+                              : 'text-white/50 hover:text-white'
+                          }`}
+                        >
+                          Bergantian
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => emit('broadcast:update', { stingerMode: 'random' })}
+                          className={`px-2 py-1 transition ${
+                            stingerMode === 'random'
+                              ? 'bg-[#d4b675]/25 text-[#d4b675] font-bold'
+                              : 'text-white/50 hover:text-white'
+                          }`}
+                        >
+                          Acak
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {STINGER_TEMPLATES.map((tpl, idx) => {
+                        const enabled = activeTemplates.includes(tpl.id);
+                        return (
+                          <div
+                            key={tpl.id}
+                            className={`flex items-center justify-between gap-2 px-2.5 py-1.5 border transition ${
+                              enabled
+                                ? 'bg-[#25c471]/10 border-[#25c471]/45'
+                                : 'bg-black/35 border-white/[0.06] opacity-60'
+                            }`}
+                          >
+                            <label className="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+                              <input
+                                type="checkbox"
+                                checked={enabled}
+                                onChange={() => toggleTemplate(tpl.id)}
+                                className="w-3.5 h-3.5 accent-[#25c471] shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <div className="text-[11px] font-semibold text-white truncate">
+                                  {idx + 1}. {tpl.name}
+                                </div>
+                                <div className="text-[10px] text-white/45 truncate">
+                                  {tpl.desc}
+                                </div>
+                              </div>
+                            </label>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMonitorMode('pgm');
+                                emit('broadcast:triggerStinger', { template: tpl.id });
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-1 bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 font-mono text-[9.5px] font-bold text-[#d4b675] shrink-0"
+                              title={`Tes transisi ${tpl.name}`}
+                            >
+                              <Play className="w-2.5 h-2.5" />
+                              Tes
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <label className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.07] text-[11px] text-white/80 cursor-pointer">
+                      <span>Transisi otomatis saat ganti kamera</span>
+                      <input
+                        type="checkbox"
+                        checked={camTransOn}
+                        onChange={(e) =>
+                          emit('broadcast:update', { cameraTransition: e.target.checked })
+                        }
+                        className="w-3.5 h-3.5 accent-[#25c471]"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+        </div>
+      </div>
+
+      {/* ================= ZONE 3: TABBED STUDIO DOCK (SCENE CONTROLS | CAMERA & AUDIO HUB) ================= */}
+      <div className="space-y-3">
+        <div
+          role="tablist"
+          aria-label="Studio Dock"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2"
+        >
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'scene'}
+              onClick={() => setDockTab('scene')}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border transition ${
+                dockTab === 'scene'
+                  ? 'bg-[#25c471]/15 border-[#25c471]/50 text-[#4be392]'
+                  : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>
+                {isEditingPvw
+                  ? `Siapkan PVW: ${controlPad?.label}`
+                  : `Kontrol LIVE: ${controlPad?.label}`}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'cameras'}
+              onClick={() => setDockTab('cameras')}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold border transition ${
+                dockTab === 'cameras'
+                  ? 'bg-[#d4b675]/15 border-[#d4b675]/55 text-[#d4b675]'
+                  : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Kamera &amp; Audio ({onlineCameraCount}/{CAMERA_SLOTS.length} Live)</span>
+            </button>
+          </div>
+
+          <span className="hidden md:inline font-mono text-[10px] text-white/40">
+            Shortcut: Enter/Space = TAKE · S = Stinger · M = Mute SFX
+          </span>
+        </div>
+
+        {dockTab === 'cameras' ? (
+          <CameraAudioHub state={state} camStatus={camStatus} emit={emit} />
+        ) : (
+          <div className="space-y-4">
+            {/* Pre-Live PVW Staging Banner: Edit MVP, Winner, Score, Pause BEFORE Going Live! */}
+            {isEditingPvw && (
+              <div className="bg-[#1b170c] border border-[#d4b675]/55 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="px-2 py-0.5 bg-[#d4b675] text-[#080a09] font-mono text-[10px] font-black uppercase shrink-0">
+                    MODE PREVIEW (PVW)
+                  </span>
+                  <span className="text-xs text-[#f5e7be]">
+                    Kamu sedang menyiapkan <strong>{queuedPad?.label}</strong>. Layar OBS penonton masih aman di <strong>{livePad?.label}</strong> sampai kamu klik <strong>TAKE</strong>.
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setMonitorMode('pgm')}
+                    className="px-3 py-1.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-[11px] font-semibold text-white/80"
+                  >
+                    Edit LIVE ({livePad?.label})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => executeTake(queuedPad, true)}
+                    className="px-4 py-1.5 bg-[#25c471] hover:bg-[#34d982] text-[#060807] font-mono text-[11px] font-extrabold uppercase tracking-wider transition"
+                  >
+                    Siap · TAKE ke OBS →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ================= CONTEXT-AWARE ADAPTIVE WORKSPACE ================= */}
+            {controlScene === 'audience' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="f-eyebrow">LIVE VENUE · CROWD CAM CONTROLS</div>
+              <h3 className="text-sm font-medium text-white mt-0.5">
+                Kontrol Layar Kamera Penonton / Venue
+              </h3>
+              <p className="text-xs text-white/45">
+                Fullscreen 16:9 dari slot kamera <code className="text-[#d4b675]">/cam/audience</code> dengan badge venue &amp; bar skor minimalis opsional.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 border border-white/15 text-xs text-white/80 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={broadcast.audienceOverlay?.showScoreBar !== false}
+                  onChange={(e) =>
+                    emit('broadcast:update', {
+                      audienceOverlay: { showScoreBar: e.target.checked }
+                    })
+                  }
+                  className="w-3.5 h-3.5 accent-[#25c471]"
+                />
+                Tampilkan Bar Skor Bawah
+              </label>
+
+              <a
+                href="/cam/audience"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#d4b675]/15 hover:bg-[#d4b675]/25 border border-[#d4b675]/45 text-xs font-semibold text-[#d4b675] transition"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                Buka /cam/audience
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          <div className="max-w-md space-y-1">
+            <label className="text-[11px] font-medium text-white/60">
+              Teks Badge Pojok Kiri Atas
+            </label>
+            <input
+              type="text"
+              value={broadcast.audienceOverlay?.badgeText ?? 'LIVE VENUE · CROWD CAM'}
+              onChange={(e) =>
+                emit('broadcast:update', {
+                  audienceOverlay: { badgeText: e.target.value }
+                })
+              }
+              placeholder="LIVE VENUE · CROWD CAM"
+              className="f-input w-full px-3 py-2 text-xs"
+            />
+          </div>
+        </div>
+      )}
+
+      {controlScene === 'victory' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="f-eyebrow">MATCH VICTORY CONTROLS</div>
+              <h3 className="text-sm font-medium text-white mt-0.5">
+                Kontrol Layar Pemenang Match (Otomatis dari Skor atau Pilih Manual)
+              </h3>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {[
+                { id: 'auto', label: 'Otomatis (Skor Tertinggi)' },
+                { id: 'blue', label: state.teams.blue.name },
+                { id: 'red', label: state.teams.red.name }
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => emit('broadcast:update', { victory: { winnerSide: opt.id } })}
+                  className={`px-3 py-1.5 text-xs font-semibold border transition ${
+                    (broadcast.victory?.winnerSide || 'auto') === opt.id
+                      ? 'bg-[#25c471]/20 border-[#25c471] text-[#4be392]'
+                      : 'bg-black/40 border-white/10 text-white/65 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="max-w-md space-y-1">
+            <label className="text-[11px] text-white/55">Subjudul Victory</label>
+            <input
+              type="text"
+              value={broadcast.victory?.subtitle || ''}
+              onChange={(e) => emit('broadcast:update', { victory: { subtitle: e.target.value } })}
+              placeholder="MATCH VICTORY"
+              className="f-input w-full px-3 py-2 text-xs"
+            />
+          </div>
+        </div>
+      )}
+
+      {controlScene === 'mvp' && (() => {
+        const autoWinSide =
+          (Number(state.teams.red.score) || 0) > (Number(state.teams.blue.score) || 0)
+            ? 'red'
+            : 'blue';
+        const mvpSide =
+          broadcast.mvp?.side === 'blue' || broadcast.mvp?.side === 'red'
+            ? broadcast.mvp.side
+            : autoWinSide;
+        const mvpTeam = state.teams[mvpSide];
+        const pIdx = Number(broadcast.mvp?.playerIndex) || 0;
+
+        return (
+          <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="f-eyebrow">MVP OF THE MATCH (1-KLIK PEMAIN)</div>
+                <h3 className="text-sm font-medium text-white mt-0.5">
+                  Pilih Pemain MVP — Role &amp; Hero otomatis mengikuti hasil Draft Pick
+                </h3>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {[
+                  { id: 'auto', label: 'Otomatis Tim Menang' },
+                  { id: 'blue', label: state.teams.blue.name },
+                  { id: 'red', label: state.teams.red.name }
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => emit('broadcast:update', { mvp: { side: opt.id, heroId: '' } })}
+                    className={`px-3 py-1.5 text-xs font-semibold border transition ${
+                      (broadcast.mvp?.side || 'auto') === opt.id
+                        ? 'bg-[#d4b675]/20 border-[#d4b675] text-[#d4b675]'
+                        : 'bg-black/40 border-white/10 text-white/65 hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 1-Click 5-Player MVP Picker */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {Array.from({ length: 5 }, (_, idx) => {
+                const selected = pIdx === idx;
+                const pickId = mvpTeam?.picks?.[idx];
+                const hero = pickId ? heroMap?.get(pickId) : null;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() =>
+                      emit('broadcast:update', {
+                        mvp: { playerIndex: idx, heroId: pickId || '' }
+                      })
+                    }
+                    className={`p-3 text-left border transition ${
+                      selected
+                        ? 'bg-[#d4b675]/20 border-[#d4b675] text-white'
+                        : 'bg-black/45 border-white/10 text-white/70 hover:border-white/25'
+                    }`}
+                  >
+                    <div className="text-xs font-bold truncate">
+                      {mvpTeam?.players?.[idx] || `Player ${idx + 1}`}
+                    </div>
+                    <div className="text-[10px] font-mono uppercase text-white/50 mt-0.5 truncate">
+                      {(mvpTeam?.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx]).toUpperCase()}
+                      {hero ? ` · ${hero.name}` : ''}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 pt-2 border-t border-white/[0.08]">
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">GPM</label>
+                <input
+                  type="text"
+                  value={broadcast.mvp?.gpm || ''}
+                  onChange={(e) => emit('broadcast:update', { mvp: { gpm: e.target.value } })}
+                  placeholder="920"
+                  className="f-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">Total DMG</label>
+                <input
+                  type="text"
+                  value={broadcast.mvp?.totalDmg || ''}
+                  onChange={(e) => emit('broadcast:update', { mvp: { totalDmg: e.target.value } })}
+                  placeholder="46.5K"
+                  className="f-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">K / D / A</label>
+                <input
+                  type="text"
+                  value={broadcast.mvp?.kda || ''}
+                  onChange={(e) => emit('broadcast:update', { mvp: { kda: e.target.value } })}
+                  placeholder="6/0/5"
+                  className="f-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">Ganti Hero Manual</label>
+                <select
+                  value={broadcast.mvp?.heroId || mvpTeam?.picks?.[pIdx] || ''}
+                  onChange={(e) => emit('broadcast:update', { mvp: { heroId: e.target.value } })}
+                  className="f-input w-full px-3 py-2 text-xs"
+                >
+                  <option value="" className="bg-[#0f1311]">Otomatis dari Draft</option>
+                  {heroes.map((h) => (
+                    <option key={h.id} value={h.id} className="bg-[#0f1311]">
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">Foto Pemain MVP</label>
+                <div className="flex items-center gap-1.5">
+                  <label className="flex-1 text-center py-2 bg-[#d4b675]/15 hover:bg-[#d4b675]/25 border border-[#d4b675]/50 text-xs font-bold text-[#d4b675] cursor-pointer">
+                    {broadcast.mvp?.photoUrl ? 'Ganti Foto' : 'Upload Foto'}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        try {
+                          const fd = new FormData();
+                          fd.append('file', file);
+                          const res = await adminFetch('/api/upload-photo', { method: 'POST', body: fd });
+                          const json = await res.json();
+                          if (json?.ok && json.url) {
+                            emit('broadcast:update', { mvp: { photoUrl: json.url } });
+                            showToast('Foto MVP tersimpan!');
+                          }
+                        } catch {
+                          showToast('Gagal upload foto MVP');
+                        }
+                      }}
+                    />
+                  </label>
+                  {broadcast.mvp?.photoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => emit('broadcast:update', { mvp: { photoUrl: '' } })}
+                      className="px-2.5 py-2 bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 text-xs text-white/70"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {controlScene === 'tech-pause' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="f-eyebrow">TECHNICAL PAUSE CONTROLS</div>
+              <h3 className="text-sm font-medium text-white mt-0.5">
+                Pilih Alasan Jeda Teknis (Layar Penuh Menutup Game)
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                'MASALAH JARINGAN / PING',
+                'KENDALA PERANGKAT PEMAIN',
+                'PEMERIKSAAN WASIT / REFEREE',
+                'PENYESUAIAN AUDIO & KAMERA'
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => emit('broadcast:update', { techPause: { reason: preset } })}
+                  className={`px-3 py-1.5 text-[11px] font-semibold border transition ${
+                    broadcast.techPause?.reason === preset
+                      ? 'bg-[#d4b675]/20 border-[#d4b675] text-[#d4b675]'
+                      : 'bg-black/40 border-white/10 text-white/65 hover:text-white'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Alasan Pause</label>
+              <input
+                type="text"
+                value={broadcast.techPause?.reason || ''}
+                onChange={(e) => emit('broadcast:update', { techPause: { reason: e.target.value } })}
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Catatan Tambahan</label>
+              <input
+                type="text"
+                value={broadcast.techPause?.note || ''}
+                onChange={(e) => emit('broadcast:update', { techPause: { note: e.target.value } })}
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {controlScene === 'brb' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="f-eyebrow">BREAK / BE RIGHT BACK CONTROLS</div>
+              <h3 className="text-sm font-medium text-white mt-0.5">
+                Layar Istirahat Penuh + Timer Countdown
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {[3, 5, 10, 15].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() =>
+                    emit('broadcast:update', {
+                      openingCountdownDurationSec: m * 60,
+                      openingCountdownEndsAt: Date.now() + clockOffset + m * 60 * 1000,
+                      openingCountdownPausedSec: null
+                    })
+                  }
+                  className="px-3 py-1.5 bg-[#25c471]/15 hover:bg-[#25c471]/25 border border-[#25c471]/40 text-xs font-bold text-[#4be392]"
+                >
+                  Mulai {m}m
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  emit('broadcast:update', {
+                    openingCountdownEndsAt: null,
+                    openingCountdownPausedSec: null
+                  })
+                }
+                className="px-3 py-1.5 bg-white/[0.05] border border-white/10 text-xs text-white/65 hover:text-white"
+              >
+                Reset Timer
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Judul Istirahat</label>
+              <input
+                type="text"
+                value={broadcast.brb?.title || ''}
+                onChange={(e) => emit('broadcast:update', { brb: { title: e.target.value } })}
+                placeholder="BE RIGHT BACK"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Subjudul</label>
+              <input
+                type="text"
+                value={broadcast.brb?.subtitle || ''}
+                onChange={(e) => emit('broadcast:update', { brb: { subtitle: e.target.value } })}
+                placeholder="ISTIRAHAT ANTAR PERTANDINGAN"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {controlScene && controlScene.startsWith('gf-') && (() => {
+        const gf = broadcast.grandFinal || {};
+        const bluePhotos = Array.isArray(gf.bluePhotos) ? gf.bluePhotos : ['', '', '', '', ''];
+        const redPhotos = Array.isArray(gf.redPhotos) ? gf.redPhotos : ['', '', '', '', ''];
+
+        const uploadRosterPhoto = async (side, idx, file) => {
+          if (!file) return;
+          try {
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await adminFetch('/api/upload-photo', { method: 'POST', body: fd });
+            const json = await res.json();
+            if (json?.ok && json.url) {
+              const key = side === 'red' ? 'redPhotos' : 'bluePhotos';
+              const curArr = side === 'red' ? [...redPhotos] : [...bluePhotos];
+              while (curArr.length < 5) curArr.push('');
+              curArr[idx] = json.url;
+              emit('broadcast:update', { grandFinal: { [key]: curArr } });
+              showToast(`Foto ${side.toUpperCase()} Player ${idx + 1} tersimpan!`);
+            }
+          } catch {
+            showToast('Gagal upload foto roster');
+          }
+        };
+
+        const clearRosterPhoto = (side, idx) => {
+          const key = side === 'red' ? 'redPhotos' : 'bluePhotos';
+          const curArr = side === 'red' ? [...redPhotos] : [...bluePhotos];
+          while (curArr.length < 5) curArr.push('');
+          curArr[idx] = '';
+          emit('broadcast:update', { grandFinal: { [key]: curArr } });
+        };
+
+        return (
+          <div className="bg-[#0f1311] border border-white/[0.08] p-5 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="f-eyebrow">PAKET GRAND FINAL · FOTO ROSTER PEMAIN (5 BLUE + 5 RED)</div>
+                <h3 className="text-sm font-medium text-white mt-0.5">
+                  Upload 1x di sini — otomatis tampil di GF Countdown, GF Face-Off, GF Roster &amp; GF Champion
+                </h3>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-3 py-1.5 bg-black/50 border border-white/15 text-xs text-white/80 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={gf.autoRotate !== false}
+                    onChange={(e) =>
+                      emit('broadcast:update', { grandFinal: { autoRotate: e.target.checked } })
+                    }
+                    className="w-3.5 h-3.5 accent-[#25c471]"
+                  />
+                  Auto-Ganti Foto Tiap 6 Detik
+                </label>
+
+                <div className="flex items-center gap-1 bg-black/50 border border-white/10 p-0.5">
+                  {['EXP', 'JGL', 'MID', 'GLD', 'ROM'].map((rLabel, idx) => (
+                    <button
+                      key={rLabel}
+                      type="button"
+                      onClick={() =>
+                        emit('broadcast:update', {
+                          grandFinal: { featuredIndex: idx, autoRotate: false }
+                        })
+                      }
+                      className={`px-2.5 py-1 font-mono text-[10px] font-bold transition ${
+                        (Number(gf.featuredIndex) || 0) === idx && gf.autoRotate === false
+                          ? 'bg-[#d4b675] text-[#060908]'
+                          : 'text-white/55 hover:text-white'
+                      }`}
+                    >
+                      {rLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Settings Row: Title, Match Time, Countdown Quick Start */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">Judul Babak Grand Final</label>
+                <input
+                  type="text"
+                  value={gf.title ?? 'GRAND FINAL'}
+                  onChange={(e) =>
+                    emit('broadcast:update', { grandFinal: { title: e.target.value } })
+                  }
+                  className="f-input w-full px-3 py-2 text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">Jam / Info Match</label>
+                <input
+                  type="text"
+                  value={gf.matchTime ?? '13:00 WIB'}
+                  onChange={(e) =>
+                    emit('broadcast:update', { grandFinal: { matchTime: e.target.value } })
+                  }
+                  placeholder="13:00 WIB"
+                  className="f-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">Timer Countdown Cepat</label>
+                <div className="flex items-center gap-1.5">
+                  {[5, 10, 15].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() =>
+                        emit('broadcast:update', {
+                          openingCountdownDurationSec: m * 60,
+                          openingCountdownEndsAt: Date.now() + clockOffset + m * 60 * 1000,
+                          openingCountdownPausedSec: null
+                        })
+                      }
+                      className="flex-1 py-2 bg-[#25c471]/15 hover:bg-[#25c471]/25 border border-[#25c471]/45 text-xs font-bold text-[#4be392]"
+                    >
+                      Mulai {m}m
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      emit('broadcast:update', {
+                        openingCountdownEndsAt: null,
+                        openingCountdownPausedSec: null
+                      })
+                    }
+                    className="px-3 py-2 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs text-white/70"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 2x5 Player Photo Uploaders: Blue Team & Red Team */}
+            {['blue', 'red'].map((side) => {
+              const isBlue = side === 'blue';
+              const team = state.teams[side];
+              const photos = isBlue ? bluePhotos : redPhotos;
+              return (
+                <div key={side} className="space-y-2 pt-3 border-t border-white/[0.07]">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`font-mono text-[11px] font-black uppercase tracking-wider ${
+                        isBlue ? 'text-[#38bdf8]' : 'text-[#fb7185]'
+                      }`}
+                    >
+                      Foto Roster {isBlue ? 'BLUE' : 'RED'}: {team.name}
+                    </span>
+                    <span className="text-[10.5px] text-white/40">
+                      JPG / PNG / WebP (potret vertikal paling pas)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    {Array.from({ length: 5 }, (_, idx) => {
+                      const url = photos[idx] || '';
+                      const pName = team.players?.[idx] || `Player ${idx + 1}`;
+                      const role = (team.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx]).toUpperCase();
+                      return (
+                        <div
+                          key={idx}
+                          className="bg-black/45 border border-white/10 p-2 flex flex-col gap-2"
+                        >
+                          <div className="w-full h-24 bg-[#080c0a] border border-white/[0.07] overflow-hidden flex items-center justify-center">
+                            {url ? (
+                              <img
+                                src={url}
+                                alt={pName}
+                                className="w-full h-full object-cover object-top"
+                              />
+                            ) : (
+                              <span className="font-mono text-[10px] text-white/30">
+                                Default Hero
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-white truncate">{pName}</div>
+                            <div className="font-mono text-[9.5px] text-white/45">{role}</div>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <label className="flex-1 text-center py-1 bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-[10.5px] font-semibold text-white cursor-pointer">
+                              {url ? 'Ganti' : 'Upload'}
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  e.target.value = '';
+                                  uploadRosterPhoto(side, idx, f);
+                                }}
+                              />
+                            </label>
+                            {url && (
+                              <button
+                                type="button"
+                                onClick={() => clearRosterPhoto(side, idx)}
+                                className="px-2 py-1 bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-[10.5px] text-rose-300"
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })()}
+
+      {controlScene === 'brand-splash' && (
+        <div className="bg-[#0f1311] border border-white/[0.08] p-5 space-y-4">
+          <div>
+            <div className="f-eyebrow">KG2 ESPORTS 4-PANEL SHOWCASE</div>
+            <h3 className="text-sm font-medium text-white mt-0.5">
+              Overlay Identitas KG2 Esports — SMK Karya Guna 2 Bekasi
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Judul Tengah (Di Bawah Logo)</label>
+              <input
+                type="text"
+                value={broadcast.brandSplash?.title ?? 'KG2 ESPORTS'}
+                onChange={(e) =>
+                  emit('broadcast:update', { brandSplash: { title: e.target.value } })
+                }
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Tulisan Sekolah / Subjudul</label>
+              <input
+                type="text"
+                value={broadcast.brandSplash?.subtitle ?? 'ESPORT SMK KARYA GUNA 2 BEKASI'}
+                onChange={(e) =>
+                  emit('broadcast:update', { brandSplash: { subtitle: e.target.value } })
+                }
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Tag Pojok Kiri Atas</label>
+              <input
+                type="text"
+                value={broadcast.brandSplash?.badgeTag ?? 'KIL S1'}
+                onChange={(e) =>
+                  emit('broadcast:update', { brandSplash: { badgeTag: e.target.value } })
+                }
+                className="f-input w-full px-3 py-2 text-xs font-mono"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {controlScene === 'closing' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+          <div>
+            <div className="f-eyebrow">CLOSING / SIGN-OFF CONTROLS</div>
+            <h3 className="text-sm font-medium text-white mt-0.5">
+              Kontrol Layar Penutup Siaran (Thanks For Watching)
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Judul Penutup</label>
+              <input
+                type="text"
+                value={broadcast.closing?.title || ''}
+                onChange={(e) => emit('broadcast:update', { closing: { title: e.target.value } })}
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Pesan / Jadwal Berikutnya</label>
+              <input
+                type="text"
+                value={broadcast.closing?.subtitle || ''}
+                onChange={(e) => emit('broadcast:update', { closing: { subtitle: e.target.value } })}
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Media Sosial / Komunitas</label>
+              <input
+                type="text"
+                value={broadcast.closing?.socials || ''}
+                onChange={(e) => emit('broadcast:update', { closing: { socials: e.target.value } })}
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {controlScene === 'draft' && (
+        <div className="space-y-4">
+          <div className="bg-[#0f1311] border border-white/[0.08] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-white/80">
+              <Camera className="w-3.5 h-3.5 text-[#d4b675]" />
+              <span className="font-semibold">Kamera Background Draft Pick</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={broadcast.draftBgCamSlot || 'none'}
+                onChange={(e) => emit('broadcast:update', { draftBgCamSlot: e.target.value })}
+                className="bg-[#080a09] border border-white/15 text-white text-xs font-semibold px-3 py-1.5 focus:outline-none focus:border-[#25c471]"
+                aria-label="Pilih kamera latar Draft Pick"
+              >
+                <option value="none" className="bg-[#0f1311]">Transparan OBS (Default)</option>
+                <option value="blue" className="bg-[#0f1311]">{camStatus?.blue ? '● ' : '○ '}Cam Blue ({state.teams.blue.name})</option>
+                <option value="red" className="bg-[#0f1311]">{camStatus?.red ? '● ' : '○ '}Cam Red ({state.teams.red.name})</option>
+                <option value="dual-teams" className="bg-[#0f1311]">{camStatus?.blue || camStatus?.red ? '● ' : '○ '}Dual Tim (Blue + Red)</option>
+                <option value="draftCam" className="bg-[#0f1311]">{camStatus?.draftCam ? '● ' : '○ '}Cam Draft Khusus</option>
+                <option value="casterFull" className="bg-[#0f1311]">{camStatus?.casterFull ? '● ' : '○ '}Caster Full</option>
+                <option value="caster1" className="bg-[#0f1311]">{camStatus?.caster1 ? '● ' : '○ '}Caster 1</option>
+                <option value="caster2" className="bg-[#0f1311]">{camStatus?.caster2 ? '● ' : '○ '}Caster 2</option>
+                <option value="audience" className="bg-[#0f1311]">{camStatus?.audience ? '● ' : '○ '}Kamera Penonton</option>
+              </select>
+
+              {broadcast.draftBgCamSlot &&
+                broadcast.draftBgCamSlot !== 'none' &&
+                broadcast.draftBgCamSlot !== 'dual-teams' && (
+                  <a
+                    href={`/cam/${broadcast.draftBgCamSlot}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white"
+                  >
+                    Buka Kamera
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+            </div>
+          </div>
+
+          <DraftConsolePanel
+            state={state}
+            heroes={heroes}
+            heroMap={heroMap}
+            clockOffset={clockOffset}
+            emit={emit}
+          />
+        </div>
+      )}
+
+      {controlScene === 'lineup' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="f-eyebrow">POST-DRAFT FINAL LINEUP SHOWCASE</div>
+              <h3 className="text-sm font-medium text-white mt-0.5">
+                Kontrol Layar Susunan Hasil Draft ({state.teams.blue.name} vs {state.teams.red.name})
+              </h3>
+              <p className="text-xs text-white/45">
+                Tampilkan susunan 1 tim penuh (5 hero besar) atau Full 2 Tim (10 hero lengkap beserta nama kedua tim).
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 border border-white/15 text-xs text-white/80 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={broadcast.lineup?.showHeroNames !== false}
+                  onChange={(e) =>
+                    emit('broadcast:update', {
+                      lineup: { showHeroNames: e.target.checked }
+                    })
+                  }
+                  className="w-3.5 h-3.5 accent-[#25c471]"
+                />
+                Nama Hero
+              </label>
+
+              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 border border-white/15 text-xs text-white/80 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={broadcast.lineup?.showBans !== false}
+                  onChange={(e) =>
+                    emit('broadcast:update', {
+                      lineup: { showBans: e.target.checked }
+                    })
+                  }
+                  className="w-3.5 h-3.5 accent-[#25c471]"
+                />
+                Daftar Ban
+              </label>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {LINEUP_MODES.map((opt) => {
+              const active = (broadcast.lineup?.mode || 'both') === opt.id;
+              const titleExtra =
+                opt.id === 'blue'
+                  ? ` — ${state.teams.blue.name}`
+                  : opt.id === 'red'
+                    ? ` — ${state.teams.red.name}`
+                    : '';
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() =>
+                    emit('broadcast:update', {
+                      lineup: { mode: opt.id }
+                    })
+                  }
+                  className={`text-left p-4 rounded-[14px] border transition-all ${active
+                      ? 'bg-[#12a859]/15 border-[#25c471]/60 text-white'
+                      : 'bg-black/35 border-white/[0.08] hover:border-white/20 text-white/75'
+                    }`}
+                >
+                  <div className="text-xs font-semibold text-white">
+                    {opt.label}
+                    {titleExtra}
+                  </div>
+                  <div className="text-[11px] text-white/50 mt-0.5">{opt.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {(controlScene === 'opening' || controlScene === 'vs') && (
+        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#f3f3f1]">
+                {controlScene === 'opening'
+                  ? 'Panel Kontrol Opening (Tactical Reticle & Heroic LIVE NOW!)'
+                  : 'Panel Kontrol Match Intro (Tim A vs Tim B)'}
+              </div>
+              <p className="text-xs text-white/45">
+                {controlScene === 'opening'
+                  ? 'Pilih gaya Opening, edit judul/subjudul, atau nyalakan countdown lobby.'
+                  : 'Pastikan posisi Blue Side & Red Side sudah benar sebelum masuk ke fase Draft Pick.'}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {controlScene === 'opening' && (
+                <>
+                  {OPENING_STYLES.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => emit('broadcast:update', { openingStyle: st.id })}
+                      className={`px-3 py-1.5 text-xs font-semibold border transition ${(broadcast.openingStyle || 'tactical-reticle') === st.id
+                          ? 'bg-[#12a859]/25 border-[#25c471] text-white'
+                          : 'bg-black/40 border-white/10 text-white/65 hover:text-white'
+                        }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => emit('draft:swapSides')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-white"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5 text-[#f3f3f1]" />
+                Tukar Side
+              </button>
+            </div>
+          </div>
+
+          {controlScene === 'opening' && (
+            <div className="space-y-4 pt-3 border-t border-white/[0.08]">
+              {/* Dedicated Countdown Timer Settings & Play/Pause/Reset Controller */}
+              <div className="bg-[#080b09] border border-white/[0.09] p-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
+                    <Clock className="w-3.5 h-3.5 text-[#38bdf8]" />
+                    <span>Pengaturan &amp; Kontrol Countdown</span>
+                    {broadcast.openingCountdownEndsAt ? (
+                      <span className="px-2 py-0.5 bg-[#25c471]/20 border border-[#25c471]/50 text-[#4be392] font-mono text-[10px]">
+                        BERJALAN
+                      </span>
+                    ) : broadcast.openingCountdownPausedSec !== undefined &&
+                      broadcast.openingCountdownPausedSec !== null ? (
+                      <span className="px-2 py-0.5 bg-[#d4b675]/20 border border-[#d4b675]/50 text-[#d4b675] font-mono text-[10px]">
+                        DIJEDA
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 bg-white/[0.05] border border-white/15 text-white/50 font-mono text-[10px]">
+                        STANDBY
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-white/45">
+                    Atur durasi menit &amp; detik lalu klik <strong>Play / Mulai</strong> untuk menjalankan hitung mundur di layar OBS.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Custom Minutes & Seconds Inputs */}
+                  <div className="flex items-center gap-1.5 bg-black/60 border border-white/15 px-2.5 py-1">
+                    <input
+                      type="number"
+                      min={0}
+                      max={99}
+                      value={cdMinutes}
+                      onChange={(e) => {
+                        const m = Math.max(0, Math.min(99, Number(e.target.value) || 0));
+                        setCdMinutes(m);
+                        const dur = Math.max(1, m * 60 + cdSeconds);
+                        if (!broadcast.openingCountdownEndsAt) {
+                          emit('broadcast:update', {
+                            openingCountdownDurationSec: dur,
+                            openingCountdownPausedSec: null
+                          });
+                        }
+                      }}
+                      className="w-11 bg-transparent text-center font-mono text-sm font-bold text-white focus:outline-none"
+                      aria-label="Menit countdown"
+                    />
+                    <span className="font-mono text-xs text-white/50">m</span>
+                    <span className="font-mono text-xs text-white/30">:</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={59}
+                      value={cdSeconds}
+                      onChange={(e) => {
+                        const s = Math.max(0, Math.min(59, Number(e.target.value) || 0));
+                        setCdSeconds(s);
+                        const dur = Math.max(1, cdMinutes * 60 + s);
+                        if (!broadcast.openingCountdownEndsAt) {
+                          emit('broadcast:update', {
+                            openingCountdownDurationSec: dur,
+                            openingCountdownPausedSec: null
+                          });
+                        }
+                      }}
+                      className="w-11 bg-transparent text-center font-mono text-sm font-bold text-white focus:outline-none"
+                      aria-label="Detik countdown"
+                    />
+                    <span className="font-mono text-xs text-white/50">d</span>
+                  </div>
+
+                  {/* Quick Presets */}
+                  {[1, 3, 5, 10].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => {
+                        setCdMinutes(m);
+                        setCdSeconds(0);
+                        emit('broadcast:update', {
+                          openingCountdownMinutes: m,
+                          openingCountdownDurationSec: m * 60,
+                          openingCountdownEndsAt: null,
+                          openingCountdownPausedSec: null
+                        });
+                      }}
+                      className="px-2.5 py-1.5 bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 font-mono text-xs font-semibold text-white/80"
+                    >
+                      {m}m
+                    </button>
+                  ))}
+
+                  {/* Play / Pause / Resume */}
+                  {broadcast.openingCountdownEndsAt ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const rem = Math.max(
+                          0,
+                          Math.ceil((broadcast.openingCountdownEndsAt - (Date.now() + clockOffset)) / 1000)
+                        );
+                        emit('broadcast:update', {
+                          openingCountdownEndsAt: null,
+                          openingCountdownPausedSec: rem
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#d4b675] hover:bg-[#e5cf94] text-[#080a09] text-xs font-extrabold transition"
+                    >
+                      <Pause className="w-3.5 h-3.5" />
+                      Pause
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const configuredSec = Math.max(1, cdMinutes * 60 + cdSeconds);
+                        const hasPaused =
+                          broadcast.openingCountdownPausedSec !== undefined &&
+                          broadcast.openingCountdownPausedSec !== null &&
+                          broadcast.openingCountdownPausedSec > 0;
+                        const runSec = hasPaused ? broadcast.openingCountdownPausedSec : configuredSec;
+                        emit('broadcast:update', {
+                          openingCountdownDurationSec: hasPaused
+                            ? broadcast.openingCountdownDurationSec || configuredSec
+                            : configuredSec,
+                          openingCountdownEndsAt: Date.now() + clockOffset + runSec * 1000,
+                          openingCountdownPausedSec: null
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#25c471] hover:bg-[#34d982] text-[#060807] text-xs font-extrabold transition"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      {broadcast.openingCountdownPausedSec > 0 ? 'Lanjut' : 'Play / Mulai'}
+                    </button>
+                  )}
+
+                  {/* Reset */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const configuredSec = Math.max(1, cdMinutes * 60 + cdSeconds);
+                      emit('broadcast:update', {
+                        openingCountdownDurationSec: configuredSec,
+                        openingCountdownEndsAt: null,
+                        openingCountdownPausedSec: null
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-xs text-white/70 hover:text-white"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              {/* Video Profil Sekolah / YouTube Auto-Loop Player for Countdown Screen */}
+              <div className="bg-[#080b09] border border-white/[0.09] p-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
+                    <Video className="w-3.5 h-3.5 text-[#d4b675]" />
+                    <span>Video Layar Countdown (YouTube Auto-Loop / Upload MP4 Profil Sekolah)</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        emit('broadcast:update', {
+                          countdownVideoMuted: broadcast.countdownVideoMuted === false
+                        })
+                      }
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold border transition ${
+                        broadcast.countdownVideoMuted === false
+                          ? 'bg-[#25c471]/20 border-[#25c471] text-[#4be392]'
+                          : 'bg-black/50 border-white/15 text-white/60 hover:text-white'
+                      }`}
+                    >
+                      {broadcast.countdownVideoMuted === false ? (
+                        <Volume2 className="w-3 h-3" />
+                      ) : (
+                        <VolumeX className="w-3 h-3" />
+                      )}
+                      {broadcast.countdownVideoMuted === false ? 'Suara Video: ON' : 'Suara Video: Mute'}
+                    </button>
+
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#d4b675]/15 hover:bg-[#d4b675]/25 border border-[#d4b675]/50 text-[11px] font-bold text-[#d4b675] cursor-pointer transition">
+                      <span>{uploadingVideo ? 'Mengupload...' : 'Upload MP4'}</span>
+                      <input
+                        type="file"
+                        accept="video/mp4,video/webm,video/quicktime"
+                        disabled={uploadingVideo}
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          setUploadingVideo(true);
+                          try {
+                            const fd = new FormData();
+                            fd.append('file', file);
+                            const res = await adminFetch('/api/upload-video', {
+                              method: 'POST',
+                              body: fd
+                            });
+                            const json = await res.json();
+                            if (json?.ok && json.url) {
+                              emit('broadcast:update', { countdownVideoUrl: json.url });
+                              showToast(`Video "${file.name}" siap diputar berulang!`);
+                            } else {
+                              showToast(json?.error || 'Gagal upload video');
+                            }
+                          } catch {
+                            showToast('Gagal upload video');
+                          } finally {
+                            setUploadingVideo(false);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={broadcast.countdownVideoUrl || ''}
+                    onChange={(e) =>
+                      emit('broadcast:update', { countdownVideoUrl: e.target.value })
+                    }
+                    placeholder="Tempel link YouTube (https://youtu.be/... atau youtube.com/watch?v=...) atau URL .mp4"
+                    className="f-input flex-1 px-3 py-2 text-xs font-mono"
+                  />
+                  {broadcast.countdownVideoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => emit('broadcast:update', { countdownVideoUrl: '' })}
+                      className="px-3 py-2 bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 text-xs text-white/70 hover:text-white shrink-0"
+                    >
+                      Hapus
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] text-white/55">Judul Utama Opening</label>
+                  <input
+                    type="text"
+                    value={broadcast.openingTitle || ''}
+                    onChange={(e) => emit('broadcast:update', { openingTitle: e.target.value })}
+                    placeholder="STARTING SOON / LIVE NOW!"
+                    className="f-input w-full px-3 py-2 text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] text-white/55">Subjudul Opening</label>
+                  <input
+                    type="text"
+                    value={broadcast.openingSubtitle || ''}
+                    onChange={(e) => emit('broadcast:update', { openingSubtitle: e.target.value })}
+                    placeholder="OPEN QUALIFIERS & GROUP STAGE"
+                    className="f-input w-full px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {controlScene === 'schedule' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="f-eyebrow">MATCH SCHEDULE OVERLAY</div>
+              <h3 className="text-sm font-medium text-white mt-0.5">
+                Kontrol Poster Jadwal Pertandingan (6 Match Strip per Halaman)
+              </h3>
+            </div>
+            <div className="flex items-center gap-2">
+              {[0, 1, 2, 3].map((pg) => (
+                <button
+                  key={pg}
+                  type="button"
+                  onClick={() =>
+                    emit('broadcast:update', { schedule: { page: pg } })
+                  }
+                  className={`px-3 py-1 rounded-full text-xs font-mono border ${(broadcast.schedule?.page || 0) === pg
+                      ? 'bg-[#25c471] border-[#25c471] text-[#060a08] font-bold'
+                      : 'bg-black/40 border-white/10 text-white/65 hover:text-white'
+                    }`}
+                >
+                  Hal {pg + 1}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Label Hari (Kiri Atas Poster)</label>
+              <input
+                type="text"
+                value={broadcast.schedule?.dayLabel || ''}
+                onChange={(e) =>
+                  emit('broadcast:update', { schedule: { dayLabel: e.target.value } })
+                }
+                placeholder="DAY 01 / WEEK 01"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Label Babak (Kotak Putih Kiri Atas)</label>
+              <input
+                type="text"
+                value={broadcast.schedule?.stageLabel || ''}
+                onChange={(e) =>
+                  emit('broadcast:update', { schedule: { stageLabel: e.target.value } })
+                }
+                placeholder="GROUP STAGE / GRAND FINALS"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {controlScene === 'champion' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="f-eyebrow">GRAND VICTORY · CHAMPION OVERLAY</div>
+            <h3 className="text-sm font-medium text-white mt-0.5">
+              Pilih Tim Juara yang Ditampilkan di Layar Pemenang
+            </h3>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'auto', label: 'Otomatis (Skor Tertinggi / Pemenang Final)' },
+              { id: 'blue', label: `Blue: ${state.teams.blue.name}` },
+              { id: 'red', label: `Red: ${state.teams.red.name}` }
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => emit('broadcast:update', { championSide: opt.id })}
+                className={`px-4 py-2 rounded-full text-xs font-bold border transition ${(broadcast.championSide || 'auto') === opt.id
+                    ? 'bg-[#d4b675] border-[#d4b675] text-[#070a09]'
+                    : 'bg-black/40 border-white/15 text-white/75 hover:text-white'
+                  }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {controlScene === 'fullcam' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-3">
+          <div className="f-eyebrow">UI CASTER DESK · NAMA &amp; ROLE CASTER</div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Nama Caster (pisahkan dengan |)</label>
+              <input
+                type="text"
+                value={ingame.casters || ''}
+                onChange={(e) =>
+                  emit('broadcast:update', {
+                    ingame: { casters: e.target.value },
+                    breakScore: { casters: e.target.value }
+                  })
+                }
+                placeholder="SAEKY | STEPH"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Role Caster Kiri</label>
+              <input
+                type="text"
+                value={broadcast.caster1Role || ''}
+                onChange={(e) => emit('broadcast:update', { caster1Role: e.target.value })}
+                placeholder="SHOUTCASTER / NARATOR"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Role Caster Kanan</label>
+              <input
+                type="text"
+                value={broadcast.caster2Role || ''}
+                onChange={(e) => emit('broadcast:update', { caster2Role: e.target.value })}
+                placeholder="ANALYST / KOMENTATOR"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(controlScene === 'ingame' ||
+        controlScene === 'ingame-clean' ||
+        controlScene === 'fullcam') && (
+          <BroadcastTab
+            state={state}
+            heroMap={heroMap}
+            clockOffset={clockOffset}
+            emit={emit}
+            initialPanel="ingame"
+            hideRightPreview={true}
+          />
+        )}
+
+      {controlScene === 'break-score' && (
+        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="f-eyebrow">INTERMISSION SERIES SCORE (BO3 / BO5)</div>
+              <h3 className="text-sm font-medium text-white mt-0.5">
+                Kontrol Overlay Jeda Skor &amp; Caster Desk
+              </h3>
+              <p className="text-xs text-white/45">
+                Pilih posisi overlay untuk jeda antar game (otomatis menampilkan skor seri {state.teams.blue.score ?? 0} - {state.teams.red.score ?? 0}).
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-2 px-3 py-1.5 bg-black/40 border border-white/15 text-xs text-white/80 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={broadcast.breakScore?.showTeamNames !== false}
+                  onChange={(e) =>
+                    emit('broadcast:update', {
+                      breakScore: { showTeamNames: e.target.checked }
+                    })
+                  }
+                  className="w-3.5 h-3.5 accent-[#25c471]"
+                />
+                Tampilkan Nama Tim
+              </label>
+
+              <button
+                type="button"
+                onClick={() => setDockTab('cameras')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#d4b675]/15 hover:bg-[#d4b675]/25 border border-[#d4b675]/45 text-xs font-semibold text-[#d4b675]"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                Atur 8 Kamera →
+              </button>
+            </div>
+          </div>
+
+          {/* Compact Camera Source Selector */}
+          <div className="bg-black/35 border border-white/[0.08] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-white/80">
+              <Camera className="w-3.5 h-3.5 text-[#d4b675]" />
+              <span className="font-semibold">Kamera Latar Skor</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={broadcast.breakScore?.bgCamSlot || 'none'}
+                onChange={(e) =>
+                  emit('broadcast:update', { breakScore: { bgCamSlot: e.target.value } })
+                }
+                className="bg-[#080a09] border border-white/15 text-white text-xs font-semibold px-3 py-1.5 focus:outline-none focus:border-[#25c471]"
+                aria-label="Pilih kamera latar Jeda Skor"
+              >
+                <option value="none" className="bg-[#0f1311]">Transparan OBS (Default)</option>
+                <option value="breakCam" className="bg-[#0f1311]">{camStatus?.breakCam ? '● ' : '○ '}Cam Jeda / Stage</option>
+                <option value="casterFull" className="bg-[#0f1311]">{camStatus?.casterFull ? '● ' : '○ '}Caster Full</option>
+                <option value="dual-casters" className="bg-[#0f1311]">{camStatus?.caster1 || camStatus?.caster2 ? '● ' : '○ '}Dual Caster 1+2</option>
+                <option value="caster1" className="bg-[#0f1311]">{camStatus?.caster1 ? '● ' : '○ '}Caster 1</option>
+                <option value="caster2" className="bg-[#0f1311]">{camStatus?.caster2 ? '● ' : '○ '}Caster 2</option>
+                <option value="audience" className="bg-[#0f1311]">{camStatus?.audience ? '● ' : '○ '}Kamera Penonton</option>
+                <option value="blue" className="bg-[#0f1311]">{camStatus?.blue ? '● ' : '○ '}Cam Blue ({state.teams.blue.name})</option>
+                <option value="red" className="bg-[#0f1311]">{camStatus?.red ? '● ' : '○ '}Cam Red ({state.teams.red.name})</option>
+                <option value="dual-teams" className="bg-[#0f1311]">{camStatus?.blue || camStatus?.red ? '● ' : '○ '}Dual Tim (Blue + Red)</option>
+              </select>
+
+              {broadcast.breakScore?.bgCamSlot &&
+                broadcast.breakScore.bgCamSlot !== 'none' &&
+                broadcast.breakScore.bgCamSlot !== 'dual-teams' &&
+                broadcast.breakScore.bgCamSlot !== 'dual-casters' && (
+                  <a
+                    href={`/cam/${broadcast.breakScore.bgCamSlot}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white shrink-0"
+                  >
+                    Buka Kamera
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+            </div>
+          </div>
+
+          {/* 3 Layout Position Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {BREAK_SCORE_LAYOUTS.map((opt) => {
+              const active = (broadcast.breakScore?.layout || 'bottom-center') === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() =>
+                    emit('broadcast:update', {
+                      breakScore: { layout: opt.id }
+                    })
+                  }
+                  className={`text-left p-4 rounded-[14px] border transition-all ${active
+                      ? 'bg-[#12a859]/15 border-[#25c471]/60 text-white'
+                      : 'bg-black/35 border-white/[0.08] hover:border-white/20 text-white/75'
+                    }`}
+                >
+                  <div className="text-xs font-semibold text-white">{opt.label}</div>
+                  <div className="text-[11px] text-white/50 mt-0.5">{opt.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Stage Label, Match Number, and Caster Names */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Label Babak (Tengah Pita Emas)</label>
+              <input
+                type="text"
+                value={broadcast.breakScore?.stageLabel || ''}
+                onChange={(e) =>
+                  emit('broadcast:update', {
+                    breakScore: { stageLabel: e.target.value }
+                  })
+                }
+                placeholder="GROUP STAGE / KNOCKOUT / GRAND FINAL"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Label Match Kiri (Opsional)</label>
+              <input
+                type="text"
+                value={broadcast.breakScore?.matchNumberLabel || ''}
+                onChange={(e) =>
+                  emit('broadcast:update', {
+                    breakScore: { matchNumberLabel: e.target.value }
+                  })
+                }
+                placeholder="Otomatis dari Match Label (misal: MATCH 13)"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[11px] text-white/55">Nama Caster (pisahkan dengan |)</label>
+              <input
+                type="text"
+                value={broadcast.breakScore?.casters || ''}
+                onChange={(e) =>
+                  emit('broadcast:update', {
+                    breakScore: { casters: e.target.value }
+                  })
+                }
+                placeholder="OM WAWA | PAK PULUNG | LIM KOCUL"
+                className="f-input w-full px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(controlScene === 'standings' ||
+        controlScene === 'bracket' ||
+        controlScene === 'hidden') && (
+          <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                  Jadwal Match Berikutnya ({scheduleMatches.length} Match Tersisa)
+                </h3>
+                <p className="text-[11px] text-white/45">
+                  Klik "Mainkan" untuk langsung memuat tim ke Match VS & Live Draft.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalTab('quick');
+                  setShowMatchModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-[#f3f3f1] px-3 py-1.5 rounded-[12px]"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                Quick Match Bebas
+              </button>
+            </div>
+
+            {scheduleMatches.length === 0 ? (
+              <div className="text-xs text-white/45 py-6 text-center">
+                Belum ada jadwal match aktif di Turnamen. Buat undian grup di <b>Mode Persiapan</b> atau klik <b>Quick Match Bebas</b>.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[300px] overflow-y-auto pr-1">
+                {scheduleMatches.slice(0, 12).map((item) => {
+                  const b = teamMap.get(item.blueId);
+                  const r = teamMap.get(item.redId);
+                  return (
+                    <div
+                      key={item.id}
+                      className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold text-[#f3f3f1] uppercase truncate">
+                          {item.stage} • BO{item.bestOf}
+                        </div>
+                        <div className="text-xs font-bold text-white truncate mt-0.5">
+                          {b?.name} <span className="text-white/45">vs</span> {r?.name}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => loadTournamentMatch(item)}
+                        className="px-3 py-1.5 rounded-[12px] bg-white hover:bg-[#e5cf94] text-[#09090b] text-[11px] font-extrabold shrink-0"
+                      >
+                        Mainkan
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+          </div>
+        )}
+      </div>
+
+      {/* ================= MODAL: PILIH MATCH DARI JADWAL / QUICK MATCH ================= */}
+      {showMatchModal && (
+        <div className="fixed inset-0 z-50 bg-[#080a09] backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-xl bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4 ">
+            <div className="flex items-center justify-between border-b border-white/[0.09] pb-3">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setModalTab('schedule')}
+                  className={`px-3 py-1.5 rounded-[12px] text-xs font-bold transition ${modalTab === 'schedule'
+                      ? 'bg-white text-[#09090b]'
+                      : 'text-white/45 hover:text-white'
+                    }`}
+                >
+                  Jadwal Turnamen ({scheduleMatches.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalTab('quick')}
+                  className={`px-3 py-1.5 rounded-[12px] text-xs font-bold transition ${modalTab === 'quick'
+                      ? 'bg-white text-[#09090b]'
+                      : 'text-white/45 hover:text-white'
+                    }`}
+                >
+                  Quick Match Bebas
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMatchModal(false)}
+                className="p-1 text-white/45 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {modalTab === 'schedule' ? (
+              <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                {scheduleMatches.length === 0 ? (
+                  <p className="text-xs text-white/45 text-center py-8">
+                    Belum ada jadwal match tersisa. Gunakan tab <b>Quick Match Bebas</b> atau undi grup di <b>Mode Persiapan</b>.
+                  </p>
+                ) : (
+                  scheduleMatches.map((item) => {
+                    const b = teamMap.get(item.blueId);
+                    const r = teamMap.get(item.redId);
+                    return (
+                      <div
+                        key={item.id}
+                        className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold text-[#f3f3f1] uppercase">
+                            {item.stage} • BO{item.bestOf}
+                          </div>
+                          <div className="text-xs font-bold text-white truncate">
+                            {b?.name} vs {r?.name}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => loadTournamentMatch(item)}
+                          className="px-3.5 py-1.5 rounded-[12px] bg-white hover:bg-[#e5cf94] text-[#09090b] text-xs font-extrabold shrink-0"
+                        >
+                          Mulai
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-white/45 mb-1">
+                      Tim Kiri (Blue Side)
+                    </label>
+                    <input
+                      type="text"
+                      value={quickBlue}
+                      onChange={(e) => setQuickBlue(e.target.value)}
+                      placeholder="Contoh: ONIC ESPORTS"
+                      className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-white/45 mb-1">
+                      Tim Kanan (Red Side)
+                    </label>
+                    <input
+                      type="text"
+                      value={quickRed}
+                      onChange={(e) => setQuickRed(e.target.value)}
+                      placeholder="Contoh: RRQ HOSHI"
+                      className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-2">
+                    <label className="block text-[11px] text-white/45 mb-1">
+                      Judul Babak
+                    </label>
+                    <input
+                      type="text"
+                      value={quickLabel}
+                      onChange={(e) => setQuickLabel(e.target.value)}
+                      className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-white/45 mb-1">
+                      Best Of
+                    </label>
+                    <select
+                      value={quickBo}
+                      onChange={(e) => setQuickBo(Number(e.target.value))}
+                      className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-[#f3f3f1] font-bold"
+                    >
+                      {[1, 3, 5, 7].map((n) => (
+                        <option key={n} value={n} className="bg-[#0f1311] text-white">
+                          BO{n}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={startQuickMatch}
+                  className="w-full py-2.5 rounded-[12px] bg-white hover:bg-[#e5cf94] text-[#09090b] text-xs font-extrabold transition"
+                >
+                  Mulai Quick Match di Live Studio
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
