@@ -391,9 +391,10 @@ export default function LiveModeView({
           id: `po-${m.id}`,
           stage: `${m.round} • ${m.label}`,
           bestOf:
-            m.bracket === 'final'
+            Number(m.bestOf) ||
+            (m.bracket === 'final'
               ? tournament.config?.grandFinalBestOf || 5
-              : tournament.config?.playoffBestOf || 3,
+              : tournament.config?.playoffBestOf || 3),
           blueId: m.blueId,
           redId: m.redId,
           blueScore: Number(m.blueScore) || 0,

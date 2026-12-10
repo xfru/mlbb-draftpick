@@ -233,13 +233,22 @@ export function BracketOverlayScene({ state, tournament }) {
         }}
       >
         <div
-          className="px-3 py-1 text-[10px] font-extrabold tracking-[0.2em] uppercase flex justify-between"
+          className="px-3 py-1 text-[10px] font-extrabold tracking-[0.16em] uppercase flex items-center justify-between gap-2"
           style={{
             backgroundColor: m.bracket === 'final' ? goldHex : `${goldHex}1e`,
             color: m.bracket === 'final' ? '#0b0804' : goldHex
           }}
         >
           <span>{m.label}</span>
+          <span
+            className="px-1.5 py-[1px] text-[9px] font-bold"
+            style={{
+              backgroundColor: m.bracket === 'final' ? 'rgba(0,0,0,0.2)' : 'rgba(37,196,113,0.18)',
+              color: m.bracket === 'final' ? '#0b0804' : '#4be392'
+            }}
+          >
+            BO {Number(m.bestOf) || (m.bracket === 'final' ? tournament?.config?.grandFinalBestOf || 5 : tournament?.config?.playoffBestOf || 3)}
+          </span>
           <span>{m.completed ? 'FINAL' : 'LIVE / NEXT'}</span>
         </div>
 

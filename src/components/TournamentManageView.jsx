@@ -258,14 +258,43 @@ export default function TournamentManageView({
     }
 
     const source = isQual ? 'qual' : 'group';
-    const bo = isQual ? config.qualBestOf || 3 : config.groupBestOf || 3;
+    const bo = isQual ? Number(config.qualBestOf) || 1 : Number(config.groupBestOf) || 1;
+    const setPhaseBo = (nextBo) => {
+      savePatch({
+        config: {
+          ...config,
+          ...(isQual ? { qualBestOf: nextBo } : { groupBestOf: nextBo })
+        }
+      });
+    };
 
     return (
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-white/45">
-            Ubah skor langsung pada kartu match (otomatis sinkron ke OBS jika sedang LIVE), atau klik{' '}
-            <span className="font-mono text-[#f3f3f1]">STREAM</span> untuk menayangkan match.
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0f1311] border border-white/[0.1]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-white/55">
+                Format {isQual ? 'Runner-Up Qual' : 'Group Stage'}:
+              </span>
+              {[1, 2, 3, 5].map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setPhaseBo(opt)}
+                  className={`px-2 py-0.5 font-mono text-[11px] font-bold transition-colors ${
+                    bo === opt
+                      ? 'bg-[#25c471] text-[#070a08]'
+                      : 'bg-white/[0.05] text-white/65 hover:text-white'
+                  }`}
+                >
+                  BO{opt}
+                </button>
+              ))}
+            </div>
+            <div className="text-xs text-white/45">
+              Setting 1x berlaku untuk seluruh match di babak ini · klik{' '}
+              <span className="font-mono text-[#f3f3f1]">STREAM</span> untuk menayangkan.
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {!isQual && config.enableRunnerUpQual && (
@@ -708,9 +737,10 @@ export default function TournamentManageView({
                       const r = m.redId ? teamMap.get(m.redId) : null;
                       const onStream = isMatchStreaming('playoff', m.id);
                       const bo =
-                        m.bracket === 'final'
-                          ? config.grandFinalBestOf || 5
-                          : config.playoffBestOf || 3;
+                        Number(m.bestOf) ||
+                        (m.bracket === 'final'
+                          ? Number(config.grandFinalBestOf) || 5
+                          : Number(config.playoffBestOf) || 3);
                       return (
                         <div
                           key={m.id}
@@ -723,9 +753,24 @@ export default function TournamentManageView({
                           }`}
                         >
                           <div className="px-3.5 py-2 bg-[#0c100e] border-b border-white/[0.09] flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/70">
-                              {m.label} · BO{bo}
-                            </span>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/80 truncate">
+                                {m.label}
+                              </span>
+                              <select
+                                value={bo}
+                                onChange={(e) =>
+                                  updatePlayoffMatch(m.id, { bestOf: Number(e.target.value) })
+                                }
+                                title="Atur Best Of khusus match bracket ini"
+                                className="px-1.5 py-0.5 bg-[#12a859]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[10px] font-bold uppercase focus:outline-none cursor-pointer"
+                              >
+                                <option value={1} className="bg-[#0c100e] text-white">BO 1</option>
+                                <option value={3} className="bg-[#0c100e] text-white">BO 3</option>
+                                <option value={5} className="bg-[#0c100e] text-white">BO 5</option>
+                                <option value={7} className="bg-[#0c100e] text-white">BO 7</option>
+                              </select>
+                            </div>
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"

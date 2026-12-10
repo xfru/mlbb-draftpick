@@ -204,23 +204,28 @@ export default function PublicTournamentPage() {
 
     return (
       <div className="space-y-4">
-        {/* Clean Color Legend Note */}
-        <div className="flex flex-wrap items-center gap-4 px-4 py-2.5 bg-[#0f1311] border border-white/[0.08] font-mono text-[11px] text-white/75">
-          <span className="text-white/45 uppercase tracking-wider">Keterangan Warna:</span>
-          <span className="inline-flex items-center gap-2">
-            <span className="w-3 h-3 bg-[#12a859]/35 border-l-2 border-[#25c471]" />
-            <span className="text-[#4be392] font-semibold">
-              {isQual ? 'Peringkat #1 — Lolos ke Playoff' : 'Peringkat #1 — Juara Grup (Lolos Playoff)'}
-            </span>
-          </span>
-          {!isQual && config.enableRunnerUpQual && (
+        {/* Clean Color Legend Note + Phase Format BO */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-[#0f1311] border border-white/[0.08] font-mono text-[11px] text-white/75">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="text-white/45 uppercase tracking-wider">Keterangan Warna:</span>
             <span className="inline-flex items-center gap-2">
-              <span className="w-3 h-3 bg-[#c8ab6a]/25 border-l-2 border-[#d4b675]" />
-              <span className="text-[#d4b675] font-semibold">
-                Peringkat #2 — Runner-Up (Kualifikasi Runner-Up)
+              <span className="w-3 h-3 bg-[#12a859]/35 border-l-2 border-[#25c471]" />
+              <span className="text-[#4be392] font-semibold">
+                {isQual ? 'Peringkat #1 — Lolos ke Playoff' : 'Peringkat #1 — Juara Grup (Lolos Playoff)'}
               </span>
             </span>
-          )}
+            {!isQual && config.enableRunnerUpQual && (
+              <span className="inline-flex items-center gap-2">
+                <span className="w-3 h-3 bg-[#c8ab6a]/25 border-l-2 border-[#d4b675]" />
+                <span className="text-[#d4b675] font-semibold">
+                  Peringkat #2 — Runner-Up (Kualifikasi Runner-Up)
+                </span>
+              </span>
+            )}
+          </div>
+          <span className="px-2.5 py-0.5 bg-[#12a859]/15 border border-[#25c471]/40 text-[#4be392] font-bold uppercase tracking-wider">
+            FORMAT: BO {isQual ? config.qualBestOf || 1 : config.groupBestOf || 1}
+          </span>
         </div>
 
         <div className={`grid grid-cols-1 md:grid-cols-2 ${isQual ? 'lg:grid-cols-2 print-grid-2' : 'lg:grid-cols-3 print-grid-3'} gap-5`}>
@@ -652,6 +657,7 @@ export default function PublicTournamentPage() {
                 teamMap={teamMap}
                 activeRef={activeRef}
                 isStreaming={isThisTournamentStreaming}
+                config={config}
               />
             </div>
           </section>

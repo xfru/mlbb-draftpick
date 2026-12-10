@@ -10,7 +10,8 @@ export default function PlayoffBracketTree({
   playoffMatches = [],
   teamMap,
   activeRef = null,
-  isStreaming = false
+  isStreaming = false,
+  config = {}
 }) {
   const CARD_W = 246;
   const CARD_H = 104;
@@ -27,6 +28,9 @@ export default function PlayoffBracketTree({
       activeRef?.source === 'playoff' &&
       activeRef?.matchId === m.id;
     const isFinal = m.bracket === 'final';
+    const bo =
+      Number(m.bestOf) ||
+      (isFinal ? Number(config?.grandFinalBestOf) || 5 : Number(config?.playoffBestOf) || 3);
 
     return (
       <div
@@ -41,18 +45,27 @@ export default function PlayoffBracketTree({
       >
         {/* Match Header */}
         <div
-          className={`px-3 py-1.5 border-b flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.08em] ${
+          className={`px-2.5 py-1.5 border-b flex items-center justify-between gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] ${
             isFinal
               ? 'bg-[#d4b675]/15 border-[#d4b675]/35 text-[#f0dca4]'
               : 'bg-white/[0.03] border-white/[0.07] text-white/65'
           }`}
         >
-          <span className="truncate flex items-center gap-1.5">
-            {isFinal && <Trophy className="w-3 h-3 text-[#d4b675]" />}
-            {m.label}
+          <span className="truncate flex items-center gap-1 min-w-0">
+            {isFinal && <Trophy className="w-3 h-3 text-[#d4b675] shrink-0" />}
+            <span className="truncate">{m.label}</span>
           </span>
           <span
-            className="shrink-0 ml-2 inline-flex items-center gap-1"
+            className={`shrink-0 px-1.5 py-[1px] border text-[9px] font-bold tracking-[0.08em] ${
+              isFinal
+                ? 'bg-[#d4b675]/20 border-[#d4b675]/50 text-[#f5e3b0]'
+                : 'bg-[#12a859]/15 border-[#25c471]/35 text-[#4be392]'
+            }`}
+          >
+            BO {bo}
+          </span>
+          <span
+            className="shrink-0 inline-flex items-center gap-1"
             style={{
               color: isLive
                 ? '#4be392'
