@@ -2710,7 +2710,7 @@ export default function LiveModeView({
                     });
                     emit('draft:resetDraft');
                     emit('broadcast:resetIngame');
-                    flashToast(`Match "${b.name} vs ${r.name}" dimuat ke Match Aktif!`);
+                    showToast(`Match "${b.name} vs ${r.name}" dimuat & Draft di-reset!`);
                   }}
                   className="px-3 py-1.5 bg-[#d4b675]/20 hover:bg-[#d4b675]/35 border border-[#d4b675]/50 text-[#f0dca4] font-mono text-[11px] font-bold uppercase"
                 >

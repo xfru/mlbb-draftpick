@@ -1872,6 +1872,12 @@ io.on('connection', (socket) => {
   }
 
   socket.on('match:update', (payload = {}) => {
+    const prevRef = state.match?.activeMatchRef || null;
+    const prevBlueId = state.teams?.blue?.teamId ?? null;
+    const prevRedId = state.teams?.red?.teamId ?? null;
+    const prevBlueName = state.teams?.blue?.name || '';
+    const prevRedName = state.teams?.red?.name || '';
+
     const scoreChanged =
       payload.blue?.score !== undefined || payload.red?.score !== undefined;
     const refChanged = payload.match?.activeMatchRef !== undefined;
@@ -1903,6 +1909,57 @@ io.on('connection', (socket) => {
           : state.teams.red.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
       };
     }
+
+    // Automatically reset Draft Pick & In-Game stats whenever switching to a different match or matchup!
+    const nextRef = state.match?.activeMatchRef || null;
+    const matchRefSwitched =
+      refChanged &&
+      (prevRef?.matchId !== nextRef?.matchId ||
+        prevRef?.source !== nextRef?.source ||
+        prevRef?.groupId !== nextRef?.groupId ||
+        prevRef?.blueId !== nextRef?.blueId ||
+        prevRef?.redId !== nextRef?.redId ||
+        nextRef?.source === 'quick');
+    const teamIdSwitched =
+      (payload.blue?.teamId !== undefined && payload.blue.teamId !== prevBlueId) ||
+      (payload.red?.teamId !== undefined && payload.red.teamId !== prevRedId);
+    const bothNamesChanged =
+      payload.blue?.name !== undefined &&
+      payload.red?.name !== undefined &&
+      (payload.blue.name !== prevBlueName || payload.red.name !== prevRedName);
+
+    if (payload.resetDraft === true || matchRefSwitched || teamIdSwitched || bothNamesChanged) {
+      historyStack = [];
+      state.teams.blue.bans = [null, null, null, null, null];
+      state.teams.blue.picks = [null, null, null, null, null];
+      state.teams.red.bans = [null, null, null, null, null];
+      state.teams.red.picks = [null, null, null, null, null];
+      state.currentStepIndex = 0;
+      state.manualTarget = null;
+      state.previewHeroId = null;
+      state.lastLocked = null;
+      resetTurnTimer();
+      state.broadcast = {
+        ...DEFAULT_BROADCAST,
+        ...(state.broadcast || {}),
+        ingame: {
+          ...DEFAULT_INGAME,
+          ...(state.broadcast?.ingame || {}),
+          blueKills: 0,
+          redKills: 0,
+          blueGold: 0,
+          redGold: 0,
+          blueTowers: 0,
+          redTowers: 0,
+          blueTurtles: 0,
+          redTurtles: 0,
+          blueLords: 0,
+          redLords: 0,
+          gameTime: '00:00'
+        }
+      };
+    }
+
     persistAndBroadcast(io);
 
     // Keep tournament bracket/standings & live stream badges in real-time sync!
