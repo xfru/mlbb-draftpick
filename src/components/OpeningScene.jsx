@@ -607,11 +607,10 @@ export default function OpeningScene({ state, now, previewBackdrop = false }) {
     );
   }
 
-  /* ==================== MODE A: OPENING SPLIT — ASYMMETRIC EDITORIAL BROADCAST SPLIT ==================== */
+  /* ==================== MODE A: OPENING SPLIT — FULL-BLEED DIAGONAL DUAL-HERO ARENA ==================== */
   const tournamentName = match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE';
   const matchLabel = match?.matchLabel || 'GROUP STAGE';
   const bestOf = Number(match?.bestOf) || 3;
-  const verticalRailText = `${tournamentName} ⚡ ${titleText} ⚡ ${matchLabel} ⚡ `.repeat(4);
   const openingTicker = [
     tournamentName,
     `${teams.blue.name || 'BLUE TEAM'} VS ${teams.red.name || 'RED TEAM'} · BO${bestOf}`,
@@ -622,263 +621,342 @@ export default function OpeningScene({ state, now, previewBackdrop = false }) {
 
   return (
     <div
-      key="opening-editorial-split"
+      key="opening-diagonal-split"
       className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
       style={{ backgroundColor: bgHex }}
     >
-      {/* MAIN ASYMMETRIC STAGE: LEFT 46% COMMAND PANEL | RIGHT 54% 4K HERO ARENA */}
-      <div className="relative flex-1 flex min-h-0">
-        {/* ==================== LEFT 46%: DARK EDITORIAL COMMAND PANEL ==================== */}
+      {/* ==================== FULL-BLEED DIAGONAL DUAL-HERO BACKDROP ==================== */}
+      <div className="pointer-events-none absolute inset-0 z-0">
+        {/* LEFT DIAGONAL HALF: BLUE SIDE HERO (NOLAN) */}
         <div
-          className="relative w-[880px] shrink-0 h-full flex flex-col justify-between pl-[68px] pr-[64px] py-[48px] z-20"
-          style={{
-            background: `linear-gradient(135deg, #050a08 0%, ${bgHex} 58%, ${bgMidHex} 100%)`,
-            borderRight: `3px solid ${accentHex}aa`,
-            boxShadow: '28px 0 80px rgba(0,0,0,0.88)'
-          }}
-        >
-          {/* Far-Left Vertical Micro-Text Rail */}
-          <div
-            className="pointer-events-none absolute top-0 bottom-0 left-[12px] flex items-center overflow-hidden opacity-30 font-mono text-[9.5px] font-bold uppercase tracking-[0.26em] text-white whitespace-nowrap"
-            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-          >
-            {verticalRailText}
-          </div>
-
-          {/* TOP: KIL S1 Logo + Live Equalizer */}
-          <div className="flex items-center justify-between gap-4">
-            <img
-              src={mainLogoUrl}
-              alt="KIL S1"
-              className={`h-[86px] max-w-[300px] w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)] ${
-                isAnimated ? 'animate-logo-float' : ''
-              }`}
-            />
-            <div className="inline-flex items-center gap-3 bg-black/75 border border-white/15 px-4 py-2">
-              {renderLiveEqualizer()}
-              <span
-                className="font-mono text-[11px] font-extrabold uppercase tracking-[0.24em]"
-                style={{ color: primaryHex }}
-              >
-                LIVE STUDIO
-              </span>
-            </div>
-          </div>
-
-          {/* MIDDLE: GIANT METALLIC GOLD HEADLINE + COUNTDOWN / STATUS */}
-          <div className="my-auto py-4 space-y-5">
-            <div className="flex items-center gap-3">
-              <span className="w-10 h-[3px]" style={{ backgroundColor: primaryHex }} />
-              <span
-                className="font-mono text-[13px] font-extrabold uppercase tracking-[0.28em]"
-                style={{ color: primaryHex }}
-              >
-                {subText}
-              </span>
-            </div>
-
-            <h1
-              className="font-display text-[118px] font-black uppercase tracking-[0.03em] leading-[0.84]"
-              style={{
-                backgroundImage: `linear-gradient(180deg, #fff9e6 0%, ${accentHex} 60%, #9a7a3a 100%)`,
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                filter: 'drop-shadow(0 10px 26px rgba(0,0,0,0.85))'
-              }}
-            >
-              {titleText}
-            </h1>
-
-            {/* Countdown / Matchday Block with Animated Sheen */}
-            <div
-              className="relative px-7 py-5 bg-black/65 border-l-4 border border-white/10 overflow-hidden"
-              style={{ borderLeftColor: accentHex }}
-            >
-              {isAnimated && (
-                <div
-                  className="pointer-events-none absolute inset-y-0 w-[130px] animate-card-sheen"
-                  style={{
-                    background: `linear-gradient(90deg, transparent, ${primaryHex}44, transparent)`
-                  }}
-                />
-              )}
-              <div className="relative z-10 flex items-end justify-between gap-4">
-                <div>
-                  <div
-                    className="font-editorial italic text-[30px] leading-none"
-                    style={{ color: primaryHex }}
-                  >
-                    {timerState === 'running'
-                      ? 'Siaran dimulai dalam'
-                      : timerState === 'paused'
-                        ? 'Hitung mundur dijeda'
-                        : 'Pertandingan berikutnya'}
-                  </div>
-                  <div className="font-mono text-[12px] font-extrabold uppercase tracking-[0.22em] text-white/70 mt-2">
-                    {matchLabel} · BEST OF {bestOf}
-                  </div>
-                </div>
-                <div className="font-display text-[84px] font-black leading-[0.82] tracking-[0.04em] text-white tabular-nums">
-                  {timerState === 'running' || timerState === 'paused' ? clockStr : 'LIVE'}
-                </div>
-              </div>
-              <div className="relative z-10 w-full h-[4px] bg-white/10 mt-4 overflow-hidden">
-                <div
-                  className="h-full transition-all duration-500"
-                  style={{
-                    width:
-                      timerState === 'running' || timerState === 'paused'
-                        ? `${countdownPct}%`
-                        : '100%',
-                    background: `linear-gradient(90deg, ${primaryHex}, ${accentHex})`
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Compact Blue VS Red Matchup Bar */}
-            <div className="grid grid-cols-11 items-center gap-3 px-6 py-4 bg-black/55 border border-white/10">
-              <div className="col-span-4 flex items-center gap-3 min-w-0">
-                <span className="w-[4px] h-9 shrink-0" style={{ backgroundColor: primaryHex }} />
-                <div className="min-w-0">
-                  <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.2em] text-white/45">
-                    BLUE SIDE
-                  </div>
-                  <div className="font-display text-[30px] font-black uppercase text-white leading-none truncate mt-0.5">
-                    {teams.blue.name || 'BLUE TEAM'}
-                  </div>
-                </div>
-              </div>
-
-              <div className="col-span-3 text-center">
-                <span
-                  className="font-display text-[48px] font-black italic leading-none"
-                  style={{ color: 'transparent', WebkitTextStroke: `2px ${accentHex}` }}
-                >
-                  VS
-                </span>
-              </div>
-
-              <div className="col-span-4 flex items-center justify-end gap-3 min-w-0 text-right">
-                <div className="min-w-0">
-                  <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.2em] text-white/45">
-                    RED SIDE
-                  </div>
-                  <div className="font-display text-[30px] font-black uppercase text-white leading-none truncate mt-0.5">
-                    {teams.red.name || 'RED TEAM'}
-                  </div>
-                </div>
-                <span className="w-[4px] h-9 shrink-0" style={{ backgroundColor: accentHex }} />
-              </div>
-            </div>
-          </div>
-
-          {/* BOTTOM: PRESENTED BY KG2 ESPORTS */}
-          <div className="flex items-center justify-between pt-4 border-t border-white/10">
-            <div className="flex items-center gap-3.5">
-              <img
-                src={organizerLogoUrl}
-                alt="KG2 Esports"
-                className="h-[38px] w-auto object-contain"
-              />
-              <div>
-                <div className="font-display text-[22px] font-black uppercase tracking-[0.1em] text-white leading-none">
-                  KG2 ESPORTS
-                </div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white/55 mt-1">
-                  SMK KARYA GUNA 2 BEKASI
-                </div>
-              </div>
-            </div>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/45">
-              MLBB · {new Date().getFullYear()}
-            </span>
-          </div>
-        </div>
-
-        {/* ==================== RIGHT 54%: FULL-BLEED 4K HERO ARENA ==================== */}
-        <div
-          className="relative flex-1 h-full overflow-hidden"
-          style={{
-            background: `radial-gradient(ellipse 90% 80% at 62% 35%, ${primaryHex}44 0%, ${bgMidHex} 55%, ${bgHex} 100%)`
-          }}
+          className="absolute inset-0 overflow-hidden"
+          style={{ clipPath: 'polygon(0 0, 56.5% 0, 43.5% 100%, 0 100%)' }}
         >
           <img
             src={leftHeroImg}
-            alt="MLBB Featured Hero"
+            alt="Blue Arena Hero"
             className={`w-full h-full object-cover object-center ${
               isAnimated ? 'animate-ken-burns' : ''
             }`}
-            style={{ filter: 'contrast(1.08) saturate(1.06)' }}
+            style={{
+              objectPosition: '28% 20%',
+              filter: 'contrast(1.12) brightness(0.62) saturate(1.08)'
+            }}
           />
+          <div
+            className="absolute inset-0 mix-blend-color opacity-45"
+            style={{
+              background: `linear-gradient(135deg, ${blueHex} 0%, ${primaryHex} 50%, ${bgHex} 100%)`
+            }}
+          />
+        </div>
 
-          {/* Diagonal M6 Accent Vectors & Scanning Beam */}
-          <svg
-            viewBox="0 0 1040 1034"
-            className="pointer-events-none absolute inset-0 w-full h-full opacity-35"
-            fill="none"
-          >
-            <polyline points="1040,110 740,0 910,360 610,140" stroke={accentHex} strokeWidth="6" />
-            <polyline points="0,840 190,1034" stroke={primaryHex} strokeWidth="4" />
-          </svg>
+        {/* RIGHT DIAGONAL HALF: RED SIDE HERO (NOVARIA) */}
+        <div
+          className="absolute inset-0 overflow-hidden"
+          style={{ clipPath: 'polygon(56.5% 0, 100% 0, 100% 100%, 43.5% 100%)' }}
+        >
+          <img
+            src={rightHeroImg}
+            alt="Red Arena Hero"
+            className={`w-full h-full object-cover object-center ${
+              isAnimated ? 'animate-ken-burns' : ''
+            }`}
+            style={{
+              objectPosition: '72% 20%',
+              animationDelay: '3.5s',
+              filter: 'contrast(1.12) brightness(0.62) saturate(1.08)'
+            }}
+          />
+          <div
+            className="absolute inset-0 mix-blend-color opacity-45"
+            style={{
+              background: `linear-gradient(225deg, ${redHex} 0%, ${accentHex} 50%, ${bgHex} 100%)`
+            }}
+          />
+        </div>
+
+        {/* CRISP DIAGONAL LASER SLASH DIVIDER */}
+        <svg
+          viewBox="0 0 1920 1080"
+          className="absolute inset-0 w-full h-full"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <line
+            x1="1085"
+            y1="0"
+            x2="835"
+            y2="1080"
+            stroke={accentHex}
+            strokeWidth="5"
+            strokeOpacity="0.88"
+          />
+          <line
+            x1="1102"
+            y1="0"
+            x2="852"
+            y2="1080"
+            stroke={primaryHex}
+            strokeWidth="1.5"
+            strokeOpacity="0.55"
+          />
+        </svg>
+
+        {/* CINEMATIC STAGE VIGNETTE (DARKENS CENTER FOR ULTRA-HIGH READABILITY) */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 58% 62% at 50% 48%, rgba(4,9,7,0.82) 0%, rgba(4,9,7,0.48) 58%, rgba(4,9,7,0.88) 100%), linear-gradient(180deg, rgba(4,9,7,0.78) 0%, transparent 22%, transparent 72%, rgba(4,9,7,0.96) 100%)'
+          }}
+        />
+
+        {/* SUBTLE DRIFTING GRID & SCAN BEAM */}
+        <div
+          className={`absolute inset-0 opacity-[0.06] ${isAnimated ? 'animate-mlbb-grid' : ''}`}
+          style={{
+            backgroundImage: `linear-gradient(${primaryHex}55 1px, transparent 1px), linear-gradient(90deg, ${accentHex}55 1px, transparent 1px)`,
+            backgroundSize: '72px 72px'
+          }}
+        />
+        {isAnimated && (
+          <div
+            className="absolute inset-x-0 h-[120px] opacity-20 animate-mlbb-scan"
+            style={{
+              background: `linear-gradient(180deg, transparent, ${accentHex}66, transparent)`
+            }}
+          />
+        )}
+
+        {/* RISING EMBERS */}
+        {isAnimated &&
+          STAGE_EMBERS.map((e, idx) => (
+            <span
+              key={idx}
+              className="absolute animate-mlbb-ember"
+              style={{
+                left: e.left,
+                bottom: e.bottom,
+                width: `${e.size}px`,
+                height: `${e.size}px`,
+                backgroundColor: e.useAccent ? accentHex : primaryHex,
+                boxShadow: `0 0 14px ${e.useAccent ? accentHex : primaryHex}`,
+                animationDelay: e.delay,
+                animationDuration: e.dur
+              }}
+            />
+          ))}
+      </div>
+
+      {/* ==================== TOP BROADCAST COMMAND BAR ==================== */}
+      <div className="relative z-20 px-[64px] pt-[36px] flex items-center justify-between gap-6">
+        {/* Left: Tournament Crest */}
+        <div className="flex items-center gap-4 bg-black/78 border border-white/15 px-5 py-2.5">
+          <img
+            src={mainLogoUrl}
+            alt="Tournament Logo"
+            className="h-[52px] max-w-[200px] w-auto object-contain"
+          />
+          <span className="w-[1px] h-8 bg-white/18" />
+          <div>
+            <div
+              className="font-mono text-[10px] font-black uppercase tracking-[0.26em]"
+              style={{ color: primaryHex }}
+            >
+              OPENING BROADCAST
+            </div>
+            <div className="font-mono text-[13px] font-bold uppercase tracking-[0.16em] text-white/90">
+              {tournamentName}
+            </div>
+          </div>
+        </div>
+
+        {/* Center: Match Stage Pill */}
+        <div
+          className="px-7 py-2.5 bg-black/82 border-y-2 flex items-center gap-3.5"
+          style={{ borderColor: accentHex }}
+        >
+          <span className="w-2.5 h-2.5" style={{ backgroundColor: primaryHex }} />
+          <span className="font-mono text-[14px] font-black uppercase tracking-[0.24em] text-white">
+            {matchLabel} · BEST OF {bestOf}
+          </span>
+          <span className="w-2.5 h-2.5" style={{ backgroundColor: accentHex }} />
+        </div>
+
+        {/* Right: On-Air + KG2 Esports */}
+        <div className="flex items-center gap-4 bg-black/78 border border-white/15 px-5 py-2.5">
+          <div className="flex items-center gap-2.5">
+            {renderLiveEqualizer()}
+            <span
+              className="font-mono text-[12px] font-black uppercase tracking-[0.22em]"
+              style={{ color: primaryHex }}
+            >
+              ON AIR
+            </span>
+          </div>
+          <span className="w-[1px] h-7 bg-white/18" />
+          <img
+            src={organizerLogoUrl}
+            alt="KG2 Esports"
+            className="h-[38px] w-auto object-contain"
+          />
+        </div>
+      </div>
+
+      {/* ==================== CENTER FLOATING RETICLE MONOLITH [ ⌜ ⌝ ] ==================== */}
+      <div className="relative z-20 flex-1 flex flex-col items-center justify-center px-[80px]">
+        <div
+          className="relative w-[1120px] px-[76px] py-[44px] bg-black/72 border border-white/12 text-center overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.88)]"
+          style={{ backdropFilter: 'blur(6px)' }}
+        >
+          {/* 4 Iconic Oversized Tactical Reticle Corners [ ⌜ ⌝ ] */}
+          <span className="absolute top-0 left-0 w-10 h-10 border-t-[4px] border-l-[4px]" style={{ borderColor: primaryHex }} />
+          <span className="absolute top-0 right-0 w-10 h-10 border-t-[4px] border-r-[4px]" style={{ borderColor: accentHex }} />
+          <span className="absolute bottom-0 left-0 w-10 h-10 border-b-[4px] border-l-[4px]" style={{ borderColor: accentHex }} />
+          <span className="absolute bottom-0 right-0 w-10 h-10 border-b-[4px] border-r-[4px]" style={{ borderColor: primaryHex }} />
+
           {isAnimated && (
             <div
-              className="pointer-events-none absolute inset-x-0 h-[120px] opacity-25 animate-mlbb-scan"
+              className="pointer-events-none absolute inset-y-0 w-[180px] animate-card-sheen"
               style={{
-                background: `linear-gradient(180deg, transparent, ${accentHex}66, transparent)`
+                background: `linear-gradient(90deg, transparent, ${accentHex}38, transparent)`
               }}
             />
           )}
 
-          {/* Smooth Edge Blend & Bottom Vignette */}
-          <div
-            className="pointer-events-none absolute inset-0"
+          {/* Subtitle Eyebrow */}
+          <div className="relative z-10 inline-flex items-center gap-4">
+            <span className="w-12 h-[2px]" style={{ backgroundColor: primaryHex }} />
+            <span
+              className="font-mono text-[15px] font-black uppercase tracking-[0.34em]"
+              style={{ color: primaryHex }}
+            >
+              {subText}
+            </span>
+            <span className="w-12 h-[2px]" style={{ backgroundColor: accentHex }} />
+          </div>
+
+          {/* Giant Metallic Display Title */}
+          <h1
+            className="relative z-10 font-display text-[142px] font-black uppercase tracking-[0.05em] leading-[0.84] mt-3"
             style={{
-              background:
-                'linear-gradient(90deg, rgba(5,10,8,0.52) 0%, transparent 22%), linear-gradient(180deg, rgba(5,10,8,0.65) 0%, transparent 24%, rgba(5,10,8,0.88) 100%)'
+              backgroundImage: `linear-gradient(180deg, #fffaf0 0%, ${accentHex} 58%, #8e6f32 100%)`,
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              filter: 'drop-shadow(0 12px 32px rgba(0,0,0,0.92))'
             }}
-          />
+          >
+            {titleText}
+          </h1>
 
-          {/* Floating Embers on Hero Stage */}
-          {isAnimated &&
-            STAGE_EMBERS.slice(0, 6).map((e, idx) => (
-              <span
-                key={idx}
-                className="pointer-events-none absolute animate-mlbb-ember"
-                style={{
-                  left: e.left,
-                  bottom: e.bottom,
-                  width: `${e.size}px`,
-                  height: `${e.size}px`,
-                  backgroundColor: e.useAccent ? accentHex : primaryHex,
-                  boxShadow: `0 0 14px ${e.useAccent ? accentHex : primaryHex}`,
-                  animationDelay: e.delay,
-                  animationDuration: e.dur
-                }}
-              />
-            ))}
+          {/* Live Countdown / Status Strip */}
+          <div className="relative z-10 mt-6 flex flex-col items-center">
+            <div className="inline-flex items-center gap-5 px-7 py-2 bg-black/75 border border-white/15">
+              <span className="font-editorial italic text-[24px]" style={{ color: primaryHex }}>
+                {timerState === 'running'
+                  ? 'Siaran dimulai dalam'
+                  : timerState === 'paused'
+                    ? 'Hitung mundur dijeda'
+                    : 'Pertandingan segera dimulai'}
+              </span>
+              <span className="w-[1px] h-6 bg-white/20" />
+              <span className="font-display text-[44px] font-black leading-none tracking-[0.06em] text-white tabular-nums">
+                {timerState === 'running' || timerState === 'paused' ? clockStr : 'LIVE'}
+              </span>
+            </div>
+            {(timerState === 'running' || timerState === 'paused') && (
+              <div className="w-[460px] h-[4px] bg-white/12 mt-3 overflow-hidden">
+                <div
+                  className="h-full transition-all duration-500"
+                  style={{
+                    width: `${countdownPct}%`,
+                    background: `linear-gradient(90deg, ${primaryHex}, ${accentHex})`
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
 
-          {/* Top-Right Tournament Crest */}
-          <div className="absolute top-9 right-10 z-20 flex items-center gap-3 bg-black/80 border border-white/15 px-5 py-2.5">
-            <span className="w-2.5 h-2.5 animate-pulse" style={{ backgroundColor: accentHex }} />
-            <span className="font-mono text-[12px] font-extrabold uppercase tracking-[0.22em] text-white/90">
-              {tournamentName}
+        {/* ==================== FLOATING DUAL-TEAM CLASH DOCK ==================== */}
+        <div className="mt-7 w-[1320px] grid grid-cols-11 items-stretch bg-black/82 border border-white/15 shadow-2xl">
+          {/* BLUE TEAM PLATE */}
+          <div
+            className="col-span-5 flex items-center justify-between gap-4 px-7 py-4 border-l-[5px]"
+            style={{ borderLeftColor: blueHex }}
+          >
+            <div className="flex items-center gap-4 min-w-0">
+              {teams.blue.logo && (
+                <img
+                  src={teams.blue.logo}
+                  alt={teams.blue.name}
+                  className="w-14 h-14 object-contain shrink-0 drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]"
+                />
+              )}
+              <div className="min-w-0">
+                <div
+                  className="font-mono text-[10px] font-black uppercase tracking-[0.26em]"
+                  style={{ color: blueHex }}
+                >
+                  BLUE SIDE
+                </div>
+                <div className="font-display text-[40px] font-black uppercase text-white leading-none truncate mt-0.5">
+                  {teams.blue.name || 'BLUE TEAM'}
+                </div>
+              </div>
+            </div>
+            <div
+              className="font-display text-[54px] font-black leading-none tabular-nums px-3"
+              style={{ color: blueHex }}
+            >
+              {teams.blue.score ?? 0}
+            </div>
+          </div>
+
+          {/* CENTER VS MONOLITH */}
+          <div
+            className="col-span-1 flex items-center justify-center border-x border-white/12"
+            style={{ backgroundColor: `${accentHex}18` }}
+          >
+            <span
+              className="font-display text-[50px] font-black italic leading-none"
+              style={{ color: accentHex }}
+            >
+              VS
             </span>
           </div>
 
-          {/* Bottom-Right Editorial Stage Card */}
+          {/* RED TEAM PLATE */}
           <div
-            className="absolute bottom-9 right-10 z-20 bg-black/82 border px-7 py-4 text-right shadow-2xl"
-            style={{ borderColor: `${accentHex}77` }}
+            className="col-span-5 flex items-center justify-between gap-4 px-7 py-4 border-r-[5px]"
+            style={{ borderRightColor: redHex }}
           >
             <div
-              className="font-mono text-[11px] font-extrabold uppercase tracking-[0.26em]"
-              style={{ color: primaryHex }}
+              className="font-display text-[54px] font-black leading-none tabular-nums px-3"
+              style={{ color: redHex }}
             >
-              OFFICIAL TOURNAMENT STAGE
+              {teams.red.score ?? 0}
             </div>
-            <div className="font-display text-[44px] font-black uppercase tracking-[0.04em] text-white leading-none mt-1">
-              {matchLabel} · BO{bestOf}
+            <div className="flex items-center justify-end gap-4 min-w-0 text-right">
+              <div className="min-w-0">
+                <div
+                  className="font-mono text-[10px] font-black uppercase tracking-[0.26em]"
+                  style={{ color: redHex }}
+                >
+                  RED SIDE
+                </div>
+                <div className="font-display text-[40px] font-black uppercase text-white leading-none truncate mt-0.5">
+                  {teams.red.name || 'RED TEAM'}
+                </div>
+              </div>
+              {teams.red.logo && (
+                <img
+                  src={teams.red.logo}
+                  alt={teams.red.name}
+                  className="w-14 h-14 object-contain shrink-0 drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)]"
+                />
+              )}
             </div>
           </div>
         </div>
