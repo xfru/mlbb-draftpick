@@ -1355,48 +1355,6 @@ const SHOWCASE_EMBERS = [
   { left: '93%', bottom: '14%', size: 7, delay: '2.1s', dur: '5.6s' }
 ];
 
-const SHOWCASE_LEFT_HEROES = [
-  {
-    img: '/heroes/splash/109-aamon.jpg',
-    pos: '52% 16%',
-    className: 'left-[-40px] bottom-[56px] w-[420px] h-[660px] z-[6] opacity-85',
-    delay: '0s'
-  },
-  {
-    img: '/heroes/splash/127-lukas.jpg',
-    pos: '50% 14%',
-    className: 'left-[330px] bottom-[80px] w-[450px] h-[820px] z-[8] opacity-90',
-    delay: '1.8s'
-  },
-  {
-    img: '/heroes/splash/126-suyou.jpg',
-    pos: '50% 14%',
-    className: 'left-[110px] bottom-[30px] w-[470px] h-[740px] z-[12] opacity-100',
-    delay: '0.9s'
-  }
-];
-
-const SHOWCASE_RIGHT_HEROES = [
-  {
-    img: '/heroes/splash/119-novaria.jpg',
-    pos: '48% 16%',
-    className: 'right-[-40px] bottom-[56px] w-[420px] h-[660px] z-[6] opacity-85',
-    delay: '0.5s'
-  },
-  {
-    img: '/heroes/splash/97-benedetta.jpg',
-    pos: '50% 14%',
-    className: 'right-[330px] bottom-[80px] w-[450px] h-[820px] z-[8] opacity-90',
-    delay: '2.2s'
-  },
-  {
-    img: '/heroes/splash/122-nolan.jpg',
-    pos: '50% 14%',
-    className: 'right-[110px] bottom-[30px] w-[470px] h-[740px] z-[12] opacity-100',
-    delay: '1.3s'
-  }
-];
-
 export function BrandSplashScene({ state }) {
   const { match, theme, broadcast } = state;
   const { bg, bgMid, primary, accent } = resolveThemePalette(theme);
@@ -1404,151 +1362,112 @@ export function BrandSplashScene({ state }) {
   const isAnimated = theme?.animateOverlay !== false;
   const cfg = broadcast?.brandSplash || {};
 
-  const mainTitle = cfg.title || 'KG2 ESPORTS';
-  const schoolSubtitle = cfg.subtitle || 'ESPORT SMK KARYA GUNA 2 BEKASI';
-  const leftBadge = cfg.badgeLeft || 'OFFICIAL BROADCAST';
-  const leftTag = cfg.badgeTag || 'KIL S1';
-  const tournamentName = match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE';
-
-  const heroMaskStyle = {
-    WebkitMaskImage:
-      'radial-gradient(ellipse 68% 78% at 50% 42%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.82) 66%, rgba(0,0,0,0) 98%)',
-    maskImage:
-      'radial-gradient(ellipse 68% 78% at 50% 42%, rgba(0,0,0,1) 42%, rgba(0,0,0,0.82) 66%, rgba(0,0,0,0) 98%)'
-  };
+  const mainTitle = (cfg.title || 'KG2 ESPORTS').toUpperCase();
+  const schoolSubtitle = (cfg.subtitle || 'ESPORT SMK KARYA GUNA 2 BEKASI').toUpperCase();
+  const leftBadge = (cfg.badgeLeft || 'OFFICIAL BROADCAST').toUpperCase();
+  const leftTag = (cfg.badgeTag || 'KIL S1').toUpperCase();
+  const tournamentName = (match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE').toUpperCase();
 
   return (
     <div
       className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
-      style={{ backgroundColor: bg }}
+      style={{ backgroundColor: '#040806' }}
     >
-      {/* ==================== SYMMETRICAL ARENA CATHEDRAL & CRYSTAL WING BACKDROP ==================== */}
+      {/* ==================== FULL-BLEED SEAMLESS DUAL-HERO STAGE (ZERO BOX EDGES) ==================== */}
       <div
         className="pointer-events-none absolute inset-0 z-0"
         style={{
-          background: `radial-gradient(ellipse 56% 74% at 50% 34%, ${primary}38 0%, ${bgMid} 44%, #040907 82%, #020504 100%)`
+          background: `radial-gradient(ellipse 62% 78% at 50% 34%, ${bgMid} 0%, ${bg} 54%, #030705 100%)`
         }}
       />
 
-      {/* LUMINOUS CENTRAL ARCHITECTURAL ARCH PORTAL (IN EMERALD & CHAMPAGNE GOLD) */}
-      <div className="pointer-events-none absolute inset-x-0 top-[40px] flex justify-center z-[1]">
-        <div className="relative w-[340px] h-[680px] flex items-center justify-center">
-          <div
-            className={`absolute inset-0 blur-[70px] opacity-55 ${
-              isAnimated ? 'animate-ambient-breath' : ''
-            }`}
-            style={{
-              background: `radial-gradient(ellipse 52% 60% at 50% 42%, ${primary}cc 0%, ${accent}66 48%, transparent 78%)`
-            }}
-          />
-          <svg viewBox="0 0 340 680" className="relative w-full h-full opacity-55" fill="none">
-            <defs>
-              <linearGradient id="kg2ArchGlow" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#fff8dc" stopOpacity="0.95" />
-                <stop offset="45%" stopColor={primary} stopOpacity="0.65" />
-                <stop offset="100%" stopColor={bg} stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            {/* Outer Gothic/Esports Arch Frame */}
-            <path
-              d="M 54 640 L 54 210 Q 54 44 170 18 Q 286 44 286 210 L 286 640 Z"
-              fill="url(#kg2ArchGlow)"
-              fillOpacity="0.34"
-              stroke={accent}
-              strokeOpacity="0.4"
-              strokeWidth="2"
-            />
-            {/* Inner Mullion Ribs */}
-            <line x1="170" y1="22" x2="170" y2="620" stroke={bg} strokeWidth="14" strokeOpacity="0.72" />
-            <line x1="56" y1="230" x2="284" y2="230" stroke={bg} strokeWidth="12" strokeOpacity="0.7" />
-            <line x1="56" y1="380" x2="284" y2="380" stroke={bg} strokeWidth="12" strokeOpacity="0.7" />
-            <line x1="56" y1="510" x2="284" y2="510" stroke={bg} strokeWidth="12" strokeOpacity="0.7" />
-            <circle cx="170" cy="130" r="34" stroke={bg} strokeWidth="10" strokeOpacity="0.72" />
-          </svg>
-        </div>
+      {/* LEFT FULL-HEIGHT HERO (SUYOU) — SEAMLESS FEATHERED FADE INTO CENTER */}
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 w-[58%] z-[2] overflow-hidden"
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.45) 64%, rgba(0,0,0,0) 94%)',
+          maskImage:
+            'linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.45) 64%, rgba(0,0,0,0) 94%)'
+        }}
+      >
+        <img
+          src="/heroes/splash/126-suyou.jpg"
+          alt="MLBB Suyou"
+          className={`w-full h-full object-cover ${isAnimated ? 'animate-ken-burns' : ''}`}
+          style={{
+            objectPosition: '46% 18%',
+            filter: 'contrast(1.14) saturate(1.06) brightness(0.84)'
+          }}
+        />
+        <div
+          className="absolute inset-0 mix-blend-color opacity-42"
+          style={{ background: `linear-gradient(135deg, ${primary} 0%, ${bg} 85%)` }}
+        />
       </div>
 
-      {/* SYMMETRICAL FACETED EMERALD-GOLD CRYSTAL WINGS (LEFT & RIGHT CORNERS) */}
+      {/* RIGHT FULL-HEIGHT HERO (NOLAN) — SEAMLESS FEATHERED FADE INTO CENTER */}
+      <div
+        className="pointer-events-none absolute inset-y-0 right-0 w-[58%] z-[2] overflow-hidden"
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(270deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.45) 64%, rgba(0,0,0,0) 94%)',
+          maskImage:
+            'linear-gradient(270deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.45) 64%, rgba(0,0,0,0) 94%)'
+        }}
+      >
+        <img
+          src="/heroes/splash/122-nolan.jpg"
+          alt="MLBB Nolan"
+          className={`w-full h-full object-cover ${isAnimated ? 'animate-ken-burns' : ''}`}
+          style={{
+            objectPosition: '54% 18%',
+            animationDelay: '3.5s',
+            filter: 'contrast(1.14) saturate(1.06) brightness(0.84)'
+          }}
+        />
+        <div
+          className="absolute inset-0 mix-blend-color opacity-42"
+          style={{ background: `linear-gradient(225deg, ${accent} 0%, ${bg} 85%)` }}
+        />
+      </div>
+
+      {/* SYMMETRICAL EMERALD-GOLD CRYSTAL WING ACCENTS (TOP CORNERS ONLY, CLEAN & SHARP) */}
       <svg
         viewBox="0 0 1920 1080"
-        className="pointer-events-none absolute inset-0 w-full h-full z-[2]"
+        className="pointer-events-none absolute inset-0 w-full h-full z-[4]"
         fill="none"
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id="wingLeft" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={primary} stopOpacity="0.72" />
-            <stop offset="55%" stopColor={accent} stopOpacity="0.32" />
+          <linearGradient id="kg2WingL" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={primary} stopOpacity="0.48" />
+            <stop offset="65%" stopColor={primary} stopOpacity="0.08" />
             <stop offset="100%" stopColor={bg} stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="wingRight" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.68" />
-            <stop offset="55%" stopColor={primary} stopOpacity="0.32" />
+          <linearGradient id="kg2WingR" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.45" />
+            <stop offset="65%" stopColor={accent} stopOpacity="0.08" />
             <stop offset="100%" stopColor={bg} stopOpacity="0" />
           </linearGradient>
         </defs>
-        {/* Left Faceted Crystal Wing */}
-        <polygon points="0,0 440,0 590,340 240,560 0,430" fill="url(#wingLeft)" />
-        <polygon points="0,120 350,240 510,590 0,680" fill={primary} fillOpacity="0.16" />
-        <polyline points="200,0 590,340 310,690" stroke={primary} strokeOpacity="0.55" strokeWidth="2.5" />
-        {/* Right Faceted Crystal Wing */}
-        <polygon points="1920,0 1480,0 1330,340 1680,560 1920,430" fill="url(#wingRight)" />
-        <polygon points="1920,120 1570,240 1410,590 1920,680" fill={accent} fillOpacity="0.16" />
-        <polyline points="1720,0 1330,340 1610,690" stroke={accent} strokeOpacity="0.55" strokeWidth="2.5" />
+        <polygon points="0,0 480,0 240,360 0,260" fill="url(#kg2WingL)" />
+        <polyline points="260,0 480,0 190,410" stroke={primary} strokeOpacity="0.38" strokeWidth="2" />
+        <polygon points="1920,0 1440,0 1680,360 1920,260" fill="url(#kg2WingR)" />
+        <polyline points="1660,0 1440,0 1730,410" stroke={accent} strokeOpacity="0.38" strokeWidth="2" />
       </svg>
 
-      {/* ==================== SYMMETRICAL 3v3 LAYERED 4K HERO CLUSTERS ==================== */}
-      <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
-        {SHOWCASE_LEFT_HEROES.map((h, i) => (
-          <div key={`lh-${i}`} className={`absolute overflow-hidden ${h.className}`} style={heroMaskStyle}>
-            <img
-              src={h.img}
-              alt="MLBB Left Hero"
-              className={`w-full h-full object-cover ${isAnimated ? 'animate-hero-float' : ''}`}
-              style={{
-                objectPosition: h.pos,
-                animationDelay: h.delay,
-                filter: 'contrast(1.14) saturate(1.06) brightness(0.92)'
-              }}
-            />
-            <div
-              className="absolute inset-0 mix-blend-color opacity-28"
-              style={{ background: `linear-gradient(135deg, ${primary} 0%, transparent 72%)` }}
-            />
-          </div>
-        ))}
-
-        {SHOWCASE_RIGHT_HEROES.map((h, i) => (
-          <div key={`rh-${i}`} className={`absolute overflow-hidden ${h.className}`} style={heroMaskStyle}>
-            <img
-              src={h.img}
-              alt="MLBB Right Hero"
-              className={`w-full h-full object-cover ${isAnimated ? 'animate-hero-float' : ''}`}
-              style={{
-                objectPosition: h.pos,
-                animationDelay: h.delay,
-                filter: 'contrast(1.14) saturate(1.06) brightness(0.92)'
-              }}
-            />
-            <div
-              className="absolute inset-0 mix-blend-color opacity-28"
-              style={{ background: `linear-gradient(225deg, ${accent} 0%, transparent 72%)` }}
-            />
-          </div>
-        ))}
-
-        {/* Deep Cinematic Bottom Floor Fog (Blends Hero Shoulders Seamlessly into Typography) */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-[480px] z-[15]"
-          style={{
-            background: `linear-gradient(180deg, transparent 0%, ${bg}aa 42%, #030705f5 78%, #020504 100%)`
-          }}
-        />
-      </div>
+      {/* CENTRAL ATMOSPHERIC LIGHT SHAFT + DEEP CINEMATIC FLOOR VIGNETTE */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[6]"
+        style={{
+          background: `radial-gradient(ellipse 30% 56% at 50% 30%, ${primary}44 0%, ${accent}18 45%, transparent 75%), linear-gradient(180deg, rgba(3,7,5,0.68) 0%, rgba(3,7,5,0.12) 26%, rgba(3,7,5,0.42) 56%, rgba(3,7,5,0.96) 84%, #030705 100%)`
+        }}
+      />
 
       {/* RISING EMERALD-GOLD EMBERS */}
       {isAnimated && (
-        <div className="pointer-events-none absolute inset-0 z-[18] overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 z-[10] overflow-hidden">
           {SHOWCASE_EMBERS.map((e, i) => (
             <span
               key={i}
@@ -1568,119 +1487,131 @@ export function BrandSplashScene({ state }) {
         </div>
       )}
 
-      {/* ==================== TOP CORNERS: LEFT KG2 CREST | RIGHT TOURNAMENT TITLE ==================== */}
-      <div className="relative z-20 px-[58px] pt-[42px] flex items-start justify-between">
+      {/* ==================== TOP CORNERS: CLEAN UNOBSTRUCTED BRAND HEADER ==================== */}
+      <div className="relative z-20 px-[64px] pt-[42px] flex items-center justify-between">
         <div className="flex items-center gap-4">
           <img
             src={esportsLogo}
             alt="KG2 Esports"
-            className="h-[84px] w-auto object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.92)]"
+            className="h-[68px] w-auto object-contain drop-shadow-[0_8px_22px_rgba(0,0,0,0.92)]"
           />
-        </div>
-
-        <div className="text-right">
-          <div className="font-display text-[36px] font-black italic uppercase tracking-[0.06em] text-white leading-none drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)]">
-            {tournamentName}
+          <span className="w-[1.5px] h-10 bg-white/20" />
+          <div>
+            <div
+              className="font-mono text-[11px] font-black uppercase tracking-[0.3em]"
+              style={{ color: primary }}
+            >
+              {leftBadge}
+            </div>
+            <div className="font-mono text-[13px] font-bold uppercase tracking-[0.2em] text-white/85 mt-0.5">
+              SMK KARYA GUNA 2 BEKASI
+            </div>
           </div>
-          <div
-            className="font-mono text-[15px] font-black uppercase tracking-[0.28em] mt-1.5"
-            style={{ color: accent }}
-          >
-            {leftTag} · {leftBadge}
+        </div>
+
+        <div className="flex items-center gap-4 text-right">
+          <div>
+            <div className="font-display text-[32px] font-black uppercase tracking-[0.06em] text-white leading-none drop-shadow-[0_6px_16px_rgba(0,0,0,0.9)]">
+              {tournamentName}
+            </div>
+            <div
+              className="font-mono text-[13px] font-black uppercase tracking-[0.3em] mt-1"
+              style={{ color: accent }}
+            >
+              {leftTag} · OFFICIAL ARENA
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* ==================== UPPER-CENTER DUAL CRESTS FLANKING THE GLOWING PORTAL ==================== */}
-      <div className="pointer-events-none absolute inset-x-0 top-[210px] z-20 flex items-center justify-center gap-[320px]">
-        <div className="flex flex-col items-center gap-2.5">
-          <img
-            src={esportsLogo}
-            alt="KG2 Esports"
-            className={`h-[112px] w-auto object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.95)] ${
-              isAnimated ? 'animate-logo-float' : ''
-            }`}
-          />
-          <span className="px-3 py-0.5 bg-black/70 font-mono text-[13px] font-black uppercase tracking-[0.26em] text-white">
-            KG2 ESPORTS
-          </span>
-        </div>
-
-        <div className="flex flex-col items-center gap-2.5">
+          <span className="w-[1.5px] h-10 bg-white/20" />
           <img
             src={tournamentLogo}
-            alt="KIL S1"
-            className={`h-[112px] max-w-[200px] w-auto object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.95)] ${
-              isAnimated ? 'animate-logo-float' : ''
-            }`}
-            style={{ animationDelay: '1.2s' }}
+            alt="Tournament Logo"
+            className="h-[64px] max-w-[180px] w-auto object-contain drop-shadow-[0_8px_22px_rgba(0,0,0,0.92)]"
           />
-          <span
-            className="px-3 py-0.5 bg-black/70 font-mono text-[13px] font-black uppercase tracking-[0.26em]"
-            style={{ color: accent }}
-          >
-            {leftTag}
-          </span>
         </div>
       </div>
 
-      {/* ==================== LOWER-CENTER COLOSSAL SLANTED POSTER TYPOGRAPHY ==================== */}
-      <div className="relative z-30 mt-auto pb-[42px] flex flex-col items-center text-center px-16">
-        <div
-          className="font-mono text-[28px] font-black uppercase tracking-[0.28em] text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.95)]"
-        >
-          {schoolSubtitle}
+      {/* ==================== CENTERPIECE: FLOATING CREST + BOLD POSTER TYPOGRAPHY ==================== */}
+      <div className="relative z-20 flex-1 flex flex-col items-center justify-end pb-[46px] text-center px-16">
+        {/* Monumental Floating KG2 Emblem in Center Light Portal */}
+        <div className="relative mb-7 flex items-center justify-center">
+          <div
+            className={`pointer-events-none absolute w-[320px] h-[320px] rounded-full blur-[85px] opacity-45 ${
+              isAnimated ? 'animate-ambient-breath' : ''
+            }`}
+            style={{ backgroundColor: primary }}
+          />
+          <img
+            src={esportsLogo}
+            alt="KG2 Esports Emblem"
+            className={`relative z-10 h-[230px] w-auto object-contain drop-shadow-[0_22px_48px_rgba(0,0,0,0.96)] ${
+              isAnimated ? 'animate-logo-float' : ''
+            }`}
+          />
         </div>
 
+        {/* Crisp High-Contrast School Eyebrow */}
+        <div className="flex items-center gap-5 mb-2">
+          <span className="w-16 h-[2.5px]" style={{ backgroundColor: primary }} />
+          <span
+            className="font-mono text-[24px] font-black uppercase tracking-[0.32em] text-white"
+            style={{ textShadow: '0 4px 18px rgba(0,0,0,0.98)' }}
+          >
+            {schoolSubtitle}
+          </span>
+          <span className="w-16 h-[2.5px]" style={{ backgroundColor: accent }} />
+        </div>
+
+        {/* COLOSSAL RAZOR-SHARP BOLD METALLIC TITLE */}
         <h1
-          className="font-display text-[224px] font-black italic uppercase tracking-[0.02em] leading-[0.8] mt-1"
+          className="font-display text-[236px] font-black uppercase tracking-[0.03em] leading-[0.82]"
           style={{
-            backgroundImage: `linear-gradient(180deg, #ffffff 0%, #f5ebd1 52%, ${accent} 100%)`,
+            backgroundImage: `linear-gradient(180deg, #ffffff 0%, #fff4d6 44%, ${accent} 100%)`,
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
-            filter: `drop-shadow(0 16px 42px rgba(0,0,0,0.96)) drop-shadow(0 0 38px ${primary}38)`
+            filter: 'drop-shadow(0 18px 40px rgba(0,0,0,0.98))'
           }}
         >
           {mainTitle}
         </h1>
 
-        <div
-          className="mt-4 font-mono text-[22px] font-black uppercase tracking-[0.26em] text-white/90 drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]"
-        >
+        {/* Crisp High-Contrast Info Bar Underneath */}
+        <div className="mt-5 inline-flex items-center gap-4 px-8 py-2.5 bg-black/80 border border-white/15 font-mono text-[18px] font-black uppercase tracking-[0.26em] text-white">
           <span>{tournamentName}</span>
-          <span className="mx-3" style={{ color: primary }}>/</span>
+          <span style={{ color: primary }}>/</span>
           <span style={{ color: accent }}>{leftTag}</span>
-          <span className="mx-3" style={{ color: primary }}>/</span>
+          <span style={{ color: primary }}>/</span>
           <span>{leftBadge}</span>
         </div>
       </div>
 
-      {/* ==================== SLEEK POSTER FOOTER BAR (EXACT REFERENCE 3-ZONE LAYOUT) ==================== */}
-      <div
-        className="relative z-30 h-[62px] w-full bg-[#040806]/95 border-t border-white/10 px-[64px] flex items-center justify-between"
-      >
+      {/* ==================== SLEEK 3-ZONE FOOTER BAR ==================== */}
+      <div className="relative z-30 h-[62px] w-full bg-[#040806]/95 border-t border-white/10 px-[64px] flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-white/50">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-white/50">
             ORGANIZED BY
           </span>
-          <img src={esportsLogo} alt="KG2" className="h-[32px] w-auto object-contain" />
+          <img src={esportsLogo} alt="KG2" className="h-[30px] w-auto object-contain" />
           <span className="font-display text-[22px] font-black uppercase tracking-[0.08em] text-white">
             KG2 ESPORTS
           </span>
         </div>
 
         <div
-          className="font-editorial italic text-[28px] tracking-[0.04em]"
+          className="font-editorial italic text-[26px] tracking-[0.04em]"
           style={{ color: accent }}
         >
           #RiseBeyondLimits · esport.smkkg2.sch.id
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-white/50">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-white/50">
             PRESENTED BY
           </span>
-          <img src={tournamentLogo} alt="Tournament" className="h-[34px] max-w-[130px] w-auto object-contain" />
+          <img
+            src={tournamentLogo}
+            alt="Tournament"
+            className="h-[32px] max-w-[130px] w-auto object-contain"
+          />
         </div>
       </div>
     </div>
