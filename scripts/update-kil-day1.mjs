@@ -95,9 +95,9 @@ applyMatches(grpB, [
   { time: '13:00', blue: 'ONC B', red: 'KELUARGA RONALDO', winner: 'KELUARGA RONALDO', dur: '14:18', rk: 24 }
 ]);
 
-// ==================== GROUP C (6 Match BO1 — 3-WAY TIE 6 PTS! Mini-League tanpa *OKER: Selisih K/D & Durasi Win) ====================
+// ==================== GROUP C (6 Match BO1 — 3-WAY TIE 6 PTS! Regulasi Durasi Win Tercepat tanpa vs #4) ====================
 const grpC = trn.groups.find((g) => g.name.toUpperCase() === 'GROUP C');
-grpC.tieBreakerOrder = 'minileague-kill-duration';
+grpC.tieBreakerOrder = 'minileague-duration-kill';
 applyMatches(grpC, [
   { time: '08:30', blue: 'PACE 900', red: 'PTPIWPIW', winner: 'PACE 900', dur: '13:30', bk: 12, rk: 3 },
   { time: '09:15', blue: 'BLOOD CRY', red: '*OKER', winner: 'BLOOD CRY', dur: '24:39', bk: 23, rk: 21 },

@@ -296,6 +296,7 @@ export function computeGroupStandings(group) {
     const hasKillDiff = new Set(bucket.map((r) => r.killDiff)).size > 1;
     const killFirst = group.tieBreakerOrder === 'h2h-kill-duration';
     const miniLeagueKillDur = group.tieBreakerOrder === 'minileague-kill-duration';
+    const miniLeagueDurKill = group.tieBreakerOrder === 'minileague-duration-kill';
 
     // Compute Mini-League stats strictly among tied teams (excluding bottom/WO teams!)
     const miniStats = new Map(
@@ -328,7 +329,16 @@ export function computeGroupStandings(group) {
       const hb = h2hPts.get(b.teamId) || 0;
       if (hb !== ha) return hb - ha;
 
-      if (miniLeagueKillDur) {
+      if (miniLeagueDurKill) {
+        const ma = miniStats.get(a.teamId);
+        const mb = miniStats.get(b.teamId);
+        if (ma.winDurSec > 0 && mb.winDurSec > 0 && ma.winDurSec !== mb.winDurSec) {
+          return ma.winDurSec - mb.winDurSec;
+        }
+        const kdA = ma.kills - ma.deaths;
+        const kdB = mb.kills - mb.deaths;
+        if (kdB !== kdA) return kdB - kdA;
+      } else if (miniLeagueKillDur) {
         const ma = miniStats.get(a.teamId);
         const mb = miniStats.get(b.teamId);
         const kdA = ma.kills - ma.deaths;
@@ -364,7 +374,7 @@ export function computeGroupStandings(group) {
           row.tieMethod = 'h2h';
           row.tieReason =
             idx === 0 ? 'Unggul Head-to-Head' : 'Kalah Head-to-Head';
-        } else if (miniLeagueKillDur) {
+        } else if (miniLeagueDurKill || miniLeagueKillDur) {
           const ms = miniStats.get(row.teamId);
           const mkd = ms.kills - ms.deaths;
           const mkdSign = mkd >= 0 ? `+${mkd}` : `${mkd}`;
@@ -372,8 +382,10 @@ export function computeGroupStandings(group) {
           row.miniDeaths = ms.deaths;
           row.miniKillDiff = mkd;
           row.miniWinDurStr = formatDurationSec(ms.winDurSec);
-          row.tieMethod = 'minileague-kill-duration';
-          row.tieReason = `Mini-League: K/D ${ms.kills}/${ms.deaths} (${mkdSign}) · Durasi Win ${row.miniWinDurStr}`;
+          row.tieMethod = miniLeagueDurKill ? 'minileague-duration-kill' : 'minileague-kill-duration';
+          row.tieReason = miniLeagueDurKill
+            ? `Durasi Win ${row.miniWinDurStr} · K/D ${mkdSign}`
+            : `Mini-League: K/D ${ms.kills}/${ms.deaths} (${mkdSign}) · Durasi Win ${row.miniWinDurStr}`;
         } else if (killFirst) {
           row.tieMethod = 'kill-duration';
           const durPart = row.winDurationSec > 0 ? ` · Durasi ${row.winDurationStr}` : '';
@@ -415,7 +427,20 @@ export function getGroupTieBreakerNotes(group, standings, teamMap) {
     let title = `Penjelasan Tie-Breaker (${pts} Poin)`;
     let detail = '';
 
-    if (method === 'minileague-kill-duration') {
+    if (method === 'minileague-duration-kill') {
+      title = `Tie-Breaker ${pts} Poin (Tanpa vs #4)`;
+      detail = 'Durasi menang tercepat lalu K/D (tanpa lawan peringkat #4):';
+      const items = rows.map((r) => {
+        const mkdSign = r.miniKillDiff >= 0 ? `+${r.miniKillDiff}` : `${r.miniKillDiff}`;
+        return {
+          rank: r.rank,
+          name: teamMap.get(r.teamId)?.name || r.teamId,
+          stat: `${r.miniWinDurStr} · K/D ${mkdSign}`
+        };
+      });
+      notes.push({ points: pts, title, detail, items });
+      continue;
+    } else if (method === 'minileague-kill-duration') {
       title = `Tie-Breaker ${pts} Poin (Tanpa vs #4)`;
       detail = 'Cek K/D tertinggi lalu durasi menang tercepat:';
       const items = rows.map((r) => {

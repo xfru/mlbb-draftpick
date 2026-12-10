@@ -925,7 +925,7 @@
           "scheduleTime": "13:45"
         }
       ],
-      "tieBreakerOrder": "minileague-kill-duration"
+      "tieBreakerOrder": "minileague-duration-kill"
     },
     {
       "id": "grp-4",
@@ -1446,12 +1446,12 @@
   ],
   "overlayGroupPage": "groups",
   "createdAt": 1796316688798,
-  "updatedAt": 1796897245488,
+  "updatedAt": 1796903140813,
   "qualifiedPool": {
     "groupWinners": [
       "t-23",
       "t-11",
-      "t-4",
+      "t-10",
       "t-21",
       "t-18",
       "t-2"
@@ -1459,7 +1459,7 @@
     "runnerUps": [
       "t-12",
       "t-16",
-      "t-10",
+      "t-4",
       "t-1",
       "t-13",
       "t-24"

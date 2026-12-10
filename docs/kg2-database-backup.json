@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-10T10:22:04.757Z",
+  "exportedAt": "2026-12-10T11:45:40.869Z",
   "app": "KG2 Esports Multi-Game Hub & MLBB Broadcast Studio",
   "tournaments": {
     "activeTournamentId": "trn-kg2-internal-league",
@@ -932,7 +932,7 @@
                 "scheduleTime": "13:45"
               }
             ],
-            "tieBreakerOrder": "minileague-kill-duration"
+            "tieBreakerOrder": "minileague-duration-kill"
           },
           {
             "id": "grp-4",
@@ -1453,12 +1453,12 @@
         ],
         "overlayGroupPage": "groups",
         "createdAt": 1796316688798,
-        "updatedAt": 1796897245488,
+        "updatedAt": 1796903140813,
         "qualifiedPool": {
           "groupWinners": [
             "t-23",
             "t-11",
-            "t-4",
+            "t-10",
             "t-21",
             "t-18",
             "t-2"
@@ -1466,7 +1466,7 @@
           "runnerUps": [
             "t-12",
             "t-16",
-            "t-10",
+            "t-4",
             "t-1",
             "t-13",
             "t-24"
@@ -1492,7 +1492,7 @@
       "enabled": true,
       "duration": 35,
       "paused": false,
-      "endsAt": 1796893275156,
+      "endsAt": 1796902290646,
       "remainingWhenPaused": 0
     },
     "match": {
@@ -1601,10 +1601,10 @@
       "secondaryColor": "#25c471"
     },
     "broadcast": {
-      "activeScene": "tech-pause",
+      "activeScene": "draw",
       "transitionTrigger": {
-        "id": 1796895537298,
-        "targetScene": "tech-pause",
+        "id": 1796902426920,
+        "targetScene": "draw",
         "template": "prism-bars",
         "speed": "normal",
         "badgeLabel": "OFFICIAL LIVE BROADCAST"
@@ -1780,22 +1780,69 @@
       "openingCountdownPausedSec": null
     },
     "draw": {
-      "tournamentId": "trn-mxg68k5c-41v",
-      "tournamentName": "KG2 NEW TOURNAMENT",
+      "tournamentId": "trn-kg2-internal-league",
+      "tournamentName": "KG2 CLASH INTERNAL LEAGUE",
       "spinning": false,
-      "targetGroupIndex": 1,
-      "targetGroupName": "GROUP B",
+      "targetGroupIndex": 0,
+      "targetGroupName": "QUAL GROUP 1",
       "winnerTeamId": "t-16",
       "winnerTeamName": "KELUARGA RONALDO",
       "winnerTeamLogo": "/brand/kg2-esports-logo.png",
-      "remainingTeamIds": [],
+      "remainingTeamIds": [
+        "t-12",
+        "t-16",
+        "t-10",
+        "t-1",
+        "t-13",
+        "t-24"
+      ],
       "spinNonce": 1796787137725,
       "lastAssigned": {
         "teamId": null,
         "teamName": "SEMUA TIM",
         "groupName": "6 GRUP",
         "at": 1796823393129
-      }
+      },
+      "mode": "runnerup",
+      "subtitle": "OFFICIAL RUNNER-UP QUALIFICATION DRAW",
+      "qualGroups": [
+        {
+          "id": "qual-1",
+          "name": "QUAL GROUP 1",
+          "teamIds": []
+        },
+        {
+          "id": "qual-2",
+          "name": "QUAL GROUP 2",
+          "teamIds": []
+        }
+      ],
+      "qfSlots": [
+        {
+          "id": "ub-qf1",
+          "label": "UB QF 1",
+          "blueId": null,
+          "redId": null
+        },
+        {
+          "id": "ub-qf2",
+          "label": "UB QF 2",
+          "blueId": null,
+          "redId": null
+        },
+        {
+          "id": "ub-qf3",
+          "label": "UB QF 3",
+          "blueId": null,
+          "redId": null
+        },
+        {
+          "id": "ub-qf4",
+          "label": "UB QF 4",
+          "blueId": null,
+          "redId": null
+        }
+      ]
     },
     "lastSwap": {
       "side": "blue",
