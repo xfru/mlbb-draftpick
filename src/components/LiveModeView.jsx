@@ -41,6 +41,7 @@ import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
 import BroadcastTab from './BroadcastTab.jsx';
 import CameraAudioHub from './CameraAudioHub.jsx';
+import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { STINGER_TEMPLATES } from './StingerTransition.jsx';
 import { CAMERA_SLOTS } from '../constants/cameras.js';
@@ -140,7 +141,7 @@ const DECK_PADS = [
   // Group 05: Tournament, Roulette, Champion, Closing & Clean Screen
   { id: 'standings', group: 'tournament', scene: 'standings', key: 'K22', label: 'Klasemen', sub: 'Tabel Grup', icon: LayoutGrid, accent: '#a78bfa' },
   { id: 'bracket', group: 'tournament', scene: 'bracket', key: 'K23', label: 'Bracket', sub: 'Bagan Playoff', icon: Trophy, accent: '#fbbf24' },
-  { id: 'draw', group: 'tournament', scene: 'draw', key: 'K24', label: 'Undian Grup', sub: 'Roulette Live', icon: Dices, accent: '#c8ab6a' },
+  { id: 'draw', group: 'tournament', scene: 'draw', key: 'K24', label: 'Undian Live', sub: 'Roulette Stage', icon: Dices, accent: '#c8ab6a' },
   { id: 'champion', group: 'tournament', scene: 'champion', key: 'K25', label: 'Champion #1', sub: 'Layar Pemenang', icon: Crown, accent: '#facc15' },
   { id: 'closing', group: 'tournament', scene: 'closing', key: 'K26', label: 'Closing', sub: 'Thanks For Watching', icon: Sparkles, accent: '#25c471' },
   { id: 'hidden', group: 'tournament', scene: 'hidden', key: 'K27', label: 'Layar Bersih', sub: 'Tutup Overlay', icon: EyeOff, accent: '#94a3b8' },
@@ -2818,6 +2819,15 @@ export default function LiveModeView({
             </div>
           </div>
         </div>
+      )}
+
+      {controlScene === 'draw' && tournament && (
+        <StageRouletteDrawPanel
+          tournament={tournament}
+          state={state}
+          emit={emit}
+          onSavePatch={(patch) => emit('tournaments:update', { id: tournament.id, ...patch })}
+        />
       )}
 
       {(controlScene === 'standings' ||
