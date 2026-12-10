@@ -94,11 +94,14 @@ export default function OverlayCanvas({
   const prevPhaseRef = useRef(null);
   const [phaseBanner, setPhaseBanner] = useState(null);
 
-  // Scene & Stinger transition state (swaps underlying scene at 480ms curtain midpoint!)
-  const targetScene = overrideScene || state?.broadcast?.activeScene || 'draft';
-  const [displayedScene, setDisplayedScene] = useState(targetScene);
+  // Scene & Stinger transition state (swaps underlying scene at midpoint — NEVER flashes 'draft' on refresh!)
+  const targetScene = overrideScene || state?.broadcast?.activeScene || null;
+  const [displayedScene, setDisplayedScene] = useState(() => targetScene);
   const [activeStingerKey, setActiveStingerKey] = useState(null);
+  const hasHydratedRef = useRef(Boolean(state || overrideScene));
   const lastTriggerIdRef = useRef(state?.broadcast?.transitionTrigger?.id || null);
+  const swapTimerRef = useRef(null);
+  const endTimerRef = useRef(null);
   const lastLockTsRef = useRef(state?.lastLocked?.timestamp || null);
   const lastSwapTsRef = useRef(state?.lastSwap?.timestamp || null);
   const lastTickSecRef = useRef(null);
@@ -137,9 +140,29 @@ export default function OverlayCanvas({
       : activeTarget?.phase || null
     : null;
 
+  // Clean up pending stinger timers only on unmount
+  useEffect(() => {
+    return () => {
+      if (swapTimerRef.current) clearTimeout(swapTimerRef.current);
+      if (endTimerRef.current) clearTimeout(endTimerRef.current);
+    };
+  }, []);
+
   // Handle Broadcast Stinger Transition & midpoint scene swap
   useEffect(() => {
+    if (!targetScene) return;
+
     const trig = state?.broadcast?.transitionTrigger;
+
+    // FIRST HYDRATION (page load / OBS refresh):
+    // Snap immediately to the real activeScene & record existing trigger ID without replaying old stinger or flashing 'draft'!
+    if (!hasHydratedRef.current) {
+      hasHydratedRef.current = true;
+      lastTriggerIdRef.current = trig?.id || null;
+      setDisplayedScene(targetScene);
+      return;
+    }
+
     const sfxOpts = {
       enabled:
         enableSfx &&
@@ -152,6 +175,9 @@ export default function OverlayCanvas({
     if (!overrideScene && trig?.id && trig.id !== lastTriggerIdRef.current) {
       lastTriggerIdRef.current = trig.id;
       const isFast = trig.speed === 'fast';
+      if (swapTimerRef.current) clearTimeout(swapTimerRef.current);
+      if (endTimerRef.current) clearTimeout(endTimerRef.current);
+
       setActiveStingerKey({
         id: trig.id,
         template: trig.template || 'dual-gate',
@@ -160,17 +186,15 @@ export default function OverlayCanvas({
       });
       playBroadcastSfx('stinger', sfxOpts);
 
-      const swapTimer = setTimeout(() => {
+      swapTimerRef.current = setTimeout(() => {
         setDisplayedScene(targetScene);
+        swapTimerRef.current = null;
       }, isFast ? 340 : 520);
-      const endTimer = setTimeout(() => {
+      endTimerRef.current = setTimeout(() => {
         setActiveStingerKey(null);
+        endTimerRef.current = null;
       }, isFast ? 920 : 1380);
-      return () => {
-        clearTimeout(swapTimer);
-        clearTimeout(endTimer);
-      };
-    } else {
+    } else if (!swapTimerRef.current) {
       setDisplayedScene(targetScene);
     }
   }, [targetScene, state?.broadcast?.transitionTrigger?.id, overrideScene, enableSfx]);
