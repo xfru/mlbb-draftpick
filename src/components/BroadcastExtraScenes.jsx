@@ -1367,251 +1367,254 @@ export function BrandSplashScene({ state }) {
   const leftBadge = (cfg.badgeLeft || 'OFFICIAL BROADCAST').toUpperCase();
   const leftTag = (cfg.badgeTag || 'KIL S1').toUpperCase();
   const tournamentName = (match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE').toUpperCase();
+  const yearStr = String(new Date().getFullYear());
 
   return (
     <div
       className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
-      style={{ backgroundColor: '#040806' }}
+      style={{ backgroundColor: '#030605' }}
     >
-      {/* ==================== FULL-BLEED SEAMLESS DUAL-HERO STAGE (ZERO BOX EDGES) ==================== */}
+      {/* ==================== DEEP VOLUMETRIC MOTION GRAPHIC BACKDROP ==================== */}
       <div
         className="pointer-events-none absolute inset-0 z-0"
         style={{
-          background: `radial-gradient(ellipse 62% 78% at 50% 34%, ${bgMid} 0%, ${bg} 54%, #030705 100%)`
+          background: `radial-gradient(ellipse 64% 68% at 24% 48%, ${primary}55 0%, transparent 62%), radial-gradient(ellipse 64% 68% at 76% 52%, ${accent}38 0%, transparent 62%), radial-gradient(ellipse 90% 90% at 50% 50%, ${bgMid} 0%, #030605 78%)`
         }}
       />
 
-      {/* LEFT FULL-HEIGHT HERO (SUYOU) — SEAMLESS FEATHERED FADE INTO CENTER */}
-      <div
-        className="pointer-events-none absolute inset-y-0 left-0 w-[58%] z-[2] overflow-hidden"
-        style={{
-          WebkitMaskImage:
-            'linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.45) 64%, rgba(0,0,0,0) 94%)',
-          maskImage:
-            'linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.45) 64%, rgba(0,0,0,0) 94%)'
-        }}
-      >
-        <img
-          src="/heroes/splash/126-suyou.jpg"
-          alt="MLBB Suyou"
-          className={`w-full h-full object-cover ${isAnimated ? 'animate-ken-burns' : ''}`}
-          style={{
-            objectPosition: '46% 18%',
-            filter: 'contrast(1.14) saturate(1.06) brightness(0.84)'
-          }}
-        />
-        <div
-          className="absolute inset-0 mix-blend-color opacity-42"
-          style={{ background: `linear-gradient(135deg, ${primary} 0%, ${bg} 85%)` }}
-        />
-      </div>
-
-      {/* RIGHT FULL-HEIGHT HERO (NOLAN) — SEAMLESS FEATHERED FADE INTO CENTER */}
-      <div
-        className="pointer-events-none absolute inset-y-0 right-0 w-[58%] z-[2] overflow-hidden"
-        style={{
-          WebkitMaskImage:
-            'linear-gradient(270deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.45) 64%, rgba(0,0,0,0) 94%)',
-          maskImage:
-            'linear-gradient(270deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.45) 64%, rgba(0,0,0,0) 94%)'
-        }}
-      >
+      {/* ULTRA-SUBTLE FULL-BLEED MLBB ARENA TEXTURE (ZERO BOX EDGES) */}
+      <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden opacity-[0.11]">
         <img
           src="/heroes/splash/122-nolan.jpg"
-          alt="MLBB Nolan"
-          className={`w-full h-full object-cover ${isAnimated ? 'animate-ken-burns' : ''}`}
-          style={{
-            objectPosition: '54% 18%',
-            animationDelay: '3.5s',
-            filter: 'contrast(1.14) saturate(1.06) brightness(0.84)'
-          }}
-        />
-        <div
-          className="absolute inset-0 mix-blend-color opacity-42"
-          style={{ background: `linear-gradient(225deg, ${accent} 0%, ${bg} 85%)` }}
+          alt=""
+          className={`w-full h-full object-cover object-center ${
+            isAnimated ? 'animate-ken-burns' : ''
+          }`}
+          style={{ filter: 'grayscale(0.8) contrast(1.4) brightness(0.65)' }}
         />
       </div>
 
-      {/* SYMMETRICAL EMERALD-GOLD CRYSTAL WING ACCENTS (TOP CORNERS ONLY, CLEAN & SHARP) */}
-      <svg
-        viewBox="0 0 1920 1080"
-        className="pointer-events-none absolute inset-0 w-full h-full z-[4]"
-        fill="none"
-        preserveAspectRatio="none"
-      >
-        <defs>
-          <linearGradient id="kg2WingL" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={primary} stopOpacity="0.48" />
-            <stop offset="65%" stopColor={primary} stopOpacity="0.08" />
-            <stop offset="100%" stopColor={bg} stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="kg2WingR" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.45" />
-            <stop offset="65%" stopColor={accent} stopOpacity="0.08" />
-            <stop offset="100%" stopColor={bg} stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <polygon points="0,0 480,0 240,360 0,260" fill="url(#kg2WingL)" />
-        <polyline points="260,0 480,0 190,410" stroke={primary} strokeOpacity="0.38" strokeWidth="2" />
-        <polygon points="1920,0 1440,0 1680,360 1920,260" fill="url(#kg2WingR)" />
-        <polyline points="1660,0 1440,0 1730,410" stroke={accent} strokeOpacity="0.38" strokeWidth="2" />
-      </svg>
+      {/* GIANT FULL-HEIGHT KINETIC TYPOGRAPHY WALL (REF 1 SIGNATURE: "VISUALS" STYLE IN KG2 EMERALD) */}
+      <div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center overflow-hidden">
+        <div
+          className={`font-display font-black uppercase whitespace-nowrap leading-[0.72] tracking-[-0.04em] select-none ${
+            isAnimated ? 'animate-ambient-breath' : ''
+          }`}
+          style={{
+            fontSize: '720px',
+            transform: 'scaleY(1.48)',
+            backgroundImage: `linear-gradient(125deg, ${primary}75 0%, ${primary}22 26%, ${accent}58 50%, ${primary}28 74%, ${primary}70 100%)`,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            filter: `drop-shadow(0 0 60px ${primary}38)`
+          }}
+        >
+          KG2MLBB
+        </div>
+      </div>
 
-      {/* CENTRAL ATMOSPHERIC LIGHT SHAFT + DEEP CINEMATIC FLOOR VIGNETTE */}
+      {/* SOFT CENTER RADIAL DARKENING FOR RAZOR-SHARP MOTION GRAPHIC CONTRAST */}
       <div
-        className="pointer-events-none absolute inset-0 z-[6]"
+        className="pointer-events-none absolute inset-0 z-[3]"
         style={{
-          background: `radial-gradient(ellipse 30% 56% at 50% 30%, ${primary}44 0%, ${accent}18 45%, transparent 75%), linear-gradient(180deg, rgba(3,7,5,0.68) 0%, rgba(3,7,5,0.12) 26%, rgba(3,7,5,0.42) 56%, rgba(3,7,5,0.96) 84%, #030705 100%)`
+          background:
+            'radial-gradient(ellipse 56% 56% at 50% 50%, rgba(3,7,5,0.82) 0%, rgba(3,7,5,0.45) 56%, rgba(3,7,5,0.86) 100%)'
         }}
       />
 
-      {/* RISING EMERALD-GOLD EMBERS */}
-      {isAnimated && (
-        <div className="pointer-events-none absolute inset-0 z-[10] overflow-hidden">
-          {SHOWCASE_EMBERS.map((e, i) => (
-            <span
-              key={i}
-              className="absolute animate-mlbb-ember"
-              style={{
-                left: e.left,
-                bottom: e.bottom,
-                width: `${e.size}px`,
-                height: `${e.size}px`,
-                backgroundColor: i % 2 === 0 ? primary : accent,
-                boxShadow: `0 0 14px ${i % 2 === 0 ? primary : accent}`,
-                animationDelay: e.delay,
-                animationDuration: e.dur
-              }}
-            />
-          ))}
+      {/* ARCHITECTURAL MOTION GRAPHIC WIREFRAME BOXES & CROSSHAIR NODES (REF 2 SIGNATURE) */}
+      <div className="pointer-events-none absolute inset-0 z-[4]">
+        {/* Floating Offset Wireframe Rectangles */}
+        <div
+          className="absolute left-[310px] top-[205px] w-[310px] h-[290px] border"
+          style={{ borderColor: `${primary}66` }}
+        >
+          <span className="absolute -top-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
+          <span className="absolute -top-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
+          <span className="absolute -bottom-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
+          <span className="absolute -bottom-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
         </div>
-      )}
+        <div
+          className="absolute right-[310px] bottom-[210px] w-[280px] h-[250px] border"
+          style={{ borderColor: `${accent}55` }}
+        >
+          <span className="absolute -top-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
+          <span className="absolute -bottom-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
+        </div>
 
-      {/* ==================== TOP CORNERS: CLEAN UNOBSTRUCTED BRAND HEADER ==================== */}
-      <div className="relative z-20 px-[64px] pt-[42px] flex items-center justify-between">
-        <div className="flex items-center gap-4">
+        {/* Precision Edge Crosshairs (+) */}
+        <span className="absolute left-[64px] top-1/2 -translate-y-1/2 font-mono text-[26px] font-light text-white/55">+</span>
+        <span className="absolute right-[64px] top-1/2 -translate-y-1/2 font-mono text-[26px] font-light text-white/55">+</span>
+        <span className="absolute left-[220px] top-[210px] font-mono text-[18px] text-white/35">+</span>
+        <span className="absolute right-[220px] top-[210px] font-mono text-[18px] text-white/35">+</span>
+        <span className="absolute left-[220px] bottom-[210px] font-mono text-[18px] text-white/35">+</span>
+        <span className="absolute right-[220px] bottom-[210px] font-mono text-[18px] text-white/35">+</span>
+
+        {/* Scanning Horizontal Light Pulse */}
+        {isAnimated && (
+          <div
+            className="absolute inset-x-0 h-[120px] opacity-18 animate-mlbb-scan"
+            style={{
+              background: `linear-gradient(180deg, transparent, ${primary}88, transparent)`
+            }}
+          />
+        )}
+      </div>
+
+      {/* ==================== TOP MOTION GRAPHIC CHEVRON BAR (REF 2 SIGNATURE) ==================== */}
+      <div className="relative z-20 h-[52px] w-full flex items-center justify-between px-[36px] bg-black/75 border-b border-white/10">
+        <div className="flex-1 h-[10px]" style={{ backgroundColor: primary }} />
+        <div className="px-6 flex items-center gap-4 font-mono text-[16px] font-black uppercase tracking-[0.28em]">
+          <span style={{ color: primary }}>««««</span>
+          <span className="text-white">MAKE SOME NOISE · {leftBadge}</span>
+          <span style={{ color: accent }}>»»»»</span>
+        </div>
+        <div className="flex-1 h-[10px]" style={{ backgroundColor: accent }} />
+      </div>
+
+      {/* ==================== MAIN MOTION GRAPHIC STAGE ==================== */}
+      <div className="relative z-20 flex-1 flex flex-col items-center justify-between px-[90px] py-[44px]">
+        {/* Top Centered Micro Stack (Ref 1 Top Center) */}
+        <div className="text-center font-mono text-[12px] font-bold uppercase tracking-[0.34em] leading-[1.45] text-white/75">
+          <div>SMK KARYA GUNA 2</div>
+          <div style={{ color: primary }}>BEKASI · {yearStr}</div>
+          <div>MOBILE LEGENDS ARENA</div>
+        </div>
+
+        {/* Left & Right Floating Emblem Telemetry Anchors (Ref 2 Left/Right Sides) */}
+        <div className="pointer-events-none absolute left-[84px] top-1/2 -translate-y-1/2 flex flex-col items-start gap-4">
           <img
             src={esportsLogo}
             alt="KG2 Esports"
-            className="h-[68px] w-auto object-contain drop-shadow-[0_8px_22px_rgba(0,0,0,0.92)]"
-          />
-          <span className="w-[1.5px] h-10 bg-white/20" />
-          <div>
-            <div
-              className="font-mono text-[11px] font-black uppercase tracking-[0.3em]"
-              style={{ color: primary }}
-            >
-              {leftBadge}
-            </div>
-            <div className="font-mono text-[13px] font-bold uppercase tracking-[0.2em] text-white/85 mt-0.5">
-              SMK KARYA GUNA 2 BEKASI
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4 text-right">
-          <div>
-            <div className="font-display text-[32px] font-black uppercase tracking-[0.06em] text-white leading-none drop-shadow-[0_6px_16px_rgba(0,0,0,0.9)]">
-              {tournamentName}
-            </div>
-            <div
-              className="font-mono text-[13px] font-black uppercase tracking-[0.3em] mt-1"
-              style={{ color: accent }}
-            >
-              {leftTag} · OFFICIAL ARENA
-            </div>
-          </div>
-          <span className="w-[1.5px] h-10 bg-white/20" />
-          <img
-            src={tournamentLogo}
-            alt="Tournament Logo"
-            className="h-[64px] max-w-[180px] w-auto object-contain drop-shadow-[0_8px_22px_rgba(0,0,0,0.92)]"
-          />
-        </div>
-      </div>
-
-      {/* ==================== CENTERPIECE: FLOATING CREST + BOLD POSTER TYPOGRAPHY ==================== */}
-      <div className="relative z-20 flex-1 flex flex-col items-center justify-end pb-[46px] text-center px-16">
-        {/* Monumental Floating KG2 Emblem in Center Light Portal */}
-        <div className="relative mb-7 flex items-center justify-center">
-          <div
-            className={`pointer-events-none absolute w-[320px] h-[320px] rounded-full blur-[85px] opacity-45 ${
-              isAnimated ? 'animate-ambient-breath' : ''
-            }`}
-            style={{ backgroundColor: primary }}
-          />
-          <img
-            src={esportsLogo}
-            alt="KG2 Esports Emblem"
-            className={`relative z-10 h-[230px] w-auto object-contain drop-shadow-[0_22px_48px_rgba(0,0,0,0.96)] ${
+            className={`h-[96px] w-auto object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.9)] ${
               isAnimated ? 'animate-logo-float' : ''
             }`}
           />
+          <div className="font-mono text-[10px] font-extrabold uppercase tracking-[0.24em] text-white/55 space-y-1">
+            <div>:: {yearStr}</div>
+            <div style={{ color: primary }}>:: {leftTag}</div>
+            <div>:: MLBB ARENA</div>
+          </div>
         </div>
 
-        {/* Crisp High-Contrast School Eyebrow */}
-        <div className="flex items-center gap-5 mb-2">
-          <span className="w-16 h-[2.5px]" style={{ backgroundColor: primary }} />
-          <span
-            className="font-mono text-[24px] font-black uppercase tracking-[0.32em] text-white"
-            style={{ textShadow: '0 4px 18px rgba(0,0,0,0.98)' }}
-          >
+        <div className="pointer-events-none absolute right-[84px] top-1/2 -translate-y-1/2 flex flex-col items-end gap-4 text-right">
+          <img
+            src={tournamentLogo}
+            alt="Tournament Logo"
+            className={`h-[86px] max-w-[200px] w-auto object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.9)] ${
+              isAnimated ? 'animate-logo-float' : ''
+            }`}
+            style={{ animationDelay: '1.2s' }}
+          />
+          <div className="font-mono text-[10px] font-extrabold uppercase tracking-[0.24em] text-white/55 space-y-1">
+            <div>{yearStr} ::</div>
+            <div style={{ color: accent }}>OFFICIAL ::</div>
+            <div>SMK KG2 ::</div>
+          </div>
+        </div>
+
+        {/* CENTER MOTION GRAPHIC TYPOGRAPHY LOCKUP (REF 1 + REF 2 FUSION) */}
+        <div className="my-auto flex flex-col items-center text-center relative">
+          {/* Top-Left & Top-Right Date/Season Flanking Row (Ref 2 Signature) */}
+          <div className="w-[1060px] flex items-center justify-between font-mono text-[20px] font-black uppercase tracking-[0.26em] mb-1">
+            <span style={{ color: primary }}>{yearStr}</span>
+            <span className="text-white/90 tracking-[0.38em] text-[22px] font-semibold">
+              NEXT LEVEL ESPORTS
+            </span>
+            <span style={{ color: accent }}>{leftTag}</span>
+          </div>
+
+          {/* Giant Crisp White Bold Display + Overlapping Editorial Script Accent (Ref 1 Signature!) */}
+          <div className="relative inline-flex items-center justify-center">
+            <h1
+              className="font-display text-[248px] font-black uppercase tracking-[-0.01em] leading-[0.82] text-white"
+              style={{
+                textShadow: `0 18px 50px rgba(0,0,0,0.95), 0 0 42px ${primary}33`
+              }}
+            >
+              {mainTitle}
+            </h1>
+            <span
+              className="pointer-events-none absolute -bottom-[26px] right-[18px] font-editorial italic text-[112px] leading-none"
+              style={{
+                color: primary,
+                textShadow: `0 8px 28px rgba(0,0,0,0.96), 0 0 24px ${primary}66`,
+                transform: 'rotate(-6deg)'
+              }}
+            >
+              Arena
+            </span>
+          </div>
+
+          {/* Clean Spaced 3-Pillar Strip (Ref 1 Signature) */}
+          <div className="mt-10 flex items-center gap-7 font-mono text-[14px] font-bold uppercase tracking-[0.34em] text-white/80">
+            <span>MOBILE LEGENDS</span>
+            <span style={{ color: accent }}>·</span>
+            <span>{tournamentName}</span>
+            <span style={{ color: primary }}>·</span>
+            <span>SMK KARYA GUNA 2</span>
+          </div>
+
+          {/* 5 MLBB LANE ROLE ICONS MOTION STRIP (EXACT MLBB ELEMENT + REF 2 BOTTOM ICONS) */}
+          <div className="mt-7 flex items-center gap-5 px-7 py-3 bg-black/65 border border-white/12">
+            {DEFAULT_PLAYER_ROLES.map((roleId, i) => (
+              <div key={roleId} className="flex items-center gap-2.5">
+                <RoleIcon
+                  role={roleId}
+                  className="w-6 h-6"
+                  style={{ color: i % 2 === 0 ? primary : accent }}
+                />
+                <span className="font-mono text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/75">
+                  {getRoleMeta(roleId).short}
+                </span>
+                {i < DEFAULT_PLAYER_ROLES.length - 1 && (
+                  <span className="w-[1px] h-4 bg-white/15 ml-2" />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Subtitle & Official Portal Pill (Ref 1 Bottom Pill Signature) */}
+          <div className="mt-6 font-mono text-[13px] font-semibold uppercase tracking-[0.26em] text-white/60 max-w-[780px]">
             {schoolSubtitle}
-          </span>
-          <span className="w-16 h-[2.5px]" style={{ backgroundColor: accent }} />
+          </div>
+
+          <div
+            className="mt-5 px-8 py-2.5 rounded-full bg-black/80 border font-mono text-[15px] font-black uppercase tracking-[0.22em] text-white"
+            style={{ borderColor: `${primary}88`, boxShadow: `0 0 28px ${primary}28` }}
+          >
+            ESPORT.SMKKG2.SCH.ID
+          </div>
         </div>
 
-        {/* COLOSSAL RAZOR-SHARP BOLD METALLIC TITLE */}
-        <h1
-          className="font-display text-[236px] font-black uppercase tracking-[0.03em] leading-[0.82]"
-          style={{
-            backgroundImage: `linear-gradient(180deg, #ffffff 0%, #fff4d6 44%, ${accent} 100%)`,
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            filter: 'drop-shadow(0 18px 40px rgba(0,0,0,0.98))'
-          }}
-        >
-          {mainTitle}
-        </h1>
-
-        {/* Crisp High-Contrast Info Bar Underneath */}
-        <div className="mt-5 inline-flex items-center gap-4 px-8 py-2.5 bg-black/80 border border-white/15 font-mono text-[18px] font-black uppercase tracking-[0.26em] text-white">
-          <span>{tournamentName}</span>
-          <span style={{ color: primary }}>/</span>
-          <span style={{ color: accent }}>{leftTag}</span>
-          <span style={{ color: primary }}>/</span>
-          <span>{leftBadge}</span>
+        {/* Bottom Left & Right Corner Micro Tags (Ref 1 Bottom Corners) */}
+        <div className="w-full flex items-end justify-between font-mono text-[12px] font-bold uppercase tracking-[0.24em] text-white/55">
+          <div>
+            <div>KG2 CLASH</div>
+            <div style={{ color: primary }}>INTERNAL LEAGUE</div>
+          </div>
+          <div className="text-right">
+            <div>OFFICIAL</div>
+            <div style={{ color: accent }}>LIVE BROADCAST</div>
+          </div>
         </div>
       </div>
 
-      {/* ==================== SLEEK 3-ZONE FOOTER BAR ==================== */}
-      <div className="relative z-30 h-[62px] w-full bg-[#040806]/95 border-t border-white/10 px-[64px] flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-white/50">
-            ORGANIZED BY
-          </span>
-          <img src={esportsLogo} alt="KG2" className="h-[30px] w-auto object-contain" />
-          <span className="font-display text-[22px] font-black uppercase tracking-[0.08em] text-white">
-            KG2 ESPORTS
-          </span>
-        </div>
-
+      {/* ==================== BOTTOM ANIMATED CHEVRON MARQUEE BAR (REF 2 SIGNATURE) ==================== */}
+      <div className="relative z-30 h-[48px] w-full bg-black/85 border-t border-white/10 flex items-center overflow-hidden">
         <div
-          className="font-editorial italic text-[26px] tracking-[0.04em]"
-          style={{ color: accent }}
+          className={`flex items-center gap-6 whitespace-nowrap font-mono text-[15px] font-black uppercase tracking-[0.28em] ${
+            isAnimated ? 'animate-broadcast-ticker' : ''
+          }`}
         >
-          #RiseBeyondLimits · esport.smkkg2.sch.id
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-white/50">
-            PRESENTED BY
-          </span>
-          <img
-            src={tournamentLogo}
-            alt="Tournament"
-            className="h-[32px] max-w-[130px] w-auto object-contain"
-          />
+          {Array.from({ length: 8 }, (_, idx) => (
+            <React.Fragment key={idx}>
+              <span style={{ color: primary }}>»»»»»»</span>
+              <span className="text-white">MOBILE LEGENDS: BANG BANG</span>
+              <span style={{ color: accent }}>««««««</span>
+              <span className="text-white/85">{mainTitle} · {leftTag}</span>
+            </React.Fragment>
+          ))}
         </div>
       </div>
     </div>
