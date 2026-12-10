@@ -12,7 +12,8 @@ import {
   CheckCircle2,
   Sliders,
   Plus,
-  Minus
+  Minus,
+  Printer
 } from 'lucide-react';
 import {
   computeGroupStandings,
@@ -563,6 +564,17 @@ export default function TournamentManageView({
               </>
             )}
           </button>
+
+          <a
+            href={`/t/${tournament.slug}?section=${tab === 'draw' ? 'groups' : tab}&print=1`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#12a859]/20 hover:bg-[#12a859]/35 border border-[#25c471]/45 text-[#4be392] text-xs font-medium transition-colors"
+            title="Cetak PDF langsung sesuai desain babak aktif"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            Cetak PDF
+          </a>
 
           <a
             href={`/t/${tournament.slug}`}

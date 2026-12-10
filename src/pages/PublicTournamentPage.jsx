@@ -1,14 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Trophy, Lock, ArrowLeft, Radio, Users } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Trophy, Lock, ArrowLeft, Radio, Users, Printer, FileDown } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { computeGroupStandings, getGroupTieBreakerNotes } from '../../shared/tournamentEngine.js';
 import PlayoffBracketTree from '../components/PlayoffBracketTree.jsx';
 
 export default function PublicTournamentPage() {
   const { slug } = useParams();
+  const [searchParams] = useSearchParams();
   const { state, tournament: activeTournament, connected } = useDraft();
-  const [section, setSection] = useState('groups');
+  const initialSection = searchParams.get('section');
+  const [section, setSection] = useState(
+    initialSection === 'qual' || initialSection === 'bracket' ? initialSection : 'groups'
+  );
+  const [printMode, setPrintMode] = useState(null); // null | 'current' | 'all'
+  const autoPrintedRef = useRef(false);
   const [loadedTournament, setLoadedTournament] = useState(null);
   const [accessState, setAccessState] = useState('loading');
   const [privateTitle, setPrivateTitle] = useState('');
@@ -64,6 +70,28 @@ export default function PublicTournamentPage() {
       }
     }
   }, [tournament?.name, tournament?.config?.enableGroupStage]);
+
+  useEffect(() => {
+    const onAfterPrint = () => setPrintMode(null);
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => window.removeEventListener('afterprint', onAfterPrint);
+  }, []);
+
+  const triggerPdfPrint = (mode = 'current') => {
+    setPrintMode(mode);
+    setTimeout(() => {
+      window.print();
+    }, 180);
+  };
+
+  useEffect(() => {
+    if (autoPrintedRef.current || accessState !== 'ok' || !loadedTournament) return;
+    const p = searchParams.get('print');
+    if (p === '1' || p === 'true' || p === 'all') {
+      autoPrintedRef.current = true;
+      triggerPdfPrint(p === 'all' ? 'all' : 'current');
+    }
+  }, [accessState, loadedTournament, searchParams]);
 
   const teamMap = useMemo(() => {
     const m = new Map();
@@ -195,7 +223,7 @@ export default function PublicTournamentPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${isQual ? 'lg:grid-cols-2 print-grid-2' : 'lg:grid-cols-3 print-grid-3'} gap-5`}>
         {list.map((g) => {
           const standings = computeGroupStandings(g);
           const tieNotes = getGroupTieBreakerNotes(g, standings, teamMap);
@@ -204,7 +232,7 @@ export default function PublicTournamentPage() {
           return (
             <div
               key={g.id}
-              className="bg-[#0f1311] border border-white/[0.08] hover:border-white/[0.16] overflow-hidden flex flex-col transition-colors"
+              className="print-break-avoid bg-[#0f1311] border border-white/[0.08] hover:border-white/[0.16] overflow-hidden flex flex-col transition-colors"
             >
               <div className="px-5 py-3.5 bg-white/[0.02] border-b border-white/[0.07] flex items-center justify-between">
                 <span className="text-sm font-medium tracking-[-0.01em] text-white">
@@ -381,7 +409,7 @@ export default function PublicTournamentPage() {
       />
 
       {/* Top Header Matching Landing Page */}
-      <header className="sticky top-0 z-30 bg-[#080a09]/85 backdrop-blur-md border-b border-white/[0.07] px-6 sm:px-10 py-4">
+      <header className="no-print sticky top-0 z-30 bg-[#080a09]/85 backdrop-blur-md border-b border-white/[0.07] px-6 sm:px-10 py-4">
         <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
@@ -422,52 +450,107 @@ export default function PublicTournamentPage() {
             </div>
           </div>
 
-          {/* Pill Phase Switcher */}
-          <nav className="flex items-center gap-1 p-1 rounded-full border border-white/15 bg-white/[0.03]">
-            {config.enableGroupStage !== false && (
+          {/* Pill Phase Switcher + PDF Print Controls */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <nav className="flex items-center gap-1 p-1 rounded-full border border-white/15 bg-white/[0.03]">
+              {config.enableGroupStage !== false && (
+                <button
+                  type="button"
+                  onClick={() => setSection('groups')}
+                  className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+                    section === 'groups'
+                      ? 'bg-white text-[#080a09] font-medium'
+                      : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  Group Stage
+                </button>
+              )}
+              {config.enableGroupStage !== false && config.enableRunnerUpQual && (
+                <button
+                  type="button"
+                  onClick={() => setSection('qual')}
+                  className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+                    section === 'qual'
+                      ? 'bg-white text-[#080a09] font-medium'
+                      : 'text-white/65 hover:text-white'
+                  }`}
+                >
+                  Runner-Up Qual
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setSection('groups')}
+                onClick={() => setSection('bracket')}
                 className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
-                  section === 'groups'
+                  section === 'bracket'
                     ? 'bg-white text-[#080a09] font-medium'
                     : 'text-white/65 hover:text-white'
                 }`}
               >
-                Group Stage
+                Playoff Bracket
               </button>
-            )}
-            {config.enableGroupStage !== false && config.enableRunnerUpQual && (
-              <button
-                type="button"
-                onClick={() => setSection('qual')}
-                className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
-                  section === 'qual'
-                    ? 'bg-white text-[#080a09] font-medium'
-                    : 'text-white/65 hover:text-white'
-                }`}
-              >
-                Runner-Up Qual
-              </button>
-            )}
+            </nav>
+
             <button
               type="button"
-              onClick={() => setSection('bracket')}
-              className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
-                section === 'bracket'
-                  ? 'bg-white text-[#080a09] font-medium'
-                  : 'text-white/65 hover:text-white'
-              }`}
+              onClick={() => triggerPdfPrint('current')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#12a859]/20 hover:bg-[#12a859]/35 border border-[#25c471]/45 text-[#4be392] text-xs font-medium transition-colors"
+              title="Cetak / Simpan PDF halaman aktif sesuai desain"
             >
-              Playoff Bracket
+              <Printer className="w-3.5 h-3.5" />
+              <span>Cetak PDF</span>
             </button>
-          </nav>
+
+            <button
+              type="button"
+              onClick={() => triggerPdfPrint('all')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#c8ab6a]/15 hover:bg-[#c8ab6a]/28 border border-[#c8ab6a]/40 text-[#d4b675] text-xs font-medium transition-colors"
+              title="Cetak semua babak (Group Stage, Runner-Up Qual, Playoff Bracket) dalam 1 PDF"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">PDF Semua</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="relative z-10 max-w-[1200px] mx-auto px-6 sm:px-10 py-10 space-y-8">
+      <main className="print-main relative z-10 max-w-[1200px] mx-auto px-6 sm:px-10 py-10 space-y-8">
+        {/* Official Print-Only Championship Header */}
+        <div className="hidden print-only items-center justify-between pb-4 border-b border-white/15">
+          <div className="flex items-center gap-3.5">
+            <img
+              src={tournament.logo || '/brand/kg2-esports-logo.png'}
+              alt=""
+              className="w-11 h-11 object-contain"
+            />
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#d4b675]">
+                KG2 ESPORTS · SMK KARYA GUNA 2 BEKASI
+              </div>
+              <div className="text-xl font-semibold text-white tracking-[-0.02em]">
+                {tournament.name}
+              </div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="inline-block px-3 py-1 bg-[#12a859]/25 border border-[#25c471]/50 font-mono text-[11px] font-bold uppercase tracking-widest text-[#4be392]">
+              {printMode === 'all'
+                ? 'DOKUMEN LENGKAP (3 BABAK)'
+                : section === 'groups'
+                  ? 'GROUP STAGE'
+                  : section === 'qual'
+                    ? 'RUNNER-UP QUALIFICATION'
+                    : 'PLAYOFF BRACKET'}
+            </div>
+            <div className="font-mono text-[10px] text-white/45 mt-1">
+              esport.smkkg2.sch.id · {new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
+            </div>
+          </div>
+        </div>
+
         {/* Hero Title Banner */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
+        <div className="no-print flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/[0.08]">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full border border-white/15 bg-white/[0.04] text-[10.5px] text-[#d4b675] mb-3">
               {tournament.subtitle || 'SEASON 1 · OFFICIAL BRACKET'}
@@ -531,16 +614,47 @@ export default function PublicTournamentPage() {
           </div>
         )}
 
-        {/* Active Section */}
-        {section === 'groups' && renderGroupCards(groups, false)}
-        {section === 'qual' && renderGroupCards(qualGroups, true)}
-        {section === 'bracket' && (
-          <PlayoffBracketTree
-            playoffMatches={playoffMatches}
-            teamMap={teamMap}
-            activeRef={activeRef}
-            isStreaming={isThisTournamentStreaming}
-          />
+        {/* Active Section (or All 3 Sections when Printing Full PDF) */}
+        {(printMode === 'all' ? config.enableGroupStage !== false : section === 'groups') && (
+          <section className="space-y-4">
+            {printMode === 'all' && (
+              <div className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#4be392] border-l-2 border-[#25c471] pl-3">
+                01 · GROUP STAGE STANDINGS
+              </div>
+            )}
+            {renderGroupCards(groups, false)}
+          </section>
+        )}
+
+        {(printMode === 'all'
+          ? config.enableGroupStage !== false && config.enableRunnerUpQual
+          : section === 'qual') && (
+          <section className={`space-y-4 ${printMode === 'all' ? 'print-page-break' : ''}`}>
+            {printMode === 'all' && (
+              <div className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#d4b675] border-l-2 border-[#c8ab6a] pl-3">
+                02 · RUNNER-UP QUALIFICATION
+              </div>
+            )}
+            {renderGroupCards(qualGroups, true)}
+          </section>
+        )}
+
+        {(printMode === 'all' || section === 'bracket') && (
+          <section className={`space-y-4 ${printMode === 'all' ? 'print-page-break' : ''}`}>
+            {printMode === 'all' && (
+              <div className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#4be392] border-l-2 border-[#25c471] pl-3">
+                03 · PLAYOFF BRACKET
+              </div>
+            )}
+            <div className="print-bracket-fit">
+              <PlayoffBracketTree
+                playoffMatches={playoffMatches}
+                teamMap={teamMap}
+                activeRef={activeRef}
+                isStreaming={isThisTournamentStreaming}
+              />
+            </div>
+          </section>
         )}
       </main>
     </div>
