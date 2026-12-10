@@ -838,6 +838,7 @@
       "teamIds": [
         "t-10",
         "t-4",
+        "t-6",
         "t-9"
       ],
       "matches": [
@@ -857,6 +858,34 @@
         },
         {
           "id": "grp-3-m2",
+          "blueId": "t-4",
+          "redId": "t-6",
+          "blueScore": 1,
+          "redScore": 0,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "24:39",
+          "durationSec": 1479,
+          "scheduleTime": "09:15",
+          "blueKills": 23,
+          "redKills": 21
+        },
+        {
+          "id": "grp-3-m3",
+          "blueId": "t-10",
+          "redId": "t-6",
+          "blueScore": 1,
+          "redScore": 0,
+          "completed": true,
+          "isWo": false,
+          "durationStr": "24:41",
+          "durationSec": 1481,
+          "scheduleTime": "10:00",
+          "blueKills": 24,
+          "redKills": 16
+        },
+        {
+          "id": "grp-3-m4",
           "blueId": "t-9",
           "redId": "t-4",
           "blueScore": 1,
@@ -870,7 +899,7 @@
           "redKills": 8
         },
         {
-          "id": "grp-3-m3",
+          "id": "grp-3-m5",
           "blueId": "t-10",
           "redId": "t-4",
           "blueScore": 0,
@@ -882,6 +911,18 @@
           "scheduleTime": "13:00",
           "blueKills": 2,
           "redKills": 12
+        },
+        {
+          "id": "grp-3-m6",
+          "blueId": "t-6",
+          "redId": "t-9",
+          "blueScore": 0,
+          "redScore": 1,
+          "completed": true,
+          "isWo": true,
+          "durationStr": "WO (15:00)",
+          "durationSec": 900,
+          "scheduleTime": "13:45"
         }
       ],
       "tieBreakerOrder": "minileague-duration-kill"
@@ -1405,7 +1446,7 @@
   ],
   "overlayGroupPage": "groups",
   "createdAt": 1796316688798,
-  "updatedAt": 1796906940958,
+  "updatedAt": 1796907110726,
   "qualifiedPool": {
     "groupWinners": [
       "t-23",

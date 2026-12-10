@@ -95,14 +95,17 @@ applyMatches(grpB, [
   { time: '13:00', blue: 'ONC B', red: 'KELUARGA RONALDO', winner: 'KELUARGA RONALDO', dur: '14:18', rk: 24 }
 ]);
 
-// ==================== GROUP C (3 Tim tanpa #4 *OKER — 3 Match BO1, Durasi Win Tercepat) ====================
+// ==================== GROUP C (4 Tim termasuk *OKER — Tie-Breaker 3 Tim Teratas tanpa vs #4) ====================
 const grpC = trn.groups.find((g) => g.name.toUpperCase() === 'GROUP C');
-grpC.teamIds = [tid('PACE 900'), tid('BLOOD CRY'), tid('PTPIWPIW')];
+grpC.teamIds = [tid('PACE 900'), tid('BLOOD CRY'), tid('*OKER'), tid('PTPIWPIW')];
 grpC.tieBreakerOrder = 'minileague-duration-kill';
 applyMatches(grpC, [
   { time: '08:30', blue: 'PACE 900', red: 'PTPIWPIW', winner: 'PACE 900', dur: '13:30', bk: 12, rk: 3 },
+  { time: '09:15', blue: 'BLOOD CRY', red: '*OKER', winner: 'BLOOD CRY', dur: '24:39', bk: 23, rk: 21 },
+  { time: '10:00', blue: 'PACE 900', red: '*OKER', winner: 'PACE 900', dur: '24:41', bk: 24, rk: 16 },
   { time: '10:45', blue: 'PTPIWPIW', red: 'BLOOD CRY', winner: 'PTPIWPIW', dur: '16:59', bk: 24, rk: 8 },
-  { time: '13:00', blue: 'PACE 900', red: 'BLOOD CRY', winner: 'BLOOD CRY', dur: '15:14', bk: 2, rk: 12 }
+  { time: '13:00', blue: 'PACE 900', red: 'BLOOD CRY', winner: 'BLOOD CRY', dur: '15:14', bk: 2, rk: 12 },
+  { time: '13:45', blue: '*OKER', red: 'PTPIWPIW', winner: 'PTPIWPIW', wo: true }
 ]);
 
 // ==================== GROUP D (6 Match BO1) ====================
