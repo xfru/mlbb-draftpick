@@ -58,7 +58,7 @@ export default function PublicTournamentPage() {
 
   useEffect(() => {
     if (tournament?.name) {
-      document.title = `${tournament.name} — KG2 Esports Live Bracket`;
+      document.title = `${tournament.name} — KG2 Esports SMK Karya Guna 2 Bekasi`;
       if (tournament.config?.enableGroupStage === false && section === 'groups') {
         setSection('bracket');
       }

@@ -327,7 +327,7 @@ export default function LandingPage() {
   );
 
   useEffect(() => {
-    document.title = `${cfg.brandMain} ${cfg.brandAccent} — ${cfg.heroPill}`;
+    document.title = 'KG2 Esports — Website Resmi Esports SMK Karya Guna 2 Bekasi';
     fetch('/api/public/tournaments')
       .then((r) => r.json())
       .then((data) => {
