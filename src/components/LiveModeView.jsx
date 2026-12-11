@@ -1185,23 +1185,21 @@ export default function LiveModeView({
                     <span>Pengaturan: {controlPad?.label}</span>
                   </button>
 
-                  {controlScene !== 'hidden' && (
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={dockTab === 'audio'}
-                      onClick={() => setDockTab('audio')}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border transition ${
-                        dockTab === 'audio'
-                          ? 'bg-[#25c471]/15 border-[#25c471]/55 text-[#4be392]'
-                          : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
-                      }`}
-                    >
-                      <Music className="w-3.5 h-3.5" />
-                      <span>Backsound Key Ini</span>
-                      {hasKeyBacksound && <span className="w-2 h-2 bg-[#25c471]" />}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={dockTab === 'audio'}
+                    onClick={() => setDockTab('audio')}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border transition ${
+                      dockTab === 'audio'
+                        ? 'bg-[#25c471]/15 border-[#25c471]/55 text-[#4be392]'
+                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
+                    }`}
+                  >
+                    <Music className="w-3.5 h-3.5" />
+                    <span>Audio Mixer</span>
+                    {hasKeyBacksound && <span className="w-2 h-2 bg-[#25c471]" />}
+                  </button>
 
                   <button
                     type="button"
@@ -1238,6 +1236,8 @@ export default function LiveModeView({
                   padLabel={targetPad?.label || controlScene}
                   padKeyCode={targetPad?.key || ''}
                   sceneAudio={state.broadcast?.sceneAudio || {}}
+                  state={state}
+                  camStatus={camStatus}
                   emit={emit}
                 />
               );
