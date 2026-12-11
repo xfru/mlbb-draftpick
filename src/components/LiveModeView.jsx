@@ -364,6 +364,7 @@ export default function LiveModeView({
 }) {
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [modalTab, setModalTab] = useState('schedule'); // 'schedule' | 'quick'
+  const [showCompletedMatches, setShowCompletedMatches] = useState(false);
   const [quickBlue, setQuickBlue] = useState('');
   const [quickRed, setQuickRed] = useState('');
   const [quickLabel, setQuickLabel] = useState('SHOWMATCH • GAME 1');
@@ -725,13 +726,13 @@ export default function LiveModeView({
     return m;
   }, [tournament?.participants]);
 
-  // Collect all playable upcoming matches from Group Stage, Runner-Up Qual, and Playoff Bracket
-  const scheduleMatches = useMemo(() => {
+  // Collect all matches (upcoming + completed) from Group Stage, Runner-Up Qual, and Playoff Bracket
+  const allTournamentMatches = useMemo(() => {
     if (!tournament) return [];
     const list = [];
     (tournament.groups || []).forEach((g) => {
       (g.matches || []).forEach((m, idx) => {
-        if (!m.completed && m.blueId && m.redId) {
+        if (m.blueId && m.redId) {
           list.push({
             id: `${g.id}-${m.id}`,
             stage: `${g.name} • MATCH ${idx + 1}`,
@@ -740,6 +741,7 @@ export default function LiveModeView({
             redId: m.redId,
             blueScore: Number(m.blueScore) || 0,
             redScore: Number(m.redScore) || 0,
+            completed: Boolean(m.completed),
             ref: {
               tournamentId: tournament.id,
               source: 'group',
@@ -754,7 +756,7 @@ export default function LiveModeView({
     });
     (tournament.qualGroups || []).forEach((g) => {
       (g.matches || []).forEach((m, idx) => {
-        if (!m.completed && m.blueId && m.redId) {
+        if (m.blueId && m.redId) {
           list.push({
             id: `${g.id}-${m.id}`,
             stage: `${g.name} • MATCH ${idx + 1}`,
@@ -763,6 +765,7 @@ export default function LiveModeView({
             redId: m.redId,
             blueScore: Number(m.blueScore) || 0,
             redScore: Number(m.redScore) || 0,
+            completed: Boolean(m.completed),
             ref: {
               tournamentId: tournament.id,
               source: 'qual',
@@ -776,7 +779,7 @@ export default function LiveModeView({
       });
     });
     (tournament.playoffMatches || []).forEach((m) => {
-      if (!m.completed && m.blueId && m.redId) {
+      if (m.blueId && m.redId) {
         list.push({
           id: `po-${m.id}`,
           stage: `${m.round} • ${m.label}`,
@@ -789,6 +792,7 @@ export default function LiveModeView({
           redId: m.redId,
           blueScore: Number(m.blueScore) || 0,
           redScore: Number(m.redScore) || 0,
+          completed: Boolean(m.completed),
           ref: {
             tournamentId: tournament.id,
             source: 'playoff',
@@ -802,6 +806,16 @@ export default function LiveModeView({
     });
     return list;
   }, [tournament]);
+
+  const scheduleMatches = useMemo(
+    () => allTournamentMatches.filter((m) => !m.completed),
+    [allTournamentMatches]
+  );
+
+  const displayedModalMatches = useMemo(
+    () => (showCompletedMatches || scheduleMatches.length === 0 ? allTournamentMatches : scheduleMatches),
+    [showCompletedMatches, scheduleMatches, allTournamentMatches]
+  );
 
   const loadTournamentMatch = async (item) => {
     const bTeam = teamMap.get(item.blueId);
@@ -4098,7 +4112,7 @@ export default function LiveModeView({
                       : 'text-white/50 hover:text-white hover:bg-white/[0.04]'
                     }`}
                 >
-                  Jadwal Turnamen ({scheduleMatches.length})
+                  Jadwal Turnamen ({scheduleMatches.length > 0 ? scheduleMatches.length : allTournamentMatches.length})
                 </button>
                 <button
                   type="button"
@@ -4121,39 +4135,91 @@ export default function LiveModeView({
             </div>
 
             {modalTab === 'schedule' ? (
-              <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-                {scheduleMatches.length === 0 ? (
-                  <p className="text-xs text-white/45 text-center py-8">
-                    Belum ada jadwal match tersisa. Gunakan tab <b>Quick Match Bebas</b> atau undi grup di <b>Mode Persiapan</b>.
-                  </p>
-                ) : (
-                  scheduleMatches.map((item) => {
-                    const b = teamMap.get(item.blueId);
-                    const r = teamMap.get(item.redId);
-                    return (
-                      <div
-                        key={item.id}
-                        className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between gap-3"
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="text-white/55 truncate">
+                    Turnamen:{' '}
+                    <strong className="text-[#d4b675]">
+                      {tournament?.name || 'Belum ada turnamen aktif'}
+                    </strong>
+                  </span>
+                  {allTournamentMatches.length > 0 && (
+                    <div className="inline-flex bg-[#0b0d0e] border border-white/[0.08] rounded-lg p-0.5 font-mono text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setShowCompletedMatches(false)}
+                        className={`px-2 py-0.5 rounded transition ${
+                          !showCompletedMatches && scheduleMatches.length > 0
+                            ? 'bg-white text-[#0b0d0e] font-bold'
+                            : 'text-white/55 hover:text-white'
+                        }`}
                       >
-                        <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-[#f3f3f1] uppercase">
-                            {item.stage} • BO{item.bestOf}
-                          </div>
-                          <div className="text-xs font-bold text-white truncate">
-                            {b?.name} vs {r?.name}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => loadTournamentMatch(item)}
-                          className="px-3.5 py-1.5 rounded-[12px] bg-white hover:bg-[#e5cf94] text-[#09090b] text-xs font-extrabold shrink-0"
-                        >
-                          Mulai
-                        </button>
-                      </div>
-                    );
-                  })
+                        Belum Selesai ({scheduleMatches.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowCompletedMatches(true)}
+                        className={`px-2 py-0.5 rounded transition ${
+                          showCompletedMatches || scheduleMatches.length === 0
+                            ? 'bg-white text-[#0b0d0e] font-bold'
+                            : 'text-white/55 hover:text-white'
+                        }`}
+                      >
+                        Semua ({allTournamentMatches.length})
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {scheduleMatches.length === 0 && allTournamentMatches.length > 0 && (
+                  <div className="px-3 py-2 rounded-lg bg-[#d4b675]/10 border border-[#d4b675]/30 text-[11px] text-[#e5cf94]">
+                    Semua match pada babak saat ini sudah selesai. Menampilkan seluruh match agar tetap bisa diputar ulang, atau undi babak berikutnya (Runner-Up Qual / Playoff) di tab <b>1. Turnamen</b>.
+                  </div>
                 )}
+
+                <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+                  {displayedModalMatches.length === 0 ? (
+                    <p className="text-xs text-white/45 text-center py-8 leading-relaxed">
+                      Belum ada jadwal match di turnamen <b>{tournament?.name || 'aktif'}</b>.
+                      <br />
+                      Silakan undi grup/bracket di <b>1. Turnamen → Tahap 2 Undian</b>, atau gunakan tab <b>Quick Match Bebas</b>.
+                    </p>
+                  ) : (
+                    displayedModalMatches.map((item) => {
+                      const b = teamMap.get(item.blueId);
+                      const r = teamMap.get(item.redId);
+                      return (
+                        <div
+                          key={item.id}
+                          className="bg-[#0b0d0e] border border-white/[0.09] rounded-xl p-3 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 text-[10px] font-mono font-bold text-white/60 uppercase">
+                              <span>
+                                {item.stage} • BO{item.bestOf}
+                              </span>
+                              {item.completed && (
+                                <span className="px-1.5 py-0.5 rounded bg-[#25c471]/15 border border-[#25c471]/35 text-[#4be392] text-[9px]">
+                                  SELESAI ({item.blueScore}–{item.redScore})
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs font-semibold text-white truncate mt-0.5">
+                              {b?.name} vs {r?.name}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => loadTournamentMatch(item)}
+                            className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-[#e5cf94] text-[#09090b] text-xs font-bold shrink-0 transition"
+                          >
+                            {item.completed ? 'Muat Ulang' : 'Mulai'}
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
               </div>
             ) : (
               <div className="space-y-3">
