@@ -4,6 +4,7 @@ import { DraftProvider } from './context/DraftContext.jsx';
 import { ConfirmProvider } from './components/ConfirmDialog.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import OverlayPage from './pages/OverlayPage.jsx';
+import VerticalOverlayPage from './pages/VerticalOverlayPage.jsx';
 import CameraSenderPage from './pages/CameraSenderPage.jsx';
 import PublicTournamentPage from './pages/PublicTournamentPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/t/:slug" element={<PublicTournamentPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/overlay" element={<OverlayPage />} />
+          <Route path="/overlay-vertical" element={<VerticalOverlayPage />} />
           <Route path="/cam/:slot" element={<CameraSenderPage />} />
           <Route path="/public" element={<PublicTournamentPage />} />
           <Route path="/tournament" element={<PublicTournamentPage />} />
