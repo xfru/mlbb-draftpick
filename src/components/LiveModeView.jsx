@@ -835,10 +835,10 @@ export default function LiveModeView({
 
   return (
     <div
-      className={`w-full mx-auto transition-all ${
+      className={`w-full mx-auto flex flex-col transition-all ${
         isStudioFullscreen
-          ? 'px-3 sm:px-4 pt-3 pb-8 space-y-3.5'
-          : 'px-4 sm:px-6 pt-4 pb-14 space-y-4'
+          ? 'xl:h-screen xl:overflow-hidden px-3 sm:px-4 py-2.5 gap-2.5'
+          : 'xl:h-[calc(100vh-56px)] xl:overflow-hidden px-3 sm:px-5 py-3 gap-3'
       }`}
     >
       {toast && (
@@ -849,7 +849,7 @@ export default function LiveModeView({
       )}
 
       {/* ================= ZONE 1: CLEAN MATCH & SCORE BAR ================= */}
-      <div className="bg-[#111416] border border-white/[0.08] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
@@ -1156,12 +1156,207 @@ export default function LiveModeView({
         </div>
       )}
 
-      {/* ================= TIER 1: FULL-WIDTH STREAM KEYS ON TOP ================= */}
-      <div className="space-y-4">
-        <div className="bg-[#111416] border border-white/[0.08] rounded-xl p-4 flex flex-col gap-3">
-          {/* Top Row: Horizontal Category Tabs + Preview/Live Click Mode Switch */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
-            <div className="flex flex-wrap items-center gap-1">
+      {/* ================= 1-SCREEN SPLIT COCKPIT (LEFT: DUAL MONITOR + STREAM KEYS | RIGHT: ACTIVE CONTROLS) ================= */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 xl:flex-1 xl:min-h-0">
+        {/* ================= LEFT COLUMN (7 COLS): COMPACT DUAL MONITOR + STREAM KEYS ================= */}
+        <div className="xl:col-span-7 flex flex-col gap-3 xl:min-h-0">
+          {/* COMPACT DUAL MONITOR (PREVIEW LEFT | PROGRAM RIGHT) + HORIZONTAL TRANSITION BAR */}
+          {(() => {
+            const pvwPad = queuedPad && !queuedPad.isAction ? queuedPad : livePad;
+            const pvwState =
+              pvwPad && pvwPad.patch
+                ? {
+                    ...state,
+                    broadcast: {
+                      ...broadcast,
+                      ...pvwPad.patch,
+                      lineup: pvwPad.patch.lineup
+                        ? { ...(broadcast.lineup || {}), ...pvwPad.patch.lineup }
+                        : broadcast.lineup,
+                      breakScore: pvwPad.patch.breakScore
+                        ? { ...(broadcast.breakScore || {}), ...pvwPad.patch.breakScore }
+                        : broadcast.breakScore
+                    }
+                  }
+                : state;
+
+            return (
+              <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl p-3 space-y-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {/* PREVIEW MONITOR (PVW) */}
+                  <div
+                    onClick={() => {
+                      if (queuedPad && !queuedPad.isAction) setMonitorMode('pvw');
+                    }}
+                    className="flex flex-col gap-1.5 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="px-2 py-0.5 rounded-full bg-[#d4b675]/15 border border-[#d4b675]/40 text-[#d4b675] font-mono text-[9.5px] font-bold uppercase shrink-0">
+                          PREVIEW
+                        </span>
+                        <span className="text-[11.5px] font-medium text-white truncate">
+                          {pvwPad?.key} · {pvwPad?.label || 'Scene'}
+                        </span>
+                      </div>
+                      {monitorMode === 'pvw' && queuedPad && (
+                        <span className="font-mono text-[9.5px] font-medium text-[#d4b675] uppercase shrink-0">
+                          ● Diedit
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className={`obs-preview-frame w-full aspect-video overflow-hidden rounded-lg border bg-black transition-colors ${
+                        monitorMode === 'pvw' && queuedPad
+                          ? 'border-[#d4b675]/80 shadow-[0_0_20px_rgba(212,182,117,0.14)]'
+                          : 'border-white/[0.1] hover:border-[#d4b675]/50'
+                      }`}
+                    >
+                      <OverlayCanvas
+                        state={pvwState}
+                        overrideScene={pvwPad?.scene || null}
+                        heroMap={heroMap}
+                        clockOffset={clockOffset}
+                        previewBackdrop={true}
+                      />
+                    </div>
+                  </div>
+
+                  {/* PROGRAM MONITOR (LIVE OBS) */}
+                  <div
+                    onClick={() => setMonitorMode('pgm')}
+                    className="flex flex-col gap-1.5 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[9.5px] font-bold uppercase shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
+                          PROGRAM
+                        </span>
+                        <span className="text-[11.5px] font-medium text-white truncate">
+                          {livePad?.key} · {livePad?.label || activeScene}
+                        </span>
+                      </div>
+                      {monitorMode === 'pgm' && (
+                        <span className="font-mono text-[9.5px] font-medium text-[#4be392] uppercase shrink-0">
+                          ● Diedit
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className={`obs-preview-frame w-full aspect-video overflow-hidden rounded-lg border bg-black transition-colors ${
+                        monitorMode === 'pgm'
+                          ? 'border-[#25c471]/80 shadow-[0_0_20px_rgba(37,196,113,0.14)]'
+                          : 'border-[#25c471]/35 hover:border-[#25c471]/70'
+                      }`}
+                    >
+                      <OverlayCanvas
+                        state={state}
+                        overrideScene={null}
+                        heroMap={heroMap}
+                        clockOffset={clockOffset}
+                        previewBackdrop={true}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* HORIZONTAL COMPACT TRANSITION BAR */}
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0b0d0e] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={!queuedPad}
+                      onClick={() => executeTake(queuedPad, true)}
+                      className="py-1.5 px-3 rounded-lg bg-[#25c471] hover:bg-[#34d982] disabled:bg-white/[0.05] disabled:text-white/25 text-[#060807] font-mono text-[11px] font-bold uppercase tracking-wider transition"
+                      title="Pindahkan Preview ke Program (OBS Live) dengan Stinger (Space / Enter)"
+                    >
+                      Transition →
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={!queuedPad}
+                      onClick={() => executeTake(queuedPad, false)}
+                      className="py-1.5 px-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-30 border border-white/[0.1] font-mono text-[10.5px] font-semibold uppercase text-white transition"
+                      title="Pindah instan tanpa Stinger (Shift + Enter)"
+                    >
+                      Cut
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => emit('broadcast:triggerStinger')}
+                      className="py-1.5 px-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-[#d4b675]/35 font-mono text-[10.5px] font-semibold uppercase text-[#d4b675] transition"
+                      title="Mainkan efek Stinger saja (Shortcut: S)"
+                    >
+                      Stinger
+                    </button>
+                  </div>
+
+                  {/* Compact T-Bar */}
+                  <div className="hidden sm:flex items-center gap-2 min-w-[120px] flex-1 max-w-[180px]">
+                    <span className="font-mono text-[9.5px] text-white/40 uppercase shrink-0">
+                      T-Bar
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      disabled={!queuedPad}
+                      value={swipeVal}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        setSwipeVal(v);
+                        if (v >= 95 && queuedPad) {
+                          executeTake(queuedPad, true);
+                          setSwipeVal(0);
+                        }
+                      }}
+                      onMouseUp={() => setSwipeVal(0)}
+                      onTouchEnd={() => setSwipeVal(0)}
+                      className="w-full accent-[#25c471] cursor-pointer disabled:opacity-30"
+                      title="Geser penuh untuk Transition ke OBS"
+                    />
+                  </div>
+
+                  {/* Click Mode Switch */}
+                  <div className="inline-flex bg-[#111416] border border-white/[0.08] rounded-lg p-0.5 font-mono text-[9.5px] shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setDirectLive(false)}
+                      className={`px-2 py-1 rounded-md transition ${
+                        !directLive
+                          ? 'bg-[#d4b675] text-[#0b0d0e] font-bold'
+                          : 'text-white/55 hover:text-white'
+                      }`}
+                      title="Klik Key masuk ke Preview kiri dulu sebelum klik Transition"
+                    >
+                      Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDirectLive(true)}
+                      className={`px-2 py-1 rounded-md transition ${
+                        directLive
+                          ? 'bg-[#25c471] text-[#0b0d0e] font-bold'
+                          : 'text-white/55 hover:text-white'
+                      }`}
+                      title="Klik Key langsung tayang ke Program (OBS Live)"
+                    >
+                      Langsung
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* COMPACT STREAM KEYS DECK (FILLS REMAINING LEFT HEIGHT) */}
+          <div className="xl:flex-1 xl:min-h-0 bg-[#111416] border border-white/[0.08] rounded-xl p-3 flex flex-col gap-2.5">
+            <div className="shrink-0 flex flex-wrap items-center gap-1 border-b border-white/[0.07] pb-2">
               {DECK_GROUPS.map((group) => {
                 const isSelected = selectedGroup === group.id;
                 const groupPads = DECK_PADS.filter((p) => p.group === group.id);
@@ -1173,24 +1368,24 @@ export default function LiveModeView({
                     key={group.id}
                     type="button"
                     onClick={() => setSelectedGroup(group.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${
                       isSelected
                         ? 'bg-white/[0.09] text-white border-white/[0.14]'
                         : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
                     }`}
                   >
                     <span
-                      className="font-mono text-[10px] font-bold"
+                      className="font-mono text-[9.5px] font-bold"
                       style={{ color: group.accent }}
                     >
                       {group.step}
                     </span>
                     <span>{group.shortLabel}</span>
                     {hasLive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" title="Scene LIVE di kategori ini" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" title="Scene LIVE" />
                     )}
                     {!hasLive && hasQueued && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#d4b675]" title="Scene PVW di kategori ini" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#d4b675]" title="Scene PVW" />
                     )}
                   </button>
                 );
@@ -1198,7 +1393,7 @@ export default function LiveModeView({
               <button
                 type="button"
                 onClick={() => setSelectedGroup('all')}
-                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${
                   selectedGroup === 'all'
                     ? 'bg-[#25c471]/15 text-[#4be392] border-[#25c471]/35'
                     : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
@@ -1208,294 +1403,99 @@ export default function LiveModeView({
               </button>
             </div>
 
-            <div className="inline-flex bg-[#0b0d0e] border border-white/[0.08] rounded-lg p-0.5 font-mono text-[10px] shrink-0">
-              <button
-                type="button"
-                onClick={() => setDirectLive(false)}
-                className={`px-2.5 py-1 rounded-md transition ${
-                  !directLive
-                    ? 'bg-[#d4b675] text-[#0b0d0e] font-bold'
-                    : 'text-white/55 hover:text-white'
-                }`}
-                title="Klik Key masuk ke Preview kiri dulu sebelum klik Transition ke Program kanan"
-              >
-                Preview Dulu
-              </button>
-              <button
-                type="button"
-                onClick={() => setDirectLive(true)}
-                className={`px-2.5 py-1 rounded-md transition ${
-                  directLive
-                    ? 'bg-[#25c471] text-[#0b0d0e] font-bold'
-                    : 'text-white/55 hover:text-white'
-                }`}
-                title="Klik Key langsung tayang ke Program (OBS Live)"
-              >
-                Langsung Live
-              </button>
-            </div>
-          </div>
+            <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto pr-0.5 space-y-2.5">
+              {visibleGroups.map((group) => {
+                const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+                const sceneAudioMap = broadcast.sceneAudio || {};
 
-          {/* Full-Width Horizontal Stream Key Grid */}
-          <div className="space-y-3">
-            {visibleGroups.map((group) => {
-              const groupPads = DECK_PADS.filter((p) => p.group === group.id);
-              const sceneAudioMap = broadcast.sceneAudio || {};
+                return (
+                  <div key={group.id} className="space-y-1.5">
+                    {selectedGroup === 'all' && (
+                      <div
+                        className="font-mono text-[9.5px] font-bold uppercase tracking-wider"
+                        style={{ color: group.accent }}
+                      >
+                        {group.step} · {group.shortLabel} ({groupPads.length})
+                      </div>
+                    )}
 
-              return (
-                <div key={group.id} className="space-y-1.5">
-                  {selectedGroup === 'all' && (
-                    <div
-                      className="font-mono text-[10px] font-bold uppercase tracking-wider"
-                      style={{ color: group.accent }}
-                    >
-                      {group.step} · {group.shortLabel} ({groupPads.length})
-                    </div>
-                  )}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-5 gap-1.5">
+                      {groupPads.map((pad) => {
+                        const Icon = pad.icon;
+                        const live = isPadLive(pad);
+                        const queued = queuedPadId === pad.id;
+                        const hasBacksound = Boolean(
+                          sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
+                        );
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-                    {groupPads.map((pad) => {
-                      const Icon = pad.icon;
-                      const live = isPadLive(pad);
-                      const queued = queuedPadId === pad.id;
-                      const hasBacksound = Boolean(
-                        sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
-                      );
-
-                      return (
-                        <button
-                          key={pad.id}
-                          type="button"
-                          onClick={() => {
-                            if (directLive && !pad.isAction) {
-                              executeTake(pad, true);
-                              setMonitorMode('pgm');
-                            } else {
-                              setQueuedPadId(pad.id);
-                              setMonitorMode('pvw');
-                            }
-                          }}
-                          className={`relative px-2.5 py-2 rounded-lg text-left border transition flex flex-col gap-1 ${
-                            live
-                              ? 'bg-[#10261b] border-[#25c471]/70 text-white'
-                              : queued
-                                ? 'bg-[#231d11] border-[#d4b675]/70 text-white'
-                                : 'bg-[#0c0f11] hover:bg-[#161b1e] border-white/[0.07] hover:border-white/[0.16] text-white/85'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="inline-flex items-center gap-1 min-w-0">
-                              <Icon
-                                className="w-3.5 h-3.5 shrink-0"
-                                style={{
-                                  color: live ? '#4be392' : queued ? '#d4b675' : pad.accent
-                                }}
-                              />
-                              <span className="font-mono text-[9.5px] font-semibold text-white/45">
-                                {pad.key}
-                              </span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 shrink-0">
-                              {hasBacksound && (
-                                <Music
-                                  className="w-3 h-3 text-[#4be392]"
-                                  title="Backsound aktif di key ini"
+                        return (
+                          <button
+                            key={pad.id}
+                            type="button"
+                            onClick={() => {
+                              if (directLive && !pad.isAction) {
+                                executeTake(pad, true);
+                                setMonitorMode('pgm');
+                              } else {
+                                setQueuedPadId(pad.id);
+                                setMonitorMode('pvw');
+                              }
+                            }}
+                            className={`relative px-2.5 py-2 rounded-lg text-left border transition flex flex-col gap-1 ${
+                              live
+                                ? 'bg-[#10261b] border-[#25c471]/70 text-white'
+                                : queued
+                                  ? 'bg-[#231d11] border-[#d4b675]/70 text-white'
+                                  : 'bg-[#0c0f11] hover:bg-[#161b1e] border-white/[0.07] hover:border-white/[0.16] text-white/85'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="inline-flex items-center gap-1 min-w-0">
+                                <Icon
+                                  className="w-3.5 h-3.5 shrink-0"
+                                  style={{
+                                    color: live ? '#4be392' : queued ? '#d4b675' : pad.accent
+                                  }}
                                 />
-                              )}
-                              {live && (
-                                <span className="px-1.5 py-[1px] rounded-full bg-[#25c471] text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                  LIVE
+                                <span className="font-mono text-[9.5px] font-semibold text-white/45">
+                                  {pad.key}
                                 </span>
-                              )}
-                              {!live && queued && (
-                                <span className="px-1.5 py-[1px] rounded-full bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                  PVW
-                                </span>
-                              )}
-                            </span>
-                          </div>
-                          <div className="text-[11.5px] font-medium leading-tight truncate">
-                            {pad.label}
-                          </div>
-                        </button>
-                      );
-                    })}
+                              </span>
+                              <span className="inline-flex items-center gap-1 shrink-0">
+                                {hasBacksound && (
+                                  <Music
+                                    className="w-3 h-3 text-[#4be392]"
+                                    title="Backsound aktif di key ini"
+                                  />
+                                )}
+                                {live && (
+                                  <span className="px-1.5 py-[1px] rounded-full bg-[#25c471] text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                    LIVE
+                                  </span>
+                                )}
+                                {!live && queued && (
+                                  <span className="px-1.5 py-[1px] rounded-full bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                    PVW
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                            <div className="text-[11px] font-medium leading-tight truncate">
+                              {pad.label}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* ================= TIER 2: OBS STUDIO MODE DUAL MONITOR (PREVIEW LEFT | TRANSITION CENTER | PROGRAM RIGHT) ================= */}
-        {(() => {
-          const pvwPad = queuedPad && !queuedPad.isAction ? queuedPad : livePad;
-          const pvwState =
-            pvwPad && pvwPad.patch
-              ? {
-                  ...state,
-                  broadcast: {
-                    ...broadcast,
-                    ...pvwPad.patch,
-                    lineup: pvwPad.patch.lineup
-                      ? { ...(broadcast.lineup || {}), ...pvwPad.patch.lineup }
-                      : broadcast.lineup,
-                    breakScore: pvwPad.patch.breakScore
-                      ? { ...(broadcast.breakScore || {}), ...pvwPad.patch.breakScore }
-                      : broadcast.breakScore
-                  }
-                }
-              : state;
-
-          return (
-            <div className="bg-[#111416] border border-white/[0.08] rounded-xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-              {/* LEFT (5 COLS): PREVIEW MONITOR (PVW) */}
-              <div
-                onClick={() => {
-                  if (queuedPad && !queuedPad.isAction) setMonitorMode('pvw');
-                }}
-                className="lg:col-span-5 flex flex-col gap-2 cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="px-2 py-0.5 rounded-full bg-[#d4b675]/15 border border-[#d4b675]/40 text-[#d4b675] font-mono text-[10px] font-bold uppercase shrink-0">
-                      PREVIEW
-                    </span>
-                    <span className="text-xs font-medium text-white truncate">
-                      {pvwPad?.key} · {pvwPad?.label || 'Scene'}
-                    </span>
-                  </div>
-                  {monitorMode === 'pvw' && queuedPad && (
-                    <span className="font-mono text-[10px] font-medium text-[#d4b675] uppercase shrink-0">
-                      ● Sedang Diedit
-                    </span>
-                  )}
-                </div>
-
-                <div
-                  className={`obs-preview-frame w-full aspect-video overflow-hidden rounded-lg border bg-black transition-colors ${
-                    monitorMode === 'pvw' && queuedPad
-                      ? 'border-[#d4b675]/80 shadow-[0_0_24px_rgba(212,182,117,0.14)]'
-                      : 'border-white/[0.1] hover:border-[#d4b675]/50'
-                  }`}
-                >
-                  <OverlayCanvas
-                    state={pvwState}
-                    overrideScene={pvwPad?.scene || null}
-                    heroMap={heroMap}
-                    clockOffset={clockOffset}
-                    previewBackdrop={true}
-                  />
-                </div>
-              </div>
-
-              {/* CENTER (2 COLS): OBS STUDIO TRANSITION CONTROLS */}
-              <div className="lg:col-span-2 bg-[#0b0d0e] border border-white/[0.07] rounded-xl p-3 flex flex-col justify-center gap-2.5">
-                <div className="text-center font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
-                  Transition
-                </div>
-
-                <button
-                  type="button"
-                  disabled={!queuedPad}
-                  onClick={() => executeTake(queuedPad, true)}
-                  className="w-full py-2.5 px-3 rounded-lg bg-[#25c471] hover:bg-[#34d982] disabled:bg-white/[0.05] disabled:text-white/25 text-[#060807] font-mono text-[11px] font-bold uppercase tracking-wider transition"
-                  title="Pindahkan Preview ke Program (OBS Live) dengan Stinger (Enter / Space)"
-                >
-                  Transition →
-                </button>
-
-                <button
-                  type="button"
-                  disabled={!queuedPad}
-                  onClick={() => executeTake(queuedPad, false)}
-                  className="w-full py-2 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-30 border border-white/[0.1] font-mono text-[11px] font-semibold uppercase text-white transition"
-                  title="Pindah instan tanpa Stinger"
-                >
-                  Cut (Langsung)
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => emit('broadcast:triggerStinger')}
-                  className="w-full py-2 px-3 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-[#d4b675]/35 font-mono text-[11px] font-semibold uppercase text-[#d4b675] transition"
-                  title="Mainkan efek Stinger saja (Shortcut: S)"
-                >
-                  Stinger Saja
-                </button>
-
-                {/* OBS T-Bar Slider */}
-                <div className="pt-2 border-t border-white/[0.07] space-y-1">
-                  <div className="flex items-center justify-between font-mono text-[9.5px] text-white/40 uppercase">
-                    <span>T-Bar</span>
-                    <span>{swipeVal}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    disabled={!queuedPad}
-                    value={swipeVal}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      setSwipeVal(v);
-                      if (v >= 95 && queuedPad) {
-                        executeTake(queuedPad, true);
-                        setSwipeVal(0);
-                      }
-                    }}
-                    onMouseUp={() => setSwipeVal(0)}
-                    onTouchEnd={() => setSwipeVal(0)}
-                    className="w-full accent-[#25c471] cursor-pointer disabled:opacity-30"
-                    title="Geser sampai penuh untuk Transition ke OBS"
-                  />
-                </div>
-              </div>
-
-              {/* RIGHT (5 COLS): PROGRAM MONITOR (LIVE OBS) */}
-              <div
-                onClick={() => setMonitorMode('pgm')}
-                className="lg:col-span-5 flex flex-col gap-2 cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[10px] font-bold uppercase shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
-                      PROGRAM
-                    </span>
-                    <span className="text-xs font-medium text-white truncate">
-                      {livePad?.key} · {livePad?.label || activeScene}
-                    </span>
-                  </div>
-                  {monitorMode === 'pgm' && (
-                    <span className="font-mono text-[10px] font-medium text-[#4be392] uppercase shrink-0">
-                      ● Sedang Diedit
-                    </span>
-                  )}
-                </div>
-
-                <div
-                  className={`obs-preview-frame w-full aspect-video overflow-hidden rounded-lg border bg-black transition-colors ${
-                    monitorMode === 'pgm'
-                      ? 'border-[#25c471]/80 shadow-[0_0_24px_rgba(37,196,113,0.14)]'
-                      : 'border-[#25c471]/35 hover:border-[#25c471]/70'
-                  }`}
-                >
-                  <OverlayCanvas
-                    state={state}
-                    overrideScene={null}
-                    heroMap={heroMap}
-                    clockOffset={clockOffset}
-                    previewBackdrop={true}
-                  />
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* ================= TIER 3: FULL-WIDTH CLEAN SUB-TABS ================= */}
-        <div className="space-y-4 min-w-0">
+        {/* ================= RIGHT COLUMN (5 COLS): INDEPENDENTLY SCROLLABLE ACTIVE CONTROLS ================= */}
+        <div className="xl:col-span-5 flex flex-col gap-2.5 min-w-0 xl:min-h-0">
           {(() => {
             const targetPad = isEditingPvw ? queuedPad : livePad;
             const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);
@@ -1507,84 +1507,80 @@ export default function LiveModeView({
               <div
                 role="tablist"
                 aria-label="Pengaturan Stream Key"
-                className="flex flex-wrap items-center justify-between gap-2 bg-[#111416] border border-white/[0.08] rounded-xl p-1.5"
+                className="shrink-0 flex flex-wrap items-center gap-1 bg-[#111416] border border-white/[0.08] rounded-xl p-1.5"
               >
-                <div className="flex flex-wrap items-center gap-1">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={dockTab === 'scene'}
-                    onClick={() => setDockTab('scene')}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
-                      dockTab === 'scene'
-                        ? 'bg-white/[0.1] text-white'
-                        : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#4be392]" />
-                    <span>Pengaturan: {controlPad?.label}</span>
-                  </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={dockTab === 'scene'}
+                  onClick={() => setDockTab('scene')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                    dockTab === 'scene'
+                      ? 'bg-white/[0.1] text-white'
+                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#4be392]" />
+                  <span className="truncate max-w-[140px]">{controlPad?.label}</span>
+                </button>
 
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={dockTab === 'audio'}
-                    onClick={() => setDockTab('audio')}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
-                      dockTab === 'audio'
-                        ? 'bg-white/[0.1] text-white'
-                        : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <Music className="w-3.5 h-3.5 text-[#4be392]" />
-                    <span>Audio Mixer</span>
-                    {hasKeyBacksound && <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />}
-                  </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={dockTab === 'audio'}
+                  onClick={() => setDockTab('audio')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                    dockTab === 'audio'
+                      ? 'bg-white/[0.1] text-white'
+                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <Music className="w-3.5 h-3.5 text-[#4be392]" />
+                  <span>Audio</span>
+                  {hasKeyBacksound && <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />}
+                </button>
 
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={dockTab === 'cameras'}
-                    onClick={() => setDockTab('cameras')}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
-                      dockTab === 'cameras'
-                        ? 'bg-white/[0.1] text-white'
-                        : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <Camera className="w-3.5 h-3.5 text-[#d4b675]" />
-                    <span>
-                      Kamera &amp; Transisi ({onlineCameraCount}/{CAMERA_SLOTS.length})
-                    </span>
-                  </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={dockTab === 'cameras'}
+                  onClick={() => setDockTab('cameras')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                    dockTab === 'cameras'
+                      ? 'bg-white/[0.1] text-white'
+                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <Camera className="w-3.5 h-3.5 text-[#d4b675]" />
+                  <span>
+                    Kamera ({onlineCameraCount}/{CAMERA_SLOTS.length})
+                  </span>
+                </button>
 
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={dockTab === 'engagement'}
-                    onClick={() => setDockTab('engagement')}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
-                      dockTab === 'engagement'
-                        ? 'bg-white/[0.1] text-white'
-                        : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <Radio className="w-3.5 h-3.5 text-sky-400" />
-                    <span>Chat, Vote &amp; Iklan</span>
-                    {(broadcast.popups?.comment?.visible ||
-                      broadcast.popups?.vote?.visible ||
-                      broadcast.popups?.sponsor?.visible) && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
-                    )}
-                  </button>
-                </div>
-
-                <span className="hidden lg:inline font-mono text-[10px] text-white/35 pr-2">
-                  Space / Enter = Transition · S = Stinger
-                </span>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={dockTab === 'engagement'}
+                  onClick={() => setDockTab('engagement')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                    dockTab === 'engagement'
+                      ? 'bg-white/[0.1] text-white'
+                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <Radio className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Chat &amp; Iklan</span>
+                  {(broadcast.popups?.comment?.visible ||
+                    broadcast.popups?.vote?.visible ||
+                    broadcast.popups?.sponsor?.visible) && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
+                  )}
+                </button>
               </div>
             );
           })()}
+
+          <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto pr-0.5 space-y-3">
 
           {dockTab === 'engagement' ? (
             <EngagementHubPanel state={state} emit={emit} onToast={showToast} />
@@ -3623,6 +3619,7 @@ export default function LiveModeView({
       )}
             </div>
           )}
+          </div>
         </div>
       </div>
 

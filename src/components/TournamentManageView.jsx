@@ -14,7 +14,8 @@ import {
   Plus,
   Minus,
   Printer,
-  Download
+  Download,
+  X
 } from 'lucide-react';
 import {
   computeGroupStandings,
@@ -55,6 +56,7 @@ export default function TournamentManageView({
     }
   }, [tab]);
   const [copied, setCopied] = useState(false);
+  const [detailTarget, setDetailTarget] = useState(null);
   const confirm = useConfirm();
 
   const teamMap = useMemo(() => {
@@ -504,133 +506,88 @@ export default function TournamentManageView({
                             <button
                               type="button"
                               onClick={() =>
+                                setDetailTarget({
+                                  kind: 'group',
+                                  isQual,
+                                  groupId: g.id,
+                                  matchId: m.id,
+                                  label: `${g.name} · MATCH ${mIdx + 1}`
+                                })
+                              }
+                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg font-mono text-[10px] border transition-colors ${
+                                (m.blueKills || m.redKills || m.durationStr || m.scheduleTime || m.isWo)
+                                  ? 'bg-[#d4b675]/10 border-[#d4b675]/35 text-[#d4b675] hover:bg-[#d4b675]/20'
+                                  : 'bg-[#111416] border-white/[0.09] text-white/55 hover:text-white'
+                              }`}
+                              title="Edit Detail Match (Kill, Durasi, Jam, WO)"
+                            >
+                              <Sliders className="w-3 h-3" />
+                              <span>Detail</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
                                 updateGroupMatch(isQual, g.id, m.id, {
                                   completed: !m.completed
                                 })
                               }
-                              className="p-1.5 border border-white/[0.09] bg-[#0f1311] transition-colors"
+                              className="p-1.5 rounded-lg border border-white/[0.09] bg-[#111416] transition-colors"
                               style={{ color: m.completed ? '#25c471' : '#8a8380' }}
                               title={m.completed ? 'Tandai Belum Selesai' : 'Tandai Selesai'}
                             >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          </button>
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleSendToStream({
-                                source,
-                                groupId: g.id,
-                                match: m,
-                                label: `${g.name} · MATCH ${mIdx + 1}`,
-                                bestOf: bo
-                              })
-                            }
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[12px] font-mono text-[10px] uppercase tracking-[0.06em] border transition-colors ${
-                              onStream
-                                ? 'bg-[#080a09] border-[#d4b675] text-[#d4b675]'
-                                : 'bg-white hover:bg-[#d4b675] border-white text-[#080a09] font-medium'
-                            }`}
-                          >
-                            <Radio className="w-3 h-3" />
-                            {onStream ? 'ON STREAM' : 'STREAM'}
-                          </button>
-                        </div>
-                        </div>
-
-                        {/* Row 2: Detailed Tie-Breaker Inputs (Kill Blue/Red, Durasi MM:SS, Jam, WO) */}
-                        <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-white/[0.06] font-mono text-[10px]">
-                          <label className="inline-flex items-center gap-1 text-white/50">
-                            <span>KILL</span>
-                            <input
-                              type="number"
-                              min={0}
-                              value={m.blueKills ?? 0}
-                              onChange={(e) =>
-                                updateGroupMatch(isQual, g.id, m.id, {
-                                  blueKills: Math.max(0, Number(e.target.value) || 0)
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleSendToStream({
+                                  source,
+                                  groupId: g.id,
+                                  match: m,
+                                  label: `${g.name} · MATCH ${mIdx + 1}`,
+                                  bestOf: bo
                                 })
                               }
-                              title="Total Kill Tim Blue"
-                              className="w-11 px-1.5 py-0.5 bg-[#0f1311] border border-white/10 text-sky-300 text-center font-bold"
-                            />
-                            <span>/</span>
-                            <input
-                              type="number"
-                              min={0}
-                              value={m.redKills ?? 0}
-                              onChange={(e) =>
-                                updateGroupMatch(isQual, g.id, m.id, {
-                                  redKills: Math.max(0, Number(e.target.value) || 0)
-                                })
-                              }
-                              title="Total Kill Tim Red"
-                              className="w-11 px-1.5 py-0.5 bg-[#0f1311] border border-white/10 text-rose-300 text-center font-bold"
-                            />
-                          </label>
-
-                          <label className="inline-flex items-center gap-1 text-white/50">
-                            <span>DUR</span>
-                            <input
-                              type="text"
-                              value={m.durationStr || ''}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                updateGroupMatch(isQual, g.id, m.id, {
-                                  durationStr: val,
-                                  durationSec: parseDurationSec(val)
-                                });
-                              }}
-                              placeholder="14:30"
-                              title="Durasi Kemenangan (MM:SS)"
-                              className="w-14 px-1.5 py-0.5 bg-[#0f1311] border border-white/10 text-white text-center"
-                            />
-                          </label>
-
-                          <label className="inline-flex items-center gap-1 text-white/50">
-                            <span>JAM</span>
-                            <input
-                              type="text"
-                              value={m.scheduleTime || ''}
-                              onChange={(e) =>
-                                updateGroupMatch(isQual, g.id, m.id, {
-                                  scheduleTime: e.target.value
-                                })
-                              }
-                              placeholder="09:00"
-                              title="Jam Jadwal Tanding"
-                              className="w-14 px-1.5 py-0.5 bg-[#0f1311] border border-white/10 text-white/80 text-center"
-                            />
-                          </label>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nextWo = !m.isWo;
-                              const bWon = (Number(m.blueScore) || 0) >= (Number(m.redScore) || 0);
-                              updateGroupMatch(isQual, g.id, m.id, {
-                                isWo: nextWo,
-                                ...(nextWo
-                                  ? {
-                                      durationStr: '15:00',
-                                      durationSec: 900,
-                                      blueKills: bWon ? 10 : 0,
-                                      redKills: bWon ? 0 : 10,
-                                      completed: true
-                                    }
-                                  : {})
-                              });
-                            }}
-                            className={`ml-auto px-2 py-0.5 border font-bold uppercase transition ${
-                              m.isWo
-                                ? 'bg-amber-500/25 border-amber-400/60 text-amber-300'
-                                : 'bg-[#0f1311] border-white/10 text-white/45 hover:text-white'
-                            }`}
-                            title="Tandai Walk Out (otomatis Durasi 15:00, Kill 10-0)"
-                          >
-                            WO {m.isWo ? 'ON' : ''}
-                          </button>
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10px] uppercase tracking-[0.06em] border transition-colors ${
+                                onStream
+                                  ? 'bg-[#0b0d0e] border-[#d4b675] text-[#d4b675]'
+                                  : 'bg-white hover:bg-[#d4b675] border-white text-[#0b0d0e] font-semibold'
+                              }`}
+                            >
+                              <Radio className="w-3 h-3" />
+                              {onStream ? 'ON STREAM' : 'STREAM'}
+                            </button>
+                          </div>
                         </div>
+
+                        {/* Clean compact summary badges (only shown if detail metadata exists) */}
+                        {(m.blueKills > 0 || m.redKills > 0 || m.durationStr || m.scheduleTime || m.isWo) && (
+                          <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-white/[0.06] font-mono text-[10px] text-white/55">
+                            {(m.blueKills > 0 || m.redKills > 0) && (
+                              <span>
+                                KILL <strong className="text-sky-300">{m.blueKills ?? 0}</strong>/
+                                <strong className="text-rose-300">{m.redKills ?? 0}</strong>
+                              </span>
+                            )}
+                            {m.durationStr && (
+                              <span>
+                                DUR <strong className="text-white/85">{m.durationStr}</strong>
+                              </span>
+                            )}
+                            {m.scheduleTime && (
+                              <span>
+                                JAM <strong className="text-white/80">{m.scheduleTime}</strong>
+                              </span>
+                            )}
+                            {m.isWo && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold">
+                                WO
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -1047,67 +1004,39 @@ export default function TournamentManageView({
                               </div>
                             ))}
 
-                            {/* Detailed Playoff Match Metadata (Kill, Duration, Schedule Time, WO) */}
-                            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.07] font-mono text-[10px]">
-                              <label className="inline-flex items-center gap-1 text-white/50">
-                                <span>KILL</span>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  value={m.blueKills ?? 0}
-                                  onChange={(e) =>
-                                    updatePlayoffMatch(m.id, {
-                                      blueKills: Math.max(0, Number(e.target.value) || 0)
-                                    })
-                                  }
-                                  className="w-11 px-1 py-0.5 bg-[#080a09] border border-white/10 text-sky-300 text-center font-bold"
-                                />
-                                <span>/</span>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  value={m.redKills ?? 0}
-                                  onChange={(e) =>
-                                    updatePlayoffMatch(m.id, {
-                                      redKills: Math.max(0, Number(e.target.value) || 0)
-                                    })
-                                  }
-                                  className="w-11 px-1 py-0.5 bg-[#080a09] border border-white/10 text-rose-300 text-center font-bold"
-                                />
-                              </label>
-                              <input
-                                type="text"
-                                value={m.durationStr || ''}
-                                onChange={(e) =>
-                                  updatePlayoffMatch(m.id, {
-                                    durationStr: e.target.value,
-                                    durationSec: parseDurationSec(e.target.value)
-                                  })
-                                }
-                                placeholder="Dur 15:00"
-                                title="Durasi Match (MM:SS)"
-                                className="w-16 px-1.5 py-0.5 bg-[#080a09] border border-white/10 text-white text-center"
-                              />
-                              <input
-                                type="text"
-                                value={m.scheduleTime || ''}
-                                onChange={(e) =>
-                                  updatePlayoffMatch(m.id, { scheduleTime: e.target.value })
-                                }
-                                placeholder="Jam WIB"
-                                title="Jam Jadwal Tanding"
-                                className="w-16 px-1.5 py-0.5 bg-[#080a09] border border-white/10 text-white/80 text-center"
-                              />
+                            {/* Clean compact Playoff Detail footer */}
+                            <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between gap-2 font-mono text-[10px]">
+                              <div className="flex flex-wrap items-center gap-2 text-white/50">
+                                {(m.blueKills > 0 || m.redKills > 0) && (
+                                  <span>
+                                    KILL <strong className="text-sky-300">{m.blueKills ?? 0}</strong>/
+                                    <strong className="text-rose-300">{m.redKills ?? 0}</strong>
+                                  </span>
+                                )}
+                                {m.durationStr && <span>DUR {m.durationStr}</span>}
+                                {m.scheduleTime && <span>JAM {m.scheduleTime}</span>}
+                                {m.isWo && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+                                    WO
+                                  </span>
+                                )}
+                                {!(m.blueKills || m.redKills || m.durationStr || m.scheduleTime || m.isWo) && (
+                                  <span className="text-white/30">Belum ada detail</span>
+                                )}
+                              </div>
                               <button
                                 type="button"
-                                onClick={() => updatePlayoffMatch(m.id, { isWo: !m.isWo })}
-                                className={`ml-auto px-2 py-0.5 border font-bold uppercase ${
-                                  m.isWo
-                                    ? 'bg-amber-500/25 border-amber-400/60 text-amber-300'
-                                    : 'bg-[#080a09] border-white/10 text-white/45 hover:text-white'
-                                }`}
+                                onClick={() =>
+                                  setDetailTarget({
+                                    kind: 'playoff',
+                                    matchId: m.id,
+                                    label: `${m.round} · ${m.label}`
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0b0d0e] hover:bg-white/[0.08] border border-white/[0.09] text-white/70 hover:text-white transition shrink-0"
                               >
-                                WO
+                                <Sliders className="w-3 h-3" />
+                                Detail
                               </button>
                             </div>
                           </div>
@@ -1121,6 +1050,156 @@ export default function TournamentManageView({
           )}
         </div>
       )}
+
+      {/* ================= MODAL: EDIT DETAIL MATCH (KILL, DURASI, JAM, WO) ================= */}
+      {detailTarget && (() => {
+        const matchObj =
+          detailTarget.kind === 'playoff'
+            ? playoffMatches.find((x) => x.id === detailTarget.matchId)
+            : (detailTarget.isQual ? qualGroups : groups)
+                .find((g) => g.id === detailTarget.groupId)
+                ?.matches?.find((x) => x.id === detailTarget.matchId);
+        if (!matchObj) return null;
+        const bTeam = matchObj.blueId ? teamMap.get(matchObj.blueId) : null;
+        const rTeam = matchObj.redId ? teamMap.get(matchObj.redId) : null;
+        const patchMatch = (patch) => {
+          if (detailTarget.kind === 'playoff') {
+            updatePlayoffMatch(detailTarget.matchId, patch);
+          } else {
+            updateGroupMatch(detailTarget.isQual, detailTarget.groupId, detailTarget.matchId, patch);
+          }
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-[#111416] border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
+              <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#d4b675]">
+                    {detailTarget.label}
+                  </div>
+                  <h3 className="text-sm font-semibold text-white mt-0.5">
+                    {bTeam?.name || 'TBD'} vs {rTeam?.name || 'TBD'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailTarget(null)}
+                  className="p-1.5 rounded-lg text-white/45 hover:text-white hover:bg-white/[0.06] transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-1.5">
+                  <span className="block text-[11px] text-sky-300 font-medium">
+                    Total Kill ({bTeam?.shortName || 'Blue'})
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={matchObj.blueKills ?? 0}
+                    onChange={(e) =>
+                      patchMatch({ blueKills: Math.max(0, Number(e.target.value) || 0) })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b0d0e] border border-white/[0.1] text-sm font-mono font-bold text-sky-300 text-center"
+                  />
+                </label>
+
+                <label className="space-y-1.5">
+                  <span className="block text-[11px] text-rose-300 font-medium">
+                    Total Kill ({rTeam?.shortName || 'Red'})
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={matchObj.redKills ?? 0}
+                    onChange={(e) =>
+                      patchMatch({ redKills: Math.max(0, Number(e.target.value) || 0) })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b0d0e] border border-white/[0.1] text-sm font-mono font-bold text-rose-300 text-center"
+                  />
+                </label>
+
+                <label className="space-y-1.5">
+                  <span className="block text-[11px] text-white/60 font-medium">
+                    Durasi Kemenangan (MM:SS)
+                  </span>
+                  <input
+                    type="text"
+                    value={matchObj.durationStr || ''}
+                    onChange={(e) =>
+                      patchMatch({
+                        durationStr: e.target.value,
+                        durationSec: parseDurationSec(e.target.value)
+                      })
+                    }
+                    placeholder="14:30"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b0d0e] border border-white/[0.1] text-sm font-mono text-white text-center"
+                  />
+                </label>
+
+                <label className="space-y-1.5">
+                  <span className="block text-[11px] text-white/60 font-medium">
+                    Jam Jadwal (WIB)
+                  </span>
+                  <input
+                    type="text"
+                    value={matchObj.scheduleTime || ''}
+                    onChange={(e) => patchMatch({ scheduleTime: e.target.value })}
+                    placeholder="09:00"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0b0d0e] border border-white/[0.1] text-sm font-mono text-white text-center"
+                  />
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#0b0d0e] border border-white/[0.08]">
+                <div>
+                  <div className="text-xs font-medium text-white">Walk Out (WO)</div>
+                  <div className="text-[10.5px] text-white/45">
+                    Otomatis set Durasi 15:00 &amp; Kill 10–0 untuk pemenang
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextWo = !matchObj.isWo;
+                    const bWon = (Number(matchObj.blueScore) || 0) >= (Number(matchObj.redScore) || 0);
+                    patchMatch({
+                      isWo: nextWo,
+                      ...(nextWo && detailTarget.kind === 'group'
+                        ? {
+                            durationStr: '15:00',
+                            durationSec: 900,
+                            blueKills: bWon ? 10 : 0,
+                            redKills: bWon ? 0 : 10,
+                            completed: true
+                          }
+                        : {})
+                    });
+                  }}
+                  className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase border transition ${
+                    matchObj.isWo
+                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                      : 'bg-white/[0.04] border-white/[0.1] text-white/55 hover:text-white'
+                  }`}
+                >
+                  {matchObj.isWo ? 'WO: ON' : 'WO: OFF'}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDetailTarget(null)}
+                className="w-full py-2.5 rounded-lg bg-white hover:bg-white/90 text-[#0b0d0e] text-xs font-semibold transition"
+              >
+                Selesai &amp; Tutup
+              </button>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

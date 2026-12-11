@@ -114,7 +114,8 @@ function CameraSenderContent() {
   const [showOverlayMonitor, setShowOverlayMonitor] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
   );
-  const [swapMainStage, setSwapMainStage] = useState(false); // false: Camera Big Left + OBS Right-Bottom | true: OBS Big Left + Camera Right-Bottom
+  const [swapMainStage, setSwapMainStage] = useState(false); // false: Camera Big Left + OBS Right | true: OBS Big Left + Camera Right
+  const [rightTab, setRightTab] = useState('monitor'); // 'monitor' | 'audio' | 'camera'
   const [gameplayAudioOn, setGameplayAudioOn] = useState(false);
   const [gameplayVolume, setGameplayVolume] = useState(0.65);
   const [partnerSlot, setPartnerSlot] = useState(DEFAULT_PARTNER_MAP[safeSlot] || 'caster2');
@@ -929,17 +930,17 @@ function CameraSenderContent() {
   }, []);
 
   return (
-    <div className="relative min-h-screen lg:h-screen bg-[#080a09] text-[#f3f3f1] flex flex-col p-2 sm:p-3 lg:overflow-hidden">
+    <div className="relative min-h-screen lg:h-screen bg-[#0b0d0e] text-[#f1f3f5] flex flex-col p-2 sm:p-3 lg:overflow-hidden">
       {/* Subtle Ambient Emerald + Gold Top Glow */}
       <div
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full opacity-20 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full opacity-15 blur-3xl"
         style={{
           background:
             'radial-gradient(ellipse at center, rgba(37,196,113,0.35) 0%, rgba(212,182,117,0.16) 52%, transparent 75%)'
         }}
       />
 
-      <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col bg-[#0f1311] border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden">
+      <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col bg-[#111416] border border-white/[0.08] rounded-2xl shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden">
         {/* Compact Top Broadcast Bar */}
         <div className="shrink-0 px-4 py-2 bg-[#0b0e0c] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
@@ -1437,11 +1438,68 @@ function CameraSenderContent() {
             </div>
           </div>
 
-          {/* RIGHT STUDIO RACK (4 COLS ON DESKTOP): Fits 1-screen cleanly with independent scroll if needed */}
-          <div className="lg:col-span-4 flex flex-col min-h-0 gap-2.5 lg:overflow-y-auto lg:pr-0.5">
+          {/* RIGHT STUDIO RACK (4 COLS ON DESKTOP): Clean 3-Tab Switcher (Monitor OBS | Mic & Intercom | Kamera Pro) */}
+          <div className="lg:col-span-4 flex flex-col min-h-0 gap-2.5">
+            {/* 3 Clean Tabs */}
+            <div className="shrink-0 grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#0b0d0e] border border-white/[0.08]">
+              <button
+                type="button"
+                onClick={() => {
+                  setRightTab('monitor');
+                  if (!showOverlayMonitor) setShowOverlayMonitor(true);
+                }}
+                className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-[11px] font-medium transition ${
+                  rightTab === 'monitor'
+                    ? 'bg-white/[0.1] text-white'
+                    : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                <Tv className="w-3.5 h-3.5 text-[#4be392]" />
+                <span>Monitor OBS</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRightTab('audio')}
+                className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-[11px] font-medium transition ${
+                  rightTab === 'audio'
+                    ? 'bg-white/[0.1] text-white'
+                    : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                <Mic className="w-3.5 h-3.5 text-[#d4b675]" />
+                <span>Mic &amp; Partner</span>
+                {intercomAudioOn && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRightTab('camera')}
+                className={`inline-flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-[11px] font-medium transition ${
+                  rightTab === 'camera'
+                    ? 'bg-white/[0.1] text-white'
+                    : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-sky-400" />
+                <span>Kamera Pro</span>
+              </button>
+            </div>
+
+            <div className="flex-1 min-h-0 flex flex-col gap-2.5 lg:overflow-y-auto lg:pr-0.5">
+            {/* TAB 2: MIC DSP + INTERCOM PARTNER (Kept mounted off-screen when inactive so Partner Audio NEVER drops!) */}
+            <div
+              className={
+                rightTab === 'audio'
+                  ? 'space-y-2.5'
+                  : 'fixed -left-[9999px] top-0 w-px h-px overflow-hidden opacity-0 pointer-events-none'
+              }
+            >
             {/* Broadcast Audio DSP Studio + Live Mic VU Meter + Instant Mute & Headphone Monitor */}
             {includeAudio && (
-              <div className="bg-[#080a09] border border-[#25c471]/30 p-3.5 space-y-3">
+              <div className="bg-[#0b0d0e] border border-[#25c471]/30 rounded-xl p-3.5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5 text-[#4be392]" />
@@ -1703,9 +1761,16 @@ function CameraSenderContent() {
                 </div>
               </div>
             </div>
+            </div>
 
-            {/* Row 1B: Pro Broadcast Camera Controls (Synced Live to OBS!) */}
-            <div className="bg-[#080a09] border border-white/[0.09] p-3.5 space-y-3">
+            {/* TAB 3: PRO BROADCAST CAMERA CONTROLS (Synced Live to OBS!) */}
+            <div
+              className={
+                rightTab === 'camera'
+                  ? 'bg-[#0b0d0e] border border-white/[0.08] rounded-xl p-3.5 space-y-3'
+                  : 'hidden'
+              }
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#d4b675]">
                   KONTROL PRO KAMERA (SINKRON LANGSUNG KE OBS)
@@ -1935,10 +2000,16 @@ function CameraSenderContent() {
               )}
             </div>
 
-            {/* Dedicated Bottom-Right Monitor Dock on Desktop (fills empty space cleanly — never covers main camera!) */}
-            {showOverlayMonitor && state && (
-              <div className="hidden lg:flex flex-col flex-1 min-h-[180px] bg-[#050806] border border-[#25c471]/45 overflow-hidden">
-                <div className="shrink-0 px-3 py-1.5 bg-black/75 border-b border-white/10 flex items-center justify-between gap-2 font-mono text-[9.5px] uppercase">
+            {/* TAB 1: DEDICATED LIVE OBS MONITOR TAB ON DESKTOP */}
+            {state && (
+              <div
+                className={
+                  rightTab === 'monitor'
+                    ? 'hidden lg:flex flex-col flex-1 min-h-[240px] bg-[#0b0d0e] border border-[#25c471]/40 rounded-xl overflow-hidden'
+                    : 'hidden'
+                }
+              >
+                <div className="shrink-0 px-3 py-2 bg-black/75 border-b border-white/[0.08] flex items-center justify-between gap-2 font-mono text-[10px] uppercase">
                   <span className="text-[#4be392] font-bold inline-flex items-center gap-1.5 truncate">
                     <Radio className="w-3 h-3 animate-pulse shrink-0" />
                     {swapMainStage
@@ -1948,13 +2019,13 @@ function CameraSenderContent() {
                   <button
                     type="button"
                     onClick={() => setSwapMainStage((v) => !v)}
-                    className="px-2 py-0.5 bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 text-[#d4b675] font-bold shrink-0"
+                    className="px-2.5 py-0.5 rounded-md bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 text-[#d4b675] font-bold shrink-0"
                     title="Tukar Layar Besar ↔ Kecil"
                   >
                     ⇄ Tukar
                   </button>
                 </div>
-                <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
+                <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden p-2">
                   {swapMainStage ? (
                     <video
                       ref={videoRef}
@@ -1962,22 +2033,28 @@ function CameraSenderContent() {
                       playsInline
                       muted
                       style={mediaStyle}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover rounded-lg"
                     />
                   ) : (
-                    <div className="relative w-full aspect-video max-h-full bg-black overflow-hidden">
+                    <div className="obs-preview-frame relative w-full aspect-video max-h-full bg-black overflow-hidden rounded-lg border border-white/[0.08]">
                       <OverlayCanvas
                         state={state}
                         heroMap={heroMap}
                         clockOffset={clockOffset}
                         previewBackdrop={true}
                         enableSfx={false}
+                        gameplayAudioEnabled={gameplayAudioOn}
+                        gameplayVolume={gameplayVolume}
                       />
                     </div>
                   )}
                 </div>
+                <div className="shrink-0 px-3 py-2 bg-[#0b0d0e] border-t border-white/[0.07] flex items-center justify-between gap-2 text-[11px] text-white/55">
+                  <span>Klik <strong className="text-white">⇄ Tukar</strong> untuk besarkan Monitor OBS ke layar utama.</span>
+                </div>
               </div>
             )}
+            </div>
           </div>
         </div>
       </div>
