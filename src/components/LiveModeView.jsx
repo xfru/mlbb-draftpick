@@ -37,7 +37,8 @@ import {
   AlertTriangle,
   Coffee,
   Music,
-  ChevronDown
+  ChevronDown,
+  Radio
 } from 'lucide-react';
 import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
