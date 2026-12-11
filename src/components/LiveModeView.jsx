@@ -44,6 +44,7 @@ import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
 import InGameStatsPanel from './InGameStatsPanel.jsx';
 import GameplayShareControl from './GameplayShareControl.jsx';
+import ObsControlWidget from './ObsControlWidget.jsx';
 import EngagementHubPanel from './EngagementHubPanel.jsx';
 import CameraAudioHub from './CameraAudioHub.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
@@ -860,6 +861,7 @@ export default function LiveModeView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <ObsControlWidget onToast={showToast} />
           <GameplayShareControl onToast={showToast} />
 
           <button
