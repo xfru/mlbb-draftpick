@@ -68,6 +68,8 @@ import { OVERLAY_TEMPLATES, MLBB_THEME_PACKS } from '../constants/templates.js';
 import { DEFAULT_PLAYER_ROLES } from './RoleIcon.jsx';
 import { useConfirm } from './ConfirmDialog.jsx';
 import { adminFetch } from '../utils/adminAuth.js';
+import { useDraft } from '../context/DraftContext.jsx';
+import { subscribeCameraStream } from '../utils/webrtcPool.js';
 
 // 5 Logical Broadcast Phase Groups for the 20 Stream Deck Keys
 const DECK_GROUPS = [
@@ -178,7 +180,8 @@ const V_SEGMENTS = 14;
 
 /**
  * OBS-Style Vertical Scene Audio Meter Bar (placed left of Preview & right of Program)
- * Shows Backsound, Scene Camera Mics, and SFX connected to that specific scene.
+ * Uses REAL Web Audio AnalyserNode for online WebRTC Camera Mics (zero fake bouncing!),
+ * real BGM enabled/volume state, and 1-click Headphone Monitor (TES) + Mute toggles.
  */
 function SceneVerticalAudioBar({
   pad,
@@ -189,29 +192,118 @@ function SceneVerticalAudioBar({
   isMonitoring = false,
   onToggleMonitor
 }) {
-  const [tick, setTick] = useState(0);
+  const { socket } = useDraft();
+  const [bgmTick, setBgmTick] = useState(0);
+  const [realLevels, setRealLevels] = useState({});
+
   const sceneAudioMap = broadcast?.sceneAudio || {};
   const bgmEntry = pad?.id ? sceneAudioMap[pad.id] : null;
   const hasBgm = Boolean(String(bgmEntry?.url || '').trim());
   const bgmOn = hasBgm && Boolean(bgmEntry?.enabled);
   const bgmVol = Number(bgmEntry?.volume ?? 45);
   const sfxOn = broadcast?.sfxEnabled !== false;
+  const reqCamsKey = (pad?.requiredCams || []).join(',');
 
-  const camChannels = (pad?.requiredCams || []).map((slotId, idx) => {
+  // Real Web Audio AnalyserNode metering for online cameras in this scene
+  useEffect(() => {
+    const slots = reqCamsKey ? reqCamsKey.split(',').filter(Boolean) : [];
+    if (!socket || slots.length === 0) {
+      setRealLevels({});
+      return undefined;
+    }
+
+    const cleanups = [];
+    const analysers = new Map();
+    let audioCtx = null;
+
+    const getCtx = () => {
+      if (!audioCtx && typeof window !== 'undefined') {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    };
+
+    slots.forEach((slotId) => {
+      if (!camStatus?.[slotId]) return;
+      const unsub = subscribeCameraStream(socket, slotId, (stream) => {
+        const prev = analysers.get(slotId);
+        if (prev) {
+          try { prev.src.disconnect(); } catch {}
+          analysers.delete(slotId);
+        }
+        if (!stream || stream.getAudioTracks().length === 0) return;
+        const ctx = getCtx();
+        if (!ctx) return;
+        try {
+          const src = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.65;
+          src.connect(analyser);
+          analysers.set(slotId, { src, analyser, data: new Uint8Array(analyser.frequencyBinCount) });
+        } catch {}
+      });
+      cleanups.push(unsub);
+    });
+
+    const timer = setInterval(() => {
+      if (analysers.size === 0) return;
+      const next = {};
+      analysers.forEach(({ analyser, data }, slotId) => {
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        next[slotId] = Math.min(100, Math.round(rms * 320));
+      });
+      setRealLevels(next);
+    }, 90);
+
+    return () => {
+      clearInterval(timer);
+      cleanups.forEach((fn) => fn?.());
+      analysers.forEach(({ src }) => {
+        try { src.disconnect(); } catch {}
+      });
+      analysers.clear();
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+      }
+    };
+  }, [socket, reqCamsKey, camStatus]);
+
+  useEffect(() => {
+    if (!bgmOn || bgmVol <= 0) return undefined;
+    const id = setInterval(() => setBgmTick((t) => (t + 1) % 1000), 150);
+    return () => clearInterval(id);
+  }, [bgmOn, bgmVol]);
+
+  const camChannels = (pad?.requiredCams || []).map((slotId) => {
     const meta = CAMERA_SLOTS.find((s) => s.id === slotId);
     const cfg = getCameraSlotConfig(broadcast, slotId);
     const online = Boolean(camStatus?.[slotId]);
-    const audioOn = cfg.audioEnabled !== false;
+    // Match PersistentCameraAudio strictly: audio is ONLY ON when audioEnabled === true
+    const audioOn = cfg.audioEnabled === true;
+    const realPct = online && audioOn ? Number(realLevels[slotId] || 0) : 0;
     return {
       id: `cam-${slotId}`,
-      slotId,
       label: (meta?.shortLabel || slotId).slice(0, 6),
-      fullLabel: meta?.label || slotId,
+      fullLabel: !online
+        ? `${meta?.label || slotId}: Kamera Offline`
+        : audioOn
+          ? `${meta?.label || slotId}: Mic ON (klik untuk Mute)`
+          : `${meta?.label || slotId}: Mic OFF (klik untuk Nyalakan Mic)`,
       online,
       active: online && audioOn,
       muted: !audioOn,
-      level: online && audioOn ? 74 : 0,
-      seed: idx + 1,
+      pct: realPct,
       onToggle: () => {
         emit('broadcast:update', {
           cameras: {
@@ -222,16 +314,24 @@ function SceneVerticalAudioBar({
     };
   });
 
+  const bgmPct =
+    bgmOn && bgmVol > 0
+      ? Math.max(10, Math.min(100, bgmVol * 0.85 + Math.sin(bgmTick * 0.8) * 10))
+      : 0;
+
   const channels = [
     {
       id: 'bgm',
       label: 'BGM',
-      fullLabel: hasBgm ? `Backsound (${bgmVol}%)` : 'Belum ada Backsound (klik untuk atur)',
+      fullLabel: hasBgm
+        ? bgmOn
+          ? `Backsound ON (${bgmVol}%) — klik untuk Mute`
+          : `Backsound MUTED — klik untuk Nyalakan`
+        : 'Belum ada Backsound — klik untuk pilih lagu/YouTube',
       online: hasBgm,
       active: bgmOn && bgmVol > 0,
       muted: !bgmOn,
-      level: bgmOn ? bgmVol : 0,
-      seed: 0,
+      pct: bgmPct,
       onToggle: () => {
         if (!hasBgm) {
           onOpenAudioTab?.();
@@ -251,25 +351,18 @@ function SceneVerticalAudioBar({
           {
             id: 'sfx',
             label: 'SFX',
-            fullLabel: sfxOn ? 'Efek Suara & Stinger: ON' : 'Efek Suara & Stinger: MUTED',
+            fullLabel: sfxOn
+              ? 'SFX & Stinger: SIAP (bunyi saat ban/pick & transisi)'
+              : 'SFX & Stinger: MUTED',
             online: true,
             active: sfxOn,
             muted: !sfxOn,
-            level: sfxOn ? 55 : 0,
-            seed: 5,
+            pct: 0, // SFX only triggers on events — never fake-bounces!
             onToggle: () => emit('broadcast:update', { sfxEnabled: !sfxOn })
           }
         ]
       : [])
   ];
-
-  const anyActive = channels.some((c) => c.active);
-
-  useEffect(() => {
-    if (!anyActive) return undefined;
-    const id = setInterval(() => setTick((t) => (t + 1) % 1000), 140);
-    return () => clearInterval(id);
-  }, [anyActive]);
 
   return (
     <div
@@ -309,11 +402,7 @@ function SceneVerticalAudioBar({
 
       <div className="flex-1 min-h-0 flex items-stretch justify-around gap-1 px-0.5">
         {channels.map((ch) => {
-          const wave = ch.active
-            ? Math.sin(tick * 0.75 + ch.seed * 1.9) * 14 + ((tick * 17 + ch.seed * 31) % 15) - 7
-            : 0;
-          const pct = ch.active ? Math.max(8, Math.min(100, ch.level + wave)) : 0;
-          const litCount = Math.round((pct / 100) * V_SEGMENTS);
+          const litCount = Math.round((ch.pct / 100) * V_SEGMENTS);
 
           return (
             <div key={ch.id} className="flex flex-col items-center gap-1 flex-1 min-w-0">

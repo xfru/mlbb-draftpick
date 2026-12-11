@@ -91,25 +91,29 @@ export default function SceneBacksoundPlayer({ state, displayedScene, previewBac
     }
   }, [isActive, url, ytId, volume, loop]);
 
-  // Apply live volume for YouTube iframe via postMessage API
+  // Apply live volume & explicit play/unMute for YouTube iframe via postMessage API
   useEffect(() => {
     const iframe = ytRef.current;
     if (!iframe || !isActive || !ytId) return;
     const sendVol = () => {
       try {
         iframe.contentWindow?.postMessage(
+          JSON.stringify({ event: 'command', func: 'unMute', args: [] }),
+          '*'
+        );
+        iframe.contentWindow?.postMessage(
           JSON.stringify({ event: 'command', func: 'setVolume', args: [volume] }),
           '*'
         );
         iframe.contentWindow?.postMessage(
-          JSON.stringify({ event: 'command', func: 'unMute', args: [] }),
+          JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
           '*'
         );
       } catch {}
     };
     sendVol();
-    const t1 = setTimeout(sendVol, 900);
-    const t2 = setTimeout(sendVol, 2200);
+    const t1 = setTimeout(sendVol, 800);
+    const t2 = setTimeout(sendVol, 2000);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -119,9 +123,11 @@ export default function SceneBacksoundPlayer({ state, displayedScene, previewBac
   if (!isActive) return null;
 
   if (ytId) {
+    const originParam =
+      typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
     const embedSrc = `https://www.youtube.com/embed/${ytId}?autoplay=1&loop=${
       loop ? 1 : 0
-    }&playlist=${ytId}&mute=0&controls=0&rel=0&playsinline=1&enablejsapi=1`;
+    }&playlist=${ytId}&mute=0&controls=0&rel=0&playsinline=1&enablejsapi=1${originParam}`;
 
     return (
       <div
