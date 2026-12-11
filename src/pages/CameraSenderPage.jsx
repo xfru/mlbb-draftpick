@@ -502,56 +502,77 @@ function CameraSenderContent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0c0905] text-slate-100 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-2xl bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 space-y-4 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border"
-                style={{
-                  color: slotMeta.accent,
-                  backgroundColor: `${slotMeta.accent}22`,
-                  borderColor: `${slotMeta.accent}55`
-                }}
-              >
-                {slotMeta.label}
-              </span>
-              {streaming && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
-                  <Radio className="w-3 h-3 animate-pulse" />
-                  LIVE KE OBS ({viewerCount} penerima)
+    <div className="relative min-h-screen bg-[#080a09] text-[#f3f3f1] flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden">
+      {/* Subtle Ambient Emerald + Gold Top Glow */}
+      <div
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full opacity-25 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(37,196,113,0.35) 0%, rgba(212,182,117,0.16) 52%, transparent 75%)'
+        }}
+      />
+
+      <div className="relative z-10 w-full max-w-3xl bg-[#0f1311] border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden">
+        {/* Top Broadcast Bar */}
+        <div className="px-5 py-4 bg-[#0b0e0c] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <img
+              src="/brand/kg2-esports-logo.png"
+              alt="KG2 Esports"
+              className="w-9 h-9 object-contain shrink-0"
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className="px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-[0.14em] border"
+                  style={{
+                    color: slotMeta.accent,
+                    backgroundColor: `${slotMeta.accent}18`,
+                    borderColor: `${slotMeta.accent}50`
+                  }}
+                >
+                  {slotMeta.label}
                 </span>
-              )}
-              {streaming && locked && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">
-                  <Lock className="w-3 h-3" />
-                  TERKUNCI {wakeLockActive ? '· ANTI-SLEEP' : ''}
-                </span>
-              )}
-              {reconnecting && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold animate-pulse">
-                  MENYAMBUNG ULANG...
-                </span>
-              )}
+                {streaming ? (
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#25c471]/20 border border-[#25c471]/50 text-[#4be392] font-mono text-[10px] font-bold uppercase">
+                    <Radio className="w-3 h-3 animate-pulse" />
+                    LIVE · {viewerCount} OBS
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 bg-white/[0.05] border border-white/10 text-white/50 font-mono text-[10px] font-bold uppercase">
+                    STANDBY
+                  </span>
+                )}
+                {streaming && locked && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#d4b675]/15 border border-[#d4b675]/45 text-[#d4b675] font-mono text-[10px] font-bold uppercase">
+                    <Lock className="w-3 h-3" />
+                    TERKUNCI {wakeLockActive ? '· ANTI-SLEEP' : ''}
+                  </span>
+                )}
+                {reconnecting && (
+                  <span className="px-2 py-0.5 bg-amber-500/20 border border-amber-400/45 text-amber-300 font-mono text-[10px] font-bold uppercase animate-pulse">
+                    RECONNECTING...
+                  </span>
+                )}
+              </div>
+              <h1 className="text-base sm:text-lg font-bold tracking-[-0.015em] text-white truncate mt-1">
+                {team?.name || slotMeta.usage}
+              </h1>
             </div>
-            <h1 className="text-lg font-bold text-white mt-1">
-              {team?.name || slotMeta.usage}
-            </h1>
           </div>
 
           {streaming && locked ? (
             <span
-              className="inline-flex items-center gap-1.5 text-xs text-slate-500 bg-slate-800/60 border border-slate-700/60 px-3 py-1.5 rounded-lg cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/45 bg-white/[0.03] border border-white/10 px-3 py-1.5 cursor-not-allowed"
               title="Buka kunci kamera terlebih dahulu untuk kembali ke Panel Operator"
             >
-              <Lock className="w-3.5 h-3.5 text-amber-400" />
+              <Lock className="w-3.5 h-3.5 text-[#d4b675]" />
               Tab Terkunci
             </span>
           ) : (
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white bg-slate-800 px-3 py-1.5 rounded-lg"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-white/70 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-3.5 py-1.5 transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Panel Operator
@@ -559,175 +580,249 @@ function CameraSenderContent() {
           )}
         </div>
 
-        {/* Live Video Preview */}
-        <div className="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className={`w-full h-full object-cover ${mirrored ? '-scale-x-100' : ''}`}
-          />
-          {!streaming && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 gap-2">
-              <VideoOff className="w-10 h-10" />
-              <span className="text-xs">Kamera belum aktif. Klik "Hubungkan & Kunci Kamera" di bawah.</span>
-            </div>
-          )}
-        </div>
-
-        {isInsecureLanHttp && (
-          <div className="text-xs text-amber-200 bg-amber-500/15 border border-amber-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-0.5 flex-1 min-w-[220px]">
-              <div className="font-bold text-amber-300">
-                Halaman dibuka lewat HTTP LAN — Browser memblokir kamera
-              </div>
-              <p className="text-[11px] text-amber-100/80">
-                Pindah ke mode <strong>HTTPS (:3443)</strong> agar kamera bisa langsung diakses dari perangkat ini (jika muncul peringatan sertifikat, klik <em>Lanjutan → Lanjutkan</em>).
-              </p>
-            </div>
-            <a
-              href={httpsSwitchUrl}
-              className="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl shrink-0 transition"
-            >
-              Pindah ke HTTPS (:3443) →
-            </a>
-          </div>
-        )}
-
-        {errorMsg && !isInsecureLanHttp && (
-          <div className="text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl p-3">
-            {errorMsg}
-          </div>
-        )}
-
-        {/* Controls */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {devices.length > 0 && (
-            <select
-              value={selectedDeviceId}
-              disabled={streaming && locked}
-              onChange={(e) => {
-                setSelectedDeviceId(e.target.value);
-                if (streaming && !locked) startCamera(e.target.value, { autoLock: false });
-              }}
-              title={streaming && locked ? 'Buka kunci terlebih dahulu untuk mengganti kamera' : 'Pilih perangkat kamera'}
-              className="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl px-3 py-2 text-xs text-white"
-            >
-              {devices.map((d, i) => (
-                <option key={d.deviceId || `cam-${i}`} value={d.deviceId}>
-                  {d.label || `Kamera ${i + 1}`}
-                </option>
-              ))}
-            </select>
-          )}
-
-          <button
-            type="button"
-            disabled={streaming && locked}
-            onClick={() => {
-              const next = !includeAudio;
-              setIncludeAudio(next);
-              includeAudioRef.current = next;
-              if (streaming && !locked) {
-                startCamera(selectedDeviceId, { autoLock: false });
-              }
-            }}
-            title="Default OFF agar aman dengan OBS Audio Mixer. Aktifkan hanya jika perangkat ini juga mengirim suara mic ke Stream Deck."
-            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border disabled:opacity-45 transition ${
-              includeAudio
-                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
+        <div className="p-5 space-y-4">
+          {/* Pro Broadcast Camera Viewfinder */}
+          <div
+            className={`relative w-full aspect-video bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-colors ${
+              streaming ? 'border-[#25c471]/70' : 'border-white/[0.09]'
             }`}
           >
-            {includeAudio ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
-            {includeAudio ? 'Mic: Kirim' : 'Mic: Off'}
-          </button>
+            {/* Subtle Viewfinder Corner Brackets */}
+            <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 w-4 h-4 border-t-2 border-l-2 border-white/30" />
+            <span className="pointer-events-none absolute top-2.5 right-2.5 z-10 w-4 h-4 border-t-2 border-r-2 border-white/30" />
+            <span className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 w-4 h-4 border-b-2 border-l-2 border-white/30" />
+            <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 w-4 h-4 border-b-2 border-r-2 border-white/30" />
 
-          {includeAudio && audioDevices.length > 0 && (
-            <select
-              value={selectedAudioId}
-              disabled={streaming && locked}
-              onChange={(e) => {
-                setSelectedAudioId(e.target.value);
-                selectedAudioRef.current = e.target.value;
-                if (streaming && !locked) {
-                  startCamera(selectedDeviceId, { autoLock: false });
-                }
-              }}
-              className="min-w-[160px] bg-slate-950 border border-slate-700 disabled:opacity-50 rounded-xl px-3 py-2 text-xs text-white"
-            >
-              {audioDevices.map((d, i) => (
-                <option key={d.deviceId || `mic-${i}`} value={d.deviceId}>
-                  {d.label || `Mikrofon ${i + 1}`}
-                </option>
-              ))}
-            </select>
-          )}
+            {/* Top-Left Live Tally Pill */}
+            <div className="pointer-events-none absolute top-3.5 left-4 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/75 border border-white/10 font-mono text-[10px] font-bold uppercase tracking-wider">
+              <span
+                className={`w-2 h-2 ${
+                  streaming ? 'bg-[#25c471] animate-pulse' : 'bg-white/30'
+                }`}
+              />
+              <span className={streaming ? 'text-[#4be392]' : 'text-white/55'}>
+                {streaming ? 'ON AIR · STREAMING' : 'CAMERA OFF'}
+              </span>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setMirrored((v) => !v)}
-            className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl"
-          >
-            <FlipHorizontal className="w-3.5 h-3.5" />
-            Mirror
-          </button>
-
-          <button
-            type="button"
-            onClick={loadDevices}
-            disabled={streaming && locked}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300"
-            title="Refresh daftar kamera"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-
-          {!streaming ? (
-            <button
-              type="button"
-              disabled={!connected}
-              onClick={() => startCamera(selectedDeviceId, { autoLock: true })}
-              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-extrabold px-5 py-2.5 rounded-xl transition"
-            >
-              <Video className="w-4 h-4" />
-              Hubungkan &amp; Kunci Kamera
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={toggleLock}
-                className={`inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl border transition ${
-                  locked
-                    ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/50 text-amber-300'
-                    : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+            {/* Top-Right Status Micro Badges */}
+            <div className="pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase">
+              {mirrored && (
+                <span className="px-2 py-0.5 bg-black/75 border border-white/15 text-white/75">
+                  MIRROR
+                </span>
+              )}
+              <span
+                className={`px-2 py-0.5 bg-black/75 border ${
+                  includeAudio
+                    ? 'border-[#25c471]/45 text-[#4be392]'
+                    : 'border-white/10 text-white/40'
                 }`}
               >
-                {locked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                {locked ? 'Buka Kunci' : 'Kunci Kamera'}
+                {includeAudio ? 'MIC ON' : 'MIC MUTE'}
+              </span>
+            </div>
+
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={`w-full h-full object-cover ${mirrored ? '-scale-x-100' : ''}`}
+            />
+
+            {!streaming && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center bg-black/45">
+                <div className="w-14 h-14 bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/40">
+                  <VideoOff className="w-7 h-7" />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-white/85">
+                    Kamera Belum Aktif
+                  </div>
+                  <p className="text-xs text-white/45 mt-0.5">
+                    Pilih perangkat kamera di bawah lalu klik <strong className="text-[#4be392]">Hubungkan &amp; Kunci Kamera</strong>.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {isInsecureLanHttp && (
+            <div className="text-xs text-[#f5e3b0] bg-[#d4b675]/12 border border-[#d4b675]/45 p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5 flex-1 min-w-[220px]">
+                <div className="font-bold text-[#d4b675]">
+                  Halaman dibuka lewat HTTP LAN — Browser memblokir kamera
+                </div>
+                <p className="text-[11px] text-white/70">
+                  Pindah ke mode <strong>HTTPS (:3443)</strong> agar kamera bisa langsung diakses dari perangkat ini (jika muncul peringatan sertifikat, klik <em>Lanjutan → Lanjutkan</em>).
+                </p>
+              </div>
+              <a
+                href={httpsSwitchUrl}
+                className="inline-flex items-center gap-1.5 bg-[#25c471] hover:bg-[#34d982] text-[#060807] font-extrabold text-xs px-4 py-2 shrink-0 transition"
+              >
+                Pindah ke HTTPS (:3443) →
+              </a>
+            </div>
+          )}
+
+          {errorMsg && !isInsecureLanHttp && (
+            <div className="text-xs text-rose-300 bg-rose-500/12 border border-rose-500/35 p-3">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Row 1: Camera & Audio Device Controls */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            {devices.length > 0 && (
+              <select
+                value={selectedDeviceId}
+                disabled={streaming && locked}
+                onChange={(e) => {
+                  setSelectedDeviceId(e.target.value);
+                  if (streaming && !locked) startCamera(e.target.value, { autoLock: false });
+                }}
+                title={
+                  streaming && locked
+                    ? 'Buka kunci terlebih dahulu untuk mengganti kamera'
+                    : 'Pilih perangkat kamera'
+                }
+                className="sm:col-span-5 bg-[#080a09] border border-white/15 disabled:opacity-45 disabled:cursor-not-allowed px-3 py-2 text-xs text-white focus:outline-none focus:border-[#25c471]"
+              >
+                {devices.map((d, i) => (
+                  <option key={d.deviceId || `cam-${i}`} value={d.deviceId} className="bg-[#0f1311]">
+                    {d.label || `Kamera ${i + 1}`}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <div className="sm:col-span-7 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={streaming && locked}
+                onClick={() => {
+                  const next = !includeAudio;
+                  setIncludeAudio(next);
+                  includeAudioRef.current = next;
+                  if (streaming && !locked) {
+                    startCamera(selectedDeviceId, { autoLock: false });
+                  }
+                }}
+                title="Aktifkan hanya jika perangkat ini mengirim suara mic ke OBS"
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 border disabled:opacity-45 transition ${
+                  includeAudio
+                    ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392]'
+                    : 'bg-[#080a09] hover:bg-white/[0.06] border-white/15 text-white/65'
+                }`}
+              >
+                {includeAudio ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
+                {includeAudio ? 'Mic: Kirim' : 'Mic: Off'}
+              </button>
+
+              {includeAudio && audioDevices.length > 0 && (
+                <select
+                  value={selectedAudioId}
+                  disabled={streaming && locked}
+                  onChange={(e) => {
+                    setSelectedAudioId(e.target.value);
+                    selectedAudioRef.current = e.target.value;
+                    if (streaming && !locked) {
+                      startCamera(selectedDeviceId, { autoLock: false });
+                    }
+                  }}
+                  className="flex-1 min-w-[140px] bg-[#080a09] border border-white/15 disabled:opacity-45 px-3 py-2 text-xs text-white focus:outline-none focus:border-[#25c471]"
+                >
+                  {audioDevices.map((d, i) => (
+                    <option
+                      key={d.deviceId || `mic-${i}`}
+                      value={d.deviceId}
+                      className="bg-[#0f1311]"
+                    >
+                      {d.label || `Mikrofon ${i + 1}`}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setMirrored((v) => !v)}
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 border transition ${
+                  mirrored
+                    ? 'bg-[#d4b675]/15 border-[#d4b675]/45 text-[#d4b675]'
+                    : 'bg-[#080a09] hover:bg-white/[0.06] border-white/15 text-white/70'
+                }`}
+              >
+                <FlipHorizontal className="w-3.5 h-3.5" />
+                Mirror
               </button>
 
               <button
                 type="button"
-                disabled={locked}
-                onClick={() => stopCamera(false)}
-                title={locked ? 'Klik "Buka Kunci" terlebih dahulu sebelum memutus kamera' : 'Putuskan kamera dari OBS'}
-                className="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-500 disabled:opacity-35 disabled:cursor-not-allowed text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition"
+                onClick={loadDevices}
+                disabled={streaming && locked}
+                className="p-2 bg-[#080a09] hover:bg-white/[0.06] border border-white/15 disabled:opacity-40 text-white/70 hover:text-white transition"
+                title="Refresh daftar kamera"
               >
-                <VideoOff className="w-4 h-4" />
-                {locked ? 'Terkunci' : 'Putuskan'}
+                <RefreshCw className="w-4 h-4" />
               </button>
-            </>
-          )}
-        </div>
+            </div>
+          </div>
 
-        <div className="flex items-start gap-2 text-[11px] text-slate-400 bg-black/35 border border-slate-800/80 rounded-xl p-3">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-          <p>
-            Saat <strong>Kunci Kamera</strong> aktif: tombol putus, ganti kamera, dan keluar tab dikunci, layar dijaga agar tidak tidur (<em>Wake Lock</em>), slot kamera tidak bisa ditimpa perangkat lain, dan sinyal otomatis menyambung ulang jika jaringan/kamera sempat kedip.
-          </p>
+          {/* Row 2: Primary Connect / Lock / Disconnect Action Bar */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            {!streaming ? (
+              <button
+                type="button"
+                disabled={!connected}
+                onClick={() => startCamera(selectedDeviceId, { autoLock: true })}
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#25c471] hover:bg-[#34d982] disabled:opacity-45 text-[#060807] font-mono text-xs font-black uppercase tracking-wider px-5 py-3 transition"
+              >
+                <Video className="w-4 h-4" />
+                {connected ? 'Hubungkan & Kunci Kamera ke OBS' : 'Menghubungkan ke Server...'}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={toggleLock}
+                  className={`flex-1 inline-flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider px-4 py-3 border transition ${
+                    locked
+                      ? 'bg-[#d4b675]/20 hover:bg-[#d4b675]/30 border-[#d4b675]/55 text-[#f0dca4]'
+                      : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/15 text-white'
+                  }`}
+                >
+                  {locked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                  {locked ? 'Buka Kunci Kamera' : 'Kunci Kamera'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => stopCamera(false)}
+                  title={
+                    locked
+                      ? 'Klik "Buka Kunci" terlebih dahulu sebelum memutus kamera'
+                      : 'Putuskan kamera dari OBS'
+                  }
+                  className="inline-flex items-center justify-center gap-2 bg-rose-500/20 hover:bg-rose-500/35 disabled:opacity-30 disabled:cursor-not-allowed border border-rose-400/45 text-rose-200 font-mono text-xs font-bold uppercase tracking-wider px-5 py-3 transition"
+                >
+                  <VideoOff className="w-4 h-4" />
+                  {locked ? 'Terkunci' : 'Putuskan'}
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Anti-Sleep & Lock Info Footer */}
+          <div className="flex items-start gap-2.5 text-[11px] text-white/55 bg-[#080a09] border border-white/[0.07] p-3 leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-[#25c471] shrink-0 mt-0.5" />
+            <p>
+              Saat <strong className="text-white/85">Kunci Kamera</strong> aktif: tombol putus, ganti kamera, dan keluar tab dikunci, layar dijaga tetap menyala (<em>Wake Lock</em>), slot tidak bisa ditimpa perangkat lain, dan sinyal otomatis menyambung ulang jika jaringan berkedip.
+            </p>
+          </div>
         </div>
       </div>
     </div>
