@@ -56,8 +56,7 @@ import CameraAudioHub from './CameraAudioHub.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
 import SceneBacksoundControl from './SceneBacksoundControl.jsx';
 import SceneBacksoundPlayer, { resolveActiveAudioKey } from './SceneBacksoundPlayer.jsx';
-import PersistentCameraAudio, { getVisibleCameraSlots } from './PersistentCameraAudio.jsx';
-import LiveCameraFeed from './LiveCameraFeed.jsx';
+import PersistentCameraAudio from './PersistentCameraAudio.jsx';
 import MultiviewStudio from './MultiviewStudio.jsx';
 import { resolveNextMatchData } from './NextMatchScene.jsx';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
@@ -517,14 +516,15 @@ export default function LiveModeView({
   const [dockTab, setDockTab] = useState(() => {
     try {
       const saved = window.localStorage.getItem('kg2_dock_tab');
-      if (saved === 'scene' || saved === 'audio' || saved === 'cameras' || saved === 'engagement') {
+      if (saved === 'scene' || saved === 'cameras' || saved === 'engagement') {
         return saved;
       }
     } catch {
       // ignore
     }
     return 'scene';
-  }); // 'scene' | 'audio' | 'cameras' | 'engagement'
+  }); // 'scene' | 'cameras' | 'engagement'
+  const audioMixerRef = useRef(null);
   const [directLive, setDirectLive] = useState(false);
   const [openGroups, setOpenGroups] = useState({
     prematch: true,
@@ -1552,7 +1552,7 @@ export default function LiveModeView({
                   broadcast={broadcast}
                   camStatus={camStatus}
                   emit={emit}
-                  onOpenAudioTab={() => setDockTab('audio')}
+                  onOpenAudioTab={() => audioMixerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
                   isMonitoring={monitorAudioSource === 'pvw'}
                   onToggleMonitor={() => {
                     const next = monitorAudioSource === 'pvw' ? 'off' : 'pvw';
@@ -1708,7 +1708,7 @@ export default function LiveModeView({
                   broadcast={broadcast}
                   camStatus={camStatus}
                   emit={emit}
-                  onOpenAudioTab={() => setDockTab('audio')}
+                  onOpenAudioTab={() => audioMixerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
                   isMonitoring={monitorAudioSource === 'pgm'}
                   onToggleMonitor={() => {
                     const next = monitorAudioSource === 'pgm' ? 'off' : 'pgm';
@@ -1726,16 +1726,16 @@ export default function LiveModeView({
         );
       })()}
 
-      {/* ================= OBS STUDIO BOTTOM DOCKS: SCENES (5) | KONTROL / SOURCES (5) | CONTROLS (2) ================= */}
+      {/* ================= OBS STUDIO BOTTOM DOCKS: [SCENES + AUDIO MIXER] (5) | KONTROL (5) | CONTROLS (2) ================= */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-2.5 xl:flex-1 xl:min-h-0">
-        {/* DOCK 1 (5 COLS): 2 STACKED BOXES — TOP: SCENES (STREAM KEYS) | BOTTOM: INPUT KAMERA MULTIVIEW */}
+        {/* DOCK 1 (5 COLS): 2 STACKED BOXES — TOP: SCENES (STREAM KEYS) | BOTTOM: AUDIO MIXER */}
         <div className="xl:col-span-5 flex flex-col gap-2.5 xl:min-h-0">
           {/* BOX 1 (TOP): SCENES / STREAM KEYS */}
-          <div className="flex-1 min-h-0 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col overflow-hidden">
+          <div className="xl:flex-1 xl:min-h-0 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col overflow-hidden">
             <div className="shrink-0 px-3 py-1.5 bg-[#0d1012] border-b border-white/[0.07] flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold text-white/85">Scenes (Stream Keys)</span>
               <span className="font-mono text-[9.5px] text-white/40">
-                {DECK_PADS.length} Keys
+                {onlineCameraCount}/{CAMERA_SLOTS.length} Cam Online
               </span>
             </div>
 
@@ -1902,222 +1902,108 @@ export default function LiveModeView({
                   </div>
                 );
               })}
-              </div>
             </div>
           </div>
+          </div>
 
-          {/* BOX 2 (BOTTOM): LIVE INPUT KAMERA MULTIVIEW */}
-          {(() => {
-            const visibleCams = getVisibleCameraSlots(state);
-            const miniCams = [
-              ...CAMERA_SLOTS.map((s) => ({
-                id: s.id,
-                label: s.shortLabel,
-                fullLabel: s.label,
-                defaultPadId:
-                  s.id === 'blue' || s.id === 'red'
-                    ? 'ingame'
-                    : s.id === 'caster1'
-                      ? 'ingame-caster'
-                      : s.id === 'caster2'
-                        ? 'ingame-caster2'
-                        : s.id === 'casterFull'
-                          ? 'fullcam-single'
-                          : 'audience'
-              })),
-              {
-                id: 'gameplay',
-                label: 'Gameplay',
-                fullLabel: 'Share Gameplay MLBB',
-                defaultPadId: 'ingame-caster'
-              }
-            ];
-
-            return (
-              <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col overflow-hidden">
-                <div className="px-3 py-1.5 bg-[#0d1012] border-b border-white/[0.07] flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/85">
-                    <Camera className="w-3.5 h-3.5 text-[#4be392]" />
-                    <span>Input Kamera Multiview</span>
-                    <span className="font-mono text-[9.5px] text-white/45">
-                      ({onlineCameraCount}/{CAMERA_SLOTS.length})
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowMultiview(true)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.09] font-mono text-[9.5px] text-[#4be392] transition"
-                    title="Buka OBS Multiview Layar Penuh"
-                  >
-                    <Maximize2 className="w-2.5 h-2.5" />
-                    <span>Perbesar</span>
-                  </button>
-                </div>
-
-                <div className="p-2 grid grid-cols-3 sm:grid-cols-4 gap-1.5">
-                  {miniCams.map((cam) => {
-                    const online = Boolean(camStatus?.[cam.id]);
-                    const onAir = visibleCams.includes(cam.id);
-                    const cfg =
-                      cam.id !== 'gameplay' ? getCameraSlotConfig(broadcast, cam.id) : null;
-
-                    return (
-                      <button
-                        key={cam.id}
-                        type="button"
-                        onClick={() => {
-                          setQueuedPadId(cam.defaultPadId);
-                          setMonitorMode('pvw1');
-                        }}
-                        title={`${cam.fullLabel}: ${online ? 'ONLINE' : 'OFFLINE'} — klik untuk siapkan scene kamera ini ke Preview`}
-                        className={`relative aspect-video rounded-md overflow-hidden border bg-[#060809] flex items-center justify-center group transition ${
-                          onAir
-                            ? 'border-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.35)]'
-                            : online
-                              ? 'border-[#25c471]/65 hover:border-[#25c471]'
-                              : 'border-rose-500/30 hover:border-rose-400/60'
-                        }`}
-                      >
-                        {online ? (
-                          <LiveCameraFeed
-                            slot={cam.id}
-                            mode={cfg?.mode || 'webrtc'}
-                            externalUrl={cfg?.externalUrl || ''}
-                            forceMuted={true}
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center justify-center gap-0.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                            <span className="font-mono text-[8px] font-bold text-rose-300/80 uppercase">
-                              OFF
-                            </span>
-                          </div>
-                        )}
-
-                        {onAir && (
-                          <span className="pointer-events-none absolute top-1 left-1 px-1 py-[0.5px] rounded bg-rose-600 text-white font-mono text-[7px] font-black uppercase">
-                            LIVE
-                          </span>
-                        )}
-
-                        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-1 py-0.5 font-mono text-[8.5px] font-semibold text-white truncate text-center">
-                          {cam.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
+          {/* BOX 2 (BOTTOM): DEDICATED AUDIO MIXER (MOVED HERE — NOT DUPLICATED!) */}
+          <div
+            ref={audioMixerRef}
+            className="xl:flex-1 xl:min-h-0 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col overflow-hidden"
+          >
+            <div className="shrink-0 px-3 py-1.5 bg-[#0d1012] border-b border-white/[0.07] flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/85">
+                <Music className="w-3.5 h-3.5 text-[#4be392]" />
+                Audio Mixer
+              </span>
+              <span className="font-mono text-[9.5px] text-[#d4b675] truncate">
+                {controlPad?.key} · {controlPad?.label}
+              </span>
+            </div>
+            <div className="p-2 xl:flex-1 xl:min-h-0 xl:overflow-y-auto">
+              {(() => {
+                const targetPad = controlPad;
+                const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);
+                return (
+                  <SceneBacksoundControl
+                    audioKey={targetAudioKey}
+                    padLabel={targetPad?.label || controlScene}
+                    padKeyCode={targetPad?.key || ''}
+                    sceneAudio={state.broadcast?.sceneAudio || {}}
+                    state={state}
+                    camStatus={camStatus}
+                    emit={emit}
+                  />
+                );
+              })()}
+            </div>
+          </div>
         </div>
 
-        {/* DOCK 2 (5 COLS): SOURCES / ACTIVE PANEL (SCENE, AUDIO, KAMERA, CHAT & IKLAN) */}
+        {/* DOCK 2 (5 COLS): ACTIVE PANEL (PENGATURAN KEY, KAMERA, CHAT & IKLAN — NO DUPLICATE AUDIO TAB!) */}
         <div className="xl:col-span-5 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col min-w-0 xl:min-h-0 overflow-hidden">
-          {(() => {
-            const targetPad = controlPad;
-            const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);
-            const hasKeyBacksound = Boolean(
-              broadcast.sceneAudio?.[targetAudioKey]?.enabled &&
-                broadcast.sceneAudio?.[targetAudioKey]?.url
-            );
-            return (
-              <div
-                role="tablist"
-                aria-label="Pengaturan Stream Key"
-                className="shrink-0 flex flex-wrap items-center gap-1 bg-[#0d1012] border-b border-white/[0.07] px-2 py-1.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={dockTab === 'scene'}
-                  onClick={() => setDockTab('scene')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                    dockTab === 'scene'
-                      ? 'bg-white/[0.1] text-white'
-                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#4be392]" />
-                  <span className="truncate max-w-[140px]">{controlPad?.label}</span>
-                </button>
+          <div
+            role="tablist"
+            aria-label="Pengaturan Stream Key"
+            className="shrink-0 flex flex-wrap items-center gap-1 bg-[#0d1012] border-b border-white/[0.07] px-2 py-1.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'scene'}
+              onClick={() => setDockTab('scene')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                dockTab === 'scene'
+                  ? 'bg-white/[0.1] text-white'
+                  : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#4be392]" />
+              <span className="truncate max-w-[160px]">{controlPad?.label}</span>
+            </button>
 
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={dockTab === 'audio'}
-                  onClick={() => setDockTab('audio')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                    dockTab === 'audio'
-                      ? 'bg-white/[0.1] text-white'
-                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <Music className="w-3.5 h-3.5 text-[#4be392]" />
-                  <span>Audio</span>
-                  {hasKeyBacksound && <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />}
-                </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'cameras'}
+              onClick={() => setDockTab('cameras')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                dockTab === 'cameras'
+                  ? 'bg-white/[0.1] text-white'
+                  : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5 text-[#d4b675]" />
+              <span>
+                Kamera ({onlineCameraCount}/{CAMERA_SLOTS.length})
+              </span>
+            </button>
 
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={dockTab === 'cameras'}
-                  onClick={() => setDockTab('cameras')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                    dockTab === 'cameras'
-                      ? 'bg-white/[0.1] text-white'
-                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <Camera className="w-3.5 h-3.5 text-[#d4b675]" />
-                  <span>
-                    Kamera ({onlineCameraCount}/{CAMERA_SLOTS.length})
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={dockTab === 'engagement'}
-                  onClick={() => setDockTab('engagement')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                    dockTab === 'engagement'
-                      ? 'bg-white/[0.1] text-white'
-                      : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <Radio className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Chat &amp; Iklan</span>
-                  {(broadcast.popups?.comment?.visible ||
-                    broadcast.popups?.vote?.visible ||
-                    broadcast.popups?.sponsor?.visible) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
-                  )}
-                </button>
-              </div>
-            );
-          })()}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'engagement'}
+              onClick={() => setDockTab('engagement')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                dockTab === 'engagement'
+                  ? 'bg-white/[0.1] text-white'
+                  : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <Radio className="w-3.5 h-3.5 text-sky-400" />
+              <span>Chat &amp; Iklan</span>
+              {(broadcast.popups?.comment?.visible ||
+                broadcast.popups?.vote?.visible ||
+                broadcast.popups?.sponsor?.visible) && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
+              )}
+            </button>
+          </div>
 
           <div className="p-2.5 xl:flex-1 xl:min-h-0 xl:overflow-y-auto space-y-3">
 
           {dockTab === 'engagement' ? (
             <EngagementHubPanel state={state} emit={emit} onToast={showToast} />
-          ) : dockTab === 'audio' ? (
-            (() => {
-              const targetPad = isEditingPvw ? queuedPad : livePad;
-              const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);
-              return (
-                <SceneBacksoundControl
-                  audioKey={targetAudioKey}
-                  padLabel={targetPad?.label || controlScene}
-                  padKeyCode={targetPad?.key || ''}
-                  sceneAudio={state.broadcast?.sceneAudio || {}}
-                  state={state}
-                  camStatus={camStatus}
-                  emit={emit}
-                />
-              );
-            })()
           ) : dockTab === 'cameras' ? (
             <div className="space-y-4">
               {/* Centralized Stinger Transition & Theme & SFX Panel */}
