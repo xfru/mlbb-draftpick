@@ -715,7 +715,7 @@ let state = (() => {
 })();
 
 let historyStack = [];
-const CAMERA_SLOTS = ['blue', 'red', 'caster1', 'caster2', 'casterFull', 'audience', 'breakCam', 'draftCam'];
+const CAMERA_SLOTS = ['blue', 'red', 'caster1', 'caster2', 'casterFull', 'audience', 'breakCam', 'draftCam', 'gameplay'];
 const cameraSenders = Object.fromEntries(CAMERA_SLOTS.map((s) => [s, null]));
 const cameraLocks = Object.fromEntries(CAMERA_SLOTS.map((s) => [s, false]));
 

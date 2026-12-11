@@ -114,6 +114,8 @@ function CameraSenderContent() {
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
   );
   const [swapMainStage, setSwapMainStage] = useState(false); // false: Camera Big Left + OBS Right-Bottom | true: OBS Big Left + Camera Right-Bottom
+  const [gameplayAudioOn, setGameplayAudioOn] = useState(false);
+  const [gameplayVolume, setGameplayVolume] = useState(0.65);
   const [partnerSlot, setPartnerSlot] = useState(DEFAULT_PARTNER_MAP[safeSlot] || 'caster2');
   const [intercomAudioOn, setIntercomAudioOn] = useState(false);
   const [intercomVolume, setIntercomVolume] = useState(0.85);
@@ -1071,6 +1073,33 @@ function CameraSenderContent() {
               <Tv className="w-3 h-3" />
               {showOverlayMonitor ? 'Tutup Monitor OBS' : 'Monitor OBS'}
             </button>
+            {showOverlayMonitor && camStatus?.gameplay && (
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-sky-500/15 border border-sky-400/45">
+                <button
+                  type="button"
+                  onClick={() => setGameplayAudioOn((v) => !v)}
+                  className={`inline-flex items-center gap-1 text-[9.5px] font-bold uppercase ${
+                    gameplayAudioOn ? 'text-[#4be392]' : 'text-sky-200/80 hover:text-white'
+                  }`}
+                  title="Nyalakan / matikan suara gameplay Mobile Legends di headset Anda"
+                >
+                  {gameplayAudioOn ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+                  {gameplayAudioOn ? 'Game Audio ON' : 'Game Audio OFF'}
+                </button>
+                {gameplayAudioOn && (
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={gameplayVolume}
+                    onChange={(e) => setGameplayVolume(Number(e.target.value))}
+                    className="w-16 accent-[#25c471]"
+                    title="Volume suara game"
+                  />
+                )}
+              </div>
+            )}
             {showOverlayMonitor && (
               <button
                 type="button"
@@ -1112,6 +1141,8 @@ function CameraSenderContent() {
                     clockOffset={clockOffset}
                     previewBackdrop={true}
                     enableSfx={false}
+                    gameplayAudioEnabled={gameplayAudioOn}
+                    gameplayVolume={gameplayVolume}
                   />
                 </div>
               ) : (
@@ -1387,6 +1418,8 @@ function CameraSenderContent() {
                     clockOffset={clockOffset}
                     previewBackdrop={true}
                     enableSfx={false}
+                    gameplayAudioEnabled={gameplayAudioOn}
+                    gameplayVolume={gameplayVolume}
                   />
                 </div>
               </div>

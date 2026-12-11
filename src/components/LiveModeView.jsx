@@ -42,6 +42,7 @@ import {
 import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
 import InGameStatsPanel from './InGameStatsPanel.jsx';
+import GameplayShareControl from './GameplayShareControl.jsx';
 import CameraAudioHub from './CameraAudioHub.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
 import SceneBacksoundControl from './SceneBacksoundControl.jsx';
@@ -855,6 +856,8 @@ export default function LiveModeView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <GameplayShareControl onToast={showToast} />
+
           <button
             type="button"
             onClick={() => triggerPanicScene('brb', 'Break / BRB')}

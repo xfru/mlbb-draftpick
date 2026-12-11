@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Video } from 'lucide-react';
 import LiveCameraFeed from './LiveCameraFeed.jsx';
+import { useDraft } from '../context/DraftContext.jsx';
 import { getCameraSlotConfig } from '../constants/cameras.js';
 import { resolveThemePalette, resolveBrandLogos } from '../constants/templates.js';
 
@@ -79,8 +80,12 @@ export default function InGameHudScene({
   state,
   previewBackdrop = false,
   forceHideCameras = false,
-  cameraMode = null // 'none' | 'teams' | 'caster'
+  cameraMode = null, // 'none' | 'teams' | 'caster'
+  gameplayAudioEnabled = false,
+  gameplayVolume = 0.65
 }) {
+  const { camStatus } = useDraft();
+  const hasSharedGameplay = Boolean(previewBackdrop && camStatus?.gameplay);
   const { teams, match, theme, broadcast } = state;
   const pal = resolveThemePalette(theme);
   const { tournamentLogo, esportsLogo } = resolveBrandLogos(match);
@@ -1100,8 +1105,21 @@ export default function InGameHudScene({
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden">
-      {/* Preview-only MLBB Minimap Safe Zone indicator (x: 0..340, y: 0..340) */}
-      {previewBackdrop && (
+      {/* Live Shared Mobile Legends Gameplay Feed (ONLY in Caster/Admin Preview — NEVER on OBS /overlay!) */}
+      {hasSharedGameplay && (
+        <div className="absolute inset-0 z-0 bg-black">
+          <LiveCameraFeed
+            slot="gameplay"
+            mode="webrtc"
+            audioEnabled={gameplayAudioEnabled}
+            volume={gameplayVolume}
+            forceMuted={!gameplayAudioEnabled}
+          />
+        </div>
+      )}
+
+      {/* Preview-only MLBB Minimap Safe Zone indicator (hidden when live gameplay is visible!) */}
+      {previewBackdrop && !hasSharedGameplay && (
         <div
           className="absolute top-0 left-0 w-[340px] h-[340px] border-r border-b border-dashed flex flex-col items-center justify-center opacity-35"
           style={{

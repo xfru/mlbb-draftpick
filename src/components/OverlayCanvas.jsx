@@ -88,7 +88,9 @@ export default function OverlayCanvas({
   previewBackdrop = false,
   overrideTemplate = null,
   overrideScene = null,
-  enableSfx = false
+  enableSfx = false,
+  gameplayAudioEnabled = false,
+  gameplayVolume = 0.65
 }) {
   const containerRef = useRef(null);
   const { tournament } = useDraft();
@@ -2417,6 +2419,8 @@ export default function OverlayCanvas({
               state={state}
               heroMap={heroMap}
               previewBackdrop={previewBackdrop}
+              gameplayAudioEnabled={gameplayAudioEnabled}
+              gameplayVolume={gameplayVolume}
               forceHideCameras={displayedScene === 'ingame-clean'}
               cameraMode={
                 displayedScene === 'ingame-clean'
