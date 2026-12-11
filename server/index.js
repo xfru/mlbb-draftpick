@@ -27,6 +27,7 @@ import {
   normalizeBo,
   VALID_ROLES
 } from './excelSync.js';
+import { YouTubeLiveChatPoller } from './youtubeLiveChat.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -172,6 +173,50 @@ export const DEFAULT_BROADCAST = {
   cameraTransition: true,
   draftSfxEnabled: false, // Default OFF: use pure MLBB in-game audio during Draft Pick
   stingerSfxEnabled: true, // Default ON: keep Stinger Transition sound effects active
+  popups: {
+    comment: {
+      visible: false,
+      id: '',
+      author: '',
+      avatar: '',
+      text: '',
+      durationSec: 10,
+      shownAt: 0,
+      position: 'bottom-center'
+    },
+    vote: {
+      visible: false,
+      listening: true,
+      question: 'SIAPA YANG AKAN MENANG?',
+      opt1Label: '',
+      opt2Label: '',
+      opt1Key: '#1',
+      opt2Key: '#2',
+      opt1Votes: 0,
+      opt2Votes: 0,
+      durationSec: 0,
+      shownAt: 0,
+      position: 'top-right'
+    },
+    sponsor: {
+      visible: false,
+      activeId: 'sp-kg2',
+      durationSec: 12,
+      shownAt: 0,
+      autoRotate: false,
+      rotateIntervalMin: 3,
+      position: 'bottom-left',
+      items: [
+        {
+          id: 'sp-kg2',
+          badge: 'OFFICIAL BROADCAST',
+          title: 'SMK KARYA GUNA 2 BEKASI',
+          subtitle: 'Website Resmi Esports & Turnamen · esport.smkkg2.sch.id',
+          imageUrl: '/brand/kg2-esports-logo.png'
+        }
+      ]
+    }
+  },
   ingame: {
     mode: 'custom', // 'frame' (Transparent HUD cutout) | 'custom' (Auto-OCR + Manual)
     headerStyle: 'm7-lightning', // 'm7-lightning' | 'mpl-slim' | 'kg2-editorial' | 'arena-crest'
@@ -1599,6 +1644,132 @@ function lockHeroIntoTarget(heroId) {
   return true;
 }
 
+// ==================== SERVER-SIDE YOUTUBE LIVE CHAT, AUTO-VOTING & SPONSOR POPUPS ENGINE ====================
+let ytChatFeed = [];
+let ytStatus = { status: 'idle', message: 'Belum terhubung', videoId: '' };
+const ytVoteVoters = new Map(); // authorId -> 1 | 2
+let voteFlushTimer = null;
+const popupTimers = { comment: null, vote: null, sponsor: null };
+let sponsorRotateTimer = null;
+let sponsorRotateIdx = 0;
+
+function ensurePopupsState() {
+  if (!state.broadcast) state.broadcast = { ...DEFAULT_BROADCAST };
+  const def = DEFAULT_BROADCAST.popups;
+  const cur = state.broadcast.popups || {};
+  state.broadcast.popups = {
+    comment: { ...def.comment, ...(cur.comment || {}) },
+    vote: { ...def.vote, ...(cur.vote || {}) },
+    sponsor: {
+      ...def.sponsor,
+      ...(cur.sponsor || {}),
+      items: Array.isArray(cur.sponsor?.items) && cur.sponsor.items.length > 0 ? cur.sponsor.items : def.sponsor.items
+    }
+  };
+  return state.broadcast.popups;
+}
+
+function schedulePopupAutoHide(key, durationSec) {
+  if (popupTimers[key]) {
+    clearTimeout(popupTimers[key]);
+    popupTimers[key] = null;
+  }
+  const sec = Number(durationSec) || 0;
+  if (sec <= 0) return;
+  popupTimers[key] = setTimeout(() => {
+    popupTimers[key] = null;
+    const popups = ensurePopupsState();
+    if (popups[key]?.visible) {
+      popups[key] = { ...popups[key], visible: false };
+      persistAndBroadcast(io);
+    }
+  }, sec * 1000);
+}
+
+function syncSponsorAutoRotate() {
+  if (sponsorRotateTimer) {
+    clearInterval(sponsorRotateTimer);
+    sponsorRotateTimer = null;
+  }
+  const popups = ensurePopupsState();
+  const sp = popups.sponsor;
+  if (!sp.autoRotate || !Array.isArray(sp.items) || sp.items.length === 0) return;
+  const intervalMs = Math.max(1, Number(sp.rotateIntervalMin) || 3) * 60 * 1000;
+  sponsorRotateTimer = setInterval(() => {
+    const p = ensurePopupsState();
+    const list = p.sponsor.items || [];
+    if (!p.sponsor.autoRotate || list.length === 0) return;
+    const item = list[sponsorRotateIdx % list.length];
+    sponsorRotateIdx += 1;
+    p.sponsor = {
+      ...p.sponsor,
+      activeId: item.id,
+      visible: true,
+      shownAt: Date.now()
+    };
+    schedulePopupAutoHide('sponsor', Number(p.sponsor.durationSec) || 12);
+    persistAndBroadcast(io);
+  }, intervalMs);
+}
+
+function scheduleVoteFlush() {
+  if (voteFlushTimer) return;
+  voteFlushTimer = setTimeout(() => {
+    voteFlushTimer = null;
+    persistAndBroadcast(io);
+  }, 500);
+}
+
+function handleIncomingChatMessages(fresh = []) {
+  if (!Array.isArray(fresh) || fresh.length === 0) return;
+  // Keep latest 80 messages in memory (sent ONLY to admin room — zero load on OBS!)
+  ytChatFeed = [...fresh.reverse(), ...ytChatFeed].slice(0, 80);
+  io.to('admin').emit('yt:chatFeed', ytChatFeed);
+
+  // Auto-Vote parser (1 fair vote per authorId, throttled broadcast every 500ms!)
+  const popups = ensurePopupsState();
+  const v = popups.vote;
+  if (!v.listening) return;
+
+  const k1 = String(v.opt1Key || '#1').trim().toLowerCase();
+  const k2 = String(v.opt2Key || '#2').trim().toLowerCase();
+  const blueShort = String(state?.teams?.blue?.shortName || '').trim().toLowerCase();
+  const redShort = String(state?.teams?.red?.shortName || '').trim().toLowerCase();
+
+  let voteChanged = false;
+  for (const msg of fresh) {
+    const lower = String(msg.text || '').toLowerCase();
+    let pick = 0;
+    if ((k1 && lower.includes(k1)) || lower.includes('#blue') || (blueShort && lower.includes(`#${blueShort}`))) {
+      pick = 1;
+    } else if ((k2 && lower.includes(k2)) || lower.includes('#red') || (redShort && lower.includes(`#${redShort}`))) {
+      pick = 2;
+    }
+    if (!pick) continue;
+
+    const prev = ytVoteVoters.get(msg.authorId);
+    if (prev === pick) continue;
+    if (prev === 1) v.opt1Votes = Math.max(0, (Number(v.opt1Votes) || 0) - 1);
+    if (prev === 2) v.opt2Votes = Math.max(0, (Number(v.opt2Votes) || 0) - 1);
+    if (pick === 1) v.opt1Votes = (Number(v.opt1Votes) || 0) + 1;
+    if (pick === 2) v.opt2Votes = (Number(v.opt2Votes) || 0) + 1;
+    ytVoteVoters.set(msg.authorId, pick);
+    voteChanged = true;
+  }
+
+  if (voteChanged) {
+    scheduleVoteFlush();
+  }
+}
+
+const ytPoller = new YouTubeLiveChatPoller({
+  onMessages: handleIncomingChatMessages,
+  onStatus: (st) => {
+    ytStatus = st;
+    io.to('admin').emit('yt:status', ytStatus);
+  }
+});
+
 // Socket.io Real-time Events
 io.on('connection', (socket) => {
   const handshakeToken = String(socket.handshake?.auth?.token || '').trim();
@@ -1613,6 +1784,8 @@ io.on('connection', (socket) => {
       activeTournamentId: tournamentsStore.activeTournamentId,
       list: tournamentsStore.list.map(buildTournamentSummary)
     });
+    socket.emit('yt:status', ytStatus);
+    socket.emit('yt:chatFeed', ytChatFeed);
   };
 
   // Default-deny middleware: block all admin/mutating socket events unless authenticated
@@ -2236,6 +2409,116 @@ io.on('connection', (socket) => {
       ...(state.draw || {}),
       ...patch
     };
+    persistAndBroadcast(io);
+  });
+
+  // ==================== YOUTUBE LIVE CHAT, AUTO-VOTING & SPONSOR POPUPS ====================
+  socket.on('yt:connect', async ({ url } = {}, ack) => {
+    const res = await ytPoller.start(url);
+    ack?.(res);
+  });
+
+  socket.on('yt:disconnect', (ack) => {
+    ytPoller.stop();
+    ack?.({ ok: true });
+  });
+
+  socket.on('yt:clearFeed', () => {
+    ytChatFeed = [];
+    io.to('admin').emit('yt:chatFeed', ytChatFeed);
+  });
+
+  socket.on('yt:simulate', ({ author = 'Penonton KG2', text = '#1 gas menang!' } = {}) => {
+    const cleanText = String(text || '').trim();
+    if (!cleanText) return;
+    handleIncomingChatMessages([
+      {
+        id: `sim-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        author: String(author || 'Penonton KG2').trim(),
+        authorId: `sim-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        avatar: '',
+        text: cleanText,
+        timestamp: Date.now()
+      }
+    ]);
+  });
+
+  socket.on('popups:pinComment', (payload = {}) => {
+    const popups = ensurePopupsState();
+    const durationSec = Math.max(0, Math.min(60, Number(payload.durationSec ?? popups.comment.durationSec ?? 10)));
+    popups.comment = {
+      ...popups.comment,
+      visible: true,
+      id: payload.id || `pin-${Date.now()}`,
+      author: String(payload.author || 'Viewer'),
+      avatar: String(payload.avatar || ''),
+      text: String(payload.text || ''),
+      durationSec,
+      position: payload.position || popups.comment.position || 'bottom-center',
+      shownAt: Date.now()
+    };
+    schedulePopupAutoHide('comment', durationSec);
+    persistAndBroadcast(io);
+  });
+
+  socket.on('popups:hideComment', () => {
+    const popups = ensurePopupsState();
+    if (popupTimers.comment) {
+      clearTimeout(popupTimers.comment);
+      popupTimers.comment = null;
+    }
+    popups.comment = { ...popups.comment, visible: false };
+    persistAndBroadcast(io);
+  });
+
+  socket.on('popups:updateVote', (patch = {}) => {
+    const popups = ensurePopupsState();
+    if (patch.resetVotes) {
+      ytVoteVoters.clear();
+      popups.vote.opt1Votes = 0;
+      popups.vote.opt2Votes = 0;
+    }
+    if (patch.addVote === 1) {
+      popups.vote.opt1Votes = (Number(popups.vote.opt1Votes) || 0) + 1;
+    } else if (patch.addVote === 2) {
+      popups.vote.opt2Votes = (Number(popups.vote.opt2Votes) || 0) + 1;
+    }
+    const { resetVotes, addVote, ...rest } = patch;
+    const wasVisible = Boolean(popups.vote.visible);
+    popups.vote = {
+      ...popups.vote,
+      ...rest,
+      shownAt: rest.visible && !wasVisible ? Date.now() : popups.vote.shownAt
+    };
+    if (popups.vote.visible && Number(popups.vote.durationSec) > 0) {
+      schedulePopupAutoHide('vote', Number(popups.vote.durationSec));
+    } else if (!popups.vote.visible && popupTimers.vote) {
+      clearTimeout(popupTimers.vote);
+      popupTimers.vote = null;
+    }
+    persistAndBroadcast(io);
+  });
+
+  socket.on('popups:updateSponsor', (patch = {}) => {
+    const popups = ensurePopupsState();
+    const { triggerNowId, ...rest } = patch;
+    popups.sponsor = {
+      ...popups.sponsor,
+      ...rest
+    };
+    if (triggerNowId) {
+      popups.sponsor.activeId = triggerNowId;
+      popups.sponsor.visible = true;
+      popups.sponsor.shownAt = Date.now();
+      schedulePopupAutoHide('sponsor', Number(popups.sponsor.durationSec) || 12);
+    } else if (rest.visible === true) {
+      popups.sponsor.shownAt = Date.now();
+      schedulePopupAutoHide('sponsor', Number(popups.sponsor.durationSec) || 12);
+    } else if (rest.visible === false && popupTimers.sponsor) {
+      clearTimeout(popupTimers.sponsor);
+      popupTimers.sponsor = null;
+    }
+    syncSponsorAutoRotate();
     persistAndBroadcast(io);
   });
 

@@ -17,6 +17,8 @@ export function DraftProvider({ children }) {
   const [landingConfig, setLandingConfig] = useState(null);
   const [clockOffset, setClockOffset] = useState(0);
   const [camStatus, setCamStatus] = useState({ blue: false, red: false });
+  const [ytChatFeed, setYtChatFeed] = useState([]);
+  const [ytStatus, setYtStatus] = useState({ status: 'idle', message: 'Belum terhubung', videoId: '' });
   const socketRef = useRef(null);
 
   useEffect(() => {
@@ -72,6 +74,14 @@ export function DraftProvider({ children }) {
 
     s.on('cam:status', (status) => {
       if (status) setCamStatus(status);
+    });
+
+    s.on('yt:chatFeed', (feed) => {
+      if (Array.isArray(feed)) setYtChatFeed(feed);
+    });
+
+    s.on('yt:status', (st) => {
+      if (st && typeof st === 'object') setYtStatus(st);
     });
 
     // Initial HTTP fallback fetch for fast load
@@ -143,6 +153,8 @@ export function DraftProvider({ children }) {
         landingConfig,
         clockOffset,
         camStatus,
+        ytChatFeed,
+        ytStatus,
         emit,
         authenticateSocket,
         logoutSocket

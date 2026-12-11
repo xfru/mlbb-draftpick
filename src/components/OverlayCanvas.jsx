@@ -33,6 +33,7 @@ import MatchScheduleScene from './MatchScheduleScene.jsx';
 import NextMatchScene from './NextMatchScene.jsx';
 import FreeFireComingSoonScene from './FreeFireComingSoonScene.jsx';
 import SceneBacksoundPlayer from './SceneBacksoundPlayer.jsx';
+import LivePopupsLayer from './LivePopupsLayer.jsx';
 import ChampionScene from './ChampionScene.jsx';
 import { getActiveThemePack } from '../constants/templates.js';
 import { useDraft } from '../context/DraftContext.jsx';
@@ -2547,6 +2548,9 @@ export default function OverlayCanvas({
                       : renderTemplateKg2Grid()}
           </>
         )}
+
+        {/* Global 60fps Floating Popups Layer (Pinned YouTube Comment, Live Fan Vote, Sponsor Banner) */}
+        <LivePopupsLayer state={state} />
 
         {/* Full-Screen MLBB Multi-Template Stinger Transition */}
         <StingerTransition

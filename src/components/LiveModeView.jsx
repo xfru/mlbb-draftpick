@@ -43,6 +43,7 @@ import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
 import InGameStatsPanel from './InGameStatsPanel.jsx';
 import GameplayShareControl from './GameplayShareControl.jsx';
+import EngagementHubPanel from './EngagementHubPanel.jsx';
 import CameraAudioHub from './CameraAudioHub.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
 import SceneBacksoundControl from './SceneBacksoundControl.jsx';
@@ -201,12 +202,14 @@ export default function LiveModeView({
   const [dockTab, setDockTab] = useState(() => {
     try {
       const saved = window.localStorage.getItem('kg2_dock_tab');
-      if (saved === 'scene' || saved === 'audio' || saved === 'cameras') return saved;
+      if (saved === 'scene' || saved === 'audio' || saved === 'cameras' || saved === 'engagement') {
+        return saved;
+      }
     } catch {
       // ignore
     }
     return 'scene';
-  }); // 'scene' | 'audio' | 'cameras'
+  }); // 'scene' | 'audio' | 'cameras' | 'engagement'
   const [directLive, setDirectLive] = useState(false);
   const [openGroups, setOpenGroups] = useState({
     prematch: true,
@@ -1341,6 +1344,26 @@ export default function LiveModeView({
                       Kamera &amp; Transisi ({onlineCameraCount}/{CAMERA_SLOTS.length})
                     </span>
                   </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={dockTab === 'engagement'}
+                    onClick={() => setDockTab('engagement')}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border transition ${
+                      dockTab === 'engagement'
+                        ? 'bg-sky-500/15 border-sky-400/55 text-sky-300'
+                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
+                    }`}
+                  >
+                    <Radio className="w-3.5 h-3.5" />
+                    <span>Chat, Vote &amp; Iklan</span>
+                    {(broadcast.popups?.comment?.visible ||
+                      broadcast.popups?.vote?.visible ||
+                      broadcast.popups?.sponsor?.visible) && (
+                      <span className="w-2 h-2 bg-[#25c471] animate-pulse" />
+                    )}
+                  </button>
                 </div>
 
                 <span className="hidden lg:inline font-mono text-[10px] text-white/40">
@@ -1350,7 +1373,9 @@ export default function LiveModeView({
             );
           })()}
 
-          {dockTab === 'audio' ? (
+          {dockTab === 'engagement' ? (
+            <EngagementHubPanel state={state} emit={emit} onToast={showToast} />
+          ) : dockTab === 'audio' ? (
             (() => {
               const targetPad = isEditingPvw ? queuedPad : livePad;
               const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);
