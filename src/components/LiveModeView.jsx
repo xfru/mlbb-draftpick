@@ -132,18 +132,18 @@ const DECK_PADS = [
   { id: 'vs', group: 'prematch', scene: 'vs', key: 'K5', label: 'Match VS', sub: 'Tim & Roster', icon: Users, accent: '#d4b675' },
 
   // Group 02: Draft Pick & Post-Draft Lineup Showcases
-  { id: 'draft', group: 'draft', scene: 'draft', key: 'K6', label: 'Draft Pick', sub: 'Ban & Pick Live', icon: Swords, accent: '#25c471' },
+  { id: 'draft', group: 'draft', scene: 'draft', key: 'K6', label: 'Draft Pick', sub: 'Ban & Pick Live', icon: Swords, accent: '#25c471', requiredCams: ['blue', 'red'] },
   { id: 'lineup-blue', group: 'draft', scene: 'lineup', patch: { lineup: { mode: 'blue' } }, key: 'K7', label: 'Lineup Blue', sub: '1 Tim (5 Hero)', icon: Users, accent: '#38bdf8' },
   { id: 'lineup-red', group: 'draft', scene: 'lineup', patch: { lineup: { mode: 'red' } }, key: 'K8', label: 'Lineup Red', sub: '1 Tim (5 Hero)', icon: Users, accent: '#f43f5e' },
   { id: 'lineup-both', group: 'draft', scene: 'lineup', patch: { lineup: { mode: 'both' } }, key: 'K9', label: 'Lineup 2 Tim', sub: 'Full 10 Hero', icon: LayoutGrid, accent: '#25c471' },
 
   // Group 03: In-Game HUD, UI Caster Cameras & Crowd Cam
   { id: 'ingame-clean', group: 'ingame', scene: 'ingame-clean', key: 'K10', label: 'Header Saja', sub: 'HUD Tanpa Cam', icon: Monitor, accent: '#38bdf8' },
-  { id: 'ingame', group: 'ingame', scene: 'ingame', key: 'K11', label: 'Header + Tim', sub: 'HUD & Cam Tim', icon: Video, accent: '#25c471' },
-  { id: 'ingame-caster', group: 'ingame', scene: 'ingame-caster', key: 'K11B', label: 'Header + Caster', sub: 'HUD & Cam Caster', icon: Mic, accent: '#d4b675' },
-  { id: 'fullcam-dual', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'dual' }, key: 'K12', label: 'UI Caster (2)', sub: 'Caster 1 & 2', icon: Video, accent: '#20c474' },
-  { id: 'fullcam-single', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'single' }, key: 'K13', label: 'Caster Full', sub: 'Desk Wide Cam', icon: Camera, accent: '#60a5fa' },
-  { id: 'audience', group: 'ingame', scene: 'audience', key: 'K14', label: 'Penonton', sub: 'Crowd / Venue Cam', icon: Users, accent: '#d4b675' },
+  { id: 'ingame', group: 'ingame', scene: 'ingame', key: 'K11', label: 'Header + Tim', sub: 'HUD & Cam Tim', icon: Video, accent: '#25c471', requiredCams: ['blue', 'red'] },
+  { id: 'ingame-caster', group: 'ingame', scene: 'ingame-caster', key: 'K11B', label: 'Header + Caster', sub: 'HUD & Cam Caster', icon: Mic, accent: '#d4b675', requiredCams: ['caster1', 'caster2'], camMode: 'any' },
+  { id: 'fullcam-dual', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'dual' }, key: 'K12', label: 'UI Caster (2)', sub: 'Caster 1 & 2', icon: Video, accent: '#20c474', requiredCams: ['caster1', 'caster2'] },
+  { id: 'fullcam-single', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'single' }, key: 'K13', label: 'Caster Full', sub: 'Desk Wide Cam', icon: Camera, accent: '#60a5fa', requiredCams: ['caster1', 'caster2'], camMode: 'any' },
+  { id: 'audience', group: 'ingame', scene: 'audience', key: 'K14', label: 'Penonton', sub: 'Crowd / Venue Cam', icon: Users, accent: '#d4b675', requiredCams: ['audience'] },
 
   // Group 04: Intermission Break Scores, Victory, MVP, Tech Pause & BRB
   { id: 'victory', group: 'break', scene: 'victory', key: 'K15', label: 'Match Winner', sub: 'Pemenang & Roster', icon: Trophy, accent: '#25c471' },
@@ -152,7 +152,7 @@ const DECK_PADS = [
   { id: 'brb', group: 'break', scene: 'brb', key: 'K18', label: 'Break / BRB', sub: 'Istirahat + Timer', icon: Coffee, accent: '#38bdf8' },
   { id: 'break-center', group: 'break', scene: 'break-score', patch: { breakScore: { layout: 'bottom-center' } }, key: 'K19', label: 'Skor Tengah', sub: 'Jeda Bawah Tengah', icon: AlignCenter, accent: '#d4b675' },
   { id: 'break-left', group: 'break', scene: 'break-score', patch: { breakScore: { layout: 'bottom-left' } }, key: 'K20', label: 'Skor Kiri', sub: 'Jeda Pojok Kiri', icon: AlignLeft, accent: '#c8ab6a' },
-  { id: 'break-caster', group: 'break', scene: 'break-score', patch: { breakScore: { layout: 'bottom-center-caster' } }, key: 'K21', label: 'Skor + Caster', sub: 'Dengan Nama Caster', icon: Mic, accent: '#25c471' },
+  { id: 'break-caster', group: 'break', scene: 'break-score', patch: { breakScore: { layout: 'bottom-center-caster' } }, key: 'K21', label: 'Skor + Caster', sub: 'Dengan Nama Caster', icon: Mic, accent: '#25c471', requiredCams: ['caster1', 'caster2'], camMode: 'any' },
 
   // Group 05: Tournament, Roulette, Champion, Closing & Clean Screen
   { id: 'standings', group: 'tournament', scene: 'standings', key: 'K22', label: 'Klasemen', sub: 'Tabel Grup', icon: LayoutGrid, accent: '#a78bfa' },
@@ -193,9 +193,11 @@ export default function LiveModeView({
   const [quickLabel, setQuickLabel] = useState('SHOWMATCH • GAME 1');
   const [quickBo, setQuickBo] = useState(3);
   const [toast, setToast] = useState('');
-  const [queuedPadId, setQueuedPadId] = useState(null);
+  const [pvw1PadId, setPvw1PadId] = useState('draft');
+  const [pvw2PadId, setPvw2PadId] = useState('ingame-caster');
+  const [activePvwSlot, setActivePvwSlot] = useState(1); // 1 | 2
   const [swipeVal, setSwipeVal] = useState(0);
-  const [monitorMode, setMonitorMode] = useState('pgm'); // 'pgm' | 'pvw'
+  const [monitorMode, setMonitorMode] = useState('pgm'); // 'pgm' | 'pvw1' | 'pvw2'
   const [selectedGroup, setSelectedGroup] = useState(() => {
     try {
       const saved = window.localStorage.getItem('kg2_deck_group');
@@ -369,10 +371,59 @@ export default function LiveModeView({
   };
 
   const livePad = DECK_PADS.find(isPadLive) || DECK_PADS[0];
-  const queuedPad = DECK_PADS.find((p) => p.id === queuedPadId) || null;
-  const isEditingPvw = Boolean(monitorMode === 'pvw' && queuedPad && !queuedPad.isAction);
-  const controlScene = isEditingPvw ? queuedPad.scene : activeScene;
-  const controlPad = isEditingPvw ? queuedPad : livePad;
+  const pvw1Pad = DECK_PADS.find((p) => p.id === pvw1PadId) || DECK_PADS[0];
+  const pvw2Pad = DECK_PADS.find((p) => p.id === pvw2PadId) || DECK_PADS[1];
+  const queuedPad = activePvwSlot === 2 ? pvw2Pad : pvw1Pad;
+  const queuedPadId = queuedPad?.id || null;
+  const isEditingPvw = monitorMode === 'pvw1' || monitorMode === 'pvw2';
+  const editingPvwPad = monitorMode === 'pvw1' ? pvw1Pad : monitorMode === 'pvw2' ? pvw2Pad : null;
+  const controlPad = editingPvwPad || livePad;
+  const controlScene = controlPad?.scene || activeScene;
+
+  // Camera health indicator for camera-dependent Stream Keys (Green = Connected, Amber = Partial, Red = Disconnected, null = No camera needed)
+  const getPadCamHealth = (pad) => {
+    const req = pad?.requiredCams;
+    if (!Array.isArray(req) || req.length === 0) return null;
+    const online = req.filter((slotId) => Boolean(camStatus?.[slotId])).length;
+    const total = req.length;
+    if (pad.camMode === 'any') {
+      return online >= 1
+        ? { status: 'ok', label: 'CAM', title: 'Kamera Caster terhubung' }
+        : { status: 'off', label: 'NO CAM', title: 'Kamera Caster belum terhubung' };
+    }
+    if (online === total) {
+      return { status: 'ok', label: `${online}/${total}`, title: `Semua kamera terhubung (${online}/${total})` };
+    }
+    if (online > 0) {
+      return { status: 'partial', label: `${online}/${total}`, title: `Sebagian kamera terhubung (${online}/${total})` };
+    }
+    return { status: 'off', label: `0/${total}`, title: `Kamera belum terhubung (0/${total})` };
+  };
+
+  const buildPreviewState = (pad) =>
+    pad && pad.patch
+      ? {
+          ...state,
+          broadcast: {
+            ...broadcast,
+            ...pad.patch,
+            lineup: pad.patch.lineup
+              ? { ...(broadcast.lineup || {}), ...pad.patch.lineup }
+              : broadcast.lineup,
+            breakScore: pad.patch.breakScore
+              ? { ...(broadcast.breakScore || {}), ...pad.patch.breakScore }
+              : broadcast.breakScore
+          }
+        }
+      : state;
+
+  const setQueuedPadId = (padId) => {
+    if (activePvwSlot === 2) {
+      setPvw2PadId(padId);
+    } else {
+      setPvw1PadId(padId);
+    }
+  };
 
   const triggerPanicScene = (sceneId, label) => {
     const pad = DECK_PADS.find((p) => p.scene === sceneId);
@@ -462,7 +513,6 @@ export default function LiveModeView({
       emit('broadcast:update', pad.patch);
     }
     emit('broadcast:setScene', { scene: pad.scene, withStinger });
-    setQueuedPadId(null);
     setSwipeVal(0);
     setMonitorMode('pgm');
     showToast(`LIVE ON AIR: ${pad.label}`);
@@ -1156,348 +1206,563 @@ export default function LiveModeView({
         </div>
       )}
 
-      {/* ================= 1-SCREEN SPLIT COCKPIT (LEFT: DUAL MONITOR + STREAM KEYS | RIGHT: ACTIVE CONTROLS) ================= */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 xl:flex-1 xl:min-h-0">
-        {/* ================= LEFT COLUMN (7 COLS): COMPACT DUAL MONITOR + STREAM KEYS ================= */}
-        <div className="xl:col-span-7 flex flex-col gap-3 xl:min-h-0">
-          {/* COMPACT DUAL MONITOR (PREVIEW LEFT | PROGRAM RIGHT) + HORIZONTAL TRANSITION BAR */}
-          {(() => {
-            const pvwPad = queuedPad && !queuedPad.isAction ? queuedPad : livePad;
-            const pvwState =
-              pvwPad && pvwPad.patch
-                ? {
-                    ...state,
-                    broadcast: {
-                      ...broadcast,
-                      ...pvwPad.patch,
-                      lineup: pvwPad.patch.lineup
-                        ? { ...(broadcast.lineup || {}), ...pvwPad.patch.lineup }
-                        : broadcast.lineup,
-                      breakScore: pvwPad.patch.breakScore
-                        ? { ...(broadcast.breakScore || {}), ...pvwPad.patch.breakScore }
-                        : broadcast.breakScore
-                    }
-                  }
-                : state;
+      {/* ================= ROW 1 (vMix / OBS MULTIVIEW): 2 PREVIEW OVERLAYS + 1 PROGRAM LIVE ================= */}
+      {(() => {
+        const pvw1State = buildPreviewState(pvw1Pad);
+        const pvw2State = buildPreviewState(pvw2Pad);
+        const pvw1Cam = getPadCamHealth(pvw1Pad);
+        const pvw2Cam = getPadCamHealth(pvw2Pad);
+        const pgmCam = getPadCamHealth(livePad);
 
+        const renderCamPill = (health) => {
+          if (!health) return null;
+          if (health.status === 'ok') {
             return (
-              <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl p-3 space-y-2.5">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {/* PREVIEW MONITOR (PVW) */}
-                  <div
-                    onClick={() => {
-                      if (queuedPad && !queuedPad.isAction) setMonitorMode('pvw');
-                    }}
-                    className="flex flex-col gap-1.5 cursor-pointer"
+              <span
+                title={health.title}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[9px] font-bold shrink-0"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
+                {health.label}
+              </span>
+            );
+          }
+          if (health.status === 'partial') {
+            return (
+              <span
+                title={health.title}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-300 font-mono text-[9px] font-bold shrink-0"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                {health.label}
+              </span>
+            );
+          }
+          return (
+            <span
+              title={health.title}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/55 text-rose-300 font-mono text-[9px] font-bold shrink-0"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              {health.label}
+            </span>
+          );
+        };
+
+        return (
+          <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl p-2.5 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+            {/* MONITOR 1: PREVIEW OVERLAY 1 (PVW 1) */}
+            <div
+              onClick={() => {
+                setActivePvwSlot(1);
+                setMonitorMode('pvw1');
+              }}
+              className={`md:col-span-4 lg:col-span-4 flex flex-col gap-1.5 p-2 rounded-lg border cursor-pointer transition-colors ${
+                activePvwSlot === 1
+                  ? 'bg-[#171510] border-[#d4b675]/60'
+                  : 'bg-[#0b0d0e] border-white/[0.07] hover:border-white/[0.15]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold uppercase shrink-0 ${
+                      activePvwSlot === 1
+                        ? 'bg-[#d4b675] text-[#0b0d0e]'
+                        : 'bg-[#d4b675]/15 text-[#d4b675] border border-[#d4b675]/35'
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="px-2 py-0.5 rounded-full bg-[#d4b675]/15 border border-[#d4b675]/40 text-[#d4b675] font-mono text-[9.5px] font-bold uppercase shrink-0">
-                          PREVIEW
-                        </span>
-                        <span className="text-[11.5px] font-medium text-white truncate">
-                          {pvwPad?.key} · {pvwPad?.label || 'Scene'}
-                        </span>
-                      </div>
-                      {monitorMode === 'pvw' && queuedPad && (
-                        <span className="font-mono text-[9.5px] font-medium text-[#d4b675] uppercase shrink-0">
-                          ● Diedit
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      className={`obs-preview-frame w-full aspect-video overflow-hidden rounded-lg border bg-black transition-colors ${
-                        monitorMode === 'pvw' && queuedPad
-                          ? 'border-[#d4b675]/80 shadow-[0_0_20px_rgba(212,182,117,0.14)]'
-                          : 'border-white/[0.1] hover:border-[#d4b675]/50'
-                      }`}
-                    >
-                      <OverlayCanvas
-                        state={pvwState}
-                        overrideScene={pvwPad?.scene || null}
-                        heroMap={heroMap}
-                        clockOffset={clockOffset}
-                        previewBackdrop={true}
-                      />
-                    </div>
-                  </div>
-
-                  {/* PROGRAM MONITOR (LIVE OBS) */}
-                  <div
-                    onClick={() => setMonitorMode('pgm')}
-                    className="flex flex-col gap-1.5 cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[9.5px] font-bold uppercase shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
-                          PROGRAM
-                        </span>
-                        <span className="text-[11.5px] font-medium text-white truncate">
-                          {livePad?.key} · {livePad?.label || activeScene}
-                        </span>
-                      </div>
-                      {monitorMode === 'pgm' && (
-                        <span className="font-mono text-[9.5px] font-medium text-[#4be392] uppercase shrink-0">
-                          ● Diedit
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      className={`obs-preview-frame w-full aspect-video overflow-hidden rounded-lg border bg-black transition-colors ${
-                        monitorMode === 'pgm'
-                          ? 'border-[#25c471]/80 shadow-[0_0_20px_rgba(37,196,113,0.14)]'
-                          : 'border-[#25c471]/35 hover:border-[#25c471]/70'
-                      }`}
-                    >
-                      <OverlayCanvas
-                        state={state}
-                        overrideScene={null}
-                        heroMap={heroMap}
-                        clockOffset={clockOffset}
-                        previewBackdrop={true}
-                      />
-                    </div>
-                  </div>
+                    PVW 1
+                  </span>
+                  <span className="text-[11px] font-medium text-white truncate">
+                    {pvw1Pad?.key} · {pvw1Pad?.label}
+                  </span>
                 </div>
-
-                {/* HORIZONTAL COMPACT TRANSITION BAR */}
-                <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0b0d0e] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={!queuedPad}
-                      onClick={() => executeTake(queuedPad, true)}
-                      className="py-1.5 px-3 rounded-lg bg-[#25c471] hover:bg-[#34d982] disabled:bg-white/[0.05] disabled:text-white/25 text-[#060807] font-mono text-[11px] font-bold uppercase tracking-wider transition"
-                      title="Pindahkan Preview ke Program (OBS Live) dengan Stinger (Space / Enter)"
-                    >
-                      Transition →
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={!queuedPad}
-                      onClick={() => executeTake(queuedPad, false)}
-                      className="py-1.5 px-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-30 border border-white/[0.1] font-mono text-[10.5px] font-semibold uppercase text-white transition"
-                      title="Pindah instan tanpa Stinger (Shift + Enter)"
-                    >
-                      Cut
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => emit('broadcast:triggerStinger')}
-                      className="py-1.5 px-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-[#d4b675]/35 font-mono text-[10.5px] font-semibold uppercase text-[#d4b675] transition"
-                      title="Mainkan efek Stinger saja (Shortcut: S)"
-                    >
-                      Stinger
-                    </button>
-                  </div>
-
-                  {/* Compact T-Bar */}
-                  <div className="hidden sm:flex items-center gap-2 min-w-[120px] flex-1 max-w-[180px]">
-                    <span className="font-mono text-[9.5px] text-white/40 uppercase shrink-0">
-                      T-Bar
+                <div className="flex items-center gap-1 shrink-0">
+                  {renderCamPill(pvw1Cam)}
+                  {activePvwSlot === 1 && (
+                    <span className="font-mono text-[9px] font-semibold text-[#d4b675] uppercase">
+                      TARGET
                     </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      disabled={!queuedPad}
-                      value={swipeVal}
-                      onChange={(e) => {
-                        const v = Number(e.target.value);
-                        setSwipeVal(v);
-                        if (v >= 95 && queuedPad) {
-                          executeTake(queuedPad, true);
-                          setSwipeVal(0);
-                        }
-                      }}
-                      onMouseUp={() => setSwipeVal(0)}
-                      onTouchEnd={() => setSwipeVal(0)}
-                      className="w-full accent-[#25c471] cursor-pointer disabled:opacity-30"
-                      title="Geser penuh untuk Transition ke OBS"
-                    />
-                  </div>
-
-                  {/* Click Mode Switch */}
-                  <div className="inline-flex bg-[#111416] border border-white/[0.08] rounded-lg p-0.5 font-mono text-[9.5px] shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setDirectLive(false)}
-                      className={`px-2 py-1 rounded-md transition ${
-                        !directLive
-                          ? 'bg-[#d4b675] text-[#0b0d0e] font-bold'
-                          : 'text-white/55 hover:text-white'
-                      }`}
-                      title="Klik Key masuk ke Preview kiri dulu sebelum klik Transition"
-                    >
-                      Preview
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDirectLive(true)}
-                      className={`px-2 py-1 rounded-md transition ${
-                        directLive
-                          ? 'bg-[#25c471] text-[#0b0d0e] font-bold'
-                          : 'text-white/55 hover:text-white'
-                      }`}
-                      title="Klik Key langsung tayang ke Program (OBS Live)"
-                    >
-                      Langsung
-                    </button>
-                  </div>
+                  )}
                 </div>
               </div>
-            );
-          })()}
 
-          {/* COMPACT STREAM KEYS DECK (FILLS REMAINING LEFT HEIGHT) */}
-          <div className="xl:flex-1 xl:min-h-0 bg-[#111416] border border-white/[0.08] rounded-xl p-3 flex flex-col gap-2.5">
-            <div className="shrink-0 flex flex-wrap items-center gap-1 border-b border-white/[0.07] pb-2">
-              {DECK_GROUPS.map((group) => {
-                const isSelected = selectedGroup === group.id;
-                const groupPads = DECK_PADS.filter((p) => p.group === group.id);
-                const hasLive = groupPads.some(isPadLive);
-                const hasQueued = groupPads.some((p) => p.id === queuedPadId);
+              <div className="obs-preview-frame w-full aspect-video max-h-[210px] mx-auto overflow-hidden rounded-md border border-white/[0.1] bg-black">
+                <OverlayCanvas
+                  state={pvw1State}
+                  overrideScene={pvw1Pad?.scene || null}
+                  heroMap={heroMap}
+                  clockOffset={clockOffset}
+                  previewBackdrop={true}
+                />
+              </div>
 
+              <div className="flex items-center gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    executeTake(pvw1Pad, true);
+                  }}
+                  className="flex-1 py-1 px-2.5 rounded-md bg-[#25c471] hover:bg-[#34d982] text-[#060807] font-mono text-[10.5px] font-bold uppercase tracking-wider transition"
+                  title="Tayangkan PVW 1 ke Program dengan Stinger"
+                >
+                  TAKE 1 →
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    executeTake(pvw1Pad, false);
+                  }}
+                  className="py-1 px-2.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] font-mono text-[10px] font-semibold uppercase text-white transition"
+                  title="Cut instan PVW 1 tanpa Stinger"
+                >
+                  Cut
+                </button>
+              </div>
+            </div>
+
+            {/* MONITOR 2: PREVIEW OVERLAY 2 (PVW 2) */}
+            <div
+              onClick={() => {
+                setActivePvwSlot(2);
+                setMonitorMode('pvw2');
+              }}
+              className={`md:col-span-4 lg:col-span-4 flex flex-col gap-1.5 p-2 rounded-lg border cursor-pointer transition-colors ${
+                activePvwSlot === 2
+                  ? 'bg-[#10161d] border-sky-400/60'
+                  : 'bg-[#0b0d0e] border-white/[0.07] hover:border-white/[0.15]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold uppercase shrink-0 ${
+                      activePvwSlot === 2
+                        ? 'bg-sky-400 text-[#0b0d0e]'
+                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/35'
+                    }`}
+                  >
+                    PVW 2
+                  </span>
+                  <span className="text-[11px] font-medium text-white truncate">
+                    {pvw2Pad?.key} · {pvw2Pad?.label}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  {renderCamPill(pvw2Cam)}
+                  {activePvwSlot === 2 && (
+                    <span className="font-mono text-[9px] font-semibold text-sky-300 uppercase">
+                      TARGET
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="obs-preview-frame w-full aspect-video max-h-[210px] mx-auto overflow-hidden rounded-md border border-white/[0.1] bg-black">
+                <OverlayCanvas
+                  state={pvw2State}
+                  overrideScene={pvw2Pad?.scene || null}
+                  heroMap={heroMap}
+                  clockOffset={clockOffset}
+                  previewBackdrop={true}
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    executeTake(pvw2Pad, true);
+                  }}
+                  className="flex-1 py-1 px-2.5 rounded-md bg-[#25c471] hover:bg-[#34d982] text-[#060807] font-mono text-[10.5px] font-bold uppercase tracking-wider transition"
+                  title="Tayangkan PVW 2 ke Program dengan Stinger"
+                >
+                  TAKE 2 →
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    executeTake(pvw2Pad, false);
+                  }}
+                  className="py-1 px-2.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] font-mono text-[10px] font-semibold uppercase text-white transition"
+                  title="Cut instan PVW 2 tanpa Stinger"
+                >
+                  Cut
+                </button>
+              </div>
+            </div>
+
+            {/* MONITOR 3: PROGRAM (LIVE ON AIR — OBS OUTPUT) */}
+            <div
+              onClick={() => setMonitorMode('pgm')}
+              className={`md:col-span-4 lg:col-span-4 flex flex-col gap-1.5 p-2 rounded-lg border cursor-pointer transition-colors ${
+                monitorMode === 'pgm'
+                  ? 'bg-[#0e1a13] border-[#25c471]/80 shadow-[0_0_24px_rgba(37,196,113,0.12)]'
+                  : 'bg-[#0c140f] border-[#25c471]/40 hover:border-[#25c471]/70'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#25c471] text-[#060807] font-mono text-[9.5px] font-black uppercase shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#060807] animate-pulse" />
+                    LIVE
+                  </span>
+                  <span className="text-[11px] font-semibold text-white truncate">
+                    {livePad?.key} · {livePad?.label || activeScene}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  {renderCamPill(pgmCam)}
+                  <span className="font-mono text-[9px] font-semibold text-[#4be392] uppercase">
+                    ON AIR
+                  </span>
+                </div>
+              </div>
+
+              <div className="obs-preview-frame w-full aspect-video max-h-[210px] mx-auto overflow-hidden rounded-md border border-[#25c471]/45 bg-black">
+                <OverlayCanvas
+                  state={state}
+                  overrideScene={null}
+                  heroMap={heroMap}
+                  clockOffset={clockOffset}
+                  previewBackdrop={true}
+                />
+              </div>
+
+              {/* Compact Stinger + T-Bar + Click Mode */}
+              <div className="flex items-center justify-between gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    emit('broadcast:triggerStinger');
+                  }}
+                  className="py-1 px-2 rounded-md bg-white/[0.04] hover:bg-white/[0.1] border border-[#d4b675]/35 font-mono text-[10px] font-semibold uppercase text-[#d4b675] transition shrink-0"
+                  title="Mainkan efek Stinger saja (Shortcut: S)"
+                >
+                  Stinger
+                </button>
+
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={swipeVal}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setSwipeVal(v);
+                    if (v >= 95 && queuedPad) {
+                      executeTake(queuedPad, true);
+                      setSwipeVal(0);
+                    }
+                  }}
+                  onMouseUp={() => setSwipeVal(0)}
+                  onTouchEnd={() => setSwipeVal(0)}
+                  className="flex-1 min-w-[60px] accent-[#25c471] cursor-pointer"
+                  title={`T-Bar: Geser penuh untuk Transition PVW ${activePvwSlot} ke Program`}
+                />
+
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex bg-[#0b0d0e] border border-white/[0.09] rounded-md p-0.5 font-mono text-[9px] shrink-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setDirectLive(false)}
+                    className={`px-1.5 py-0.5 rounded transition ${
+                      !directLive
+                        ? 'bg-[#d4b675] text-[#0b0d0e] font-bold'
+                        : 'text-white/50 hover:text-white'
+                    }`}
+                  >
+                    PVW
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDirectLive(true)}
+                    className={`px-1.5 py-0.5 rounded transition ${
+                      directLive
+                        ? 'bg-[#25c471] text-[#0b0d0e] font-bold'
+                        : 'text-white/50 hover:text-white'
+                    }`}
+                  >
+                    LIVE
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ================= ROW 2: 2 COLUMNS (LEFT: CAMERA STRIP + STREAM KEYS | RIGHT: ACTIVE CONTROLS) ================= */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 xl:flex-1 xl:min-h-0">
+        {/* LEFT COLUMN (7 COLS): LIVE CAMERA STATUS STRIP + STREAM KEYS DECK */}
+        <div className="xl:col-span-7 bg-[#111416] border border-white/[0.08] rounded-xl p-3 flex flex-col gap-2.5 xl:min-h-0">
+          {/* Strip Status 6 Kamera Live (Hijau = Connect, Merah = Tidak Konek) */}
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[#0b0d0e] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-white/40 mr-1">
+                Kamera:
+              </span>
+              {CAMERA_SLOTS.map((slot) => {
+                const isOnline = Boolean(camStatus?.[slot.id]);
                 return (
                   <button
-                    key={group.id}
+                    key={slot.id}
                     type="button"
-                    onClick={() => setSelectedGroup(group.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${
-                      isSelected
-                        ? 'bg-white/[0.09] text-white border-white/[0.14]'
-                        : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
+                    onClick={() => setDockTab('cameras')}
+                    title={`${slot.label}: ${isOnline ? 'TERHUBUNG (Online)' : 'TIDAK TERHUBUNG (Offline)'} — klik untuk kelola kamera`}
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-medium border transition ${
+                      isOnline
+                        ? 'bg-[#25c471]/12 border-[#25c471]/35 text-[#4be392]'
+                        : 'bg-rose-500/10 border-rose-500/35 text-rose-300/90 hover:bg-rose-500/20'
                     }`}
                   >
                     <span
-                      className="font-mono text-[9.5px] font-bold"
-                      style={{ color: group.accent }}
-                    >
-                      {group.step}
-                    </span>
-                    <span>{group.shortLabel}</span>
-                    {hasLive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" title="Scene LIVE" />
-                    )}
-                    {!hasLive && hasQueued && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#d4b675]" title="Scene PVW" />
-                    )}
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        isOnline ? 'bg-[#25c471]' : 'bg-rose-500'
+                      }`}
+                    />
+                    <span>{slot.shortLabel}</span>
                   </button>
                 );
               })}
-              <button
-                type="button"
-                onClick={() => setSelectedGroup('all')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${
-                  selectedGroup === 'all'
-                    ? 'bg-[#25c471]/15 text-[#4be392] border-[#25c471]/35'
-                    : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
+              <span
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-medium border ${
+                  camStatus?.gameplay
+                    ? 'bg-sky-500/15 border-sky-400/40 text-sky-300'
+                    : 'bg-white/[0.03] border-white/[0.08] text-white/40'
                 }`}
+                title={camStatus?.gameplay ? 'Share Gameplay sedang aktif' : 'Share Gameplay belum aktif'}
               >
-                Semua ({DECK_PADS.length})
-              </button>
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    camStatus?.gameplay ? 'bg-sky-400' : 'bg-white/25'
+                  }`}
+                />
+                Gameplay
+              </span>
             </div>
 
-            <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto pr-0.5 space-y-2.5">
-              {visibleGroups.map((group) => {
-                const groupPads = DECK_PADS.filter((p) => p.group === group.id);
-                const sceneAudioMap = broadcast.sceneAudio || {};
+            {!directLive && (
+              <div className="inline-flex items-center gap-1 font-mono text-[9.5px] text-white/50 shrink-0">
+                <span>Isi ke:</span>
+                <button
+                  type="button"
+                  onClick={() => setActivePvwSlot(1)}
+                  className={`px-1.5 py-0.5 rounded font-bold transition ${
+                    activePvwSlot === 1
+                      ? 'bg-[#d4b675] text-[#0b0d0e]'
+                      : 'bg-white/[0.06] text-white/60 hover:text-white'
+                  }`}
+                >
+                  PVW 1
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivePvwSlot(2)}
+                  className={`px-1.5 py-0.5 rounded font-bold transition ${
+                    activePvwSlot === 2
+                      ? 'bg-sky-400 text-[#0b0d0e]'
+                      : 'bg-white/[0.06] text-white/60 hover:text-white'
+                  }`}
+                >
+                  PVW 2
+                </button>
+              </div>
+            )}
+          </div>
 
-                return (
-                  <div key={group.id} className="space-y-1.5">
-                    {selectedGroup === 'all' && (
-                      <div
-                        className="font-mono text-[9.5px] font-bold uppercase tracking-wider"
-                        style={{ color: group.accent }}
-                      >
-                        {group.step} · {group.shortLabel} ({groupPads.length})
-                      </div>
-                    )}
+          {/* Category Tabs */}
+          <div className="shrink-0 flex flex-wrap items-center gap-1 border-b border-white/[0.07] pb-2">
+            {DECK_GROUPS.map((group) => {
+              const isSelected = selectedGroup === group.id;
+              const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+              const hasLive = groupPads.some(isPadLive);
+              const hasPvw = groupPads.some((p) => p.id === pvw1PadId || p.id === pvw2PadId);
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-5 gap-1.5">
-                      {groupPads.map((pad) => {
-                        const Icon = pad.icon;
-                        const live = isPadLive(pad);
-                        const queued = queuedPadId === pad.id;
-                        const hasBacksound = Boolean(
-                          sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
-                        );
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => setSelectedGroup(group.id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${
+                    isSelected
+                      ? 'bg-white/[0.09] text-white border-white/[0.14]'
+                      : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
+                  }`}
+                >
+                  <span
+                    className="font-mono text-[9.5px] font-bold"
+                    style={{ color: group.accent }}
+                  >
+                    {group.step}
+                  </span>
+                  <span>{group.shortLabel}</span>
+                  {hasLive && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" title="Scene LIVE" />
+                  )}
+                  {!hasLive && hasPvw && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#d4b675]" title="Ada di Preview" />
+                  )}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setSelectedGroup('all')}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${
+                selectedGroup === 'all'
+                  ? 'bg-[#25c471]/15 text-[#4be392] border-[#25c471]/35'
+                  : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
+              }`}
+            >
+              Semua ({DECK_PADS.length})
+            </button>
+          </div>
 
-                        return (
-                          <button
-                            key={pad.id}
-                            type="button"
-                            onClick={() => {
-                              if (directLive && !pad.isAction) {
-                                executeTake(pad, true);
-                                setMonitorMode('pgm');
-                              } else {
-                                setQueuedPadId(pad.id);
-                                setMonitorMode('pvw');
-                              }
-                            }}
-                            className={`relative px-2.5 py-2 rounded-lg text-left border transition flex flex-col gap-1 ${
-                              live
-                                ? 'bg-[#10261b] border-[#25c471]/70 text-white'
-                                : queued
-                                  ? 'bg-[#231d11] border-[#d4b675]/70 text-white'
-                                  : 'bg-[#0c0f11] hover:bg-[#161b1e] border-white/[0.07] hover:border-white/[0.16] text-white/85'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="inline-flex items-center gap-1 min-w-0">
-                                <Icon
-                                  className="w-3.5 h-3.5 shrink-0"
-                                  style={{
-                                    color: live ? '#4be392' : queued ? '#d4b675' : pad.accent
-                                  }}
-                                />
-                                <span className="font-mono text-[9.5px] font-semibold text-white/45">
-                                  {pad.key}
-                                </span>
-                              </span>
-                              <span className="inline-flex items-center gap-1 shrink-0">
-                                {hasBacksound && (
-                                  <Music
-                                    className="w-3 h-3 text-[#4be392]"
-                                    title="Backsound aktif di key ini"
-                                  />
-                                )}
-                                {live && (
-                                  <span className="px-1.5 py-[1px] rounded-full bg-[#25c471] text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                    LIVE
-                                  </span>
-                                )}
-                                {!live && queued && (
-                                  <span className="px-1.5 py-[1px] rounded-full bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                    PVW
-                                  </span>
-                                )}
-                              </span>
-                            </div>
-                            <div className="text-[11px] font-medium leading-tight truncate">
-                              {pad.label}
-                            </div>
-                          </button>
-                        );
-                      })}
+          {/* Stream Keys Grid with Camera Health Badges (Red if Disconnected, Green if Connected, None if No Camera Needed) */}
+          <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto pr-0.5 space-y-2.5">
+            {visibleGroups.map((group) => {
+              const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+              const sceneAudioMap = broadcast.sceneAudio || {};
+
+              return (
+                <div key={group.id} className="space-y-1.5">
+                  {selectedGroup === 'all' && (
+                    <div
+                      className="font-mono text-[9.5px] font-bold uppercase tracking-wider"
+                      style={{ color: group.accent }}
+                    >
+                      {group.step} · {group.shortLabel} ({groupPads.length})
                     </div>
+                  )}
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-5 gap-1.5">
+                    {groupPads.map((pad) => {
+                      const Icon = pad.icon;
+                      const live = isPadLive(pad);
+                      const inPvw1 = pvw1PadId === pad.id;
+                      const inPvw2 = pvw2PadId === pad.id;
+                      const camHealth = getPadCamHealth(pad);
+                      const hasBacksound = Boolean(
+                        sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
+                      );
+
+                      return (
+                        <button
+                          key={pad.id}
+                          type="button"
+                          onClick={() => {
+                            if (directLive && !pad.isAction) {
+                              executeTake(pad, true);
+                              setMonitorMode('pgm');
+                            } else {
+                              setQueuedPadId(pad.id);
+                              setMonitorMode(activePvwSlot === 2 ? 'pvw2' : 'pvw1');
+                            }
+                          }}
+                          className={`relative px-2.5 py-2 rounded-lg text-left border transition flex flex-col gap-1 ${
+                            live
+                              ? 'bg-[#10261b] border-[#25c471]/75 text-white'
+                              : inPvw1
+                                ? 'bg-[#211c11] border-[#d4b675]/70 text-white'
+                                : inPvw2
+                                  ? 'bg-[#101c26] border-sky-400/65 text-white'
+                                  : camHealth?.status === 'off'
+                                    ? 'bg-[#160f11] hover:bg-[#1f1316] border-rose-500/35 hover:border-rose-400/60 text-white/85'
+                                    : 'bg-[#0c0f11] hover:bg-[#161b1e] border-white/[0.07] hover:border-white/[0.16] text-white/85'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="inline-flex items-center gap-1 min-w-0">
+                              <Icon
+                                className="w-3.5 h-3.5 shrink-0"
+                                style={{
+                                  color: live
+                                    ? '#4be392'
+                                    : inPvw1
+                                      ? '#d4b675'
+                                      : inPvw2
+                                        ? '#38bdf8'
+                                        : pad.accent
+                                }}
+                              />
+                              <span className="font-mono text-[9.5px] font-semibold text-white/45">
+                                {pad.key}
+                              </span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 shrink-0">
+                              {hasBacksound && (
+                                <Music
+                                  className="w-3 h-3 text-[#4be392]"
+                                  title="Backsound aktif di key ini"
+                                />
+                              )}
+                              {camHealth && (
+                                <span
+                                  title={camHealth.title}
+                                  className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded font-mono text-[8px] font-bold uppercase ${
+                                    camHealth.status === 'ok'
+                                      ? 'bg-[#25c471]/20 text-[#4be392]'
+                                      : camHealth.status === 'partial'
+                                        ? 'bg-amber-500/20 text-amber-300'
+                                        : 'bg-rose-500/25 text-rose-300'
+                                  }`}
+                                >
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full ${
+                                      camHealth.status === 'ok'
+                                        ? 'bg-[#25c471]'
+                                        : camHealth.status === 'partial'
+                                          ? 'bg-amber-400'
+                                          : 'bg-rose-500 animate-pulse'
+                                    }`}
+                                  />
+                                  {camHealth.label}
+                                </span>
+                              )}
+                              {live && (
+                                <span className="px-1.5 py-[1px] rounded-full bg-[#25c471] text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                  LIVE
+                                </span>
+                              )}
+                              {!live && inPvw1 && (
+                                <span className="px-1 py-[1px] rounded-full bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                  P1
+                                </span>
+                              )}
+                              {!live && inPvw2 && (
+                                <span className="px-1 py-[1px] rounded-full bg-sky-400 text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                  P2
+                                </span>
+                              )}
+                            </span>
+                          </div>
+                          <div className="text-[11px] font-medium leading-tight truncate">
+                            {pad.label}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* ================= RIGHT COLUMN (5 COLS): INDEPENDENTLY SCROLLABLE ACTIVE CONTROLS ================= */}
+        {/* RIGHT COLUMN (5 COLS): INDEPENDENTLY SCROLLABLE ACTIVE CONTROLS */}
         <div className="xl:col-span-5 flex flex-col gap-2.5 min-w-0 xl:min-h-0">
           {(() => {
-            const targetPad = isEditingPvw ? queuedPad : livePad;
+            const targetPad = controlPad;
             const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);
             const hasKeyBacksound = Boolean(
               broadcast.sceneAudio?.[targetAudioKey]?.enabled &&
