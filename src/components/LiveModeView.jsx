@@ -1265,8 +1265,8 @@ export default function LiveModeView({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-[#d4b675]" />
-                        <span className="text-xs font-bold uppercase tracking-wider text-white">
-                          Transisi Stinger, SFX &amp; Tema ({activeTemplates.length}/5 Aktif)
+                        <span className="font-mono text-xs font-black uppercase tracking-wider text-white">
+                          TRANSISI STINGER &amp; TEMA ({activeTemplates.length}/5 AKTIF)
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -1281,52 +1281,10 @@ export default function LiveModeView({
                             </option>
                           ))}
                         </select>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            emit('broadcast:update', {
-                              sfxEnabled: true,
-                              stingerSfxEnabled: broadcast.stingerSfxEnabled === false
-                            })
-                          }
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold border ${
-                            sfxEnabled && broadcast.stingerSfxEnabled !== false
-                              ? 'bg-[#12a859]/20 border-[#25c471]/45 text-[#4be392]'
-                              : 'bg-[#080a09] border-white/10 text-white/45'
-                          }`}
-                        >
-                          {sfxEnabled && broadcast.stingerSfxEnabled !== false ? (
-                            <Volume2 className="w-3.5 h-3.5" />
-                          ) : (
-                            <VolumeX className="w-3.5 h-3.5" />
-                          )}
-                          Stinger SFX
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            emit('broadcast:update', {
-                              sfxEnabled: true,
-                              draftSfxEnabled: broadcast.draftSfxEnabled !== true
-                            })
-                          }
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold border ${
-                            sfxEnabled && broadcast.draftSfxEnabled === true
-                              ? 'bg-[#d4b675]/20 border-[#d4b675]/45 text-[#d4b675]'
-                              : 'bg-[#080a09] border-white/10 text-white/45'
-                          }`}
-                        >
-                          {sfxEnabled && broadcast.draftSfxEnabled === true ? (
-                            <Volume2 className="w-3.5 h-3.5" />
-                          ) : (
-                            <VolumeX className="w-3.5 h-3.5" />
-                          )}
-                          Draft SFX
-                        </button>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                       {STINGER_TEMPLATES.map((tpl, idx) => {
                         const enabled = activeTemplates.includes(tpl.id);
                         return (
