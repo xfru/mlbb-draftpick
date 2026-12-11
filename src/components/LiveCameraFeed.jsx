@@ -102,7 +102,9 @@ export default function LiveCameraFeed({
         vid.muted = true;
         vid.play().catch(() => {});
       });
-      setHasStream(true);
+      if (stream.getVideoTracks().length > 0) {
+        setHasStream(true);
+      }
     });
 
     return () => {

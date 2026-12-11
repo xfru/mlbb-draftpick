@@ -2,11 +2,34 @@ import { getRtcConfigSync } from './rtcConfig.js';
 
 /**
  * Shared Per-Slot WebRTC Receiver Pool (1 RTCPeerConnection per slot per browser tab).
- * Prevents Preview + Program monitors in /admin from colliding over the same socket.id!
+ * - Prevents Preview + Program + Intercom monitors from colliding over the same socket.id
+ * - Guards against stale offers/closed peers overwriting newer connections
+ * - Waits/re-notifies when the video track arrives so OBS/Chrome never freezes on audio-first track
  */
 const slotEntries = new Map(); // slot -> entry
+const localStreams = new Map(); // slot -> MediaStream published by THIS tab (for Monitor OBS self-view!)
 let attachedSocket = null;
 let globalListenersAttached = false;
+
+export function setLocalPublishedStream(slot, stream) {
+  if (!slot) return;
+  if (stream) {
+    localStreams.set(slot, stream);
+  } else {
+    localStreams.delete(slot);
+  }
+  const entry = slotEntries.get(slot);
+  if (entry) {
+    if (stream) {
+      cleanupPeer(entry, false);
+      entry.stream = stream;
+      notifySubscribers(entry);
+    } else {
+      entry.stream = null;
+      notifySubscribers(entry);
+    }
+  }
+}
 
 function detachSocketListeners() {
   if (!attachedSocket || !globalListenersAttached) return;
@@ -48,11 +71,16 @@ function cleanupPeer(entry, clearStream = true) {
   }
   entry.remoteDescReady = false;
   entry.pendingIce = [];
-  if (entry.pc) {
+  const oldPc = entry.pc;
+  entry.pc = null;
+  if (oldPc) {
     try {
-      entry.pc.close();
+      oldPc.onconnectionstatechange = null;
+      oldPc.oniceconnectionstatechange = null;
+      oldPc.ontrack = null;
+      oldPc.onicecandidate = null;
+      oldPc.close();
     } catch {}
-    entry.pc = null;
   }
   if (clearStream && entry.stream) {
     entry.stream = null;
@@ -66,10 +94,12 @@ function requestWatch(entry) {
   if (entry.watchdogTimer) clearTimeout(entry.watchdogTimer);
   entry.watchdogTimer = setTimeout(() => {
     entry.watchdogTimer = null;
-    if (entry.subscribers.size > 0 && !entry.stream && attachedSocket?.connected) {
+    // Retry watch ONLY if we still don't have a live video track
+    const hasVideo = Boolean(entry.stream && entry.stream.getVideoTracks().length > 0);
+    if (entry.subscribers.size > 0 && !hasVideo && attachedSocket?.connected) {
       requestWatch(entry);
     }
-  }, 2600);
+  }, 3000);
 }
 
 function scheduleReconnect(entry) {
@@ -96,86 +126,92 @@ async function handleOffer({ from, slot, sdp }) {
   cleanupPeer(entry, false);
   const pc = new RTCPeerConnection(getRtcConfigSync());
   entry.pc = pc;
+  entry.senderId = from;
 
-  const mediaStream = new MediaStream();
+  let boundStream = null;
 
   pc.ontrack = (ev) => {
-    const incomingStream = ev.streams?.[0];
-    if (incomingStream) {
-      incomingStream.getTracks().forEach((t) => {
-        if (!mediaStream.getTracks().some((existing) => existing.id === t.id)) {
-          mediaStream.addTrack(t);
-        }
-      });
-    } else if (ev.track) {
-      if (!mediaStream.getTracks().some((existing) => existing.id === ev.track.id)) {
-        mediaStream.addTrack(ev.track);
+    if (entry.pc !== pc) return;
+    if (ev.streams && ev.streams[0]) {
+      boundStream = ev.streams[0];
+    } else {
+      if (!boundStream) boundStream = new MediaStream();
+      if (ev.track && !boundStream.getTracks().some((t) => t.id === ev.track.id)) {
+        boundStream.addTrack(ev.track);
       }
     }
-    if (entry.watchdogTimer) {
+
+    if (boundStream.getVideoTracks().length > 0 && entry.watchdogTimer) {
       clearTimeout(entry.watchdogTimer);
       entry.watchdogTimer = null;
     }
-    entry.stream = mediaStream;
+
+    entry.stream = boundStream;
     notifySubscribers(entry);
   };
 
   pc.onicecandidate = (ev) => {
+    if (entry.pc !== pc) return;
     if (ev.candidate && attachedSocket) {
       attachedSocket.emit('cam:ice', { to: from, slot, candidate: ev.candidate });
     }
   };
 
   pc.onconnectionstatechange = () => {
+    if (entry.pc !== pc) return;
     if (
       pc.connectionState === 'disconnected' ||
       pc.connectionState === 'failed' ||
       pc.connectionState === 'closed'
     ) {
-      if (entry.pc === pc) {
-        entry.stream = null;
-        notifySubscribers(entry);
-        if (pc.connectionState !== 'closed') {
-          scheduleReconnect(entry);
-        }
-      }
-    }
-  };
-
-  pc.oniceconnectionstatechange = () => {
-    if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
-      if (entry.pc === pc) {
+      entry.stream = null;
+      notifySubscribers(entry);
+      if (pc.connectionState !== 'closed') {
         scheduleReconnect(entry);
       }
     }
   };
 
+  pc.oniceconnectionstatechange = () => {
+    if (entry.pc !== pc) return;
+    if (pc.iceConnectionState === 'failed') {
+      scheduleReconnect(entry);
+    }
+  };
+
   try {
     await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+    if (entry.pc !== pc) return;
     entry.remoteDescReady = true;
     if (entry.pendingIce.length > 0) {
       const queued = entry.pendingIce;
       entry.pendingIce = [];
       for (const cand of queued) {
+        if (entry.pc !== pc) return;
         try {
           await pc.addIceCandidate(new RTCIceCandidate(cand));
         } catch {}
       }
     }
     const answer = await pc.createAnswer();
+    if (entry.pc !== pc) return;
     await pc.setLocalDescription(answer);
+    if (entry.pc !== pc) return;
     if (attachedSocket) {
       attachedSocket.emit('cam:answer', { to: from, slot, sdp: pc.localDescription });
     }
   } catch (err) {
-    console.warn('WebRTC pool answer error:', err);
-    scheduleReconnect(entry);
+    if (entry.pc === pc) {
+      console.warn('WebRTC pool answer error:', err);
+      scheduleReconnect(entry);
+    }
   }
 }
 
-async function handleIce({ slot, candidate }) {
+async function handleIce({ from, slot, candidate }) {
   const entry = slotEntries.get(slot);
   if (!entry || !candidate) return;
+  if (entry.senderId && from && entry.senderId !== from) return;
   if (!entry.pc || !entry.remoteDescReady) {
     entry.pendingIce.push(candidate);
     return;
@@ -187,7 +223,8 @@ async function handleIce({ slot, candidate }) {
 
 function handleReconnect() {
   slotEntries.forEach((entry) => {
-    if (entry.subscribers.size > 0 && !entry.stream) {
+    const hasVideo = Boolean(entry.stream && entry.stream.getVideoTracks().length > 0);
+    if (entry.subscribers.size > 0 && !hasVideo) {
       requestWatch(entry);
     }
   });
@@ -202,6 +239,7 @@ export function subscribeCameraStream(socket, slot, onStream) {
     entry = {
       slot,
       pc: null,
+      senderId: null,
       stream: null,
       remoteDescReady: false,
       pendingIce: [],
@@ -214,8 +252,11 @@ export function subscribeCameraStream(socket, slot, onStream) {
 
   entry.subscribers.add(onStream);
 
-  if (entry.stream) {
-    // Instantly deliver existing live MediaStream to new monitor (e.g. Preview + Program!)
+  // If THIS tab is the active sender for this slot, immediately return the local camera stream!
+  if (localStreams.has(slot)) {
+    entry.stream = localStreams.get(slot);
+    onStream(entry.stream);
+  } else if (entry.stream) {
     onStream(entry.stream);
   } else if (!entry.pc) {
     requestWatch(entry);
@@ -224,7 +265,9 @@ export function subscribeCameraStream(socket, slot, onStream) {
   return () => {
     entry.subscribers.delete(onStream);
     if (entry.subscribers.size === 0) {
-      cleanupPeer(entry, true);
+      if (!localStreams.has(slot)) {
+        cleanupPeer(entry, true);
+      }
       slotEntries.delete(slot);
     }
   };
