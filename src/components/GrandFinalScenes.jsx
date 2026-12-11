@@ -19,10 +19,13 @@ const FALLBACK_RED_PORTRAITS = [
   '/heroes/portraits/116-julian.png'
 ];
 
-function getPlayerPhoto(gf, side, idx) {
+function getPlayerPhoto(gf, side, idx, teams = null) {
   const arr = side === 'red' ? gf?.redPhotos : gf?.bluePhotos;
   const custom = Array.isArray(arr) ? arr[idx] : '';
   if (custom && String(custom).trim()) return custom;
+  const teamArr = teams?.[side]?.playerPhotos;
+  const fromTeam = Array.isArray(teamArr) ? teamArr[idx] : '';
+  if (fromTeam && String(fromTeam).trim()) return fromTeam;
   return side === 'red' ? FALLBACK_RED_PORTRAITS[idx % 5] : FALLBACK_BLUE_PORTRAITS[idx % 5];
 }
 
@@ -92,8 +95,8 @@ export function GrandFinalCountdownScene({ state, now }) {
   const redRole = teams.red?.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx] || 'exp';
   const bluePlayer = teams.blue?.players?.[idx] || `PLAYER ${idx + 1}`;
   const redPlayer = teams.red?.players?.[idx] || `PLAYER ${idx + 6}`;
-  const bluePhoto = getPlayerPhoto(gf, 'blue', idx);
-  const redPhoto = getPlayerPhoto(gf, 'red', idx);
+  const bluePhoto = getPlayerPhoto(gf, 'blue', idx, teams);
+  const redPhoto = getPlayerPhoto(gf, 'red', idx, teams);
   const gfTitle = gf.title || 'GRAND FINAL';
   const gfTime = gf.matchTime || 'LIVE NOW';
 
@@ -367,8 +370,8 @@ export function GrandFinalFaceOffScene({ state }) {
   const roleMeta = getRoleMeta(roleId);
   const bluePlayer = teams.blue?.players?.[idx] || `PLAYER ${idx + 1}`;
   const redPlayer = teams.red?.players?.[idx] || `PLAYER ${idx + 6}`;
-  const bluePhoto = getPlayerPhoto(gf, 'blue', idx);
-  const redPhoto = getPlayerPhoto(gf, 'red', idx);
+  const bluePhoto = getPlayerPhoto(gf, 'blue', idx, teams);
+  const redPhoto = getPlayerPhoto(gf, 'red', idx, teams);
 
   return (
     <div
@@ -525,7 +528,7 @@ export function GrandFinalRosterScene({ state, side = 'blue' }) {
           const roleId = team.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx] || 'exp';
           const roleMeta = getRoleMeta(roleId);
           const playerName = team.players?.[idx] || `PLAYER ${idx + 1}`;
-          const photo = getPlayerPhoto(gf, side, idx);
+          const photo = getPlayerPhoto(gf, side, idx, teams);
 
           return (
             <div
@@ -804,7 +807,7 @@ export function GrandFinalChampionScene({ state }) {
           const roleId = winner.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx] || 'exp';
           const roleMeta = getRoleMeta(roleId);
           const playerName = winner.players?.[idx] || `Player ${idx + 1}`;
-          const photo = getPlayerPhoto(gf, winSide, idx);
+          const photo = getPlayerPhoto(gf, winSide, idx, teams);
           const isCenter = idx === 2;
 
           return (

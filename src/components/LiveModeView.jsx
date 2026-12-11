@@ -981,7 +981,8 @@ export default function LiveModeView({
         logo: bTeam.logo || '',
         score: Number(item.blueScore) || 0,
         players: bTeam.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-        roles: bTeam.roles || [...DEFAULT_PLAYER_ROLES]
+        roles: bTeam.roles || [...DEFAULT_PLAYER_ROLES],
+        playerPhotos: Array.isArray(bTeam.playerPhotos) ? bTeam.playerPhotos : ['', '', '', '', '']
       },
       red: {
         teamId: rTeam.id,
@@ -990,7 +991,14 @@ export default function LiveModeView({
         logo: rTeam.logo || '',
         score: Number(item.redScore) || 0,
         players: rTeam.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
-        roles: rTeam.roles || [...DEFAULT_PLAYER_ROLES]
+        roles: rTeam.roles || [...DEFAULT_PLAYER_ROLES],
+        playerPhotos: Array.isArray(rTeam.playerPhotos) ? rTeam.playerPhotos : ['', '', '', '', '']
+      }
+    });
+    emit('broadcast:update', {
+      grandFinal: {
+        bluePhotos: Array.isArray(bTeam.playerPhotos) ? bTeam.playerPhotos : ['', '', '', '', ''],
+        redPhotos: Array.isArray(rTeam.playerPhotos) ? rTeam.playerPhotos : ['', '', '', '', '']
       }
     });
     emit('draft:resetDraft');
@@ -2582,8 +2590,46 @@ export default function LiveModeView({
 
       {controlScene && controlScene.startsWith('gf-') && (() => {
         const gf = broadcast.grandFinal || {};
-        const bluePhotos = Array.isArray(gf.bluePhotos) ? gf.bluePhotos : ['', '', '', '', ''];
-        const redPhotos = Array.isArray(gf.redPhotos) ? gf.redPhotos : ['', '', '', '', ''];
+        const blueTournamentTeam = state.teams.blue?.teamId ? teamMap.get(state.teams.blue.teamId) : null;
+        const redTournamentTeam = state.teams.red?.teamId ? teamMap.get(state.teams.red.teamId) : null;
+
+        const mergePhotos = (gfArr, teamArr, stateArr) =>
+          Array.from({ length: 5 }, (_, i) => {
+            const a = Array.isArray(gfArr) ? gfArr[i] : '';
+            if (a && String(a).trim()) return a;
+            const b = Array.isArray(teamArr) ? teamArr[i] : '';
+            if (b && String(b).trim()) return b;
+            const c = Array.isArray(stateArr) ? stateArr[i] : '';
+            return c && String(c).trim() ? c : '';
+          });
+
+        const bluePhotos = mergePhotos(gf.bluePhotos, blueTournamentTeam?.playerPhotos, state.teams.blue?.playerPhotos);
+        const redPhotos = mergePhotos(gf.redPhotos, redTournamentTeam?.playerPhotos, state.teams.red?.playerPhotos);
+
+        const syncTournamentPhotosToGf = () => {
+          const bArr = Array.isArray(blueTournamentTeam?.playerPhotos)
+            ? blueTournamentTeam.playerPhotos
+            : ['', '', '', '', ''];
+          const rArr = Array.isArray(redTournamentTeam?.playerPhotos)
+            ? redTournamentTeam.playerPhotos
+            : ['', '', '', '', ''];
+          emit('broadcast:update', {
+            grandFinal: { bluePhotos: bArr, redPhotos: rArr }
+          });
+          showToast('Foto roster otomatis disinkronkan dari Data Player Turnamen!');
+        };
+
+        const persistPhotoToTournamentTeam = (side, nextArr) => {
+          const teamId = state.teams[side]?.teamId;
+          if (!tournament?.id || !teamId) return;
+          const nextParticipants = (tournament.participants || []).map((p) =>
+            p.id === teamId ? { ...p, playerPhotos: nextArr } : p
+          );
+          emit('tournaments:update', {
+            id: tournament.id,
+            participants: nextParticipants
+          });
+        };
 
         const uploadRosterPhoto = async (side, idx, file) => {
           if (!file) return;
@@ -2598,7 +2644,8 @@ export default function LiveModeView({
               while (curArr.length < 5) curArr.push('');
               curArr[idx] = json.url;
               emit('broadcast:update', { grandFinal: { [key]: curArr } });
-              showToast(`Foto ${side.toUpperCase()} Player ${idx + 1} tersimpan!`);
+              persistPhotoToTournamentTeam(side, curArr);
+              showToast(`Foto ${side.toUpperCase()} Player ${idx + 1} tersimpan ke Turnamen & GF!`);
             }
           } catch {
             showToast('Gagal upload foto roster');
@@ -2611,19 +2658,31 @@ export default function LiveModeView({
           while (curArr.length < 5) curArr.push('');
           curArr[idx] = '';
           emit('broadcast:update', { grandFinal: { [key]: curArr } });
+          persistPhotoToTournamentTeam(side, curArr);
         };
 
         return (
-          <div className="bg-[#0f1311] border border-white/[0.08] p-5 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[#0f1311] border border-white/[0.08] p-3.5 space-y-3.5 rounded-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="f-eyebrow">PAKET GRAND FINAL · FOTO ROSTER PEMAIN (5 BLUE + 5 RED)</div>
-                <h3 className="text-sm font-medium text-white mt-0.5">
-                  Upload 1x di sini — otomatis tampil di GF Countdown, GF Face-Off, GF Roster &amp; GF Champion
+                <div className="f-eyebrow">PAKET GRAND FINAL · FOTO ROSTER PEMAIN (AUTO-SINKRON DATA TURNAMEN)</div>
+                <h3 className="text-xs font-medium text-white/80 mt-0.5">
+                  Otomatis mengambil foto dari Data Player Turnamen — upload di sini juga tersimpan ke tim turnamen.
                 </h3>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(blueTournamentTeam || redTournamentTeam) && (
+                  <button
+                    type="button"
+                    onClick={syncTournamentPhotosToGf}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#25c471]/15 hover:bg-[#25c471]/25 border border-[#25c471]/40 text-[#4be392] text-[11px] font-semibold transition"
+                    title="Tarik ulang foto player dari Data Turnamen"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Ambil dari Data Turnamen
+                  </button>
+                )}
                 <label className="inline-flex items-center gap-2 px-3 py-1.5 bg-black/50 border border-white/15 text-xs text-white/80 cursor-pointer">
                   <input
                     type="checkbox"

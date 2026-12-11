@@ -210,7 +210,8 @@ export default function TournamentManageView({
         logo: blueTeam.logo || '',
         score: Number(match.blueScore) || 0,
         players: blueTeam.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-        roles: blueTeam.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+        roles: blueTeam.roles || ['exp', 'jungle', 'mid', 'gold', 'roam'],
+        playerPhotos: Array.isArray(blueTeam.playerPhotos) ? blueTeam.playerPhotos : ['', '', '', '', '']
       },
       red: {
         teamId: redTeam.id,
@@ -219,10 +220,17 @@ export default function TournamentManageView({
         logo: redTeam.logo || '',
         score: Number(match.redScore) || 0,
         players: redTeam.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
-        roles: redTeam.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+        roles: redTeam.roles || ['exp', 'jungle', 'mid', 'gold', 'roam'],
+        playerPhotos: Array.isArray(redTeam.playerPhotos) ? redTeam.playerPhotos : ['', '', '', '', '']
       }
     });
 
+    emit('broadcast:update', {
+      grandFinal: {
+        bluePhotos: Array.isArray(blueTeam.playerPhotos) ? blueTeam.playerPhotos : ['', '', '', '', ''],
+        redPhotos: Array.isArray(redTeam.playerPhotos) ? redTeam.playerPhotos : ['', '', '', '', '']
+      }
+    });
     emit('draft:resetDraft');
     emit('broadcast:resetIngame');
     emit('broadcast:setScene', { scene: 'vs' });

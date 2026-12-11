@@ -90,6 +90,34 @@ export default function TournamentWizardView({
     } catch {}
   };
 
+  const handlePlayerPhotoUpload = async (team, playerIdx, file) => {
+    if (!file || !team) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await adminFetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.url) {
+        const nextPhotos = Array.isArray(team.playerPhotos)
+          ? [...team.playerPhotos]
+          : ['', '', '', '', ''];
+        while (nextPhotos.length < 5) nextPhotos.push('');
+        nextPhotos[playerIdx] = data.url;
+        updateTeam(team.id, { playerPhotos: nextPhotos });
+      }
+    } catch {}
+  };
+
+  const clearPlayerPhoto = (team, playerIdx) => {
+    if (!team) return;
+    const nextPhotos = Array.isArray(team.playerPhotos)
+      ? [...team.playerPhotos]
+      : ['', '', '', '', ''];
+    while (nextPhotos.length < 5) nextPhotos.push('');
+    nextPhotos[playerIdx] = '';
+    updateTeam(team.id, { playerPhotos: nextPhotos });
+  };
+
   const handleBulkImport = async () => {
     const lines = bulkText
       .split('\n')
@@ -583,37 +611,78 @@ export default function TournamentWizardView({
                   </div>
 
                   {isOpen && (
-                    <div className="px-4 py-3 bg-[#080a09] border-t border-white/[0.09] grid grid-cols-1 sm:grid-cols-5 gap-2">
-                      {Array.from({ length: 5 }, (_, pi) => (
-                        <div key={pi} className="space-y-1">
-                          <select
-                            value={team.roles?.[pi] || ROLES[pi]}
-                            onChange={(e) => {
-                              const nextRoles = [...(team.roles || ROLES)];
-                              nextRoles[pi] = e.target.value;
-                              updateTeam(team.id, { roles: nextRoles });
-                            }}
-                            className="f-input w-full px-2 py-1 font-mono text-[10px] uppercase text-white/70"
-                          >
-                            {ROLES.map((r) => (
-                              <option key={r} value={r}>
-                                {r.toUpperCase()}
-                              </option>
-                            ))}
-                          </select>
-                          <input
-                            type="text"
-                            value={team.players?.[pi] || ''}
-                            onChange={(e) => {
-                              const nextPlayers = [...(team.players || [])];
-                              nextPlayers[pi] = e.target.value;
-                              updateTeam(team.id, { players: nextPlayers });
-                            }}
-                            placeholder={`Player ${pi + 1}`}
-                            className="f-input w-full px-2 py-1.5 text-xs"
-                          />
-                        </div>
-                      ))}
+                    <div className="px-4 py-3 bg-[#080a09] border-t border-white/[0.09] grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                      {Array.from({ length: 5 }, (_, pi) => {
+                        const pPhoto = Array.isArray(team.playerPhotos) ? team.playerPhotos[pi] || '' : '';
+                        return (
+                          <div key={pi} className="space-y-1.5 bg-[#0e1210] border border-white/[0.07] rounded-lg p-2">
+                            <div className="relative aspect-[3/4] w-full rounded-md bg-black/60 border border-white/[0.08] overflow-hidden flex items-center justify-center">
+                              {pPhoto ? (
+                                <>
+                                  <img
+                                    src={pPhoto}
+                                    alt={team.players?.[pi] || `Player ${pi + 1}`}
+                                    className="w-full h-full object-cover object-top"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => clearPlayerPhoto(team, pi)}
+                                    className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-black/80 hover:bg-rose-600 text-[9px] font-mono font-bold text-white transition"
+                                    title="Hapus foto player"
+                                  >
+                                    ×
+                                  </button>
+                                </>
+                              ) : (
+                                <span className="font-mono text-[9px] text-white/35 text-center px-1">
+                                  Foto Player {pi + 1}
+                                </span>
+                              )}
+                            </div>
+
+                            <label className="block w-full py-1 rounded bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-center font-mono text-[9.5px] font-semibold text-[#d4b675] cursor-pointer transition">
+                              {pPhoto ? 'Ganti Foto' : 'Upload Foto'}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  e.target.value = '';
+                                  if (f) handlePlayerPhotoUpload(team, pi, f);
+                                }}
+                              />
+                            </label>
+
+                            <select
+                              value={team.roles?.[pi] || ROLES[pi]}
+                              onChange={(e) => {
+                                const nextRoles = [...(team.roles || ROLES)];
+                                nextRoles[pi] = e.target.value;
+                                updateTeam(team.id, { roles: nextRoles });
+                              }}
+                              className="f-input w-full px-2 py-1 font-mono text-[10px] uppercase text-white/70"
+                            >
+                              {ROLES.map((r) => (
+                                <option key={r} value={r}>
+                                  {r.toUpperCase()}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              value={team.players?.[pi] || ''}
+                              onChange={(e) => {
+                                const nextPlayers = [...(team.players || [])];
+                                nextPlayers[pi] = e.target.value;
+                                updateTeam(team.id, { players: nextPlayers });
+                              }}
+                              placeholder={`Player ${pi + 1}`}
+                              className="f-input w-full px-2 py-1 text-xs"
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
