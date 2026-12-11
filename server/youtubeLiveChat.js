@@ -60,7 +60,7 @@ export class YouTubeLiveChatPoller {
     this.emitStatus('connecting', `Menghubungkan ke YouTube Live (${vid})...`);
 
     try {
-      const watchRes = await fetch(`https://www.youtube.com/watch?v=${vid}`, {
+      const watchRes = await fetch(`https://www.youtube.com/live_chat?is_popout=1&v=${vid}`, {
         headers: {
           'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
@@ -68,15 +68,15 @@ export class YouTubeLiveChatPoller {
         }
       });
       if (!watchRes.ok) {
-        throw new Error(`HTTP ${watchRes.status} saat membuka halaman YouTube.`);
+        throw new Error(`HTTP ${watchRes.status} saat membuka YouTube Live Chat.`);
       }
       const html = await watchRes.text();
 
       const keyMatch = html.match(/"INNERTUBE_API_KEY":"([^"]+)"/);
-      // Prefer "Live chat" continuation over "Top chat" if available
+      const verMatch = html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/);
       const contMatches = [...html.matchAll(/"continuation":"([^"]+)"/g)].map((m) => m[1]);
-      const continuation =
-        contMatches.find((c) => c.length > 40) || contMatches[0] || '';
+      // Index 1 on live_chat popout is "Live chat" (all messages); fallback to index 0 ("Top chat")
+      const continuation = contMatches[1] || contMatches[0] || '';
 
       if (!keyMatch || !continuation) {
         throw new Error(
@@ -85,10 +85,11 @@ export class YouTubeLiveChatPoller {
       }
 
       this.apiKey = keyMatch[1];
+      this.clientVersion = verMatch?.[1] || '2.20260101.00.00';
       this.continuation = continuation;
       this.running = true;
       this.emitStatus('connected', `Terhubung ke Live Chat (${vid})`);
-      this.scheduleNext(400);
+      this.scheduleNext(300);
       return { ok: true, videoId: vid };
     } catch (err) {
       const msg = err?.message || 'Gagal menghubungkan ke YouTube Live Chat.';
@@ -138,7 +139,7 @@ export class YouTubeLiveChatPoller {
             context: {
               client: {
                 clientName: 'WEB',
-                clientVersion: '2.20240726.00.00'
+                clientVersion: this.clientVersion || '2.20260101.00.00'
               }
             },
             continuation: this.continuation
