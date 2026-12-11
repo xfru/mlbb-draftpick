@@ -1705,52 +1705,63 @@ html.obs-transparent body {
 }
 
 /* ==================== SPONSOR BUMPER TRANSITION & POPUP MOTION (60FPS GPU) ==================== */
-@keyframes sponsorBumperStage {
+@keyframes sponsorFlyThroughBg {
   0% {
-    clip-path: polygon(0 0, 0 0, -14% 100%, -14% 100%);
     opacity: 0;
   }
-  10% {
-    clip-path: polygon(0 0, 114% 0, 100% 100%, -14% 100%);
+  14% {
     opacity: 1;
   }
-  88% {
-    clip-path: polygon(0 0, 114% 0, 100% 100%, -14% 100%);
+  84% {
     opacity: 1;
   }
   100% {
-    clip-path: polygon(114% 0, 114% 0, 100% 100%, 100% 100%);
     opacity: 0;
   }
 }
 
-@keyframes sponsorBumperCardPop {
+@keyframes sponsorRibbonGlide {
   0% {
-    transform: translate3d(0, 38px, 0) scale(0.92);
+    transform: translate3d(-115%, 0, 0);
     opacity: 0;
   }
-  14% {
-    transform: translate3d(0, 0, 0) scale(1);
+  16% {
+    transform: translate3d(-2%, 0, 0);
     opacity: 1;
   }
-  86% {
-    transform: translate3d(0, 0, 0) scale(1);
+  82% {
+    transform: translate3d(2%, 0, 0);
     opacity: 1;
   }
   100% {
-    transform: translate3d(0, -24px, 0) scale(1.04);
+    transform: translate3d(115%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes sponsorStreakFast {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-24deg);
     opacity: 0;
   }
 }
 
 @keyframes sponsorWipeIn {
   0% {
-    clip-path: inset(0 100% 0 0);
-    transform: translate3d(-24px, 0, 0);
+    transform: translate3d(-48px, 0, 0);
     opacity: 0;
   }
   100% {
-    clip-path: inset(0 0 0 0);
     transform: translate3d(0, 0, 0);
     opacity: 1;
   }
@@ -1765,23 +1776,30 @@ html.obs-transparent body {
   }
 }
 
-.animate-sponsor-bumper {
-  animation-name: sponsorBumperStage;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+.animate-sponsor-fly-bg {
+  animation-name: sponsorFlyThroughBg;
+  animation-timing-function: ease-in-out;
   animation-fill-mode: both;
-  will-change: clip-path, opacity;
+  will-change: opacity;
 }
 
-.animate-sponsor-card-pop {
-  animation-name: sponsorBumperCardPop;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+.animate-sponsor-ribbon-glide {
+  animation-name: sponsorRibbonGlide;
+  animation-timing-function: cubic-bezier(0.22, 0.88, 0.28, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.animate-sponsor-streak {
+  animation-name: sponsorStreakFast;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
   animation-fill-mode: both;
   will-change: transform, opacity;
 }
 
 .animate-sponsor-wipe {
-  animation: sponsorWipeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: clip-path, transform, opacity;
+  animation: sponsorWipeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .animate-sponsor-countdown {
