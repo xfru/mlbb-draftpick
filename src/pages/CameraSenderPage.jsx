@@ -116,61 +116,93 @@ function CameraSenderContent() {
   const [intercomVolume, setIntercomVolume] = useState(0.85);
   const [intercomShowVideo, setIntercomShowVideo] = useState(true);
   const [partnerHasStream, setPartnerHasStream] = useState(false);
+  const [partnerAutoplayBlocked, setPartnerAutoplayBlocked] = useState(false);
   const partnerVideoRef = useRef(null);
+  const partnerStreamRef = useRef(null);
+  const intercomAudioOnRef = useRef(false);
+  const intercomVolumeRef = useRef(0.85);
+
+  useEffect(() => {
+    intercomAudioOnRef.current = intercomAudioOn;
+    intercomVolumeRef.current = intercomVolume;
+  }, [intercomAudioOn, intercomVolume]);
 
   useEffect(() => {
     setPartnerSlot(DEFAULT_PARTNER_MAP[safeSlot] || 'caster2');
   }, [safeSlot]);
 
-  // Subscribe to Partner Camera WebRTC stream (Intercom Audio + Mini Video)
+  const playPartnerVideoSafe = (unmuteNow = intercomAudioOnRef.current) => {
+    const vid = partnerVideoRef.current;
+    if (!vid) return;
+    if (partnerStreamRef.current && vid.srcObject !== partnerStreamRef.current) {
+      vid.srcObject = partnerStreamRef.current;
+    }
+    vid.muted = !unmuteNow;
+    vid.volume = Math.max(0, Math.min(1, intercomVolumeRef.current));
+    const p = vid.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setPartnerAutoplayBlocked(false);
+      }).catch(() => {
+        // Mobile Chrome/Safari fallback: start muted so video renders, show tap button if unmuted blocked
+        vid.muted = true;
+        vid.play()
+          .then(() => {
+            if (unmuteNow) setPartnerAutoplayBlocked(true);
+          })
+          .catch(() => {
+            setPartnerAutoplayBlocked(true);
+          });
+      });
+    }
+  };
+
+  // Subscribe to Partner Camera WebRTC stream (stays warm while partner is online — 0ms instant audio/video on HP!)
   useEffect(() => {
     const partnerOnline = Boolean(camStatus?.[partnerSlot]);
-    if (!socket || !partnerSlot || partnerSlot === safeSlot || !partnerOnline || (!intercomAudioOn && !intercomShowVideo)) {
+    if (!socket || !partnerSlot || partnerSlot === safeSlot || !partnerOnline) {
+      partnerStreamRef.current = null;
       if (partnerVideoRef.current) {
         partnerVideoRef.current.srcObject = null;
       }
       setPartnerHasStream(false);
+      setPartnerAutoplayBlocked(false);
       return;
     }
 
     const unsubscribe = subscribeCameraStream(socket, partnerSlot, (stream) => {
+      partnerStreamRef.current = stream || null;
       const vid = partnerVideoRef.current;
-      if (!vid) return;
       if (!stream) {
-        vid.srcObject = null;
+        if (vid) vid.srcObject = null;
         setPartnerHasStream(false);
+        setPartnerAutoplayBlocked(false);
         return;
       }
-      if (vid.srcObject !== stream) {
-        vid.srcObject = stream;
+      if (vid) {
+        if (vid.srcObject !== stream) {
+          vid.srcObject = stream;
+        }
+        playPartnerVideoSafe(intercomAudioOnRef.current);
       }
-      vid.muted = !intercomAudioOn;
-      vid.volume = Math.max(0, Math.min(1, intercomVolume));
-      vid.play().catch(() => {
-        vid.muted = true;
-        vid.play().catch(() => {});
-      });
       setPartnerHasStream(true);
     });
 
     return () => {
       unsubscribe();
+      partnerStreamRef.current = null;
       if (partnerVideoRef.current) {
         partnerVideoRef.current.srcObject = null;
       }
       setPartnerHasStream(false);
     };
-  }, [socket, safeSlot, partnerSlot, camStatus?.[partnerSlot], intercomAudioOn, intercomShowVideo]);
+  }, [socket, safeSlot, partnerSlot, camStatus?.[partnerSlot]]);
 
   useEffect(() => {
-    const vid = partnerVideoRef.current;
-    if (!vid) return;
-    vid.muted = !intercomAudioOn;
-    vid.volume = Math.max(0, Math.min(1, intercomVolume));
-    if (partnerHasStream && vid.paused) {
-      vid.play().catch(() => {});
+    if (partnerHasStream) {
+      playPartnerVideoSafe(intercomAudioOn);
     }
-  }, [intercomAudioOn, intercomVolume, partnerHasStream]);
+  }, [intercomAudioOn, intercomVolume, intercomShowVideo, partnerHasStream]);
 
   const prefsKey = `kg2_cam_prefs_${safeSlot}`;
   const loadSavedPrefs = () => {
@@ -882,7 +914,7 @@ function CameraSenderContent() {
         }}
       />
 
-      <div className="relative z-10 w-full max-w-3xl bg-[#0f1311] border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden">
+      <div className="relative z-10 w-full max-w-[1440px] bg-[#0f1311] border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden">
         {/* Top Broadcast Bar */}
         <div className="px-5 py-4 bg-[#0b0e0c] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -1021,32 +1053,11 @@ function CameraSenderContent() {
           </div>
         </div>
 
-        {/* Optional Live OBS Program Return Monitor (toggled by user to save battery/CPU) */}
-        {showOverlayMonitor && state && (
-          <div className="px-5 pt-4">
-            <div className="bg-[#050806] border border-[#25c471]/40 overflow-hidden">
-              <div className="px-3 py-1.5 bg-black/70 border-b border-white/10 flex items-center justify-between font-mono text-[10px] uppercase">
-                <span className="text-[#4be392] font-bold inline-flex items-center gap-1.5">
-                  <Radio className="w-3 h-3 animate-pulse" />
-                  LIVE RETURN MONITOR (OBS PROGRAM · {activeObsSceneLabel})
-                </span>
-                <span className="text-white/45">TANPA SUARA (ANTI-ECHO)</span>
-              </div>
-              <div className="relative w-full aspect-video bg-black overflow-hidden">
-                <OverlayCanvas
-                  state={state}
-                  heroMap={heroMap}
-                  clockOffset={clockOffset}
-                  previewBackdrop={true}
-                  enableSfx={false}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="p-5 space-y-4">
-          {/* Pro Broadcast Camera Viewfinder */}
+        {/* Widescreen 2-Column Desktop Studio Layout (Stacks cleanly on Mobile HP) */}
+        <div className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* LEFT STAGE (7 COLS ON DESKTOP): Viewfinder + Device Controls + Lock Actions + Return Monitor */}
+          <div className="lg:col-span-7 space-y-4">
+            {/* Pro Broadcast Camera Viewfinder */}
           <div
             className={`relative w-full aspect-video bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-all ${
               streaming && isOnAirInObs
@@ -1268,6 +1279,84 @@ function CameraSenderContent() {
             </div>
           </div>
 
+          {/* Primary Connect / Lock / Disconnect Action Bar (Right below viewfinder on Desktop!) */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {!streaming ? (
+              <button
+                type="button"
+                disabled={!connected}
+                onClick={() => startCamera(selectedDeviceId, { autoLock: true })}
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#25c471] hover:bg-[#34d982] disabled:opacity-45 text-[#060807] font-mono text-xs font-black uppercase tracking-wider px-5 py-3 transition"
+              >
+                <Video className="w-4 h-4" />
+                {connected ? 'Hubungkan & Kunci Kamera ke OBS' : 'Menghubungkan ke Server...'}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={toggleLock}
+                  className={`flex-1 inline-flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider px-4 py-3 border transition ${
+                    locked
+                      ? 'bg-[#d4b675]/20 hover:bg-[#d4b675]/30 border-[#d4b675]/55 text-[#f0dca4]'
+                      : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/15 text-white'
+                  }`}
+                >
+                  {locked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                  {locked ? 'Buka Kunci Kamera' : 'Kunci Kamera'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => stopCamera(false)}
+                  title={
+                    locked
+                      ? 'Klik "Buka Kunci" terlebih dahulu sebelum memutus kamera'
+                      : 'Putuskan kamera dari OBS'
+                  }
+                  className="inline-flex items-center justify-center gap-2 bg-rose-500/20 hover:bg-rose-500/35 disabled:opacity-30 disabled:cursor-not-allowed border border-rose-400/45 text-rose-200 font-mono text-xs font-bold uppercase tracking-wider px-5 py-3 transition"
+                >
+                  <VideoOff className="w-4 h-4" />
+                  {locked ? 'Terkunci' : 'Putuskan'}
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Toggleable Live OBS Program Return Monitor (cleanly under viewfinder) */}
+          {showOverlayMonitor && state && (
+            <div className="bg-[#050806] border border-[#25c471]/40 overflow-hidden">
+              <div className="px-3 py-1.5 bg-black/70 border-b border-white/10 flex items-center justify-between font-mono text-[10px] uppercase">
+                <span className="text-[#4be392] font-bold inline-flex items-center gap-1.5">
+                  <Radio className="w-3 h-3 animate-pulse" />
+                  LIVE RETURN MONITOR (OBS PROGRAM · {activeObsSceneLabel})
+                </span>
+                <span className="text-white/45">TANPA SUARA (ANTI-ECHO)</span>
+              </div>
+              <div className="relative w-full aspect-video bg-black overflow-hidden">
+                <OverlayCanvas
+                  state={state}
+                  heroMap={heroMap}
+                  clockOffset={clockOffset}
+                  previewBackdrop={true}
+                  enableSfx={false}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Anti-Sleep & Lock Info Footer */}
+          <div className="flex items-start gap-2.5 text-[11px] text-white/55 bg-[#080a09] border border-white/[0.07] p-3 leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-[#25c471] shrink-0 mt-0.5" />
+            <p>
+              Saat <strong className="text-white/85">Kunci Kamera</strong> aktif: tombol putus, ganti kamera, dan keluar tab dikunci, layar dijaga tetap menyala (<em>Wake Lock</em>), slot tidak bisa ditimpa perangkat lain, dan sinyal otomatis menyambung ulang jika jaringan berkedip.
+            </p>
+          </div>
+          </div>
+
+          {/* RIGHT STUDIO RACK (5 COLS ON DESKTOP): Intercom Partner + Broadcast Audio DSP + Pro Camera Controls */}
+          <div className="lg:col-span-5 space-y-4">
           {/* Broadcast Audio DSP Studio + Live Mic VU Meter + Instant Mute & Headphone Monitor */}
           {includeAudio && (
             <div className="bg-[#080a09] border border-[#25c471]/30 p-3.5 space-y-3">
@@ -1447,42 +1536,51 @@ function CameraSenderContent() {
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              {/* Mini Partner Video PiP */}
-              {intercomShowVideo && (
-                <div className="relative w-full sm:w-44 aspect-video bg-black border border-white/15 overflow-hidden shrink-0 flex items-center justify-center">
-                  <video
-                    ref={partnerVideoRef}
-                    autoPlay
-                    playsInline
-                    muted={!intercomAudioOn}
-                    className={`w-full h-full object-cover ${
-                      partnerHasStream ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
-                  {!partnerHasStream && (
-                    <span className="absolute font-mono text-[9.5px] uppercase text-white/40 text-center px-2">
-                      {camStatus?.[partnerSlot] ? 'MENGHUBUNGKAN...' : 'PARTNER OFFLINE'}
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {/* Hidden audio-only video element when video PiP is hidden */}
-              {!intercomShowVideo && (
+              {/* Single Persistent Mobile-Safe Partner Video Element (never display:none so HP Chrome/Safari keeps decoding!) */}
+              <div
+                className={
+                  intercomShowVideo
+                    ? 'relative w-full sm:w-44 aspect-video bg-black border border-white/15 overflow-hidden shrink-0 flex items-center justify-center'
+                    : 'relative w-px h-px overflow-hidden opacity-0 pointer-events-none shrink-0'
+                }
+              >
                 <video
                   ref={partnerVideoRef}
                   autoPlay
                   playsInline
+                  webkit-playsinline="true"
                   muted={!intercomAudioOn}
-                  className="hidden"
+                  className={`w-full h-full object-cover ${
+                    partnerHasStream ? 'opacity-100' : 'opacity-0'
+                  }`}
                 />
-              )}
+                {intercomShowVideo && !partnerHasStream && (
+                  <span className="absolute font-mono text-[9.5px] uppercase text-white/40 text-center px-2">
+                    {camStatus?.[partnerSlot] ? 'MENGHUBUNGKAN...' : 'PARTNER OFFLINE'}
+                  </span>
+                )}
+                {intercomShowVideo && partnerAutoplayBlocked && partnerHasStream && (
+                  <button
+                    type="button"
+                    onClick={() => playPartnerVideoSafe(true)}
+                    className="absolute inset-0 z-10 bg-black/70 flex items-center justify-center font-mono text-[10px] font-bold uppercase text-[#4be392] px-2 text-center"
+                  >
+                    ▶ Ketuk untuk Putar
+                  </button>
+                )}
+              </div>
 
               <div className="flex-1 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setIntercomAudioOn((v) => !v)}
+                    onClick={() => {
+                      const next = !intercomAudioOn;
+                      setIntercomAudioOn(next);
+                      intercomAudioOnRef.current = next;
+                      // Unlock audio synchronously inside user click gesture (critical for HP Android/iOS!)
+                      playPartnerVideoSafe(next);
+                    }}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase border transition ${
                       intercomAudioOn
                         ? 'bg-[#25c471]/25 border-[#25c471]/60 text-[#4be392]'
@@ -1771,58 +1869,6 @@ function CameraSenderContent() {
               </div>
             )}
           </div>
-
-          {/* Row 2: Primary Connect / Lock / Disconnect Action Bar */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            {!streaming ? (
-              <button
-                type="button"
-                disabled={!connected}
-                onClick={() => startCamera(selectedDeviceId, { autoLock: true })}
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#25c471] hover:bg-[#34d982] disabled:opacity-45 text-[#060807] font-mono text-xs font-black uppercase tracking-wider px-5 py-3 transition"
-              >
-                <Video className="w-4 h-4" />
-                {connected ? 'Hubungkan & Kunci Kamera ke OBS' : 'Menghubungkan ke Server...'}
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={toggleLock}
-                  className={`flex-1 inline-flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase tracking-wider px-4 py-3 border transition ${
-                    locked
-                      ? 'bg-[#d4b675]/20 hover:bg-[#d4b675]/30 border-[#d4b675]/55 text-[#f0dca4]'
-                      : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/15 text-white'
-                  }`}
-                >
-                  {locked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-                  {locked ? 'Buka Kunci Kamera' : 'Kunci Kamera'}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={locked}
-                  onClick={() => stopCamera(false)}
-                  title={
-                    locked
-                      ? 'Klik "Buka Kunci" terlebih dahulu sebelum memutus kamera'
-                      : 'Putuskan kamera dari OBS'
-                  }
-                  className="inline-flex items-center justify-center gap-2 bg-rose-500/20 hover:bg-rose-500/35 disabled:opacity-30 disabled:cursor-not-allowed border border-rose-400/45 text-rose-200 font-mono text-xs font-bold uppercase tracking-wider px-5 py-3 transition"
-                >
-                  <VideoOff className="w-4 h-4" />
-                  {locked ? 'Terkunci' : 'Putuskan'}
-                </button>
-              </>
-            )}
-          </div>
-
-          {/* Anti-Sleep & Lock Info Footer */}
-          <div className="flex items-start gap-2.5 text-[11px] text-white/55 bg-[#080a09] border border-white/[0.07] p-3 leading-relaxed">
-            <ShieldCheck className="w-4 h-4 text-[#25c471] shrink-0 mt-0.5" />
-            <p>
-              Saat <strong className="text-white/85">Kunci Kamera</strong> aktif: tombol putus, ganti kamera, dan keluar tab dikunci, layar dijaga tetap menyala (<em>Wake Lock</em>), slot tidak bisa ditimpa perangkat lain, dan sinyal otomatis menyambung ulang jika jaringan berkedip.
-            </p>
           </div>
         </div>
       </div>
