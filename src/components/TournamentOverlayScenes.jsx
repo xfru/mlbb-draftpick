@@ -1,6 +1,10 @@
 import React, { useMemo } from 'react';
 import { Trophy, Crown } from 'lucide-react';
-import { computeGroupStandings } from '../../shared/tournamentEngine.js';
+import {
+  computeGroupStandings,
+  computeBrStandings,
+  BR_POINT_PRESETS
+} from '../../shared/tournamentEngine.js';
 import { resolveThemePalette, resolveBrandLogos } from '../constants/templates.js';
 
 function BroadcastStageBg({ bg, bgMid, primary, accent, heroImg, isAnimated }) {
@@ -58,18 +62,35 @@ export function StandingsOverlayScene({ state, tournament }) {
     return m;
   }, [tournament?.participants]);
 
+  const isBr = tournament?.format === 'battle-royale';
+  const brPreset = tournament?.brPreset === 'pubgm' ? 'pubgm' : 'ff';
+  const brCfg = BR_POINT_PRESETS[brPreset] || BR_POINT_PRESETS.ff;
+  const brStandings = useMemo(
+    () =>
+      isBr
+        ? computeBrStandings(tournament?.brRounds || [], tournament?.participants || [], brPreset)
+        : [],
+    [isBr, tournament?.brRounds, tournament?.participants, brPreset]
+  );
+
   const isQual = tournament?.overlayGroupPage === 'qual';
   const list = isQual ? tournament?.qualGroups || [] : tournament?.groups || [];
   const enableQual = tournament?.config?.enableRunnerUpQual;
   const tournamentName = match?.tournamentName || tournament?.name || 'KG2 CLASH INTERNAL LEAGUE';
-  const stageTitle = isQual ? 'RUNNER-UP QUALIFICATION' : 'GROUP STAGE STANDINGS';
+  const stageTitle = isBr
+    ? 'OVERALL STANDINGS · BATTLE ROYALE'
+    : isQual
+      ? 'RUNNER-UP QUALIFICATION'
+      : 'GROUP STAGE STANDINGS';
 
   const tickerItems = [
     tournamentName,
     stageTitle,
-    isQual
-      ? 'PERINGKAT #1 LOLOS KE PLAYOFF BRACKET'
-      : 'PERINGKAT #1 JUARA GRUP (PLAYOFF) · PERINGKAT #2 RUNNER-UP QUAL',
+    isBr
+      ? `${brCfg.name.toUpperCase()} · PLACEMENT + KILL POINTS`
+      : isQual
+        ? 'PERINGKAT #1 LOLOS KE PLAYOFF BRACKET'
+        : 'PERINGKAT #1 JUARA GRUP (PLAYOFF) · PERINGKAT #2 RUNNER-UP QUAL',
     'ESPORT SMK KARYA GUNA 2 BEKASI',
     'ESPORT.SMKKG2.SCH.ID'
   ];
@@ -128,9 +149,85 @@ export function StandingsOverlayScene({ state, tournament }) {
         </div>
       </div>
 
-      {/* GROUP STANDINGS CARDS GRID */}
+      {/* GROUP STANDINGS CARDS GRID OR BATTLE ROYALE 12-TEAM LEADERBOARD */}
       <div className="relative z-20 flex-1 px-[64px] py-[26px] flex flex-col justify-center min-h-0">
-        {list.length === 0 ? (
+        {isBr ? (
+          <div className="grid grid-cols-2 gap-6 w-full">
+            {[brStandings.slice(0, 6), brStandings.slice(6, 12)].map((colRows, colIdx) => (
+              <div
+                key={colIdx}
+                className="relative bg-[#0a100d]/92 border border-white/12 flex flex-col overflow-hidden shadow-2xl"
+              >
+                <div className="px-5 py-3 bg-white/[0.04] border-b border-white/10 grid grid-cols-12 items-center font-mono text-[11px] font-black uppercase tracking-[0.18em] text-white/55">
+                  <span className="col-span-1">#</span>
+                  <span className="col-span-5">SQUAD / TIM</span>
+                  <span className="col-span-2 text-center text-amber-300">{brCfg.winLabel}</span>
+                  <span className="col-span-1 text-center">PLC</span>
+                  <span className="col-span-1 text-center text-sky-300">KILL</span>
+                  <span className="col-span-2 text-right" style={{ color: primary }}>
+                    TOTAL
+                  </span>
+                </div>
+                <div className="p-3.5 space-y-2">
+                  {colRows.map((r, i) => {
+                    const rank = colIdx * 6 + i + 1;
+                    const team = teamMap.get(r.teamId);
+                    const isTop1 = rank === 1 && r.totalPts > 0;
+                    const isTop3 = rank <= 3 && r.totalPts > 0;
+                    return (
+                      <div
+                        key={r.teamId}
+                        className="px-4 py-3 grid grid-cols-12 items-center border"
+                        style={{
+                          backgroundColor: isTop1
+                            ? `${primary}22`
+                            : isTop3
+                              ? `${accent}16`
+                              : 'rgba(255,255,255,0.025)',
+                          borderColor: isTop1
+                            ? `${primary}60`
+                            : isTop3
+                              ? `${accent}45`
+                              : 'rgba(255,255,255,0.06)'
+                        }}
+                      >
+                        <span
+                          className="col-span-1 font-display text-[28px] font-black leading-none"
+                          style={{ color: isTop1 ? primary : isTop3 ? accent : 'rgba(255,255,255,0.45)' }}
+                        >
+                          {String(rank).padStart(2, '0')}
+                        </span>
+                        <div className="col-span-5 flex items-center gap-3 min-w-0 pr-2">
+                          {team?.logo && (
+                            <img src={team.logo} alt="" className="w-7 h-7 object-contain shrink-0" />
+                          )}
+                          <span className="font-display text-[26px] font-bold uppercase tracking-[0.03em] text-white leading-none truncate">
+                            {team?.name || r.teamId}
+                          </span>
+                        </div>
+                        <span className="col-span-2 text-center font-mono text-[18px] font-black text-amber-300 tabular-nums">
+                          {r.booyah}
+                        </span>
+                        <span className="col-span-1 text-center font-mono text-[16px] font-bold text-white/80 tabular-nums">
+                          {r.placementPts}
+                        </span>
+                        <span className="col-span-1 text-center font-mono text-[16px] font-bold text-sky-300 tabular-nums">
+                          {r.killPts}
+                        </span>
+                        <span
+                          className="col-span-2 text-right font-display text-[32px] font-black leading-none tabular-nums"
+                          style={{ color: isTop1 ? primary : accent }}
+                        >
+                          {r.totalPts}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : list.length === 0 ? (
           <div className="text-center font-mono text-lg font-bold tracking-[0.26em] uppercase text-white/40">
             BELUM ADA DATA GRUP · UNDI GRUP DI TAB TURNAMEN
           </div>

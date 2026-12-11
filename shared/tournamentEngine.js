@@ -36,6 +36,8 @@ export function createDefaultTournament(overrides = {}) {
     logo: overrides.logo || '/brand/kg2-main-logo.png',
     visibility: overrides.visibility || 'public', // 'public' | 'private'
     status: overrides.status || 'setup', // 'setup' | 'draw' | 'live' | 'completed'
+    format: overrides.format || 'versus', // 'versus' (5v5/1v1) | 'battle-royale' (FF/PUBGM/Blood Strike)
+    brPreset: overrides.brPreset || 'ff', // 'ff' | 'pubgm'
     wizardStep: overrides.wizardStep || 1,
     config: {
       enableGroupStage: true,
@@ -56,6 +58,7 @@ export function createDefaultTournament(overrides = {}) {
     groups: overrides.groups || [], // [{ id, name, teamIds: [], matches: [{ id, blueId, redId, blueScore, redScore, completed }] }]
     qualGroups: overrides.qualGroups || [], // Same structure for Runner-Up Qualification
     playoffMatches: overrides.playoffMatches || [], // Double or Single Elimination bracket matches
+    brRounds: overrides.brRounds || [], // Battle Royale rounds: [{ id, name, map, completed, entries: [{ teamId, rank, kills }] }]
     overlayGroupPage: overrides.overlayGroupPage || 'groups', // 'groups' | 'qual'
     createdAt: overrides.createdAt || Date.now(),
     updatedAt: Date.now()
@@ -585,5 +588,99 @@ export function propagatePlayoffBracket(matches) {
     }
   }
   return list;
+}
+
+// ==================== BATTLE ROYALE SCORING ENGINE (FREE FIRE / PUBGM / BLOOD STRIKE) ====================
+export const BR_POINT_PRESETS = {
+  ff: {
+    name: 'Free Fire (FFWS Standard)',
+    winLabel: 'BOOYAH',
+    killPoint: 1,
+    placement: [12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0]
+  },
+  pubgm: {
+    name: 'PUBG Mobile (PMGC Standard)',
+    winLabel: 'WWCD',
+    killPoint: 1,
+    placement: [10, 6, 5, 4, 3, 2, 1, 1, 0, 0, 0, 0]
+  }
+};
+
+export function getBrPlacementPoints(rank, preset = 'ff') {
+  const r = Number(rank) || 0;
+  if (r <= 0) return 0;
+  const table = (BR_POINT_PRESETS[preset] || BR_POINT_PRESETS.ff).placement;
+  return table[r - 1] ?? 0;
+}
+
+export function createDefaultBrRounds(participants = [], count = 4) {
+  const maps = ['BERMUDA', 'PURGATORY', 'KALAHARI', 'ALPINE', 'NEXTERRA', 'SOLARA'];
+  const n = Math.max(1, Math.min(12, Number(count) || 4));
+  return Array.from({ length: n }, (_, i) => ({
+    id: `br-r${i + 1}`,
+    name: `MATCH ${i + 1}`,
+    map: maps[i % maps.length],
+    completed: false,
+    entries: participants.map((t) => ({
+      teamId: t.id,
+      rank: 0,
+      kills: 0
+    }))
+  }));
+}
+
+export function computeBrStandings(brRounds = [], participants = [], preset = 'ff') {
+  const cfg = BR_POINT_PRESETS[preset] || BR_POINT_PRESETS.ff;
+  const statsMap = new Map();
+
+  participants.forEach((t) => {
+    statsMap.set(t.id, {
+      teamId: t.id,
+      played: 0,
+      booyah: 0,
+      placementPts: 0,
+      killPts: 0,
+      totalPts: 0,
+      bestRank: 99
+    });
+  });
+
+  (brRounds || []).forEach((round) => {
+    (round.entries || []).forEach((entry) => {
+      if (!entry?.teamId) return;
+      if (!statsMap.has(entry.teamId)) {
+        statsMap.set(entry.teamId, {
+          teamId: entry.teamId,
+          played: 0,
+          booyah: 0,
+          placementPts: 0,
+          killPts: 0,
+          totalPts: 0,
+          bestRank: 99
+        });
+      }
+      const row = statsMap.get(entry.teamId);
+      const rank = Number(entry.rank) || 0;
+      const kills = Math.max(0, Number(entry.kills) || 0);
+      if (rank > 0 || kills > 0 || round.completed) {
+        if (rank > 0 || kills > 0) row.played += 1;
+        if (rank === 1) row.booyah += 1;
+        if (rank > 0 && rank < row.bestRank) row.bestRank = rank;
+        const pPts = getBrPlacementPoints(rank, preset);
+        const kPts = kills * cfg.killPoint;
+        row.placementPts += pPts;
+        row.killPts += kPts;
+        row.totalPts += pPts + kPts;
+      }
+    });
+  });
+
+  return Array.from(statsMap.values()).sort((a, b) => {
+    if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
+    if (b.booyah !== a.booyah) return b.booyah - a.booyah;
+    if (b.placementPts !== a.placementPts) return b.placementPts - a.placementPts;
+    if (b.killPts !== a.killPts) return b.killPts - a.killPts;
+    return a.bestRank - b.bestRank;
+  });
 }
 

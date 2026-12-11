@@ -25,6 +25,7 @@ import {
 import { useConfirm } from './ConfirmDialog.jsx';
 import ExcelSyncBar from './ExcelSyncBar.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
+import BattleRoyaleManager from './BattleRoyaleManager.jsx';
 import { adminFetch } from '../utils/adminAuth.js';
 
 export default function TournamentManageView({
@@ -827,21 +828,58 @@ export default function TournamentManageView({
           >
             Undian Live (Roulette)
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (tournament.format !== 'battle-royale') {
+                savePatch({ format: 'battle-royale' });
+              }
+              setTab('br');
+            }}
+            className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              tab === 'br' || tournament.format === 'battle-royale'
+                ? 'bg-amber-400 text-[#070a08] font-bold'
+                : 'text-amber-300/80 hover:text-white'
+            }`}
+            title="Mode Klasemen Battle Royale (Free Fire / PUBGM / Blood Strike)"
+          >
+            Battle Royale (FF/PUBG)
+          </button>
         </div>
 
-        <select
-          value={tournament.status || 'live'}
-          onChange={(e) => savePatch({ status: e.target.value })}
-          className="f-input px-3 py-1.5 font-mono text-[11px] uppercase"
-        >
-          <option value="live">STATUS: BERLANGSUNG</option>
-          <option value="completed">STATUS: SELESAI</option>
-          <option value="draw">STATUS: UNDIAN GRUP</option>
-        </select>
+        <div className="flex items-center gap-2">
+          <select
+            value={tournament.format || 'versus'}
+            onChange={(e) => {
+              const nextFmt = e.target.value;
+              savePatch({ format: nextFmt });
+              if (nextFmt === 'battle-royale') setTab('br');
+              else if (tab === 'br') setTab('groups');
+            }}
+            className="f-input px-3 py-1.5 font-mono text-[11px] uppercase"
+            title="Pilih format sistem skor turnamen"
+          >
+            <option value="versus">FORMAT: 5V5 / 1V1 (MLBB/FPS)</option>
+            <option value="battle-royale">FORMAT: BATTLE ROYALE (FF/PUBG)</option>
+          </select>
+
+          <select
+            value={tournament.status || 'live'}
+            onChange={(e) => savePatch({ status: e.target.value })}
+            className="f-input px-3 py-1.5 font-mono text-[11px] uppercase"
+          >
+            <option value="live">STATUS: BERLANGSUNG</option>
+            <option value="completed">STATUS: SELESAI</option>
+            <option value="draw">STATUS: UNDIAN GRUP</option>
+          </select>
+        </div>
       </div>
 
       {/* Content */}
-      {tab === 'groups' && renderGroupSection(groups, false)}
+      {(tab === 'br' || (tournament.format === 'battle-royale' && tab === 'groups')) && (
+        <BattleRoyaleManager tournament={tournament} onSavePatch={savePatch} />
+      )}
+      {tab === 'groups' && tournament.format !== 'battle-royale' && renderGroupSection(groups, false)}
       {tab === 'qual' && renderGroupSection(qualGroups, true)}
       {tab === 'draw' && (
         <StageRouletteDrawPanel

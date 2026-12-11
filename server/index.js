@@ -540,6 +540,8 @@ function normalizeTournament(raw = {}) {
     slug: slugify(raw.slug || raw.name || base.slug),
     visibility: raw.visibility === 'private' ? 'private' : 'public',
     status: raw.status || (hasSchedule ? 'live' : 'setup'),
+    format: raw.format === 'battle-royale' ? 'battle-royale' : 'versus',
+    brPreset: raw.brPreset === 'pubgm' ? 'pubgm' : 'ff',
     wizardStep: Number(raw.wizardStep) || (hasSchedule ? 3 : 1),
     config: { ...base.config, ...(raw.config || {}) },
     participants: (Array.isArray(raw.participants) ? raw.participants : base.participants).map((p, idx) => ({
@@ -561,6 +563,7 @@ function normalizeTournament(raw = {}) {
     playoffMatches: Array.isArray(raw.playoffMatches)
       ? propagatePlayoffBracket(raw.playoffMatches)
       : [],
+    brRounds: Array.isArray(raw.brRounds) ? raw.brRounds : [],
     createdAt: raw.createdAt || Date.now(),
     updatedAt: raw.updatedAt || Date.now()
   };

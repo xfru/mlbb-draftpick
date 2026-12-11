@@ -16,6 +16,7 @@ import {
 import { useDraft } from '../context/DraftContext.jsx';
 import { computeGroupStandings, getGroupTieBreakerNotes } from '../../shared/tournamentEngine.js';
 import PlayoffBracketTree from '../components/PlayoffBracketTree.jsx';
+import BattleRoyaleManager from '../components/BattleRoyaleManager.jsx';
 
 export default function PublicTournamentPage() {
   const { slug } = useParams();
@@ -788,7 +789,17 @@ export default function PublicTournamentPage() {
           </div>
         )}
 
-        {/* Active Section (or All 3 Sections when Printing Full PDF) */}
+        {/* Active Section (or Battle Royale Standings if BR format) */}
+        {tournament.format === 'battle-royale' ? (
+          <section className="space-y-4">
+            <BattleRoyaleManager
+              tournament={tournament}
+              isPublic
+              onSelectTeam={setSelectedTeamId}
+            />
+          </section>
+        ) : (
+          <>
         {(printMode === 'all' ? config.enableGroupStage !== false : section === 'groups') && (
           <section className="space-y-4">
             {printMode === 'all' && (
@@ -1100,6 +1111,8 @@ export default function PublicTournamentPage() {
               </div>
             )}
           </section>
+        )}
+          </>
         )}
       </main>
 
