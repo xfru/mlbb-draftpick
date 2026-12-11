@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   Video,
   VideoOff,
@@ -19,16 +19,20 @@ import {
   ShieldCheck,
   Mic,
   MicOff,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Headphones,
+  Sparkles
 } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import AdminLoginGate from '../components/AdminLoginGate.jsx';
 import {
+  CAMERA_SLOTS,
   CAMERA_SLOT_MAP,
   getCameraSlotConfig,
   buildCameraMediaStyle
 } from '../constants/cameras.js';
 import { DEFAULT_RTC_CONFIG, getRtcConfig } from '../utils/rtcConfig.js';
+import { AUDIO_PRESETS, createBroadcastAudioChain } from '../utils/audioProcessor.js';
 
 const QUALITY_PRESETS = {
   '720p30': { label: '720p HD · 30fps', width: 1280, height: 720, fps: 30 },
@@ -58,40 +62,149 @@ export default function CameraSenderPage() {
 
 function CameraSenderContent() {
   const { slot = 'blue' } = useParams();
+  const navigate = useNavigate();
   const safeSlot = CAMERA_SLOT_MAP[slot] ? slot : 'blue';
   const slotMeta = CAMERA_SLOT_MAP[safeSlot];
   const { socket, state, connected, authenticateSocket, emit } = useDraft();
 
+  const prefsKey = `kg2_cam_prefs_${safeSlot}`;
+  const loadSavedPrefs = () => {
+    try {
+      const raw = window.localStorage.getItem(prefsKey);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  };
+  const savedPrefs = useMemo(loadSavedPrefs, [prefsKey]);
+
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const outboundStreamRef = useRef(null);
+  const audioChainRef = useRef(null);
   const peersRef = useRef(new Map());
   const wakeLockRef = useRef(null);
   const retryTimerRef = useRef(null);
   const manualStopRef = useRef(false);
   const lockedRef = useRef(false);
   const streamingRef = useRef(false);
-  const selectedDeviceRef = useRef('');
-  const includeAudioRef = useRef(true);
-  const selectedAudioRef = useRef('');
-  const qualityPresetRef = useRef('720p30');
+  const selectedDeviceRef = useRef(savedPrefs.selectedDeviceId || '');
+  const includeAudioRef = useRef(savedPrefs.includeAudio !== false);
+  const selectedAudioRef = useRef(savedPrefs.selectedAudioId || '');
+  const qualityPresetRef = useRef(savedPrefs.qualityPreset || '720p30');
 
   const [devices, setDevices] = useState([]);
   const [audioDevices, setAudioDevices] = useState([]);
-  const [selectedDeviceId, setSelectedDeviceId] = useState('');
-  const [selectedAudioId, setSelectedAudioId] = useState('');
-  const [includeAudio, setIncludeAudio] = useState(true);
-  const [qualityPreset, setQualityPreset] = useState('720p30');
+  const [selectedDeviceId, setSelectedDeviceId] = useState(savedPrefs.selectedDeviceId || '');
+  const [selectedAudioId, setSelectedAudioId] = useState(savedPrefs.selectedAudioId || '');
+  const [includeAudio, setIncludeAudio] = useState(savedPrefs.includeAudio !== false);
+  const [qualityPreset, setQualityPreset] = useState(savedPrefs.qualityPreset || '720p30');
+  const [audioPreset, setAudioPreset] = useState(savedPrefs.audioPreset || 'caster-pro');
+  const [micGain, setMicGain] = useState(
+    Number(savedPrefs.micGain) || AUDIO_PRESETS[savedPrefs.audioPreset || 'caster-pro']?.gainPct || 125
+  );
+  const [gateThreshold, setGateThreshold] = useState(
+    savedPrefs.gateThreshold !== undefined
+      ? Number(savedPrefs.gateThreshold)
+      : AUDIO_PRESETS[savedPrefs.audioPreset || 'caster-pro']?.gateThreshold ?? 14
+  );
+  const [instantMuted, setInstantMuted] = useState(false);
+  const [selfMonitor, setSelfMonitor] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [locked, setLocked] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const [wakeLockActive, setWakeLockActive] = useState(false);
-  const [showGrid, setShowGrid] = useState(false);
+  const [showGrid, setShowGrid] = useState(Boolean(savedPrefs.showGrid));
   const [showColorPanel, setShowColorPanel] = useState(false);
   const [torchSupported, setTorchSupported] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
+  const [gateOpen, setGateOpen] = useState(true);
+  const [micClipping, setMicClipping] = useState(false);
   const [viewerCount, setViewerCount] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Auto-save device & audio preferences per slot
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        prefsKey,
+        JSON.stringify({
+          selectedDeviceId,
+          selectedAudioId,
+          includeAudio,
+          qualityPreset,
+          audioPreset,
+          micGain,
+          gateThreshold,
+          showGrid
+        })
+      );
+    } catch {}
+  }, [
+    prefsKey,
+    selectedDeviceId,
+    selectedAudioId,
+    includeAudio,
+    qualityPreset,
+    audioPreset,
+    micGain,
+    gateThreshold,
+    showGrid
+  ]);
+
+  // Real-time DSP parameter sync without restarting camera
+  useEffect(() => {
+    if (!audioChainRef.current) return;
+    const presetObj = AUDIO_PRESETS[audioPreset] || AUDIO_PRESETS['caster-pro'];
+    audioChainRef.current.updateOptions({
+      ...presetObj,
+      gainPct: micGain,
+      gateThreshold,
+      muted: instantMuted,
+      monitor: selfMonitor
+    });
+  }, [audioPreset, micGain, gateThreshold, instantMuted, selfMonitor]);
+
+  // Keyboard shortcut: press M to toggle Instant Mute / Cough button
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = (e.target?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.altKey && !e.metaKey && streaming) {
+        e.preventDefault();
+        setInstantMuted((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [streaming]);
+
+  // Auto Tally Light: detect if THIS camera slot is currently LIVE on OBS
+  const isOnAirInObs = useMemo(() => {
+    const b = state?.broadcast;
+    if (!b) return false;
+    const sc = b.activeScene;
+    if (sc === 'ingame-cam') return safeSlot === 'blue' || safeSlot === 'red';
+    if (sc === 'ingame-caster') return safeSlot === (b.ingame?.casterCamSlot || 'casterFull');
+    if (sc === 'caster-dual') return safeSlot === 'caster1' || safeSlot === 'caster2';
+    if (sc === 'caster-full') return safeSlot === 'casterFull';
+    if (sc === 'audience') return safeSlot === 'audience';
+    if (sc === 'break-center' || sc === 'break-left') {
+      const bgSlot = b.breakBgCamera || 'breakCam';
+      if (bgSlot === 'dual-teams') return safeSlot === 'blue' || safeSlot === 'red';
+      if (bgSlot === 'dual-casters') return safeSlot === 'caster1' || safeSlot === 'caster2';
+      return safeSlot === bgSlot || safeSlot === 'breakCam';
+    }
+    if (sc === 'break-caster') return safeSlot === 'casterFull' || safeSlot === 'breakCam';
+    if (sc === 'draft') {
+      const bgSlot = b.draftBgCamera || 'none';
+      if (bgSlot === 'dual-teams') return safeSlot === 'blue' || safeSlot === 'red';
+      if (bgSlot === 'dual-casters') return safeSlot === 'caster1' || safeSlot === 'caster2';
+      return safeSlot === bgSlot;
+    }
+    return false;
+  }, [state?.broadcast, safeSlot]);
 
   const slotCfg = getCameraSlotConfig(state?.broadcast, safeSlot);
   const mediaStyle = buildCameraMediaStyle(slotCfg);
@@ -123,53 +236,16 @@ function CameraSenderContent() {
     });
   };
 
+  const applyAudioPreset = (presetId) => {
+    const p = AUDIO_PRESETS[presetId] || AUDIO_PRESETS['caster-pro'];
+    setAudioPreset(p.id);
+    setMicGain(p.gainPct);
+    setGateThreshold(p.gateThreshold);
+  };
+
   useEffect(() => {
     qualityPresetRef.current = qualityPreset;
   }, [qualityPreset]);
-
-  // Real-time local Mic VU Meter using Web Audio API AnalyserNode
-  useEffect(() => {
-    if (!streaming || !includeAudio || !streamRef.current) {
-      setMicLevel(0);
-      return;
-    }
-    const audioTracks = streamRef.current.getAudioTracks?.() || [];
-    if (audioTracks.length === 0) {
-      setMicLevel(0);
-      return;
-    }
-    let ctx = null;
-    let rafId = null;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      ctx = new AudioCtx();
-      const src = ctx.createMediaStreamSource(new MediaStream([audioTracks[0]]));
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
-      src.connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      const tick = () => {
-        analyser.getByteTimeDomainData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i++) {
-          const v = (data[i] - 128) / 128;
-          sum += v * v;
-        }
-        const rms = Math.sqrt(sum / data.length);
-        const pct = Math.min(100, Math.round(rms * 320));
-        setMicLevel(pct);
-        rafId = requestAnimationFrame(tick);
-      };
-      rafId = requestAnimationFrame(tick);
-    } catch {
-      setMicLevel(0);
-    }
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      if (ctx) ctx.close().catch(() => {});
-    };
-  }, [streaming, includeAudio]);
 
   const team = safeSlot === 'blue' || safeSlot === 'red' ? state?.teams?.[safeSlot] : null;
   const isInsecureLanHttp =
@@ -316,6 +392,12 @@ function CameraSenderContent() {
 
   const cleanupLocalMedia = () => {
     stopAllPeers();
+    if (audioChainRef.current) {
+      audioChainRef.current.destroy();
+      audioChainRef.current = null;
+    }
+    outboundStreamRef.current = null;
+    setMicLevel(0);
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => {
         t.onended = null;
@@ -455,6 +537,34 @@ function CameraSenderContent() {
       const stream = await acquireCameraStream(deviceIdOverride);
       streamRef.current = stream;
 
+      // Build Broadcast Audio DSP chain (HPF + Clarity EQ + Noise Gate + Compressor + Preamp)
+      const presetObj = AUDIO_PRESETS[audioPreset] || AUDIO_PRESETS['caster-pro'];
+      const chain = createBroadcastAudioChain(
+        stream,
+        {
+          ...presetObj,
+          gainPct: micGain,
+          gateThreshold,
+          muted: instantMuted,
+          monitor: selfMonitor
+        },
+        ({ level, gateOpen: gOpen, clipping }) => {
+          setMicLevel(level);
+          setGateOpen(gOpen);
+          setMicClipping(clipping);
+        }
+      );
+      audioChainRef.current = chain;
+
+      // Outbound WebRTC stream combines raw video + DSP-processed crystal-clear audio!
+      const outTracks = [...stream.getVideoTracks()];
+      if (chain?.outputTrack) {
+        outTracks.push(chain.outputTrack);
+      } else {
+        outTracks.push(...stream.getAudioTracks());
+      }
+      outboundStreamRef.current = new MediaStream(outTracks);
+
       const videoTrack = stream.getVideoTracks?.()[0];
       const activeTrackId = videoTrack?.getSettings?.()?.deviceId;
       if (activeTrackId) {
@@ -539,8 +649,9 @@ function CameraSenderContent() {
       peersRef.current.set(watcherId, pc);
       setViewerCount(peersRef.current.size);
 
-      streamRef.current.getTracks().forEach((track) => {
-        pc.addTrack(track, streamRef.current);
+      const sendStream = outboundStreamRef.current || streamRef.current;
+      sendStream.getTracks().forEach((track) => {
+        pc.addTrack(track, sendStream);
       });
 
       pc.onicecandidate = (ev) => {
@@ -683,30 +794,87 @@ function CameraSenderContent() {
             </div>
           </div>
 
-          {streaming && locked ? (
-            <span
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/45 bg-white/[0.03] border border-white/10 px-3 py-1.5 cursor-not-allowed"
-              title="Buka kunci kamera terlebih dahulu untuk kembali ke Panel Operator"
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Quick Slot Switcher */}
+            <select
+              value={safeSlot}
+              disabled={streaming && locked}
+              onChange={(e) => {
+                if (streaming) stopCamera(false);
+                navigate(`/cam/${e.target.value}`);
+              }}
+              title={
+                streaming && locked
+                  ? 'Buka kunci terlebih dahulu untuk pindah slot kamera'
+                  : 'Pindah cepat ke slot kamera lain'
+              }
+              className="bg-[#080a09] border border-white/15 disabled:opacity-40 px-2.5 py-1.5 font-mono text-[11px] text-white/85 focus:outline-none"
             >
-              <Lock className="w-3.5 h-3.5 text-[#d4b675]" />
-              Tab Terkunci
-            </span>
-          ) : (
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-white/70 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-3.5 py-1.5 transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Panel Operator
-            </Link>
-          )}
+              {CAMERA_SLOTS.map((s) => (
+                <option key={s.id} value={s.id} className="bg-[#0f1311]">
+                  {s.label}
+                </option>
+              ))}
+            </select>
+
+            {streaming && locked ? (
+              <span
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/45 bg-white/[0.03] border border-white/10 px-3 py-1.5 cursor-not-allowed"
+                title="Buka kunci kamera terlebih dahulu untuk kembali ke Panel Operator"
+              >
+                <Lock className="w-3.5 h-3.5 text-[#d4b675]" />
+                Tab Terkunci
+              </span>
+            ) : (
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-white/70 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-3.5 py-1.5 transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Panel Operator
+              </Link>
+            )}
+          </div>
         </div>
+
+        {/* Auto Tally Light Banner — Turns Bright Red when THIS Camera is LIVE on OBS! */}
+        {streaming && (
+          <div
+            className={`px-5 py-2.5 border-b flex items-center justify-between gap-3 font-mono text-xs font-black uppercase tracking-[0.18em] transition-colors ${
+              isOnAirInObs
+                ? 'bg-rose-600/25 border-rose-500/70 text-rose-200'
+                : 'bg-[#0b100e] border-white/[0.07] text-white/55'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <span
+                className={`w-3 h-3 ${
+                  isOnAirInObs ? 'bg-rose-500 animate-ping' : 'bg-[#25c471]/60'
+                }`}
+              />
+              <span>
+                {isOnAirInObs
+                  ? 'ON AIR — KAMERA INI SEDANG TAYANG LIVE DI OBS!'
+                  : 'STANDBY — TERHUBUNG KE OBS (BELUM TAYANG DI LAYAR)'}
+              </span>
+            </div>
+            {instantMuted && (
+              <span className="px-2 py-0.5 bg-rose-500 text-white text-[10px] font-black">
+                MIC MUTED
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="p-5 space-y-4">
           {/* Pro Broadcast Camera Viewfinder */}
           <div
-            className={`relative w-full aspect-video bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-colors ${
-              streaming ? 'border-[#25c471]/70' : 'border-white/[0.09]'
+            className={`relative w-full aspect-video bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-all ${
+              streaming && isOnAirInObs
+                ? 'border-rose-500 shadow-[0_0_28px_rgba(244,63,94,0.35)]'
+                : streaming
+                  ? 'border-[#25c471]/70'
+                  : 'border-white/[0.09]'
             }`}
           >
             {/* Subtle Viewfinder Corner Brackets */}
@@ -921,31 +1089,147 @@ function CameraSenderContent() {
             </div>
           </div>
 
-          {/* Live Mic VU Meter Strip */}
-          {streaming && includeAudio && (
-            <div className="bg-[#080a09] border border-white/[0.08] px-3.5 py-2 flex items-center gap-3">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4be392] shrink-0">
-                MIC LEVEL
-              </span>
-              <div className="flex-1 flex items-center gap-0.5 h-2.5">
-                {Array.from({ length: 24 }).map((_, i) => {
-                  const threshold = ((i + 1) / 24) * 100;
-                  const lit = micLevel >= threshold - 3;
-                  const barColor =
-                    i >= 20 ? 'bg-rose-500' : i >= 15 ? 'bg-amber-400' : 'bg-[#25c471]';
+          {/* Broadcast Audio DSP Studio + Live Mic VU Meter + Instant Mute & Headphone Monitor */}
+          {includeAudio && (
+            <div className="bg-[#080a09] border border-[#25c471]/30 p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-[#4be392]" />
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#4be392]">
+                    STUDIO SUARA MIC (BROADCAST DSP · ANTI-NOISE &amp; ANTI-PECAH)
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {/* Instant Mute / Cough Button — Always usable even when Locked! */}
+                  <button
+                    type="button"
+                    onClick={() => setInstantMuted((v) => !v)}
+                    title="Bisukan mic seketika saat batuk / jeda (Shortcut keyboard: M)"
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase border transition ${
+                      instantMuted
+                        ? 'bg-rose-500 text-white border-rose-400'
+                        : 'bg-[#0f1311] hover:bg-white/[0.08] border-white/15 text-white/80'
+                    }`}
+                  >
+                    {instantMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-[#4be392]" />}
+                    {instantMuted ? 'Mic Dibisukan (M)' : 'Mute Cepat (M)'}
+                  </button>
+
+                  {/* Headphone Self-Monitor */}
+                  <button
+                    type="button"
+                    onClick={() => setSelfMonitor((v) => !v)}
+                    title="Dengarkan hasil suara DSP Anda sendiri di headset (jangan aktifkan di speaker agar tidak feedback)"
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[10.5px] font-bold uppercase border transition ${
+                      selfMonitor
+                        ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#f0dca4]'
+                        : 'bg-[#0f1311] hover:bg-white/[0.08] border-white/15 text-white/65'
+                    }`}
+                  >
+                    <Headphones className="w-3.5 h-3.5" />
+                    {selfMonitor ? 'Monitor ON' : 'Tes Headset'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Live VU Meter + Noise Gate Indicator */}
+              {streaming && (
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase border shrink-0 ${
+                      instantMuted
+                        ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
+                        : gateOpen
+                          ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392]'
+                          : 'bg-white/[0.04] border-white/10 text-white/40'
+                    }`}
+                  >
+                    {instantMuted ? 'MUTED' : gateOpen ? 'VOICE LIVE' : 'NOISE CUT'}
+                  </span>
+                  <div className="flex-1 flex items-center gap-0.5 h-3">
+                    {Array.from({ length: 24 }).map((_, i) => {
+                      const threshold = ((i + 1) / 24) * 100;
+                      const lit = micLevel >= threshold - 3;
+                      const barColor =
+                        i >= 20 ? 'bg-rose-500' : i >= 15 ? 'bg-amber-400' : 'bg-[#25c471]';
+                      return (
+                        <span
+                          key={i}
+                          className={`flex-1 h-full transition-opacity duration-75 ${
+                            lit ? barColor : 'bg-white/[0.07]'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                  <span
+                    className={`font-mono text-[10px] font-bold tabular-nums w-10 text-right ${
+                      micClipping ? 'text-rose-400' : 'text-white/55'
+                    }`}
+                  >
+                    {micClipping ? 'CLIP!' : `${micLevel}%`}
+                  </span>
+                </div>
+              )}
+
+              {/* 1-Click Broadcast Audio Presets */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {Object.values(AUDIO_PRESETS).map((p) => {
+                  const active = audioPreset === p.id;
                   return (
-                    <span
-                      key={i}
-                      className={`flex-1 h-full transition-opacity duration-75 ${
-                        lit ? barColor : 'bg-white/[0.07]'
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => applyAudioPreset(p.id)}
+                      title={p.desc}
+                      className={`px-2.5 py-1.5 font-mono text-[10.5px] border transition ${
+                        active
+                          ? 'bg-[#25c471]/20 border-[#25c471]/60 text-[#4be392] font-bold'
+                          : 'bg-[#0f1311] hover:bg-white/[0.06] border-white/12 text-white/65'
                       }`}
-                    />
+                    >
+                      {p.label}
+                    </button>
                   );
                 })}
               </div>
-              <span className="font-mono text-[10px] text-white/50 tabular-nums w-8 text-right">
-                {micLevel}%
-              </span>
+
+              {/* Fine-tune Sliders: Mic Boost & Noise Gate */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-white/[0.06] font-mono text-[10.5px]">
+                <label className="space-y-1">
+                  <div className="flex justify-between text-white/60">
+                    <span>Boost Suara (Gain)</span>
+                    <span className="text-[#4be392] font-bold">{micGain}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={50}
+                    max={240}
+                    step={5}
+                    value={micGain}
+                    onChange={(e) => setMicGain(Number(e.target.value))}
+                    className="w-full accent-[#25c471]"
+                  />
+                </label>
+
+                <label className="space-y-1">
+                  <div className="flex justify-between text-white/60">
+                    <span>Potong Bising (Noise Gate)</span>
+                    <span className="text-[#d4b675] font-bold">
+                      {gateThreshold === 0 ? 'OFF' : `${gateThreshold}%`}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={45}
+                    step={1}
+                    value={gateThreshold}
+                    onChange={(e) => setGateThreshold(Number(e.target.value))}
+                    className="w-full accent-[#d4b675]"
+                  />
+                </label>
+              </div>
             </div>
           )}
 
