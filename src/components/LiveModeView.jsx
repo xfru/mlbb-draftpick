@@ -1788,15 +1788,22 @@ export default function LiveModeView({
               </button>
             </div>
 
-            {/* Stream Keys Grid */}
-            <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto pr-0.5 space-y-2">
+            {/* Stream Keys Grid — Auto 2-Row Adaptive Sizing (fewer keys = bigger buttons, more keys = smaller compact buttons!) */}
+            <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 flex flex-col gap-2">
               {visibleGroups.map((group) => {
                 const groupPads = DECK_PADS.filter((p) => p.group === group.id);
                 const sceneAudioMap = broadcast.sceneAudio || {};
+                const isSingle = selectedGroup !== 'all';
+                const autoCols = isSingle ? Math.max(2, Math.ceil(groupPads.length / 2)) : 8;
+                const isLarge = isSingle && autoCols <= 3;
+                const isMedium = isSingle && autoCols === 4;
 
                 return (
-                  <div key={group.id} className="space-y-1.5">
-                    {selectedGroup === 'all' && (
+                  <div
+                    key={group.id}
+                    className={isSingle ? 'flex-1 min-h-0 flex flex-col' : 'space-y-1.5'}
+                  >
+                    {!isSingle && (
                       <div
                         className="font-mono text-[9.5px] font-bold uppercase tracking-wider"
                         style={{ color: group.accent }}
@@ -1805,7 +1812,21 @@ export default function LiveModeView({
                       </div>
                     )}
 
-                    <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-1.5">
+                    <div
+                      className={
+                        isSingle
+                          ? 'flex-1 min-h-0 grid gap-1.5'
+                          : 'grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-1.5'
+                      }
+                      style={
+                        isSingle
+                          ? {
+                              gridTemplateColumns: `repeat(${autoCols}, minmax(0, 1fr))`,
+                              gridTemplateRows: 'repeat(2, minmax(56px, 1fr))'
+                            }
+                          : undefined
+                      }
+                    >
                       {groupPads.map((pad) => {
                         const Icon = pad.icon;
                         const live = isPadLive(pad);
@@ -1829,7 +1850,9 @@ export default function LiveModeView({
                                 setMonitorMode('pvw1');
                               }
                             }}
-                            className={`relative h-[64px] p-1.5 rounded-lg border transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
+                            className={`relative ${
+                              isSingle ? 'h-full p-2' : 'h-[60px] p-1.5'
+                            } rounded-lg border transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
                               live
                                 ? 'bg-[#10291c] border-[#25c471] text-white shadow-[0_0_12px_rgba(37,196,113,0.18)]'
                                 : inPvw1
@@ -1841,7 +1864,11 @@ export default function LiveModeView({
                           >
                             {/* Top Row: Key Code + Status Pill */}
                             <div className="w-full flex items-center justify-between gap-0.5">
-                              <span className="font-mono text-[8px] font-bold text-white/45 leading-none">
+                              <span
+                                className={`font-mono font-bold text-white/45 leading-none ${
+                                  isLarge ? 'text-[9.5px]' : 'text-[8px]'
+                                }`}
+                              >
                                 {pad.key}
                               </span>
                               <span className="inline-flex items-center gap-0.5 shrink-0">
@@ -1871,16 +1898,22 @@ export default function LiveModeView({
                               </span>
                             </div>
 
-                            {/* Center Stream Deck Icon */}
+                            {/* Center Stream Deck Icon (auto scales!) */}
                             <Icon
-                              className="w-4 h-4 shrink-0"
+                              className={`shrink-0 ${
+                                isLarge ? 'w-5 h-5' : isMedium ? 'w-4 h-4' : 'w-3.5 h-3.5'
+                              }`}
                               style={{
                                 color: live ? '#4be392' : inPvw1 ? '#d4b675' : pad.accent
                               }}
                             />
 
-                            {/* Bottom Label */}
-                            <div className="w-full text-[9.5px] font-semibold leading-tight truncate">
+                            {/* Bottom Label (auto scales!) */}
+                            <div
+                              className={`w-full font-semibold leading-tight truncate ${
+                                isLarge ? 'text-[11.5px]' : isMedium ? 'text-[10.5px]' : 'text-[9.5px]'
+                              }`}
+                            >
                               {pad.label}
                             </div>
                           </button>
