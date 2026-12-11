@@ -17,6 +17,7 @@ import TournamentManageView from '../components/TournamentManageView.jsx';
 import GlobalSettingsView from '../components/GlobalSettingsView.jsx';
 import LiveModeView from '../components/LiveModeView.jsx';
 import { adminFetch, clearAdminToken } from '../utils/adminAuth.js';
+import { CAMERA_SLOTS } from '../constants/cameras.js';
 
 export default function AdminPage() {
   const {
@@ -193,16 +194,30 @@ export default function AdminPage() {
         }
       },
       (res) => {
-        if (res?.ok) setView('wizard');
+        if (res?.ok) {
+          try {
+            window.localStorage.setItem('kg2_manage_tab', 'setup');
+          } catch {}
+          setView('manage');
+        }
       }
     );
   };
 
   const handleOpenTournament = (summary) => {
-    const nextView =
-      summary.status === 'setup' || summary.status === 'draw' ? 'wizard' : 'manage';
     emit('tournaments:select', { id: summary.id });
-    setView(nextView);
+    try {
+      const targetTab =
+        summary.status === 'setup'
+          ? 'setup'
+          : summary.status === 'draw'
+            ? 'draw'
+            : summary.status === 'completed'
+              ? 'bracket'
+              : 'groups';
+      window.localStorage.setItem('kg2_manage_tab', targetTab);
+    } catch {}
+    setView('manage');
   };
 
   const baseOrigin =
@@ -326,7 +341,7 @@ export default function AdminPage() {
                 </span>
               </div>
 
-              {/* Center: Clean Segmented Pill Navigation */}
+              {/* Center: 3-Step Linear Navigation */}
               <nav className="flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs">
                 <button
                   type="button"
@@ -337,7 +352,7 @@ export default function AdminPage() {
                       : 'text-white/55 hover:text-white'
                   }`}
                 >
-                  Kompetisi
+                  1. Turnamen
                 </button>
 
                 <button
@@ -350,7 +365,7 @@ export default function AdminPage() {
                   }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
-                  Live Studio
+                  2. Live Studio
                 </button>
 
                 <button
@@ -362,11 +377,11 @@ export default function AdminPage() {
                       : 'text-white/55 hover:text-white'
                   }`}
                 >
-                  Pengaturan
+                  3. Pengaturan
                 </button>
               </nav>
 
-              {/* Right: Clean Utilities */}
+              {/* Right: Unified Perangkat & Link Menu */}
               <div className="flex items-center gap-2 relative">
                 <Link
                   to="/"
@@ -383,7 +398,7 @@ export default function AdminPage() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs text-white/80 transition-colors"
                 >
                   <Link2 className="w-3.5 h-3.5 text-[#d4b675]" />
-                  <span className="hidden sm:inline">Links</span>
+                  <span className="hidden sm:inline">Perangkat &amp; Link</span>
                 </button>
 
                 {authEnabled && (
@@ -443,6 +458,56 @@ export default function AdminPage() {
                           </div>
                         </div>
                       ))}
+
+                      <div className="pt-1.5 border-t border-white/[0.08] space-y-1.5">
+                        <div className="text-[10px] font-medium uppercase tracking-wider text-white/45 px-1">
+                          Link Kamera HP / Laptop (/cam/:slot)
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {CAMERA_SLOTS.map((slot) => {
+                            const online = Boolean(camStatus?.[slot.id]);
+                            const camUrl = `${httpsLanOrigin || baseOrigin}/cam/${slot.id}`;
+                            return (
+                              <div
+                                key={slot.id}
+                                className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg bg-white/[0.025] border border-white/[0.07]"
+                              >
+                                <span className="inline-flex items-center gap-1.5 text-[10.5px] text-white/80 truncate">
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                      online ? 'bg-[#25c471]' : 'bg-rose-500'
+                                    }`}
+                                  />
+                                  <span className="truncate">{slot.shortLabel}</span>
+                                </span>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => copyText(camUrl, `cam-${slot.id}`)}
+                                    className="p-1 rounded bg-white/[0.05] hover:bg-white/[0.12] text-white/75"
+                                    title={`Salin link ${slot.label}`}
+                                  >
+                                    {copiedKey === `cam-${slot.id}` ? (
+                                      <Check className="w-2.5 h-2.5 text-[#4be392]" />
+                                    ) : (
+                                      <Copy className="w-2.5 h-2.5" />
+                                    )}
+                                  </button>
+                                  <a
+                                    href={`/cam/${slot.id}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="p-1 rounded bg-white/[0.05] hover:bg-white/[0.12] text-white/75"
+                                    title={`Buka ${slot.label}`}
+                                  >
+                                    <ExternalLink className="w-2.5 h-2.5" />
+                                  </a>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </>
                 )}

@@ -432,6 +432,7 @@ export default function LiveModeView({
   const [showTransitionPicker, setShowTransitionPicker] = useState(false);
   const [showHotkeys, setShowHotkeys] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showPostMatchModal, setShowPostMatchModal] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [autoFullscreen, setAutoFullscreen] = useState(() => {
     try {
@@ -922,10 +923,45 @@ export default function LiveModeView({
     });
     if (!ok) return;
     emit('tournament:commitActiveMatch', { completed: true });
-    emit('broadcast:setScene', {
-      scene: activeRef?.source === 'playoff' ? 'bracket' : 'standings'
-    });
-    showToast('Skor match otomatis tersimpan ke Klasemen / Playoff Bracket!');
+    showToast('Skor match tersimpan ke Klasemen / Playoff Bracket!');
+    setShowPostMatchModal(true);
+  };
+
+  const applyMatchFlowStep = (stepId) => {
+    if (stepId === 'pick') {
+      setShowMatchModal(true);
+      return;
+    }
+    if (stepId === 'vs') {
+      setQueuedPadId('vs');
+      setMonitorMode('pvw1');
+      setSelectedGroup('prematch');
+      showToast('Step 2: Match VS siap di Preview — klik Transition untuk tayang!');
+      return;
+    }
+    if (stepId === 'draft') {
+      setQueuedPadId('draft');
+      setMonitorMode('pvw1');
+      setSelectedGroup('draft');
+      setDockTab('scene');
+      showToast('Step 3: Draft Pick siap di Preview!');
+      return;
+    }
+    if (stepId === 'ingame') {
+      setQueuedPadId('ingame-caster');
+      setMonitorMode('pvw1');
+      setSelectedGroup('ingame');
+      setDockTab('scene');
+      showToast('Step 4: In-Game HUD siap di Preview!');
+      return;
+    }
+    if (stepId === 'winner') {
+      setQueuedPadId('victory');
+      setMonitorMode('pvw1');
+      setSelectedGroup('break');
+      setDockTab('scene');
+      showToast('Step 5: Match Winner siap di Preview — lalu klik Simpan Skor!');
+    }
   };
 
   const currentFlowIdx = FLOW_ORDER.indexOf(
@@ -1192,6 +1228,62 @@ export default function LiveModeView({
         </div>
       </div>
 
+      {/* ================= 5-STEP LIVE MATCH FLOW BAR ================= */}
+      <div className="shrink-0 bg-[#0d1012] border border-white/[0.07] rounded-lg px-2.5 py-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="font-mono text-[9.5px] uppercase tracking-wider text-white/35 mr-1">
+            Alur Match:
+          </span>
+          {[
+            { id: 'pick', num: '1', label: 'Pilih Match', active: showMatchModal },
+            { id: 'vs', num: '2', label: 'VS / Intro', active: activeScene === 'vs' || pvw1PadId === 'vs' },
+            { id: 'draft', num: '3', label: 'Draft Pick', active: activeScene === 'draft' || pvw1PadId === 'draft' },
+            {
+              id: 'ingame',
+              num: '4',
+              label: 'In-Game',
+              active: ['ingame', 'ingame-caster', 'ingame-clean'].includes(activeScene)
+            },
+            { id: 'winner', num: '5', label: 'Winner & Simpan', active: activeScene === 'victory' }
+          ].map((step, idx, arr) => (
+            <React.Fragment key={step.id}>
+              <button
+                type="button"
+                onClick={() => applyMatchFlowStep(step.id)}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium transition ${
+                  step.active
+                    ? 'bg-[#25c471]/18 text-[#4be392] border border-[#25c471]/35'
+                    : 'text-white/60 hover:text-white hover:bg-white/[0.05] border border-transparent'
+                }`}
+              >
+                <span className="font-mono text-[9.5px] font-bold opacity-75">{step.num}.</span>
+                <span>{step.label}</span>
+              </button>
+              {idx < arr.length - 1 && (
+                <ChevronRight className="w-3 h-3 text-white/20 shrink-0" />
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            const closingPad = DECK_PADS.find((p) => p.id === 'closing');
+            if (closingPad) {
+              setQueuedPadId('closing');
+              setMonitorMode('pvw1');
+              showToast('Closing Siaran siap di Preview — klik Transition untuk tutup siaran.');
+            }
+          }}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10.5px] font-mono text-white/50 hover:text-[#d4b675] hover:bg-white/[0.04] transition"
+          title="Siapkan layar Closing untuk mengakhiri siaran"
+        >
+          <Sparkles className="w-3 h-3" />
+          <span>Tutup Siaran</span>
+        </button>
+      </div>
+
       {showHotkeys && (
         <div className="bg-[#111416] border border-white/[0.08] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-white/75">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
@@ -1268,9 +1360,9 @@ export default function LiveModeView({
 
         return (
           <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-            {/* LEFT (5 COLS): PREVIEW MONITOR */}
+            {/* LEFT (5 COLS): PREVIEW MONITOR (PURE OBS STUDIO MODE) */}
             <div
-              onClick={() => setMonitorMode(activePvwSlot === 2 ? 'pvw2' : 'pvw1')}
+              onClick={() => setMonitorMode('pvw1')}
               className="lg:col-span-5 flex flex-col gap-1.5 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2 px-0.5">
@@ -1284,40 +1376,9 @@ export default function LiveModeView({
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {renderCamPill(pvwCam)}
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex bg-[#0b0d0e] border border-white/[0.09] rounded p-0.5 font-mono text-[9px]"
-                    title="Pilih Slot Preview 1 atau Preview 2"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActivePvwSlot(1);
-                        setMonitorMode('pvw1');
-                      }}
-                      className={`px-1.5 py-0.5 rounded transition ${
-                        activePvwSlot === 1
-                          ? 'bg-[#d4b675] text-[#0b0d0e] font-bold'
-                          : 'text-white/50 hover:text-white'
-                      }`}
-                    >
-                      PVW 1
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActivePvwSlot(2);
-                        setMonitorMode('pvw2');
-                      }}
-                      className={`px-1.5 py-0.5 rounded transition ${
-                        activePvwSlot === 2
-                          ? 'bg-sky-400 text-[#0b0d0e] font-bold'
-                          : 'text-white/50 hover:text-white'
-                      }`}
-                    >
-                      PVW 2
-                    </button>
-                  </div>
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#d4b675]/15 border border-[#d4b675]/35 text-[#d4b675] font-mono text-[9px] font-bold uppercase">
+                    PVW
+                  </span>
                 </div>
               </div>
 
@@ -1650,12 +1711,7 @@ export default function LiveModeView({
                                 )}
                                 {!live && inPvw1 && (
                                   <span className="px-1 py-[1px] rounded bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                    P1
-                                  </span>
-                                )}
-                                {!live && inPvw2 && (
-                                  <span className="px-1 py-[1px] rounded bg-sky-400 text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                    P2
+                                    PVW
                                   </span>
                                 )}
                               </span>
@@ -3943,6 +3999,90 @@ export default function LiveModeView({
           </div>
         </div>
       </div>
+
+      {/* ================= MODAL: PILIHAN CEPAT PASCA-MATCH (SETELAH SIMPAN SKOR) ================= */}
+      {showPostMatchModal && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#111416] border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#4be392]">
+                  <Check className="w-3.5 h-3.5" />
+                  Skor Tersimpan ke Turnamen
+                </div>
+                <h3 className="text-base font-semibold text-white mt-1">
+                  Lanjut ke mana sekarang?
+                </h3>
+                <p className="text-xs text-white/50 mt-0.5">
+                  {state.teams.blue.name} {state.teams.blue.score ?? 0} – {state.teams.red.score ?? 0}{' '}
+                  {state.teams.red.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPostMatchModal(false)}
+                className="p-1.5 rounded-lg text-white/45 hover:text-white hover:bg-white/[0.06] transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPostMatchModal(false);
+                  setShowMatchModal(true);
+                }}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#25c471] hover:bg-[#34d982] text-[#060807] text-xs font-bold transition"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Lanjut Match Berikutnya ({scheduleMatches.length} tersisa)
+                </span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPostMatchModal(false);
+                  const targetScene = activeRef?.source === 'playoff' ? 'bracket' : 'standings';
+                  emit('broadcast:setScene', { scene: targetScene, withStinger: true });
+                  showToast(
+                    targetScene === 'bracket'
+                      ? 'Playoff Bracket ditayangkan ke OBS!'
+                      : 'Klasemen Grup ditayangkan ke OBS!'
+                  );
+                }}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-white text-xs font-semibold transition"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-[#d4b675]" />
+                  Tayangkan {activeRef?.source === 'playoff' ? 'Playoff Bracket' : 'Klasemen Grup'}
+                </span>
+                <ChevronRight className="w-4 h-4 text-white/45" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPostMatchModal(false);
+                  emit('broadcast:setScene', { scene: 'closing', withStinger: true });
+                  showToast('Layar Closing ditayangkan ke OBS — siaran selesai!');
+                }}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] text-white/80 text-xs font-medium transition"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-sky-400" />
+                  Tutup Siaran (Tayangkan Closing)
+                </span>
+                <ChevronRight className="w-4 h-4 text-white/35" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ================= MODAL: PILIH MATCH DARI JADWAL / QUICK MATCH ================= */}
       {showMatchModal && (

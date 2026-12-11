@@ -27,6 +27,7 @@ import { useConfirm } from './ConfirmDialog.jsx';
 import ExcelSyncBar from './ExcelSyncBar.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
 import BattleRoyaleManager from './BattleRoyaleManager.jsx';
+import TournamentWizardView from './TournamentWizardView.jsx';
 import { adminFetch } from '../utils/adminAuth.js';
 
 export default function TournamentManageView({
@@ -41,7 +42,7 @@ export default function TournamentManageView({
   const [tab, setTab] = useState(() => {
     try {
       const saved = window.localStorage.getItem('kg2_manage_tab');
-      if (saved && ['groups', 'qual', 'bracket', 'draw', 'teams'].includes(saved)) return saved;
+      if (saved && ['setup', 'draw', 'groups', 'qual', 'bracket', 'br'].includes(saved)) return saved;
     } catch {
       // ignore
     }
@@ -719,90 +720,72 @@ export default function TournamentManageView({
           >
             <ExternalLink className="w-4 h-4" />
           </a>
-
-          <button
-            type="button"
-            onClick={() => onOpenWizard(1)}
-            className="f-btn-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-white/70"
-          >
-            <Sliders className="w-3.5 h-3.5" />
-            Setup / Undian
-          </button>
         </div>
       </div>
 
-      {/* Excel Template & Auto-Sync Bar */}
-      <ExcelSyncBar />
+      {/* Excel Template & Auto-Sync Bar (hidden on Setup step which already has it) */}
+      {tab !== 'setup' && <ExcelSyncBar />}
 
-      {/* Phase Tabs + Status */}
+      {/* Unified 4-Step Linear Tournament Pipeline */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 rounded-full border border-white/15 bg-white/[0.03]">
-          {enableGroupStage && (
-            <button
-              type="button"
-              onClick={() => setTab('groups')}
-              className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
-                tab === 'groups'
-                  ? 'bg-white text-[#080a09] font-medium'
-                  : 'text-white/60 hover:text-white'
-              }`}
-            >
-              Group Stage
-            </button>
-          )}
-          {enableGroupStage && config.enableRunnerUpQual && (
-            <button
-              type="button"
-              onClick={() => setTab('qual')}
-              className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
-                tab === 'qual'
-                  ? 'bg-white text-[#080a09] font-medium'
-                  : 'text-white/60 hover:text-white'
-              }`}
-            >
-              Runner-Up Qual
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setTab('bracket')}
-            className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
-              tab === 'bracket'
-                ? 'bg-white text-[#080a09] font-medium'
-                : 'text-white/60 hover:text-white'
-            }`}
-          >
-            Playoff Bracket
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('draw')}
-            className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              tab === 'draw'
-                ? 'bg-[#25c471] text-[#070a08] font-bold'
-                : 'text-[#4be392]/80 hover:text-white'
-            }`}
-          >
-            Undian Live (Roulette)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (tournament.format !== 'battle-royale') {
-                savePatch({ format: 'battle-royale' });
-              }
-              setTab('br');
-            }}
-            className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              tab === 'br' || tournament.format === 'battle-royale'
-                ? 'bg-amber-400 text-[#070a08] font-bold'
-                : 'text-amber-300/80 hover:text-white'
-            }`}
-            title="Mode Klasemen Battle Royale (Free Fire / PUBGM / Blood Strike)"
-          >
-            Battle Royale (FF/PUBG)
-          </button>
-        </div>
+        {tournament.format === 'battle-royale' ? (
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-white/[0.08] bg-[#111416]">
+            {[
+              { id: 'setup', step: '1', label: 'Setup & Tim' },
+              { id: 'br', step: '2', label: 'Klasemen Battle Royale' }
+            ].map((item) => {
+              const active = tab === item.id || (item.id === 'br' && tab !== 'setup');
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition-colors ${
+                    active
+                      ? 'bg-white text-[#0b0d0e] font-semibold'
+                      : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <span className={`font-mono text-[10px] font-bold ${active ? 'text-[#0b0d0e]/70' : 'text-amber-300'}`}>
+                    {item.step}
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-white/[0.08] bg-[#111416]">
+            {[
+              { id: 'setup', step: '1', label: 'Setup & Tim', show: true },
+              { id: 'draw', step: '2', label: 'Undian', show: true },
+              { id: 'groups', step: '3', label: 'Klasemen & Jadwal', show: enableGroupStage },
+              { id: 'qual', step: '3B', label: 'Runner-Up Qual', show: enableGroupStage && Boolean(config.enableRunnerUpQual) },
+              { id: 'bracket', step: '4', label: 'Playoff & Juara', show: true }
+            ]
+              .filter((x) => x.show)
+              .map((item) => {
+                const active = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTab(item.id)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition-colors ${
+                      active
+                        ? 'bg-white text-[#0b0d0e] font-semibold'
+                        : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <span className={`font-mono text-[10px] font-bold ${active ? 'text-[#0b0d0e]/70' : 'text-[#4be392]'}`}>
+                      {item.step}
+                    </span>
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+          </div>
+        )}
 
         <div className="flex items-center gap-2">
           <select
@@ -825,20 +808,34 @@ export default function TournamentManageView({
             onChange={(e) => savePatch({ status: e.target.value })}
             className="f-input px-3 py-1.5 font-mono text-[11px] uppercase"
           >
+            <option value="setup">STATUS: SETUP</option>
+            <option value="draw">STATUS: UNDIAN</option>
             <option value="live">STATUS: BERLANGSUNG</option>
             <option value="completed">STATUS: SELESAI</option>
-            <option value="draw">STATUS: UNDIAN GRUP</option>
           </select>
         </div>
       </div>
 
       {/* Content */}
-      {(tab === 'br' || (tournament.format === 'battle-royale' && tab === 'groups')) && (
+      {tab === 'setup' && (
+        <div className="-mx-4 sm:-mx-6">
+          <TournamentWizardView
+            tournament={tournament}
+            state={state}
+            emit={emit}
+            onBackToHub={onBackToHub}
+            onFinishWizard={() =>
+              setTab(tournament.format === 'battle-royale' ? 'br' : enableGroupStage ? 'groups' : 'bracket')
+            }
+          />
+        </div>
+      )}
+      {tab !== 'setup' && (tab === 'br' || tournament.format === 'battle-royale') && (
         <BattleRoyaleManager tournament={tournament} onSavePatch={savePatch} />
       )}
       {tab === 'groups' && tournament.format !== 'battle-royale' && renderGroupSection(groups, false)}
-      {tab === 'qual' && renderGroupSection(qualGroups, true)}
-      {tab === 'draw' && (
+      {tab === 'qual' && tournament.format !== 'battle-royale' && renderGroupSection(qualGroups, true)}
+      {tab === 'draw' && tournament.format !== 'battle-royale' && (
         <StageRouletteDrawPanel
           tournament={tournament}
           state={state}
@@ -847,7 +844,7 @@ export default function TournamentManageView({
           onFinishTab={(next) => setTab(next)}
         />
       )}
-      {tab === 'bracket' && (
+      {tab === 'bracket' && tournament.format !== 'battle-royale' && (
         <div className="space-y-8">
           {playoffMatches.length === 0 ? (
             <div className="border border-white/[0.09] rounded-[18px] py-16 text-center space-y-4 bg-[#0c100e]">
