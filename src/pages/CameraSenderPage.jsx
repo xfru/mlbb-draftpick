@@ -110,7 +110,10 @@ function CameraSenderContent() {
   const slotMeta = CAMERA_SLOT_MAP[safeSlot];
   const { socket, state, heroMap, clockOffset, camStatus, connected, authenticateSocket, emit } = useDraft();
 
-  const [showOverlayMonitor, setShowOverlayMonitor] = useState(false);
+  const [showOverlayMonitor, setShowOverlayMonitor] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
+  );
+  const [swapMainStage, setSwapMainStage] = useState(false); // false: Camera Big Left + OBS Right-Bottom | true: OBS Big Left + Camera Right-Bottom
   const [partnerSlot, setPartnerSlot] = useState(DEFAULT_PARTNER_MAP[safeSlot] || 'caster2');
   const [intercomAudioOn, setIntercomAudioOn] = useState(false);
   const [intercomVolume, setIntercomVolume] = useState(0.85);
@@ -130,6 +133,16 @@ function CameraSenderContent() {
   useEffect(() => {
     setPartnerSlot(DEFAULT_PARTNER_MAP[safeSlot] || 'caster2');
   }, [safeSlot]);
+
+  // Re-attach local camera stream whenever Main Stage swaps between Left & Right-Bottom Dock
+  useEffect(() => {
+    if (streaming && streamRef.current && videoRef.current) {
+      if (videoRef.current.srcObject !== streamRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+      }
+      videoRef.current.play().catch(() => {});
+    }
+  }, [swapMainStage, showOverlayMonitor, streaming]);
 
   const playPartnerVideoSafe = (unmuteNow = intercomAudioOnRef.current) => {
     const vid = partnerVideoRef.current;
@@ -1037,17 +1050,33 @@ function CameraSenderContent() {
             )}
             <button
               type="button"
-              onClick={() => setShowOverlayMonitor((v) => !v)}
+              onClick={() => {
+                setShowOverlayMonitor((v) => {
+                  const next = !v;
+                  if (!next) setSwapMainStage(false);
+                  return next;
+                });
+              }}
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-[10px] font-bold uppercase transition ${
                 showOverlayMonitor
                   ? 'bg-[#25c471]/25 border-[#25c471]/60 text-[#4be392]'
                   : 'bg-black/45 hover:bg-white/10 border-white/15 text-white/80'
               }`}
-              title="Tampilkan / sembunyikan layar live OBS Overlay di pojok kamera"
+              title="Tampilkan / sembunyikan layar live OBS Overlay"
             >
               <Tv className="w-3 h-3" />
               {showOverlayMonitor ? 'Tutup Monitor OBS' : 'Monitor OBS'}
             </button>
+            {showOverlayMonitor && (
+              <button
+                type="button"
+                onClick={() => setSwapMainStage((v) => !v)}
+                className="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 border border-[#d4b675]/50 bg-[#d4b675]/15 hover:bg-[#d4b675]/25 text-[#f0dca4] text-[10px] font-bold uppercase transition"
+                title="Tukar posisi Layar Besar: Kamera Anda vs Live OBS Overlay"
+              >
+                ⇄ {swapMainStage ? 'Utamakan Kamera' : 'Utamakan OBS'}
+              </button>
+            )}
           </div>
         </div>
 
@@ -1058,110 +1087,22 @@ function CameraSenderContent() {
             {/* Pro Broadcast Camera Viewfinder — fills all remaining vertical height on Desktop! */}
             <div
               className={`relative w-full aspect-video lg:aspect-auto lg:flex-1 lg:min-h-0 bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-all ${
-                streaming && isOnAirInObs
-                  ? 'border-rose-500 shadow-[0_0_28px_rgba(244,63,94,0.35)]'
-                  : streaming
-                    ? 'border-[#25c471]/70'
-                    : 'border-white/[0.09]'
+                swapMainStage && showOverlayMonitor
+                  ? 'border-[#25c471]/70'
+                  : streaming && isOnAirInObs
+                    ? 'border-rose-500 shadow-[0_0_28px_rgba(244,63,94,0.35)]'
+                    : streaming
+                      ? 'border-[#25c471]/70'
+                      : 'border-white/[0.09]'
               }`}
             >
-            {/* Subtle Viewfinder Corner Brackets */}
-            <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 w-4 h-4 border-t-2 border-l-2 border-white/30" />
-            <span className="pointer-events-none absolute top-2.5 right-2.5 z-10 w-4 h-4 border-t-2 border-r-2 border-white/30" />
-            <span className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 w-4 h-4 border-b-2 border-l-2 border-white/30" />
-            <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 w-4 h-4 border-b-2 border-r-2 border-white/30" />
-
-            {/* Top-Left Live Tally Pill */}
-            <div className="pointer-events-none absolute top-3.5 left-4 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/75 border border-white/10 font-mono text-[10px] font-bold uppercase tracking-wider">
-              <span
-                className={`w-2 h-2 ${
-                  streaming ? 'bg-[#25c471] animate-pulse' : 'bg-white/30'
-                }`}
-              />
-              <span className={streaming ? 'text-[#4be392]' : 'text-white/55'}>
-                {streaming ? 'ON AIR · STREAMING' : 'CAMERA OFF'}
-              </span>
-            </div>
-
-            {/* Top-Right Status Micro Badges */}
-            <div className="pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase">
-              {mirrored && (
-                <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
-                  MIRROR · OBS
-                </span>
-              )}
-              {flippedY && (
-                <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
-                  FLIP V
-                </span>
-              )}
-              {rotation !== 0 && (
-                <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
-                  {rotation}°
-                </span>
-              )}
-              {zoom > 1 && (
-                <span className="px-2 py-0.5 bg-black/75 border border-[#25c471]/45 text-[#4be392]">
-                  {zoom.toFixed(1)}X
-                </span>
-              )}
-              <span
-                className={`px-2 py-0.5 bg-black/75 border ${
-                  includeAudio
-                    ? 'border-[#25c471]/45 text-[#4be392]'
-                    : 'border-white/10 text-white/40'
-                }`}
-              >
-                {includeAudio ? 'MIC ON' : 'MIC MUTE'}
-              </span>
-            </div>
-
-            {/* Optional Framing Grid Overlay (Viewfinder only, not in OBS) */}
-            {showGrid && (
-              <div className="pointer-events-none absolute inset-0 z-10">
-                <div className="absolute inset-y-0 left-1/3 w-px bg-white/25" />
-                <div className="absolute inset-y-0 left-2/3 w-px bg-white/25" />
-                <div className="absolute inset-x-0 top-1/3 h-px bg-white/25" />
-                <div className="absolute inset-x-0 top-2/3 h-px bg-white/25" />
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 border border-[#25c471]/75" />
-              </div>
-            )}
-
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              style={mediaStyle}
-              className="w-full h-full object-cover transition-transform duration-150"
-            />
-
-            {!streaming && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center bg-black/45">
-                <div className="w-14 h-14 bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/40">
-                  <VideoOff className="w-7 h-7" />
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-white/85">
-                    Kamera Belum Aktif
+              {/* When Swapped on Desktop: Main Left Stage shows BIG LIVE OBS MONITOR */}
+              {swapMainStage && showOverlayMonitor && state ? (
+                <div className="relative w-full h-full bg-black overflow-hidden">
+                  <div className="pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 bg-black/80 border border-[#25c471]/50 font-mono text-[10px] font-bold uppercase text-[#4be392] inline-flex items-center gap-1.5">
+                    <Radio className="w-3 h-3 animate-pulse" />
+                    LIVE OBS MONITOR · {activeObsSceneLabel}
                   </div>
-                  <p className="text-xs text-white/45 mt-0.5">
-                    Pilih perangkat kamera di bawah lalu klik <strong className="text-[#4be392]">Hubungkan &amp; Kunci Kamera</strong>.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Floating Bottom-Right PiP Live OBS Return Monitor on Desktop (zero screen waste!) */}
-            {showOverlayMonitor && state && (
-              <div className="hidden lg:block absolute bottom-3 right-3 z-20 w-[330px] bg-[#050806] border-2 border-[#25c471]/75 shadow-[0_12px_40px_rgba(0,0,0,0.85)] overflow-hidden">
-                <div className="px-2.5 py-1 bg-black/85 border-b border-white/10 flex items-center justify-between font-mono text-[9px] uppercase">
-                  <span className="text-[#4be392] font-bold inline-flex items-center gap-1">
-                    <Radio className="w-2.5 h-2.5 animate-pulse" />
-                    OBS LIVE · {activeObsSceneLabel}
-                  </span>
-                </div>
-                <div className="relative w-full aspect-video bg-black overflow-hidden">
                   <OverlayCanvas
                     state={state}
                     heroMap={heroMap}
@@ -1170,9 +1111,97 @@ function CameraSenderContent() {
                     enableSfx={false}
                   />
                 </div>
-              </div>
-            )}
-          </div>
+              ) : (
+                <>
+                  {/* Subtle Viewfinder Corner Brackets */}
+                  <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 w-4 h-4 border-t-2 border-l-2 border-white/30" />
+                  <span className="pointer-events-none absolute top-2.5 right-2.5 z-10 w-4 h-4 border-t-2 border-r-2 border-white/30" />
+                  <span className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 w-4 h-4 border-b-2 border-l-2 border-white/30" />
+                  <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 w-4 h-4 border-b-2 border-r-2 border-white/30" />
+
+                  {/* Top-Left Live Tally Pill */}
+                  <div className="pointer-events-none absolute top-3.5 left-4 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/75 border border-white/10 font-mono text-[10px] font-bold uppercase tracking-wider">
+                    <span
+                      className={`w-2 h-2 ${
+                        streaming ? 'bg-[#25c471] animate-pulse' : 'bg-white/30'
+                      }`}
+                    />
+                    <span className={streaming ? 'text-[#4be392]' : 'text-white/55'}>
+                      {streaming ? 'ON AIR · STREAMING' : 'CAMERA OFF'}
+                    </span>
+                  </div>
+
+                  {/* Top-Right Status Micro Badges */}
+                  <div className="pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase">
+                    {mirrored && (
+                      <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
+                        MIRROR · OBS
+                      </span>
+                    )}
+                    {flippedY && (
+                      <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
+                        FLIP V
+                      </span>
+                    )}
+                    {rotation !== 0 && (
+                      <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
+                        {rotation}°
+                      </span>
+                    )}
+                    {zoom > 1 && (
+                      <span className="px-2 py-0.5 bg-black/75 border border-[#25c471]/45 text-[#4be392]">
+                        {zoom.toFixed(1)}X
+                      </span>
+                    )}
+                    <span
+                      className={`px-2 py-0.5 bg-black/75 border ${
+                        includeAudio
+                          ? 'border-[#25c471]/45 text-[#4be392]'
+                          : 'border-white/10 text-white/40'
+                      }`}
+                    >
+                      {includeAudio ? 'MIC ON' : 'MIC MUTE'}
+                    </span>
+                  </div>
+
+                  {/* Optional Framing Grid Overlay (Viewfinder only, not in OBS) */}
+                  {showGrid && (
+                    <div className="pointer-events-none absolute inset-0 z-10">
+                      <div className="absolute inset-y-0 left-1/3 w-px bg-white/25" />
+                      <div className="absolute inset-y-0 left-2/3 w-px bg-white/25" />
+                      <div className="absolute inset-x-0 top-1/3 h-px bg-white/25" />
+                      <div className="absolute inset-x-0 top-2/3 h-px bg-white/25" />
+                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 border border-[#25c471]/75" />
+                    </div>
+                  )}
+
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    style={mediaStyle}
+                    className="w-full h-full object-cover transition-transform duration-150"
+                  />
+
+                  {!streaming && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center bg-black/45">
+                      <div className="w-14 h-14 bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/40">
+                        <VideoOff className="w-7 h-7" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-white/85">
+                          Kamera Belum Aktif
+                        </div>
+                        <p className="text-xs text-white/45 mt-0.5">
+                          Pilih perangkat kamera di bawah lalu klik <strong className="text-[#4be392]">Hubungkan &amp; Kunci Kamera</strong>.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
 
           {isInsecureLanHttp && (
             <div className="text-xs text-[#f5e3b0] bg-[#d4b675]/12 border border-[#d4b675]/45 p-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -1888,6 +1917,50 @@ function CameraSenderContent() {
               </div>
             )}
           </div>
+
+          {/* Dedicated Bottom-Right Monitor Dock on Desktop (fills empty space cleanly — never covers main camera!) */}
+          {showOverlayMonitor && state && (
+            <div className="hidden lg:flex flex-col flex-1 min-h-[180px] bg-[#050806] border border-[#25c471]/45 overflow-hidden">
+              <div className="shrink-0 px-3 py-1.5 bg-black/75 border-b border-white/10 flex items-center justify-between gap-2 font-mono text-[9.5px] uppercase">
+                <span className="text-[#4be392] font-bold inline-flex items-center gap-1.5 truncate">
+                  <Radio className="w-3 h-3 animate-pulse shrink-0" />
+                  {swapMainStage
+                    ? `KAMERA ANDA (${slotMeta.shortLabel})`
+                    : `LIVE OBS MONITOR · ${activeObsSceneLabel}`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSwapMainStage((v) => !v)}
+                  className="px-2 py-0.5 bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 text-[#d4b675] font-bold shrink-0"
+                  title="Tukar Layar Besar ↔ Kecil"
+                >
+                  ⇄ Tukar
+                </button>
+              </div>
+              <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
+                {swapMainStage ? (
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    style={mediaStyle}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="relative w-full aspect-video max-h-full bg-black overflow-hidden">
+                    <OverlayCanvas
+                      state={state}
+                      heroMap={heroMap}
+                      clockOffset={clockOffset}
+                      previewBackdrop={true}
+                      enableSfx={false}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           </div>
         </div>
       </div>
