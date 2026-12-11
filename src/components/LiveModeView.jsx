@@ -898,24 +898,24 @@ export default function LiveModeView({
         </div>
       )}
 
-      {/* ================= ZONE 1: CLEAN MATCH & SCORE BAR ================= */}
-      <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2.5">
+      {/* ================= ZONE 1: SLIM OBS TOP MATCH BAR ================= */}
+      <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-lg px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowMatchModal(true)}
-            className="inline-flex items-center gap-1.5 bg-white hover:bg-white/90 text-[#0b0d0e] text-xs font-semibold px-3.5 py-2 rounded-lg transition shrink-0"
+            className="inline-flex items-center gap-1.5 bg-white hover:bg-white/90 text-[#0b0d0e] text-[11.5px] font-semibold px-3 py-1.5 rounded-md transition shrink-0"
           >
             <Calendar className="w-3.5 h-3.5" />
             <span>Pilih Match</span>
           </button>
 
           {/* Compact Scoreboard */}
-          <div className="flex flex-wrap items-center gap-2.5 bg-[#0b0d0e] border border-white/[0.08] rounded-lg px-3 py-1.5">
-            <span className="text-xs font-semibold text-[#60a5fa] uppercase truncate max-w-[150px]">
+          <div className="flex flex-wrap items-center gap-2 bg-[#0b0d0e] border border-white/[0.08] rounded-md px-2.5 py-1">
+            <span className="text-[11.5px] font-semibold text-[#60a5fa] uppercase truncate max-w-[140px]">
               {state.teams.blue.name}
             </span>
-            <div className="flex items-center gap-1 bg-white/[0.04] rounded-md px-1.5 py-0.5">
+            <div className="flex items-center gap-1 bg-white/[0.04] rounded px-1 py-0.5">
               <button
                 type="button"
                 onClick={() => updateScore('blue', -1)}
@@ -924,7 +924,7 @@ export default function LiveModeView({
               >
                 <Minus className="w-3 h-3" />
               </button>
-              <span className="font-display text-base font-bold text-white px-1.5 tabular-nums leading-none">
+              <span className="font-display text-sm font-bold text-white px-1 tabular-nums leading-none">
                 {state.teams.blue.score ?? 0}
               </span>
               <button
@@ -939,7 +939,7 @@ export default function LiveModeView({
 
             <span className="text-white/25 font-bold text-xs">:</span>
 
-            <div className="flex items-center gap-1 bg-white/[0.04] rounded-md px-1.5 py-0.5">
+            <div className="flex items-center gap-1 bg-white/[0.04] rounded px-1 py-0.5">
               <button
                 type="button"
                 onClick={() => updateScore('red', -1)}
@@ -948,7 +948,7 @@ export default function LiveModeView({
               >
                 <Minus className="w-3 h-3" />
               </button>
-              <span className="font-display text-base font-bold text-white px-1.5 tabular-nums leading-none">
+              <span className="font-display text-sm font-bold text-white px-1 tabular-nums leading-none">
                 {state.teams.red.score ?? 0}
               </span>
               <button
@@ -960,10 +960,10 @@ export default function LiveModeView({
                 <Plus className="w-3 h-3" />
               </button>
             </div>
-            <span className="text-xs font-semibold text-[#fb7185] uppercase truncate max-w-[150px]">
+            <span className="text-[11.5px] font-semibold text-[#fb7185] uppercase truncate max-w-[140px]">
               {state.teams.red.name}
             </span>
-            <span className="hidden md:inline text-[11px] font-mono text-white/45 border-l border-white/[0.08] pl-2.5">
+            <span className="hidden md:inline text-[10.5px] font-mono text-white/45 border-l border-white/[0.08] pl-2">
               {state.match.matchLabel}
             </span>
             <select
@@ -974,7 +974,7 @@ export default function LiveModeView({
                 })
               }
               title="Ubah format Best Of (BO) match aktif"
-              className="bg-white/[0.05] border border-white/[0.1] rounded-md text-[#d4b675] font-mono text-[11px] font-semibold px-2 py-0.5 focus:outline-none"
+              className="bg-white/[0.05] border border-white/[0.1] rounded text-[#d4b675] font-mono text-[10.5px] font-semibold px-1.5 py-0.5 focus:outline-none"
             >
               {[1, 3, 5, 7].map((bo) => (
                 <option key={bo} value={bo} className="bg-[#111416] text-white">
@@ -985,192 +985,34 @@ export default function LiveModeView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <ObsControlWidget onToast={showToast} />
-          <GameplayShareControl onToast={showToast} />
-
-          {activeRef && activeRef.source !== 'quick' && (
-            <button
-              type="button"
-              onClick={handleCommitMatchResult}
-              className="inline-flex items-center gap-1.5 bg-[#d4b675] hover:bg-[#e5cf94] text-[#0b0d0e] text-xs font-semibold px-3.5 py-2 rounded-lg transition"
-              title="Otomatis simpan skor ini ke Klasemen Grup / Playoff Bracket"
-            >
-              <Check className="w-3.5 h-3.5" />
-              <span>Simpan Skor</span>
-            </button>
-          )}
-
-          {/* Fullscreen Toggle (Works on any monitor / screen) */}
-          {onToggleFullscreen && (
-            <button
-              type="button"
-              data-no-autofs="true"
-              onClick={handleManualToggleFullscreen}
-              className={`inline-flex items-center gap-1.5 border text-xs font-medium px-3 py-2 rounded-lg transition ${
-                isStudioFullscreen
-                  ? 'bg-[#25c471]/15 border-[#25c471]/40 text-[#4be392] hover:bg-[#25c471]/25'
-                  : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.09] text-white/75 hover:text-white'
-              }`}
-              title={
-                isStudioFullscreen
-                  ? 'Keluar dari Fullscreen (ESC atau Alt + F)'
-                  : 'Masuk Fullscreen Stream Deck di layar ini (Alt + F)'
-              }
-            >
-              {isStudioFullscreen ? (
-                <>
-                  <Minimize2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Keluar Full</span>
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Fullscreen</span>
-                </>
-              )}
-            </button>
-          )}
-
-          {/* Secondary Actions Dropdown (Declutters Top Bar) */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowMoreMenu((v) => !v)}
-              className={`inline-flex items-center gap-1.5 border text-xs font-medium px-3 py-2 rounded-lg transition ${
-                showMoreMenu
-                  ? 'bg-white/[0.1] border-white/20 text-white'
-                  : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.09] text-white/75 hover:text-white'
-              }`}
-              title="Aksi lainnya: Panic BRB, Game Baru, Hotkeys & Link Cepat"
-            >
-              <MoreHorizontal className="w-4 h-4" />
-              <span className="hidden sm:inline">Lainnya</span>
-            </button>
-
-            {showMoreMenu && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setShowMoreMenu(false)}
+        {/* Live Camera Status Strip right in the top bar (Hijau = Connect, Merah = Tidak Konek) */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="hidden lg:inline font-mono text-[9.5px] uppercase text-white/40 mr-0.5">
+            Cam:
+          </span>
+          {CAMERA_SLOTS.map((slot) => {
+            const isOnline = Boolean(camStatus?.[slot.id]);
+            return (
+              <button
+                key={slot.id}
+                type="button"
+                onClick={() => setDockTab('cameras')}
+                title={`${slot.label}: ${isOnline ? 'TERHUBUNG' : 'TIDAK TERHUBUNG'} — klik untuk buka tab Kamera`}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-medium border transition ${
+                  isOnline
+                    ? 'bg-[#25c471]/12 border-[#25c471]/35 text-[#4be392]'
+                    : 'bg-rose-500/12 border-rose-500/40 text-rose-300 hover:bg-rose-500/20'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isOnline ? 'bg-[#25c471]' : 'bg-rose-500'
+                  }`}
                 />
-                <div className="absolute right-0 mt-2 w-60 bg-[#14181b] border border-white/[0.1] rounded-xl shadow-2xl p-1.5 z-50 space-y-0.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowMoreMenu(false);
-                      triggerPanicScene('brb', 'Break / BRB');
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-rose-300 hover:bg-rose-500/15 transition text-left"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      Panic BRB (Darurat)
-                    </span>
-                    <span className="font-mono text-[10px] text-rose-300/60">Alt+B</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowMoreMenu(false);
-                      handleNextGame();
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:bg-white/[0.06] transition text-left"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5 text-white/60" />
-                    <span>Game Baru (Tukar Side)</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowMoreMenu(false);
-                      setShowHotkeys((v) => !v);
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:bg-white/[0.06] transition text-left"
-                  >
-                    <span>{showHotkeys ? 'Sembunyikan Hotkeys' : 'Tampilkan Hotkeys'}</span>
-                    <span className="font-mono text-[10px] text-white/40">Keys</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-no-autofs="true"
-                    onClick={() => {
-                      const next = !autoFullscreen;
-                      setAutoFullscreen(next);
-                      showToast(
-                        next
-                          ? 'Auto-Fullscreen Stream Deck: AKTIF'
-                          : 'Auto-Fullscreen Stream Deck: NONAKTIF'
-                      );
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:bg-white/[0.06] transition text-left"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Maximize2 className="w-3.5 h-3.5 text-[#4be392]" />
-                      Auto-Fullscreen
-                    </span>
-                    <span
-                      className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                        autoFullscreen
-                          ? 'bg-[#25c471]/20 text-[#4be392]'
-                          : 'bg-white/[0.08] text-white/45'
-                      }`}
-                    >
-                      {autoFullscreen ? 'ON' : 'OFF'}
-                    </span>
-                  </button>
-
-                  {isStudioFullscreen && onBackToManage && (
-                    <button
-                      type="button"
-                      data-no-autofs="true"
-                      onClick={() => {
-                        setShowMoreMenu(false);
-                        onBackToManage();
-                      }}
-                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#d4b675] hover:bg-white/[0.06] transition text-left"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Kembali ke Turnamen</span>
-                    </button>
-                  )}
-
-                  <div className="my-1 border-t border-white/[0.07]" />
-
-                  <a
-                    href="/draft-only"
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => setShowMoreMenu(false)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/75 hover:text-white hover:bg-white/[0.06] transition"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Swords className="w-3.5 h-3.5 text-[#38bdf8]" />
-                      Operator Ke-2 (Draft)
-                    </span>
-                    <ExternalLink className="w-3 h-3 text-white/35" />
-                  </a>
-
-                  <a
-                    href="/overlay-vertical"
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => setShowMoreMenu(false)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/75 hover:text-white hover:bg-white/[0.06] transition"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Smartphone className="w-3.5 h-3.5 text-[#d4b675]" />
-                      Overlay TikTok 9:16
-                    </span>
-                    <ExternalLink className="w-3 h-3 text-white/35" />
-                  </a>
-                </div>
-              </>
-            )}
-          </div>
+                <span>{slot.shortLabel}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -1206,12 +1048,11 @@ export default function LiveModeView({
         </div>
       )}
 
-      {/* ================= ROW 1 (vMix / OBS MULTIVIEW): 2 PREVIEW OVERLAYS + 1 PROGRAM LIVE ================= */}
+      {/* ================= OBS STUDIO MODE TOP STAGE: PREVIEW (LEFT) | TRANSITION (CENTER) | PROGRAM (RIGHT) ================= */}
       {(() => {
-        const pvw1State = buildPreviewState(pvw1Pad);
-        const pvw2State = buildPreviewState(pvw2Pad);
-        const pvw1Cam = getPadCamHealth(pvw1Pad);
-        const pvw2Cam = getPadCamHealth(pvw2Pad);
+        const pvwPad = queuedPad || pvw1Pad;
+        const pvwState = buildPreviewState(pvwPad);
+        const pvwCam = getPadCamHealth(pvwPad);
         const pgmCam = getPadCamHealth(livePad);
 
         const renderCamPill = (health) => {
@@ -1220,7 +1061,7 @@ export default function LiveModeView({
             return (
               <span
                 title={health.title}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[9px] font-bold shrink-0"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[9.5px] font-bold shrink-0"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
                 {health.label}
@@ -1231,7 +1072,7 @@ export default function LiveModeView({
             return (
               <span
                 title={health.title}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-300 font-mono text-[9px] font-bold shrink-0"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-300 font-mono text-[9.5px] font-bold shrink-0"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                 {health.label}
@@ -1241,7 +1082,7 @@ export default function LiveModeView({
           return (
             <span
               title={health.title}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/55 text-rose-300 font-mono text-[9px] font-bold shrink-0"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/55 text-rose-300 font-mono text-[9.5px] font-bold shrink-0"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
               {health.label}
@@ -1250,181 +1091,186 @@ export default function LiveModeView({
         };
 
         return (
-          <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl p-2.5 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
-            {/* MONITOR 1: PREVIEW OVERLAY 1 (PVW 1) */}
+          <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            {/* LEFT (5 COLS): PREVIEW MONITOR */}
             <div
-              onClick={() => {
-                setActivePvwSlot(1);
-                setMonitorMode('pvw1');
-              }}
-              className={`md:col-span-4 lg:col-span-4 flex flex-col gap-1.5 p-2 rounded-lg border cursor-pointer transition-colors ${
-                activePvwSlot === 1
-                  ? 'bg-[#171510] border-[#d4b675]/60'
-                  : 'bg-[#0b0d0e] border-white/[0.07] hover:border-white/[0.15]'
-              }`}
+              onClick={() => setMonitorMode(activePvwSlot === 2 ? 'pvw2' : 'pvw1')}
+              className="lg:col-span-5 flex flex-col gap-1.5 cursor-pointer"
             >
-              <div className="flex items-center justify-between gap-1.5">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold uppercase shrink-0 ${
-                      activePvwSlot === 1
-                        ? 'bg-[#d4b675] text-[#0b0d0e]'
-                        : 'bg-[#d4b675]/15 text-[#d4b675] border border-[#d4b675]/35'
-                    }`}
-                  >
-                    PVW 1
-                  </span>
-                  <span className="text-[11px] font-medium text-white truncate">
-                    {pvw1Pad?.key} · {pvw1Pad?.label}
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-xs font-semibold text-white/90 truncate">
+                    Preview:{' '}
+                    <span className="text-[#d4b675]">
+                      {pvwPad?.key} · {pvwPad?.label}
+                    </span>
                   </span>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  {renderCamPill(pvw1Cam)}
-                  {activePvwSlot === 1 && (
-                    <span className="font-mono text-[9px] font-semibold text-[#d4b675] uppercase">
-                      TARGET
-                    </span>
-                  )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {renderCamPill(pvwCam)}
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex bg-[#0b0d0e] border border-white/[0.09] rounded p-0.5 font-mono text-[9px]"
+                    title="Pilih Slot Preview 1 atau Preview 2"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePvwSlot(1);
+                        setMonitorMode('pvw1');
+                      }}
+                      className={`px-1.5 py-0.5 rounded transition ${
+                        activePvwSlot === 1
+                          ? 'bg-[#d4b675] text-[#0b0d0e] font-bold'
+                          : 'text-white/50 hover:text-white'
+                      }`}
+                    >
+                      PVW 1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePvwSlot(2);
+                        setMonitorMode('pvw2');
+                      }}
+                      className={`px-1.5 py-0.5 rounded transition ${
+                        activePvwSlot === 2
+                          ? 'bg-sky-400 text-[#0b0d0e] font-bold'
+                          : 'text-white/50 hover:text-white'
+                      }`}
+                    >
+                      PVW 2
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="obs-preview-frame w-full aspect-video max-h-[210px] mx-auto overflow-hidden rounded-md border border-white/[0.1] bg-black">
+              <div
+                className={`obs-preview-frame w-full aspect-video max-h-[300px] mx-auto overflow-hidden rounded-md border bg-black transition-colors ${
+                  isEditingPvw
+                    ? 'border-[#d4b675]/80 shadow-[0_0_20px_rgba(212,182,117,0.12)]'
+                    : 'border-white/[0.12] hover:border-[#d4b675]/50'
+                }`}
+              >
                 <OverlayCanvas
-                  state={pvw1State}
-                  overrideScene={pvw1Pad?.scene || null}
+                  state={pvwState}
+                  overrideScene={pvwPad?.scene || null}
                   heroMap={heroMap}
                   clockOffset={clockOffset}
                   previewBackdrop={true}
                 />
               </div>
-
-              <div className="flex items-center gap-1.5 pt-0.5">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    executeTake(pvw1Pad, true);
-                  }}
-                  className="flex-1 py-1 px-2.5 rounded-md bg-[#25c471] hover:bg-[#34d982] text-[#060807] font-mono text-[10.5px] font-bold uppercase tracking-wider transition"
-                  title="Tayangkan PVW 1 ke Program dengan Stinger"
-                >
-                  TAKE 1 →
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    executeTake(pvw1Pad, false);
-                  }}
-                  className="py-1 px-2.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] font-mono text-[10px] font-semibold uppercase text-white transition"
-                  title="Cut instan PVW 1 tanpa Stinger"
-                >
-                  Cut
-                </button>
-              </div>
             </div>
 
-            {/* MONITOR 2: PREVIEW OVERLAY 2 (PVW 2) */}
-            <div
-              onClick={() => {
-                setActivePvwSlot(2);
-                setMonitorMode('pvw2');
-              }}
-              className={`md:col-span-4 lg:col-span-4 flex flex-col gap-1.5 p-2 rounded-lg border cursor-pointer transition-colors ${
-                activePvwSlot === 2
-                  ? 'bg-[#10161d] border-sky-400/60'
-                  : 'bg-[#0b0d0e] border-white/[0.07] hover:border-white/[0.15]'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-1.5">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold uppercase shrink-0 ${
-                      activePvwSlot === 2
-                        ? 'bg-sky-400 text-[#0b0d0e]'
-                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/35'
-                    }`}
-                  >
-                    PVW 2
-                  </span>
-                  <span className="text-[11px] font-medium text-white truncate">
-                    {pvw2Pad?.key} · {pvw2Pad?.label}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  {renderCamPill(pvw2Cam)}
-                  {activePvwSlot === 2 && (
-                    <span className="font-mono text-[9px] font-semibold text-sky-300 uppercase">
-                      TARGET
-                    </span>
-                  )}
-                </div>
+            {/* CENTER (2 COLS): EXACT OBS STUDIO MODE TRANSITION COLUMN */}
+            <div className="lg:col-span-2 flex flex-col justify-center gap-2 px-1 py-2">
+              <button
+                type="button"
+                onClick={() => executeTake(pvwPad, true)}
+                className="w-full py-2 px-3 rounded-md bg-[#25c471] hover:bg-[#34d982] text-[#060807] text-xs font-bold tracking-wide transition shadow-sm"
+                title="Pindahkan Preview ke Program dengan Stinger (Space / Enter)"
+              >
+                Transition
+              </button>
+
+              <div className="text-[10.5px] font-medium text-white/45 text-center pt-1">
+                Quick Transitions
               </div>
 
-              <div className="obs-preview-frame w-full aspect-video max-h-[210px] mx-auto overflow-hidden rounded-md border border-white/[0.1] bg-black">
-                <OverlayCanvas
-                  state={pvw2State}
-                  overrideScene={pvw2Pad?.scene || null}
-                  heroMap={heroMap}
-                  clockOffset={clockOffset}
-                  previewBackdrop={true}
+              <button
+                type="button"
+                onClick={() => executeTake(pvwPad, false)}
+                className="w-full py-1.5 px-3 rounded-md bg-[#1a2230] hover:bg-[#232e42] border border-sky-400/20 text-white text-xs font-medium transition"
+                title="Pindah instan tanpa Stinger (Shift + Enter)"
+              >
+                Cut
+              </button>
+
+              <button
+                type="button"
+                onClick={() => emit('broadcast:triggerStinger')}
+                className="w-full py-1.5 px-3 rounded-md bg-[#1a2230] hover:bg-[#232e42] border border-sky-400/20 text-white text-xs font-medium transition"
+                title="Mainkan efek Stinger Wipe (Shortcut: S)"
+              >
+                Stinger Wipe
+              </button>
+
+              {/* OBS T-Bar Slider */}
+              <div className="pt-1 space-y-1">
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={swipeVal}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setSwipeVal(v);
+                    if (v >= 95 && pvwPad) {
+                      executeTake(pvwPad, true);
+                      setSwipeVal(0);
+                    }
+                  }}
+                  onMouseUp={() => setSwipeVal(0)}
+                  onTouchEnd={() => setSwipeVal(0)}
+                  className="w-full accent-sky-400 cursor-pointer"
+                  title="T-Bar: geser penuh untuk Transition ke Program"
                 />
-              </div>
-
-              <div className="flex items-center gap-1.5 pt-0.5">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    executeTake(pvw2Pad, true);
-                  }}
-                  className="flex-1 py-1 px-2.5 rounded-md bg-[#25c471] hover:bg-[#34d982] text-[#060807] font-mono text-[10.5px] font-bold uppercase tracking-wider transition"
-                  title="Tayangkan PVW 2 ke Program dengan Stinger"
-                >
-                  TAKE 2 →
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    executeTake(pvw2Pad, false);
-                  }}
-                  className="py-1 px-2.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] font-mono text-[10px] font-semibold uppercase text-white transition"
-                  title="Cut instan PVW 2 tanpa Stinger"
-                >
-                  Cut
-                </button>
+                <div className="flex items-center justify-between text-[9.5px] font-mono text-white/40">
+                  <span>T-Bar</span>
+                  <div className="inline-flex bg-[#0b0d0e] border border-white/[0.08] rounded p-0.5 text-[9px]">
+                    <button
+                      type="button"
+                      onClick={() => setDirectLive(false)}
+                      className={`px-1.5 py-0.5 rounded transition ${
+                        !directLive ? 'bg-[#d4b675] text-[#0b0d0e] font-bold' : 'text-white/50'
+                      }`}
+                    >
+                      PVW
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDirectLive(true)}
+                      className={`px-1.5 py-0.5 rounded transition ${
+                        directLive ? 'bg-[#25c471] text-[#0b0d0e] font-bold' : 'text-white/50'
+                      }`}
+                    >
+                      LIVE
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* MONITOR 3: PROGRAM (LIVE ON AIR — OBS OUTPUT) */}
+            {/* RIGHT (5 COLS): PROGRAM MONITOR (LIVE) */}
             <div
               onClick={() => setMonitorMode('pgm')}
-              className={`md:col-span-4 lg:col-span-4 flex flex-col gap-1.5 p-2 rounded-lg border cursor-pointer transition-colors ${
-                monitorMode === 'pgm'
-                  ? 'bg-[#0e1a13] border-[#25c471]/80 shadow-[0_0_24px_rgba(37,196,113,0.12)]'
-                  : 'bg-[#0c140f] border-[#25c471]/40 hover:border-[#25c471]/70'
-              }`}
+              className="lg:col-span-5 flex flex-col gap-1.5 cursor-pointer"
             >
-              <div className="flex items-center justify-between gap-1.5">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#25c471] text-[#060807] font-mono text-[9.5px] font-black uppercase shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#060807] animate-pulse" />
-                    LIVE
-                  </span>
-                  <span className="text-[11px] font-semibold text-white truncate">
-                    {livePad?.key} · {livePad?.label || activeScene}
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-xs font-semibold text-white/90 truncate">
+                    Program:{' '}
+                    <span className="text-[#4be392]">
+                      {livePad?.key} · {livePad?.label || activeScene}
+                    </span>
                   </span>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {renderCamPill(pgmCam)}
-                  <span className="font-mono text-[9px] font-semibold text-[#4be392] uppercase">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[9px] font-bold uppercase">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
                     ON AIR
                   </span>
                 </div>
               </div>
 
-              <div className="obs-preview-frame w-full aspect-video max-h-[210px] mx-auto overflow-hidden rounded-md border border-[#25c471]/45 bg-black">
+              <div
+                className={`obs-preview-frame w-full aspect-video max-h-[300px] mx-auto overflow-hidden rounded-md border bg-black transition-colors ${
+                  monitorMode === 'pgm'
+                    ? 'border-[#25c471]/80 shadow-[0_0_20px_rgba(37,196,113,0.12)]'
+                    : 'border-[#25c471]/40 hover:border-[#25c471]/70'
+                }`}
+              >
                 <OverlayCanvas
                   state={state}
                   overrideScene={null}
@@ -1433,334 +1279,205 @@ export default function LiveModeView({
                   previewBackdrop={true}
                 />
               </div>
-
-              {/* Compact Stinger + T-Bar + Click Mode */}
-              <div className="flex items-center justify-between gap-1.5 pt-0.5">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    emit('broadcast:triggerStinger');
-                  }}
-                  className="py-1 px-2 rounded-md bg-white/[0.04] hover:bg-white/[0.1] border border-[#d4b675]/35 font-mono text-[10px] font-semibold uppercase text-[#d4b675] transition shrink-0"
-                  title="Mainkan efek Stinger saja (Shortcut: S)"
-                >
-                  Stinger
-                </button>
-
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={swipeVal}
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    setSwipeVal(v);
-                    if (v >= 95 && queuedPad) {
-                      executeTake(queuedPad, true);
-                      setSwipeVal(0);
-                    }
-                  }}
-                  onMouseUp={() => setSwipeVal(0)}
-                  onTouchEnd={() => setSwipeVal(0)}
-                  className="flex-1 min-w-[60px] accent-[#25c471] cursor-pointer"
-                  title={`T-Bar: Geser penuh untuk Transition PVW ${activePvwSlot} ke Program`}
-                />
-
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="inline-flex bg-[#0b0d0e] border border-white/[0.09] rounded-md p-0.5 font-mono text-[9px] shrink-0"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setDirectLive(false)}
-                    className={`px-1.5 py-0.5 rounded transition ${
-                      !directLive
-                        ? 'bg-[#d4b675] text-[#0b0d0e] font-bold'
-                        : 'text-white/50 hover:text-white'
-                    }`}
-                  >
-                    PVW
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDirectLive(true)}
-                    className={`px-1.5 py-0.5 rounded transition ${
-                      directLive
-                        ? 'bg-[#25c471] text-[#0b0d0e] font-bold'
-                        : 'text-white/50 hover:text-white'
-                    }`}
-                  >
-                    LIVE
-                  </button>
-                </div>
-              </div>
             </div>
           </div>
         );
       })()}
 
-      {/* ================= ROW 2: 2 COLUMNS (LEFT: CAMERA STRIP + STREAM KEYS | RIGHT: ACTIVE CONTROLS) ================= */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 xl:flex-1 xl:min-h-0">
-        {/* LEFT COLUMN (7 COLS): LIVE CAMERA STATUS STRIP + STREAM KEYS DECK */}
-        <div className="xl:col-span-7 bg-[#111416] border border-white/[0.08] rounded-xl p-3 flex flex-col gap-2.5 xl:min-h-0">
-          {/* Strip Status 6 Kamera Live (Hijau = Connect, Merah = Tidak Konek) */}
-          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[#0b0d0e] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-white/40 mr-1">
-                Kamera:
-              </span>
-              {CAMERA_SLOTS.map((slot) => {
-                const isOnline = Boolean(camStatus?.[slot.id]);
+      {/* ================= OBS STUDIO BOTTOM DOCKS: SCENES (5) | KONTROL / SOURCES (5) | CONTROLS (2) ================= */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-2.5 xl:flex-1 xl:min-h-0">
+        {/* DOCK 1 (5 COLS): SCENES / STREAM KEYS WITH CAMERA HEALTH INDICATORS */}
+        <div className="xl:col-span-5 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col xl:min-h-0 overflow-hidden">
+          <div className="shrink-0 px-3 py-1.5 bg-[#0d1012] border-b border-white/[0.07] flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-white/85">Scenes (Stream Keys)</span>
+            <span className="font-mono text-[9.5px] text-white/40">
+              {onlineCameraCount}/{CAMERA_SLOTS.length} Cam Online
+            </span>
+          </div>
+
+          <div className="p-2.5 flex flex-col gap-2 flex-1 min-h-0">
+            {/* Category Tabs */}
+            <div className="shrink-0 flex flex-wrap items-center gap-1 border-b border-white/[0.07] pb-2">
+              {DECK_GROUPS.map((group) => {
+                const isSelected = selectedGroup === group.id;
+                const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+                const hasLive = groupPads.some(isPadLive);
+                const hasPvw = groupPads.some((p) => p.id === pvw1PadId || p.id === pvw2PadId);
+
                 return (
                   <button
-                    key={slot.id}
+                    key={group.id}
                     type="button"
-                    onClick={() => setDockTab('cameras')}
-                    title={`${slot.label}: ${isOnline ? 'TERHUBUNG (Online)' : 'TIDAK TERHUBUNG (Offline)'} — klik untuk kelola kamera`}
-                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-medium border transition ${
-                      isOnline
-                        ? 'bg-[#25c471]/12 border-[#25c471]/35 text-[#4be392]'
-                        : 'bg-rose-500/10 border-rose-500/35 text-rose-300/90 hover:bg-rose-500/20'
+                    onClick={() => setSelectedGroup(group.id)}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition ${
+                      isSelected
+                        ? 'bg-white/[0.1] text-white border-white/[0.14]'
+                        : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
                     }`}
                   >
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        isOnline ? 'bg-[#25c471]' : 'bg-rose-500'
-                      }`}
-                    />
-                    <span>{slot.shortLabel}</span>
+                      className="font-mono text-[9px] font-bold"
+                      style={{ color: group.accent }}
+                    >
+                      {group.step}
+                    </span>
+                    <span>{group.shortLabel}</span>
+                    {hasLive && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" title="Scene LIVE" />
+                    )}
+                    {!hasLive && hasPvw && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#d4b675]" title="Ada di Preview" />
+                    )}
                   </button>
                 );
               })}
-              <span
-                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-medium border ${
-                  camStatus?.gameplay
-                    ? 'bg-sky-500/15 border-sky-400/40 text-sky-300'
-                    : 'bg-white/[0.03] border-white/[0.08] text-white/40'
+              <button
+                type="button"
+                onClick={() => setSelectedGroup('all')}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition ${
+                  selectedGroup === 'all'
+                    ? 'bg-[#25c471]/15 text-[#4be392] border-[#25c471]/35'
+                    : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
                 }`}
-                title={camStatus?.gameplay ? 'Share Gameplay sedang aktif' : 'Share Gameplay belum aktif'}
               >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    camStatus?.gameplay ? 'bg-sky-400' : 'bg-white/25'
-                  }`}
-                />
-                Gameplay
-              </span>
+                Semua ({DECK_PADS.length})
+              </button>
             </div>
 
-            {!directLive && (
-              <div className="inline-flex items-center gap-1 font-mono text-[9.5px] text-white/50 shrink-0">
-                <span>Isi ke:</span>
-                <button
-                  type="button"
-                  onClick={() => setActivePvwSlot(1)}
-                  className={`px-1.5 py-0.5 rounded font-bold transition ${
-                    activePvwSlot === 1
-                      ? 'bg-[#d4b675] text-[#0b0d0e]'
-                      : 'bg-white/[0.06] text-white/60 hover:text-white'
-                  }`}
-                >
-                  PVW 1
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActivePvwSlot(2)}
-                  className={`px-1.5 py-0.5 rounded font-bold transition ${
-                    activePvwSlot === 2
-                      ? 'bg-sky-400 text-[#0b0d0e]'
-                      : 'bg-white/[0.06] text-white/60 hover:text-white'
-                  }`}
-                >
-                  PVW 2
-                </button>
-              </div>
-            )}
-          </div>
+            {/* Stream Keys Grid */}
+            <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto pr-0.5 space-y-2">
+              {visibleGroups.map((group) => {
+                const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+                const sceneAudioMap = broadcast.sceneAudio || {};
 
-          {/* Category Tabs */}
-          <div className="shrink-0 flex flex-wrap items-center gap-1 border-b border-white/[0.07] pb-2">
-            {DECK_GROUPS.map((group) => {
-              const isSelected = selectedGroup === group.id;
-              const groupPads = DECK_PADS.filter((p) => p.group === group.id);
-              const hasLive = groupPads.some(isPadLive);
-              const hasPvw = groupPads.some((p) => p.id === pvw1PadId || p.id === pvw2PadId);
+                return (
+                  <div key={group.id} className="space-y-1.5">
+                    {selectedGroup === 'all' && (
+                      <div
+                        className="font-mono text-[9.5px] font-bold uppercase tracking-wider"
+                        style={{ color: group.accent }}
+                      >
+                        {group.step} · {group.shortLabel} ({groupPads.length})
+                      </div>
+                    )}
 
-              return (
-                <button
-                  key={group.id}
-                  type="button"
-                  onClick={() => setSelectedGroup(group.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${
-                    isSelected
-                      ? 'bg-white/[0.09] text-white border-white/[0.14]'
-                      : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
-                  }`}
-                >
-                  <span
-                    className="font-mono text-[9.5px] font-bold"
-                    style={{ color: group.accent }}
-                  >
-                    {group.step}
-                  </span>
-                  <span>{group.shortLabel}</span>
-                  {hasLive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" title="Scene LIVE" />
-                  )}
-                  {!hasLive && hasPvw && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#d4b675]" title="Ada di Preview" />
-                  )}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setSelectedGroup('all')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${
-                selectedGroup === 'all'
-                  ? 'bg-[#25c471]/15 text-[#4be392] border-[#25c471]/35'
-                  : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
-              }`}
-            >
-              Semua ({DECK_PADS.length})
-            </button>
-          </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                      {groupPads.map((pad) => {
+                        const Icon = pad.icon;
+                        const live = isPadLive(pad);
+                        const inPvw1 = pvw1PadId === pad.id;
+                        const inPvw2 = pvw2PadId === pad.id;
+                        const camHealth = getPadCamHealth(pad);
+                        const hasBacksound = Boolean(
+                          sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
+                        );
 
-          {/* Stream Keys Grid with Camera Health Badges (Red if Disconnected, Green if Connected, None if No Camera Needed) */}
-          <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto pr-0.5 space-y-2.5">
-            {visibleGroups.map((group) => {
-              const groupPads = DECK_PADS.filter((p) => p.group === group.id);
-              const sceneAudioMap = broadcast.sceneAudio || {};
-
-              return (
-                <div key={group.id} className="space-y-1.5">
-                  {selectedGroup === 'all' && (
-                    <div
-                      className="font-mono text-[9.5px] font-bold uppercase tracking-wider"
-                      style={{ color: group.accent }}
-                    >
-                      {group.step} · {group.shortLabel} ({groupPads.length})
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-5 gap-1.5">
-                    {groupPads.map((pad) => {
-                      const Icon = pad.icon;
-                      const live = isPadLive(pad);
-                      const inPvw1 = pvw1PadId === pad.id;
-                      const inPvw2 = pvw2PadId === pad.id;
-                      const camHealth = getPadCamHealth(pad);
-                      const hasBacksound = Boolean(
-                        sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
-                      );
-
-                      return (
-                        <button
-                          key={pad.id}
-                          type="button"
-                          onClick={() => {
-                            if (directLive && !pad.isAction) {
-                              executeTake(pad, true);
-                              setMonitorMode('pgm');
-                            } else {
-                              setQueuedPadId(pad.id);
-                              setMonitorMode(activePvwSlot === 2 ? 'pvw2' : 'pvw1');
-                            }
-                          }}
-                          className={`relative px-2.5 py-2 rounded-lg text-left border transition flex flex-col gap-1 ${
-                            live
-                              ? 'bg-[#10261b] border-[#25c471]/75 text-white'
-                              : inPvw1
-                                ? 'bg-[#211c11] border-[#d4b675]/70 text-white'
-                                : inPvw2
-                                  ? 'bg-[#101c26] border-sky-400/65 text-white'
-                                  : camHealth?.status === 'off'
-                                    ? 'bg-[#160f11] hover:bg-[#1f1316] border-rose-500/35 hover:border-rose-400/60 text-white/85'
-                                    : 'bg-[#0c0f11] hover:bg-[#161b1e] border-white/[0.07] hover:border-white/[0.16] text-white/85'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="inline-flex items-center gap-1 min-w-0">
-                              <Icon
-                                className="w-3.5 h-3.5 shrink-0"
-                                style={{
-                                  color: live
-                                    ? '#4be392'
-                                    : inPvw1
-                                      ? '#d4b675'
-                                      : inPvw2
-                                        ? '#38bdf8'
-                                        : pad.accent
-                                }}
-                              />
-                              <span className="font-mono text-[9.5px] font-semibold text-white/45">
-                                {pad.key}
-                              </span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 shrink-0">
-                              {hasBacksound && (
-                                <Music
-                                  className="w-3 h-3 text-[#4be392]"
-                                  title="Backsound aktif di key ini"
+                        return (
+                          <button
+                            key={pad.id}
+                            type="button"
+                            onClick={() => {
+                              if (directLive && !pad.isAction) {
+                                executeTake(pad, true);
+                                setMonitorMode('pgm');
+                              } else {
+                                setQueuedPadId(pad.id);
+                                setMonitorMode(activePvwSlot === 2 ? 'pvw2' : 'pvw1');
+                              }
+                            }}
+                            className={`relative px-2 py-1.5 rounded-md text-left border transition flex flex-col gap-1 ${
+                              live
+                                ? 'bg-[#10261b] border-[#25c471]/75 text-white'
+                                : inPvw1
+                                  ? 'bg-[#211c11] border-[#d4b675]/70 text-white'
+                                  : inPvw2
+                                    ? 'bg-[#101c26] border-sky-400/65 text-white'
+                                    : camHealth?.status === 'off'
+                                      ? 'bg-[#160f11] hover:bg-[#1f1316] border-rose-500/35 hover:border-rose-400/60 text-white/85'
+                                      : 'bg-[#0b0d0e] hover:bg-[#161b1e] border-white/[0.07] hover:border-white/[0.16] text-white/85'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="inline-flex items-center gap-1 min-w-0">
+                                <Icon
+                                  className="w-3.5 h-3.5 shrink-0"
+                                  style={{
+                                    color: live
+                                      ? '#4be392'
+                                      : inPvw1
+                                        ? '#d4b675'
+                                        : inPvw2
+                                          ? '#38bdf8'
+                                          : pad.accent
+                                  }}
                                 />
-                              )}
-                              {camHealth && (
-                                <span
-                                  title={camHealth.title}
-                                  className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded font-mono text-[8px] font-bold uppercase ${
-                                    camHealth.status === 'ok'
-                                      ? 'bg-[#25c471]/20 text-[#4be392]'
-                                      : camHealth.status === 'partial'
-                                        ? 'bg-amber-500/20 text-amber-300'
-                                        : 'bg-rose-500/25 text-rose-300'
-                                  }`}
-                                >
-                                  <span
-                                    className={`w-1.5 h-1.5 rounded-full ${
-                                      camHealth.status === 'ok'
-                                        ? 'bg-[#25c471]'
-                                        : camHealth.status === 'partial'
-                                          ? 'bg-amber-400'
-                                          : 'bg-rose-500 animate-pulse'
-                                    }`}
+                                <span className="font-mono text-[9px] font-semibold text-white/45">
+                                  {pad.key}
+                                </span>
+                              </span>
+                              <span className="inline-flex items-center gap-1 shrink-0">
+                                {hasBacksound && (
+                                  <Music
+                                    className="w-2.5 h-2.5 text-[#4be392]"
+                                    title="Backsound aktif di key ini"
                                   />
-                                  {camHealth.label}
-                                </span>
-                              )}
-                              {live && (
-                                <span className="px-1.5 py-[1px] rounded-full bg-[#25c471] text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                  LIVE
-                                </span>
-                              )}
-                              {!live && inPvw1 && (
-                                <span className="px-1 py-[1px] rounded-full bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                  P1
-                                </span>
-                              )}
-                              {!live && inPvw2 && (
-                                <span className="px-1 py-[1px] rounded-full bg-sky-400 text-[#060807] font-mono text-[8px] font-bold uppercase">
-                                  P2
-                                </span>
-                              )}
-                            </span>
-                          </div>
-                          <div className="text-[11px] font-medium leading-tight truncate">
-                            {pad.label}
-                          </div>
-                        </button>
-                      );
-                    })}
+                                )}
+                                {camHealth && (
+                                  <span
+                                    title={camHealth.title}
+                                    className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded font-mono text-[8px] font-bold uppercase ${
+                                      camHealth.status === 'ok'
+                                        ? 'bg-[#25c471]/20 text-[#4be392]'
+                                        : camHealth.status === 'partial'
+                                          ? 'bg-amber-500/20 text-amber-300'
+                                          : 'bg-rose-500/25 text-rose-300'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full ${
+                                        camHealth.status === 'ok'
+                                          ? 'bg-[#25c471]'
+                                          : camHealth.status === 'partial'
+                                            ? 'bg-amber-400'
+                                            : 'bg-rose-500 animate-pulse'
+                                      }`}
+                                    />
+                                    {camHealth.label}
+                                  </span>
+                                )}
+                                {live && (
+                                  <span className="px-1 py-[1px] rounded bg-[#25c471] text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                    LIVE
+                                  </span>
+                                )}
+                                {!live && inPvw1 && (
+                                  <span className="px-1 py-[1px] rounded bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                    P1
+                                  </span>
+                                )}
+                                {!live && inPvw2 && (
+                                  <span className="px-1 py-[1px] rounded bg-sky-400 text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                    P2
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                            <div className="text-[11px] font-medium leading-tight truncate">
+                              {pad.label}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* RIGHT COLUMN (5 COLS): INDEPENDENTLY SCROLLABLE ACTIVE CONTROLS */}
-        <div className="xl:col-span-5 flex flex-col gap-2.5 min-w-0 xl:min-h-0">
+        {/* DOCK 2 (5 COLS): SOURCES / ACTIVE PANEL (SCENE, AUDIO, KAMERA, CHAT & IKLAN) */}
+        <div className="xl:col-span-5 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col min-w-0 xl:min-h-0 overflow-hidden">
           {(() => {
             const targetPad = controlPad;
             const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);
@@ -1772,7 +1489,7 @@ export default function LiveModeView({
               <div
                 role="tablist"
                 aria-label="Pengaturan Stream Key"
-                className="shrink-0 flex flex-wrap items-center gap-1 bg-[#111416] border border-white/[0.08] rounded-xl p-1.5"
+                className="shrink-0 flex flex-wrap items-center gap-1 bg-[#0d1012] border-b border-white/[0.07] px-2 py-1.5"
               >
                 <button
                   type="button"
@@ -1845,7 +1562,7 @@ export default function LiveModeView({
             );
           })()}
 
-          <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto pr-0.5 space-y-3">
+          <div className="p-2.5 xl:flex-1 xl:min-h-0 xl:overflow-y-auto space-y-3">
 
           {dockTab === 'engagement' ? (
             <EngagementHubPanel state={state} emit={emit} onToast={showToast} />
@@ -3884,6 +3601,147 @@ export default function LiveModeView({
       )}
             </div>
           )}
+          </div>
+        </div>
+
+        {/* DOCK 3 (2 COLS): EXACT OBS STUDIO RIGHT-HAND CONTROLS DOCK */}
+        <div className="xl:col-span-2 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col xl:min-h-0">
+          <div className="shrink-0 px-3 py-1.5 bg-[#0d1012] border-b border-white/[0.07] rounded-t-xl flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-white/85">Controls</span>
+            <span className="font-mono text-[9px] text-[#4be392] uppercase">Studio</span>
+          </div>
+
+          <div className="p-2 flex flex-col gap-1.5 xl:flex-1">
+            <div className="w-full [&>*]:w-full [&_button]:w-full [&_button]:justify-center">
+              <ObsControlWidget onToast={showToast} />
+            </div>
+
+            <div className="w-full [&>*]:w-full [&_button]:w-full [&_button]:justify-center">
+              <GameplayShareControl onToast={showToast} />
+            </div>
+
+            {activeRef && activeRef.source !== 'quick' && (
+              <button
+                type="button"
+                onClick={handleCommitMatchResult}
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#d4b675] hover:bg-[#e5cf94] text-[#0b0d0e] text-xs font-semibold px-3 py-2 rounded-md transition"
+                title="Otomatis simpan skor ini ke Klasemen Grup / Playoff Bracket"
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>Simpan Skor</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleNextGame}
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#1a2230] hover:bg-[#232e42] border border-sky-400/20 text-white text-xs font-medium px-3 py-2 rounded-md transition"
+              title="Tukar Side & Reset Draft untuk lanjut Game berikutnya"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-sky-300" />
+              <span>Game Baru</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => triggerPanicScene('brb', 'Break / BRB')}
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 text-xs font-semibold px-3 py-2 rounded-md transition"
+              title="Darurat: potong ke Break / BRB (Alt + B)"
+            >
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-300" />
+              <span>Panic BRB</span>
+            </button>
+
+            {onToggleFullscreen && (
+              <button
+                type="button"
+                data-no-autofs="true"
+                onClick={handleManualToggleFullscreen}
+                className={`w-full inline-flex items-center justify-center gap-1.5 border text-xs font-medium px-3 py-2 rounded-md transition ${
+                  isStudioFullscreen
+                    ? 'bg-[#25c471]/20 border-[#25c471]/45 text-[#4be392]'
+                    : 'bg-[#1a2230] hover:bg-[#232e42] border-sky-400/20 text-white'
+                }`}
+                title="Toggle Fullscreen Studio (Alt + F)"
+              >
+                {isStudioFullscreen ? (
+                  <>
+                    <Minimize2 className="w-3.5 h-3.5" />
+                    <span>Keluar Fullscreen</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Fullscreen</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowHotkeys((v) => !v)}
+                className={`py-1.5 px-2 rounded-md border text-[11px] font-medium transition ${
+                  showHotkeys
+                    ? 'bg-[#25c471]/15 border-[#25c471]/40 text-[#4be392]'
+                    : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] text-white/75'
+                }`}
+              >
+                Hotkeys
+              </button>
+              <button
+                type="button"
+                data-no-autofs="true"
+                onClick={() => {
+                  const next = !autoFullscreen;
+                  setAutoFullscreen(next);
+                  showToast(next ? 'Auto-Fullscreen: ON' : 'Auto-Fullscreen: OFF');
+                }}
+                className={`py-1.5 px-2 rounded-md border text-[11px] font-medium transition ${
+                  autoFullscreen
+                    ? 'bg-[#25c471]/15 border-[#25c471]/40 text-[#4be392]'
+                    : 'bg-white/[0.04] border-white/[0.08] text-white/55'
+                }`}
+                title="Otomatis masuk fullscreen saat membuka Live Studio"
+              >
+                Auto-FS {autoFullscreen ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            <div className="mt-auto pt-2 border-t border-white/[0.07] space-y-1">
+              {isStudioFullscreen && onBackToManage && (
+                <button
+                  type="button"
+                  data-no-autofs="true"
+                  onClick={onBackToManage}
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] font-medium text-[#d4b675] transition"
+                >
+                  <ArrowLeft className="w-3 h-3" />
+                  <span>Kembali Turnamen</span>
+                </button>
+              )}
+              <div className="grid grid-cols-2 gap-1">
+                <a
+                  href="/draft-only"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-md bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] text-[10.5px] text-white/70 hover:text-white transition"
+                >
+                  <Swords className="w-3 h-3 text-sky-400" />
+                  <span>Op. 2</span>
+                </a>
+                <a
+                  href="/overlay-vertical"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-md bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] text-[10.5px] text-white/70 hover:text-white transition"
+                >
+                  <Smartphone className="w-3 h-3 text-[#d4b675]" />
+                  <span>9:16</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
