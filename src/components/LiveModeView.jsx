@@ -1407,7 +1407,7 @@ export default function LiveModeView({
                 />
 
                 <div
-                  className={`obs-preview-frame flex-1 min-w-0 aspect-video max-h-[290px] overflow-hidden rounded-md border bg-black transition-colors ${
+                  className={`obs-preview-frame flex-1 min-w-0 aspect-video overflow-hidden rounded-md border bg-black transition-colors ${
                     isEditingPvw
                       ? 'border-[#d4b675]/80 shadow-[0_0_20px_rgba(212,182,117,0.12)]'
                       : 'border-white/[0.12] hover:border-[#d4b675]/50'
@@ -1528,7 +1528,7 @@ export default function LiveModeView({
 
               <div className="flex items-stretch gap-2">
                 <div
-                  className={`obs-preview-frame flex-1 min-w-0 aspect-video max-h-[290px] overflow-hidden rounded-md border bg-black transition-colors ${
+                  className={`obs-preview-frame flex-1 min-w-0 aspect-video overflow-hidden rounded-md border bg-black transition-colors ${
                     monitorMode === 'pgm'
                       ? 'border-[#25c471]/80 shadow-[0_0_20px_rgba(37,196,113,0.12)]'
                       : 'border-[#25c471]/40 hover:border-[#25c471]/70'
