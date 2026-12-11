@@ -809,112 +809,109 @@ export default function LiveModeView({
         </div>
       </div>
 
-      {/* ================= ZONE 2: FIXED 2-COLUMN STUDIO (LEFT: FULL-HEIGHT STREAM KEYS | RIGHT: MONITOR + 3 CLEAN SUB-TABS) ================= */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        {/* LEFT COLUMN (4 COLS): FULL-HEIGHT STREAM KEY DECK */}
-        <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.08] p-4 flex flex-col gap-3.5 h-full">
-          {/* Mode Switch: Safe PVW vs Direct Live */}
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/55">
-              STREAM KEYS ({DECK_PADS.length})
-            </span>
-            <div className="inline-flex bg-black/60 border border-white/10 p-0.5 font-mono text-[10px]">
+      {/* ================= TIER 1: FULL-WIDTH STREAM KEYS ON TOP ================= */}
+      <div className="space-y-4">
+        <div className="bg-[#0f1311] border border-white/[0.08] p-4 flex flex-col gap-3">
+          {/* Top Row: Horizontal Category Tabs + Preview/Live Click Mode Switch */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+            <div className="flex flex-wrap items-center gap-1">
+              {DECK_GROUPS.map((group) => {
+                const isSelected = selectedGroup === group.id;
+                const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+                const hasLive = groupPads.some(isPadLive);
+                const hasQueued = groupPads.some((p) => p.id === queuedPadId);
+
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    onClick={() => setSelectedGroup(group.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition ${
+                      isSelected
+                        ? 'bg-white/[0.09] text-white border-white/25'
+                        : 'bg-[#0a0d0b] text-white/55 hover:text-white border-white/[0.06]'
+                    }`}
+                    style={
+                      isSelected
+                        ? { borderBottomColor: group.accent, borderBottomWidth: '2px' }
+                        : undefined
+                    }
+                  >
+                    <span
+                      className="font-mono text-[10px] font-black"
+                      style={{ color: group.accent }}
+                    >
+                      {group.step}
+                    </span>
+                    <span>{group.shortLabel}</span>
+                    {hasLive && (
+                      <span className="w-1.5 h-1.5 bg-[#25c471]" title="Scene LIVE di kategori ini" />
+                    )}
+                    {!hasLive && hasQueued && (
+                      <span className="w-1.5 h-1.5 bg-[#d4b675]" title="Scene PVW di kategori ini" />
+                    )}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setSelectedGroup('all')}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold border transition ${
+                  selectedGroup === 'all'
+                    ? 'bg-[#25c471]/20 text-[#4be392] border-[#25c471]/50'
+                    : 'bg-[#0a0d0b] text-white/55 hover:text-white border-white/[0.06]'
+                }`}
+              >
+                Semua ({DECK_PADS.length})
+              </button>
+            </div>
+
+            <div className="inline-flex bg-black/60 border border-white/10 p-0.5 font-mono text-[10px] shrink-0">
               <button
                 type="button"
                 onClick={() => setDirectLive(false)}
-                className={`px-2 py-1 transition ${
+                className={`px-2.5 py-1 transition ${
                   !directLive
                     ? 'bg-[#d4b675] text-[#070a08] font-bold'
                     : 'text-white/55 hover:text-white'
                 }`}
-                title="Klik Key untuk lihat preview & edit dulu sebelum klik TAKE ke OBS"
+                title="Klik Key masuk ke Preview kiri dulu sebelum klik Transition ke Program kanan"
               >
                 Preview Dulu
               </button>
               <button
                 type="button"
                 onClick={() => setDirectLive(true)}
-                className={`px-2 py-1 transition ${
+                className={`px-2.5 py-1 transition ${
                   directLive
                     ? 'bg-[#25c471] text-[#070a08] font-bold'
                     : 'text-white/55 hover:text-white'
                 }`}
-                title="Klik Key langsung tayang ke OBS dengan transisi"
+                title="Klik Key langsung tayang ke Program (OBS Live)"
               >
                 Langsung Live
               </button>
             </div>
           </div>
 
-          {/* Horizontal Category Tabs (No Dropdowns / No Accordions) */}
-          <div className="flex flex-wrap gap-1 border-b border-white/[0.08] pb-2.5">
-            {DECK_GROUPS.map((group) => {
-              const isSelected = selectedGroup === group.id;
-              const groupPads = DECK_PADS.filter((p) => p.group === group.id);
-              const hasLive = groupPads.some(isPadLive);
-              const hasQueued = groupPads.some((p) => p.id === queuedPadId);
-
-              return (
-                <button
-                  key={group.id}
-                  type="button"
-                  onClick={() => setSelectedGroup(group.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold border transition ${
-                    isSelected
-                      ? 'bg-white/[0.09] text-white border-white/25'
-                      : 'bg-[#0a0d0b] text-white/55 hover:text-white border-white/[0.06]'
-                  }`}
-                  style={isSelected ? { borderBottomColor: group.accent, borderBottomWidth: '2px' } : undefined}
-                >
-                  <span className="font-mono text-[9.5px] font-black" style={{ color: group.accent }}>
-                    {group.step}
-                  </span>
-                  <span>{group.shortLabel}</span>
-                  {hasLive && <span className="w-1.5 h-1.5 bg-[#25c471]" title="Scene LIVE di kategori ini" />}
-                  {!hasLive && hasQueued && <span className="w-1.5 h-1.5 bg-[#d4b675]" title="Scene PVW di kategori ini" />}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setSelectedGroup('all')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold border transition ${
-                selectedGroup === 'all'
-                  ? 'bg-[#25c471]/20 text-[#4be392] border-[#25c471]/50'
-                  : 'bg-[#0a0d0b] text-white/55 hover:text-white border-white/[0.06]'
-              }`}
-            >
-              Semua ({DECK_PADS.length})
-            </button>
-          </div>
-
-          {/* Flat Stream Key Grid for Active Category Tab */}
-          <div className="space-y-3 flex-1">
+          {/* Full-Width Horizontal Stream Key Grid */}
+          <div className="space-y-3">
             {visibleGroups.map((group) => {
               const groupPads = DECK_PADS.filter((p) => p.group === group.id);
               const sceneAudioMap = broadcast.sceneAudio || {};
 
               return (
-                <div key={group.id} className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
+                <div key={group.id} className="space-y-1.5">
+                  {selectedGroup === 'all' && (
+                    <div
                       className="font-mono text-[10px] font-black uppercase tracking-wider"
                       style={{ color: group.accent }}
                     >
                       {group.step} · {group.shortLabel} ({groupPads.length})
-                    </span>
-                    {selectedGroup !== 'all' && livePad && selectedGroup !== livePad.group && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedGroup(livePad.group)}
-                        className="font-mono text-[10px] font-semibold text-[#4be392] hover:underline"
-                      >
-                        Ke LIVE ({livePad.key}) →
-                      </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
                     {groupPads.map((pad) => {
                       const Icon = pad.icon;
                       const live = isPadLive(pad);
@@ -936,7 +933,7 @@ export default function LiveModeView({
                               setMonitorMode('pvw');
                             }
                           }}
-                          className={`relative px-3 py-2.5 text-left border transition flex flex-col gap-1 ${
+                          className={`relative px-2.5 py-2 text-left border transition flex flex-col gap-1 ${
                             live
                               ? 'bg-[#10261b] border-[#25c471] text-white'
                               : queued
@@ -945,7 +942,7 @@ export default function LiveModeView({
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <span className="inline-flex items-center gap-1 min-w-0">
                               <Icon
                                 className="w-3.5 h-3.5 shrink-0"
                                 style={{
@@ -975,11 +972,8 @@ export default function LiveModeView({
                               )}
                             </span>
                           </div>
-                          <div className="text-[12px] font-semibold leading-tight truncate">
+                          <div className="text-[11.5px] font-semibold leading-tight truncate">
                             {pad.label}
-                          </div>
-                          <div className="text-[10px] text-white/40 truncate">
-                            {pad.sub}
                           </div>
                         </button>
                       );
@@ -989,127 +983,177 @@ export default function LiveModeView({
               );
             })}
           </div>
-
-          {/* Bottom Full-Height Status Footer inside Left Deck */}
-          <div className="mt-auto pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2 font-mono text-[10px]">
-            <span className="text-white/50 truncate">
-              LIVE: <strong className="text-[#4be392]">{livePad?.key} · {livePad?.label}</strong>
-            </span>
-            {queuedPad && (
-              <span className="text-white/50 truncate text-right">
-                PVW: <strong className="text-[#d4b675]">{queuedPad.key}</strong>
-              </span>
-            )}
-          </div>
         </div>
 
-        {/* RIGHT COLUMN (8 COLS): MONITOR + TAKE BAR + 3 CLEAN SUB-TABS */}
-        <div className="xl:col-span-8 space-y-4 min-w-0">
-          {/* Monitor & Take Card */}
-          <div className="bg-[#0f1311] border border-white/[0.08] p-4 space-y-3">
-            {/* Monitor Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1 bg-black/50 border border-white/10 p-0.5 text-[10.5px] font-mono">
-                <button
-                  type="button"
-                  onClick={() => setMonitorMode('pgm')}
-                  className={`px-3 py-1 transition flex items-center gap-1.5 ${
-                    monitorMode === 'pgm'
-                      ? 'bg-[#25c471] text-[#060807] font-bold'
-                      : 'text-white/55 hover:text-white'
+        {/* ================= TIER 2: OBS STUDIO MODE DUAL MONITOR (PREVIEW LEFT | TRANSITION CENTER | PROGRAM RIGHT) ================= */}
+        {(() => {
+          const pvwPad = queuedPad && !queuedPad.isAction ? queuedPad : livePad;
+          const pvwState =
+            pvwPad && pvwPad.patch
+              ? {
+                  ...state,
+                  broadcast: {
+                    ...broadcast,
+                    ...pvwPad.patch,
+                    lineup: pvwPad.patch.lineup
+                      ? { ...(broadcast.lineup || {}), ...pvwPad.patch.lineup }
+                      : broadcast.lineup,
+                    breakScore: pvwPad.patch.breakScore
+                      ? { ...(broadcast.breakScore || {}), ...pvwPad.patch.breakScore }
+                      : broadcast.breakScore
+                  }
+                }
+              : state;
+
+          return (
+            <div className="bg-[#0f1311] border border-white/[0.08] p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+              {/* LEFT (5 COLS): PREVIEW MONITOR (PVW) */}
+              <div
+                onClick={() => {
+                  if (queuedPad && !queuedPad.isAction) setMonitorMode('pvw');
+                }}
+                className="lg:col-span-5 flex flex-col gap-2 cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="px-2 py-0.5 bg-[#d4b675] text-[#060807] font-mono text-[10px] font-black uppercase shrink-0">
+                      PREVIEW
+                    </span>
+                    <span className="text-xs font-bold text-white truncate">
+                      {pvwPad?.key} · {pvwPad?.label || 'Scene'}
+                    </span>
+                  </div>
+                  {monitorMode === 'pvw' && queuedPad && (
+                    <span className="font-mono text-[10px] font-bold text-[#d4b675] uppercase shrink-0">
+                      ● Sedang Diedit
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  className={`w-full aspect-video overflow-hidden border-2 bg-black transition-colors ${
+                    monitorMode === 'pvw' && queuedPad
+                      ? 'border-[#d4b675] shadow-[0_0_20px_rgba(212,182,117,0.18)]'
+                      : 'border-white/15 hover:border-[#d4b675]/60'
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 bg-current" />
-                  LIVE ({livePad?.key})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMonitorMode('pvw')}
-                  disabled={!queuedPad || queuedPad.isAction}
-                  className={`px-3 py-1 transition disabled:opacity-30 ${
-                    monitorMode === 'pvw' && queuedPad && !queuedPad.isAction
-                      ? 'bg-[#d4b675] text-[#060807] font-bold'
-                      : 'text-white/55 hover:text-white'
-                  }`}
-                >
-                  PREVIEW {queuedPad ? `(${queuedPad.key})` : ''}
-                </button>
+                  <OverlayCanvas
+                    state={pvwState}
+                    overrideScene={pvwPad?.scene || null}
+                    heroMap={heroMap}
+                    clockOffset={clockOffset}
+                    previewBackdrop={true}
+                  />
+                </div>
               </div>
 
-              <span className="font-mono text-[11px] font-bold uppercase text-white/80 truncate">
-                {monitorMode === 'pvw' && queuedPad && !queuedPad.isAction
-                  ? `PVW: ${queuedPad.label}`
-                  : `LIVE: ${livePad?.label}`}
-              </span>
-            </div>
+              {/* CENTER (2 COLS): OBS STUDIO TRANSITION CONTROLS */}
+              <div className="lg:col-span-2 bg-[#080b09] border border-white/[0.08] p-3 flex flex-col justify-center gap-2.5">
+                <div className="text-center font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
+                  STUDIO TRANSITION
+                </div>
 
-            {/* 16:9 Live OBS Preview Canvas */}
-            <div
-              className={`w-full aspect-video overflow-hidden border-2 bg-black transition-colors ${
-                monitorMode === 'pvw' && queuedPad && !queuedPad.isAction
-                  ? 'border-[#d4b675]/80'
-                  : 'border-[#25c471]/65'
-              }`}
-            >
-              <OverlayCanvas
-                state={
-                  monitorMode === 'pvw' && queuedPad && !queuedPad.isAction && queuedPad.patch
-                    ? {
-                        ...state,
-                        broadcast: {
-                          ...broadcast,
-                          ...queuedPad.patch,
-                          lineup: queuedPad.patch.lineup
-                            ? { ...(broadcast.lineup || {}), ...queuedPad.patch.lineup }
-                            : broadcast.lineup,
-                          breakScore: queuedPad.patch.breakScore
-                            ? { ...(broadcast.breakScore || {}), ...queuedPad.patch.breakScore }
-                            : broadcast.breakScore
-                        }
+                <button
+                  type="button"
+                  disabled={!queuedPad}
+                  onClick={() => executeTake(queuedPad, true)}
+                  className="w-full py-2.5 px-3 bg-[#25c471] hover:bg-[#34d982] disabled:bg-white/[0.06] disabled:text-white/30 text-[#060807] font-mono text-[11px] font-black uppercase tracking-wider transition"
+                  title="Pindahkan Preview ke Program (OBS Live) dengan Stinger (Enter / Space)"
+                >
+                  Transition →
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!queuedPad}
+                  onClick={() => executeTake(queuedPad, false)}
+                  className="w-full py-2 px-3 bg-white/[0.07] hover:bg-white/[0.14] disabled:opacity-30 border border-white/15 font-mono text-[11px] font-bold uppercase text-white transition"
+                  title="Pindah instan tanpa Stinger"
+                >
+                  Cut (Langsung)
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => emit('broadcast:triggerStinger')}
+                  className="w-full py-2 px-3 bg-white/[0.04] hover:bg-white/[0.1] border border-[#d4b675]/45 font-mono text-[11px] font-bold uppercase text-[#d4b675] transition"
+                  title="Mainkan efek Stinger saja (Shortcut: S)"
+                >
+                  Stinger Saja
+                </button>
+
+                {/* OBS T-Bar Slider */}
+                <div className="pt-2 border-t border-white/[0.08] space-y-1">
+                  <div className="flex items-center justify-between font-mono text-[9.5px] text-white/45 uppercase">
+                    <span>T-Bar</span>
+                    <span>{swipeVal}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    disabled={!queuedPad}
+                    value={swipeVal}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setSwipeVal(v);
+                      if (v >= 95 && queuedPad) {
+                        executeTake(queuedPad, true);
+                        setSwipeVal(0);
                       }
-                    : state
-                }
-                overrideScene={
-                  monitorMode === 'pvw' && queuedPad && !queuedPad.isAction
-                    ? queuedPad.scene
-                    : null
-                }
-                heroMap={heroMap}
-                clockOffset={clockOffset}
-                previewBackdrop={true}
-              />
-            </div>
+                    }}
+                    onMouseUp={() => setSwipeVal(0)}
+                    onTouchEnd={() => setSwipeVal(0)}
+                    className="w-full accent-[#25c471] cursor-pointer disabled:opacity-30"
+                    title="Geser sampai penuh untuk Transition ke OBS"
+                  />
+                </div>
+              </div>
 
-            {/* Single Clean Action Row: TAKE / CUT / STINGER */}
-            <div className="grid grid-cols-12 gap-2">
-              <button
-                type="button"
-                disabled={!queuedPad}
-                onClick={() => executeTake(queuedPad, true)}
-                className="col-span-6 py-2.5 px-3 bg-[#25c471] hover:bg-[#34d982] disabled:bg-white/[0.06] disabled:text-white/30 text-[#060807] font-mono text-[11px] font-extrabold uppercase tracking-wider transition truncate"
-                title="Tayangkan key PVW ke OBS dengan transisi Stinger (Enter / Space)"
+              {/* RIGHT (5 COLS): PROGRAM MONITOR (LIVE OBS) */}
+              <div
+                onClick={() => setMonitorMode('pgm')}
+                className="lg:col-span-5 flex flex-col gap-2 cursor-pointer"
               >
-                {queuedPad ? `TAYANGKAN (TAKE): ${queuedPad.label} →` : 'Pilih Stream Key di Kiri'}
-              </button>
-              <button
-                type="button"
-                disabled={!queuedPad}
-                onClick={() => executeTake(queuedPad, false)}
-                className="col-span-3 py-2.5 px-2 bg-white/[0.06] hover:bg-white/[0.14] disabled:opacity-30 border border-white/15 font-mono text-[11px] font-bold uppercase text-white transition"
-                title="Pindah langsung tanpa efek Stinger"
-              >
-                CUT
-              </button>
-              <button
-                type="button"
-                onClick={() => emit('broadcast:triggerStinger')}
-                className="col-span-3 py-2.5 px-2 bg-white/[0.04] hover:bg-white/[0.1] border border-[#d4b675]/45 font-mono text-[11px] font-bold uppercase text-[#d4b675] transition"
-                title="Mainkan Efek Transisi Stinger saja (Shortcut: S)"
-              >
-                STINGER
-              </button>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#25c471] text-[#060807] font-mono text-[10px] font-black uppercase shrink-0">
+                      <span className="w-1.5 h-1.5 bg-[#060807] animate-pulse" />
+                      PROGRAM (LIVE)
+                    </span>
+                    <span className="text-xs font-bold text-white truncate">
+                      {livePad?.key} · {livePad?.label || activeScene}
+                    </span>
+                  </div>
+                  {monitorMode === 'pgm' && (
+                    <span className="font-mono text-[10px] font-bold text-[#4be392] uppercase shrink-0">
+                      ● Sedang Diedit
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  className={`w-full aspect-video overflow-hidden border-2 bg-black transition-colors ${
+                    monitorMode === 'pgm'
+                      ? 'border-[#25c471] shadow-[0_0_20px_rgba(37,196,113,0.18)]'
+                      : 'border-[#25c471]/45 hover:border-[#25c471]'
+                  }`}
+                >
+                  <OverlayCanvas
+                    state={state}
+                    overrideScene={null}
+                    heroMap={heroMap}
+                    clockOffset={clockOffset}
+                    previewBackdrop={true}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+          );
+        })()}
+
+        {/* ================= TIER 3: FULL-WIDTH 3 CLEAN SUB-TABS ================= */}
+        <div className="space-y-4 min-w-0">
 
           {/* ================= 3 CLEAN SUB-TABS: [PENGATURAN KEY INI] | [BACKSOUND KEY INI] | [KAMERA & TRANSISI] ================= */}
           {(() => {
