@@ -43,7 +43,8 @@ import {
   Smartphone,
   Maximize2,
   Minimize2,
-  ArrowLeft
+  ArrowLeft,
+  Headphones
 } from 'lucide-react';
 import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
@@ -54,7 +55,8 @@ import EngagementHubPanel from './EngagementHubPanel.jsx';
 import CameraAudioHub from './CameraAudioHub.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
 import SceneBacksoundControl from './SceneBacksoundControl.jsx';
-import { resolveActiveAudioKey } from './SceneBacksoundPlayer.jsx';
+import SceneBacksoundPlayer, { resolveActiveAudioKey } from './SceneBacksoundPlayer.jsx';
+import PersistentCameraAudio from './PersistentCameraAudio.jsx';
 import { resolveNextMatchData } from './NextMatchScene.jsx';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { STINGER_TEMPLATES } from './StingerTransition.jsx';
@@ -178,7 +180,15 @@ const V_SEGMENTS = 14;
  * OBS-Style Vertical Scene Audio Meter Bar (placed left of Preview & right of Program)
  * Shows Backsound, Scene Camera Mics, and SFX connected to that specific scene.
  */
-function SceneVerticalAudioBar({ pad, broadcast, camStatus, emit, onOpenAudioTab }) {
+function SceneVerticalAudioBar({
+  pad,
+  broadcast,
+  camStatus,
+  emit,
+  onOpenAudioTab,
+  isMonitoring = false,
+  onToggleMonitor
+}) {
   const [tick, setTick] = useState(0);
   const sceneAudioMap = broadcast?.sceneAudio || {};
   const bgmEntry = pad?.id ? sceneAudioMap[pad.id] : null;
@@ -267,14 +277,35 @@ function SceneVerticalAudioBar({ pad, broadcast, camStatus, emit, onOpenAudioTab
       className="hidden sm:flex flex-col w-[92px] lg:w-[104px] shrink-0 bg-[#0b0d0e] border border-white/[0.08] rounded-md p-1.5 justify-between gap-1.5 select-none"
       title={`Audio terhubung di scene ${pad?.label || ''}`}
     >
-      <button
-        type="button"
-        onClick={onOpenAudioTab}
-        className="w-full text-center font-mono text-[8.5px] font-bold uppercase tracking-wider text-white/50 hover:text-[#4be392] border-b border-white/[0.07] pb-1 transition truncate"
-        title="Klik untuk buka Audio Mixer lengkap"
-      >
-        AUDIO
-      </button>
+      <div className="flex flex-col gap-1 border-b border-white/[0.07] pb-1">
+        <button
+          type="button"
+          onClick={onOpenAudioTab}
+          className="w-full text-center font-mono text-[8.5px] font-bold uppercase tracking-wider text-white/50 hover:text-[#4be392] transition truncate"
+          title="Klik untuk buka Audio Mixer lengkap"
+        >
+          AUDIO
+        </button>
+        {onToggleMonitor && (
+          <button
+            type="button"
+            onClick={onToggleMonitor}
+            title={
+              isMonitoring
+                ? 'Sedang mendengarkan audio scene ini di headset PC Admin — klik untuk matikan'
+                : 'Klik untuk tes & dengarkan suara asli (Backsound + Mic Kamera) scene ini di headset PC Admin'
+            }
+            className={`w-full inline-flex items-center justify-center gap-1 py-0.5 px-1 rounded font-mono text-[8.5px] font-bold uppercase border transition ${
+              isMonitoring
+                ? 'bg-[#d4b675] border-[#d4b675] text-[#0b0d0e] animate-pulse'
+                : 'bg-white/[0.05] hover:bg-white/[0.12] border-white/[0.1] text-white/75 hover:text-white'
+            }`}
+          >
+            <Headphones className="w-2.5 h-2.5 shrink-0" />
+            <span>{isMonitoring ? 'ON' : 'TES'}</span>
+          </button>
+        )}
+      </div>
 
       <div className="flex-1 min-h-0 flex items-stretch justify-around gap-1 px-0.5">
         {channels.map((ch) => {
@@ -434,6 +465,7 @@ export default function LiveModeView({
   const [showHotkeys, setShowHotkeys] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showPostMatchModal, setShowPostMatchModal] = useState(false);
+  const [monitorAudioSource, setMonitorAudioSource] = useState('off'); // 'off' | 'pvw' | 'pgm'
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [autoFullscreen, setAutoFullscreen] = useState(() => {
     try {
@@ -1124,6 +1156,20 @@ export default function LiveModeView({
         </div>
       )}
 
+      {/* Real-time Admin Headphone Monitor (PFL) — Plays real Camera Mics + Scene Backsound when TES SUARA is ON */}
+      {monitorAudioSource !== 'off' && (
+        <>
+          <PersistentCameraAudio state={state} onlyWhenVisible={false} />
+          <SceneBacksoundPlayer
+            state={monitorAudioSource === 'pvw' ? buildPreviewState(queuedPad || pvw1Pad) : state}
+            displayedScene={
+              monitorAudioSource === 'pvw' ? (queuedPad || pvw1Pad)?.scene : activeScene
+            }
+            previewBackdrop={false}
+          />
+        </>
+      )}
+
       {/* ================= ZONE 1: SLIM OBS TOP MATCH BAR ================= */}
       <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-lg px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -1404,6 +1450,16 @@ export default function LiveModeView({
                   camStatus={camStatus}
                   emit={emit}
                   onOpenAudioTab={() => setDockTab('audio')}
+                  isMonitoring={monitorAudioSource === 'pvw'}
+                  onToggleMonitor={() => {
+                    const next = monitorAudioSource === 'pvw' ? 'off' : 'pvw';
+                    setMonitorAudioSource(next);
+                    showToast(
+                      next === 'pvw'
+                        ? `Tes Suara Preview (${pvwPad?.label}) AKTIF di headset Anda!`
+                        : 'Tes Suara Headset dimatikan.'
+                    );
+                  }}
                 />
 
                 <div
@@ -1550,6 +1606,16 @@ export default function LiveModeView({
                   camStatus={camStatus}
                   emit={emit}
                   onOpenAudioTab={() => setDockTab('audio')}
+                  isMonitoring={monitorAudioSource === 'pgm'}
+                  onToggleMonitor={() => {
+                    const next = monitorAudioSource === 'pgm' ? 'off' : 'pgm';
+                    setMonitorAudioSource(next);
+                    showToast(
+                      next === 'pgm'
+                        ? `Tes Suara Program LIVE (${livePad?.label}) AKTIF di headset Anda!`
+                        : 'Tes Suara Headset dimatikan.'
+                    );
+                  }}
                 />
               </div>
             </div>
@@ -3899,6 +3965,34 @@ export default function LiveModeView({
                 <span>Simpan Skor</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = monitorAudioSource === 'off' ? 'pgm' : 'off';
+                setMonitorAudioSource(next);
+                showToast(
+                  next === 'pgm'
+                    ? 'Tes Suara Program LIVE AKTIF di headset PC Admin!'
+                    : 'Tes Suara Headset dimatikan.'
+                );
+              }}
+              className={`w-full inline-flex items-center justify-center gap-1.5 border text-xs font-medium px-3 py-2 rounded-md transition ${
+                monitorAudioSource !== 'off'
+                  ? 'bg-[#d4b675] border-[#d4b675] text-[#0b0d0e] font-bold'
+                  : 'bg-[#1a2230] hover:bg-[#232e42] border-sky-400/20 text-white'
+              }`}
+              title="Dengarkan suara asli (Backsound + Mic Kamera) langsung di headset PC Admin"
+            >
+              <Headphones className="w-3.5 h-3.5" />
+              <span>
+                {monitorAudioSource === 'pvw'
+                  ? 'Tes Suara: PVW'
+                  : monitorAudioSource === 'pgm'
+                    ? 'Tes Suara: LIVE'
+                    : 'Tes Suara (Headset)'}
+              </span>
+            </button>
 
             <button
               type="button"
