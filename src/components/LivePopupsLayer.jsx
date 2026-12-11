@@ -306,17 +306,112 @@ export default function LivePopupsLayer({ state }) {
         </div>
       )}
 
-      {/* ==================== 3. SPONSOR / IKLAN POPUP (3 FLEXIBLE LAYOUTS) ==================== */}
-      {showSponsor && (
+      {/* ==================== 3. SPONSOR / IKLAN POPUP (4 FLEXIBLE LAYOUTS + TRANSISI BUMPER) ==================== */}
+      {showSponsor && sponsorLayout === 'transition' && (
+        /* LAYOUT D: FULLSCREEN CINEMATIC SPONSOR STINGER / BUMPER TRANSITION! */
+        <div
+          key={`sp-trans-${activeSponsor.id}-${sponsor.shownAt}`}
+          className="absolute inset-0 z-[95] flex items-center justify-center overflow-hidden animate-sponsor-bumper"
+          style={{
+            animationDuration: `${Math.max(3, Number(sponsor.durationSec) || 6)}s`,
+            background: `radial-gradient(ellipse 80% 70% at 50% 45%, #11261b 0%, #050a08 68%, #020403 100%)`
+          }}
+        >
+          {/* Diagonal Broadcast Energy Beams */}
+          <div
+            className="pointer-events-none absolute -left-[120px] inset-y-0 w-[260px] -skew-x-[18deg] opacity-25"
+            style={{ background: `linear-gradient(180deg, transparent, ${primary}, transparent)` }}
+          />
+          <div
+            className="pointer-events-none absolute -right-[120px] inset-y-0 w-[260px] -skew-x-[18deg] opacity-25"
+            style={{ background: `linear-gradient(180deg, transparent, ${accent}, transparent)` }}
+          />
+          {/* Top & Bottom Metallic Gold Accent Rails */}
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-[5px]" style={{ backgroundColor: accent }} />
+          <div className="pointer-events-none absolute bottom-0 inset-x-0 h-[5px]" style={{ backgroundColor: primary }} />
+
+          {/* Center Sponsor Showcase Card */}
+          <div
+            className="relative w-[1320px] bg-[#070c0a] border p-12 shadow-[0_32px_90px_rgba(0,0,0,0.92)] flex flex-col items-center text-center gap-6 overflow-hidden animate-sponsor-card-pop"
+            style={{
+              borderColor: `${accent}88`,
+              animationDuration: `${Math.max(3, Number(sponsor.durationSec) || 6)}s`
+            }}
+          >
+            {/* Moving Light Sheen Sweep */}
+            <div
+              className="pointer-events-none absolute inset-y-0 w-[180px] animate-card-sheen opacity-60"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${accent}33, transparent)`
+              }}
+            />
+
+            <div className="inline-flex items-center gap-2.5 px-5 py-1.5 bg-[#0d1612] border font-mono text-[14px] font-black uppercase tracking-[0.28em]" style={{ borderColor: `${primary}66`, color: primary }}>
+              <Megaphone className="w-4 h-4" />
+              <span>{activeSponsor.badge || 'OFFICIAL SPONSOR'}</span>
+            </div>
+
+            {activeSponsor.imageUrl && (
+              <div className="max-w-[780px] max-h-[340px] flex items-center justify-center p-4 bg-black/50 border border-white/10">
+                <img
+                  src={activeSponsor.imageUrl}
+                  alt={activeSponsor.title}
+                  className="max-w-full max-h-[300px] object-contain"
+                />
+              </div>
+            )}
+
+            <div className="space-y-2 max-w-[1060px]">
+              <div
+                className="font-display text-[72px] font-black uppercase tracking-[0.04em] leading-[0.95]"
+                style={{
+                  backgroundImage: `linear-gradient(180deg, #fffdf5 0%, ${accent} 100%)`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent'
+                }}
+              >
+                {activeSponsor.title}
+              </div>
+              {activeSponsor.subtitle && (
+                <div className="text-[28px] font-semibold text-white/85 leading-snug">
+                  {activeSponsor.subtitle}
+                </div>
+              )}
+            </div>
+
+            {activeSponsor.cta && (
+              <div
+                className="px-8 py-3 font-mono text-[18px] font-black uppercase tracking-[0.2em]"
+                style={{ backgroundColor: accent, color: '#060a08' }}
+              >
+                {activeSponsor.cta}
+              </div>
+            )}
+
+            {/* Smooth Live Countdown Bar */}
+            <div className="absolute bottom-0 inset-x-0 h-[5px] bg-white/10 overflow-hidden">
+              <div
+                className="h-full animate-sponsor-countdown"
+                style={{
+                  backgroundColor: primary,
+                  animationDuration: `${Math.max(3, Number(sponsor.durationSec) || 6)}s`
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showSponsor && sponsorLayout !== 'transition' && (
         <div
           key={`sp-${activeSponsor.id}-${sponsor.shownAt}`}
           className={`absolute ${sPos.className}`}
           style={{ transform: sPos.transform, willChange: 'transform, opacity' }}
         >
           {sponsorLayout === 'banner' && activeSponsor.imageUrl ? (
-            /* LAYOUT B: FULL POSTER / GRAPHIC BANNER */
+            /* LAYOUT B: FULL POSTER / GRAPHIC BANNER WITH WIPE TRANSITION */
             <div
-              className="w-[560px] bg-[#070c0a] border shadow-[0_20px_60px_rgba(0,0,0,0.88)] overflow-hidden animate-hud-rise"
+              className="relative w-[560px] bg-[#070c0a] border shadow-[0_20px_60px_rgba(0,0,0,0.88)] overflow-hidden animate-sponsor-wipe"
               style={{ borderColor: `${accent}88` }}
             >
               <div className="px-4 py-1.5 bg-[#0d1612] border-b border-white/10 flex items-center justify-between font-mono text-[10px] font-black uppercase tracking-[0.2em]">
@@ -328,11 +423,20 @@ export default function LivePopupsLayer({ state }) {
                 alt={activeSponsor.title}
                 className="w-full max-h-[260px] object-cover bg-black"
               />
+              <div className="h-[3px] bg-white/10 overflow-hidden">
+                <div
+                  className="h-full animate-sponsor-countdown"
+                  style={{
+                    backgroundColor: accent,
+                    animationDuration: `${Math.max(3, Number(sponsor.durationSec) || 12)}s`
+                  }}
+                />
+              </div>
             </div>
           ) : sponsorLayout === 'strip' ? (
             /* LAYOUT C: SLIM LOWER-THIRD PROMO STRIP (IN-GAME SAFE) */
             <div
-              className="w-[740px] bg-[#070c0a] border px-5 py-3 flex items-center justify-between gap-4 shadow-[0_18px_50px_rgba(0,0,0,0.88)] animate-hud-rise"
+              className="relative w-[740px] bg-[#070c0a] border px-5 py-3 flex items-center justify-between gap-4 shadow-[0_18px_50px_rgba(0,0,0,0.88)] overflow-hidden animate-sponsor-wipe"
               style={{ borderColor: `${accent}88` }}
             >
               <div className="flex items-center gap-3.5 min-w-0">
@@ -363,13 +467,26 @@ export default function LivePopupsLayer({ state }) {
                   {activeSponsor.cta}
                 </div>
               )}
+              <div className="absolute bottom-0 inset-x-0 h-[3px] bg-white/10 overflow-hidden">
+                <div
+                  className="h-full animate-sponsor-countdown"
+                  style={{
+                    backgroundColor: primary,
+                    animationDuration: `${Math.max(3, Number(sponsor.durationSec) || 12)}s`
+                  }}
+                />
+              </div>
             </div>
           ) : (
-            /* LAYOUT A: PRO CARD LOGO + TEXT + CTA */
+            /* LAYOUT A: PRO CARD LOGO + TEXT + CTA WITH WIPE & SHEEN */
             <div
-              className="w-[540px] bg-[#070c0a] border shadow-[0_20px_60px_rgba(0,0,0,0.88)] animate-hud-rise"
+              className="relative w-[540px] bg-[#070c0a] border shadow-[0_20px_60px_rgba(0,0,0,0.88)] overflow-hidden animate-sponsor-wipe"
               style={{ borderColor: `${accent}88` }}
             >
+              <div
+                className="pointer-events-none absolute inset-y-0 w-[120px] animate-card-sheen opacity-50"
+                style={{ background: `linear-gradient(90deg, transparent, ${accent}33, transparent)` }}
+              />
               <div className="px-4 py-2 bg-[#0d1612] border-b border-white/10 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-mono text-[10.5px] font-black uppercase tracking-[0.22em]">
                   <Megaphone className="w-3.5 h-3.5" style={{ color: accent }} />
@@ -409,6 +526,15 @@ export default function LivePopupsLayer({ state }) {
                     </div>
                   )}
                 </div>
+              </div>
+              <div className="h-[3px] bg-white/10 overflow-hidden">
+                <div
+                  className="h-full animate-sponsor-countdown"
+                  style={{
+                    backgroundColor: primary,
+                    animationDuration: `${Math.max(3, Number(sponsor.durationSec) || 12)}s`
+                  }}
+                />
               </div>
             </div>
           )}

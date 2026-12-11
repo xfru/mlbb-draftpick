@@ -803,6 +803,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                     <option value="card">Card Logo+Teks</option>
                     <option value="banner">Poster Penuh</option>
                     <option value="strip">Strip Tipis</option>
+                    <option value="transition">⚡ Transisi Bumper (Fullscreen)</option>
                   </select>
 
                   <div className="flex items-center gap-1">

@@ -1704,6 +1704,94 @@ html.obs-transparent body {
   }
 }
 
+/* ==================== SPONSOR BUMPER TRANSITION & POPUP MOTION (60FPS GPU) ==================== */
+@keyframes sponsorBumperStage {
+  0% {
+    clip-path: polygon(0 0, 0 0, -14% 100%, -14% 100%);
+    opacity: 0;
+  }
+  10% {
+    clip-path: polygon(0 0, 114% 0, 100% 100%, -14% 100%);
+    opacity: 1;
+  }
+  88% {
+    clip-path: polygon(0 0, 114% 0, 100% 100%, -14% 100%);
+    opacity: 1;
+  }
+  100% {
+    clip-path: polygon(114% 0, 114% 0, 100% 100%, 100% 100%);
+    opacity: 0;
+  }
+}
+
+@keyframes sponsorBumperCardPop {
+  0% {
+    transform: translate3d(0, 38px, 0) scale(0.92);
+    opacity: 0;
+  }
+  14% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  86% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -24px, 0) scale(1.04);
+    opacity: 0;
+  }
+}
+
+@keyframes sponsorWipeIn {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-24px, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes sponsorCountdownBar {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.animate-sponsor-bumper {
+  animation-name: sponsorBumperStage;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+  will-change: clip-path, opacity;
+}
+
+.animate-sponsor-card-pop {
+  animation-name: sponsorBumperCardPop;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.animate-sponsor-wipe {
+  animation: sponsorWipeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: clip-path, transform, opacity;
+}
+
+.animate-sponsor-countdown {
+  transform-origin: left center;
+  animation-name: sponsorCountdownBar;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform;
+}
+
 
 
 
