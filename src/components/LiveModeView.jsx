@@ -1927,21 +1927,21 @@ export default function LiveModeView({
           </div>
           </div>
 
-          {/* BOX 2 (BOTTOM): DEDICATED AUDIO MIXER (MOVED HERE — NOT DUPLICATED!) */}
+          {/* BOX 2 (BOTTOM): DEDICATED COMPACT AUDIO MIXER (HUGS CONTENT SO STREAM KEYS GET MAXIMUM SPACE!) */}
           <div
             ref={audioMixerRef}
-            className="xl:flex-1 xl:min-h-0 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col overflow-hidden"
+            className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col overflow-hidden"
           >
-            <div className="shrink-0 px-3 py-1.5 bg-[#0d1012] border-b border-white/[0.07] flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/85">
-                <Music className="w-3.5 h-3.5 text-[#4be392]" />
+            <div className="shrink-0 px-2.5 py-1 bg-[#0d1012] border-b border-white/[0.07] flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-white/85">
+                <Music className="w-3 h-3 text-[#4be392]" />
                 Audio Mixer
               </span>
-              <span className="font-mono text-[9.5px] text-[#d4b675] truncate">
+              <span className="font-mono text-[9px] text-[#d4b675] truncate">
                 {controlPad?.key} · {controlPad?.label}
               </span>
             </div>
-            <div className="p-2 xl:flex-1 xl:min-h-0 xl:overflow-y-auto">
+            <div className="p-1.5">
               {(() => {
                 const targetPad = controlPad;
                 const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);

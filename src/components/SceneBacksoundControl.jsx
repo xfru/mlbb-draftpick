@@ -21,7 +21,7 @@ const SEGMENTS = 24;
 /**
  * OBS / vMix-Style Segmented Horizontal VU Meter Bar (Green -> Yellow -> Red with dB Scale)
  */
-function VuMeterBar({ active, volume = 50, pulseSeed = 0 }) {
+function VuMeterBar({ active, volume = 50, pulseSeed = 0, compact = false }) {
   const [jitter, setJitter] = useState(0);
 
   useEffect(() => {
@@ -42,8 +42,8 @@ function VuMeterBar({ active, volume = 50, pulseSeed = 0 }) {
   const litCount = Math.round(normalized * SEGMENTS);
 
   return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-[2px] h-3.5 bg-[#050706] p-[2px] border border-white/[0.08]">
+    <div className={compact ? '' : 'space-y-1'}>
+      <div className={`flex items-center gap-[2px] ${compact ? 'h-2 p-[1px]' : 'h-3.5 p-[2px]'} bg-[#050706] border border-white/[0.08] rounded-[2px]`}>
         {Array.from({ length: SEGMENTS }, (_, i) => {
           const isLit = i < litCount;
           const pct = (i + 1) / SEGMENTS;
@@ -65,14 +65,16 @@ function VuMeterBar({ active, volume = 50, pulseSeed = 0 }) {
           );
         })}
       </div>
-      <div className="flex items-center justify-between font-mono text-[8.5px] text-white/35 px-0.5 select-none">
-        <span>-60</span>
-        <span>-40</span>
-        <span>-20</span>
-        <span>-10</span>
-        <span>-6</span>
-        <span className="text-rose-400/70">0 dB</span>
-      </div>
+      {!compact && (
+        <div className="flex items-center justify-between font-mono text-[8.5px] text-white/35 px-0.5 select-none">
+          <span>-60</span>
+          <span>-40</span>
+          <span>-20</span>
+          <span>-10</span>
+          <span>-6</span>
+          <span className="text-rose-400/70">0 dB</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -226,38 +228,42 @@ export default function SceneBacksoundControl({
       {/* 3-Channel OBS / vMix Audio Mixer Strips */}
       <div className={`grid grid-cols-1 lg:grid-cols-3 ${compact ? 'gap-2' : 'gap-3.5'}`}>
         {/* ================= CHANNEL 1: BGM BACKSOUND STREAM KEY ================= */}
-        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-2 gap-1.5' : 'p-3.5 gap-3'}`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
               {ytId ? (
-                <Youtube className="w-4 h-4 text-rose-400 shrink-0" />
+                <Youtube className={`${compact ? 'w-3 h-3' : 'w-4 h-4'} text-rose-400 shrink-0`} />
               ) : (
-                <Music className="w-4 h-4 text-[#4be392] shrink-0" />
+                <Music className={`${compact ? 'w-3 h-3' : 'w-4 h-4'} text-[#4be392] shrink-0`} />
               )}
-              <span className="text-xs font-bold text-white truncate">
+              <span className={`${compact ? 'text-[10.5px]' : 'text-xs'} font-bold text-white truncate`}>
                 BGM · {padLabel || audioKey}
               </span>
             </div>
-            <span className="font-mono text-[11px] font-bold text-[#4be392] tabular-nums shrink-0">
+            <span className={`font-mono ${compact ? 'text-[9.5px]' : 'text-[11px]'} font-bold text-[#4be392] tabular-nums shrink-0`}>
               {toDbLabel(bgmVol, bgmActive)}
             </span>
           </div>
 
-          <VuMeterBar active={bgmActive} volume={bgmVol} pulseSeed={1.1} />
+          <VuMeterBar active={bgmActive} volume={bgmVol} pulseSeed={1.1} compact={compact} />
 
           {/* Volume Fader + Mute + Loop */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => updateEntry({ enabled: !current.enabled })}
-              className={`w-8 h-8 flex items-center justify-center border shrink-0 transition ${
+              className={`${compact ? 'w-6 h-6 rounded' : 'w-8 h-8'} flex items-center justify-center border shrink-0 transition ${
                 current.enabled
                   ? 'bg-[#25c471]/20 border-[#25c471]/60 text-[#4be392]'
                   : 'bg-rose-500/20 border-rose-500/50 text-rose-300'
               }`}
               title={current.enabled ? 'Mute Backsound' : 'Unmute Backsound'}
             >
-              {current.enabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              {current.enabled ? (
+                <Volume2 className={compact ? 'w-3 h-3' : 'w-4 h-4'} />
+              ) : (
+                <VolumeX className={compact ? 'w-3 h-3' : 'w-4 h-4'} />
+              )}
             </button>
             <input
               type="range"
@@ -265,24 +271,24 @@ export default function SceneBacksoundControl({
               max={100}
               value={bgmVol}
               onChange={(e) => updateEntry({ volume: Number(e.target.value) })}
-              className="flex-1 accent-[#25c471] cursor-pointer"
+              className="flex-1 min-w-0 accent-[#25c471] cursor-pointer"
             />
             <button
               type="button"
               onClick={() => updateEntry({ loop: current.loop === false })}
-              className={`px-2 h-8 border font-mono text-[10px] font-bold shrink-0 ${
+              className={`${compact ? 'w-6 h-6 rounded flex items-center justify-center' : 'px-2 h-8'} border font-mono text-[10px] font-bold shrink-0 ${
                 current.loop !== false
                   ? 'bg-[#12a859]/20 border-[#25c471]/45 text-[#4be392]'
                   : 'bg-white/[0.04] border-white/10 text-white/45'
               }`}
               title="Ulang terus-menerus (Loop)"
             >
-              <Repeat className="w-3.5 h-3.5" />
+              <Repeat className={compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} />
             </button>
           </div>
 
           {/* YouTube Link / Upload MP3 */}
-          <div className="flex items-center gap-1.5 pt-2 border-t border-white/[0.07]">
+          <div className={`flex items-center gap-1 ${compact ? 'pt-1' : 'pt-2'} border-t border-white/[0.07]`}>
             <input
               type="text"
               value={current.url || ''}
@@ -294,8 +300,8 @@ export default function SceneBacksoundControl({
                   label: extractAudioYouTubeId(v) ? 'YouTube Audio' : current.label
                 });
               }}
-              placeholder="Link YouTube atau Upload MP3..."
-              className="f-input flex-1 min-w-0 px-2.5 py-1.5 text-[11px]"
+              placeholder="Link YT / Upload MP3..."
+              className={`f-input flex-1 min-w-0 ${compact ? 'px-2 py-1 text-[10px]' : 'px-2.5 py-1.5 text-[11px]'}`}
             />
             <input
               ref={fileRef}
@@ -308,7 +314,7 @@ export default function SceneBacksoundControl({
               type="button"
               disabled={uploading}
               onClick={() => fileRef.current?.click()}
-              className="px-2.5 py-1.5 bg-white/[0.07] hover:bg-white/[0.15] border border-white/15 text-[11px] font-semibold text-[#d4b675] shrink-0"
+              className={`${compact ? 'px-1.5 py-1 rounded' : 'px-2.5 py-1.5'} bg-white/[0.07] hover:bg-white/[0.15] border border-white/15 text-[10px] font-semibold text-[#d4b675] shrink-0`}
               title="Upload file MP3/WAV/OGG"
             >
               <Upload className="w-3.5 h-3.5" />
@@ -328,31 +334,37 @@ export default function SceneBacksoundControl({
         </div>
 
         {/* ================= CHANNEL 2: SFX STINGER & DRAFT ================= */}
-        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-2 gap-1.5' : 'p-3.5 gap-3'}`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#d4b675]" />
-              <span className="text-xs font-bold text-white">SFX Stinger &amp; Draft</span>
+        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Sparkles className={`${compact ? 'w-3 h-3' : 'w-4 h-4'} text-[#d4b675] shrink-0`} />
+              <span className={`${compact ? 'text-[10.5px]' : 'text-xs'} font-bold text-white truncate`}>
+                SFX Stinger &amp; Draft
+              </span>
             </div>
-            <span className="font-mono text-[11px] font-bold text-[#d4b675] tabular-nums">
+            <span className={`font-mono ${compact ? 'text-[9.5px]' : 'text-[11px]'} font-bold text-[#d4b675] tabular-nums shrink-0`}>
               {toDbLabel(sfxVolPct, stingerSfxOn || draftSfxOn)}
             </span>
           </div>
 
-          <VuMeterBar active={stingerSfxOn} volume={sfxVolPct} pulseSeed={2.7} />
+          <VuMeterBar active={stingerSfxOn} volume={sfxVolPct} pulseSeed={2.7} compact={compact} />
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => emit('broadcast:update', { sfxEnabled: !sfxEnabled })}
-              className={`w-8 h-8 flex items-center justify-center border shrink-0 ${
+              className={`${compact ? 'w-6 h-6 rounded' : 'w-8 h-8'} flex items-center justify-center border shrink-0 ${
                 sfxEnabled
                   ? 'bg-[#25c471]/20 border-[#25c471]/60 text-[#4be392]'
                   : 'bg-rose-500/20 border-rose-500/50 text-rose-300'
               }`}
               title="Master Mute SFX"
             >
-              {sfxEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              {sfxEnabled ? (
+                <Volume2 className={compact ? 'w-3 h-3' : 'w-4 h-4'} />
+              ) : (
+                <VolumeX className={compact ? 'w-3 h-3' : 'w-4 h-4'} />
+              )}
             </button>
             <input
               type="range"
@@ -362,11 +374,11 @@ export default function SceneBacksoundControl({
               onChange={(e) =>
                 emit('broadcast:update', { sfxVolume: Number(e.target.value) / 100 })
               }
-              className="flex-1 accent-[#d4b675] cursor-pointer"
+              className="flex-1 min-w-0 accent-[#d4b675] cursor-pointer"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-white/[0.07]">
+          <div className={`grid grid-cols-2 gap-1 ${compact ? 'pt-1' : 'pt-2'} border-t border-white/[0.07]`}>
             <button
               type="button"
               onClick={() =>
@@ -375,14 +387,14 @@ export default function SceneBacksoundControl({
                   stingerSfxEnabled: broadcast.stingerSfxEnabled === false
                 })
               }
-              className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-bold border ${
+              className={`inline-flex items-center justify-center gap-1 ${compact ? 'py-1 text-[9.5px] rounded' : 'py-1.5 text-[11px]'} font-bold border ${
                 stingerSfxOn
                   ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392]'
                   : 'bg-black/50 border-white/10 text-white/45'
               }`}
             >
-              <Sparkles className="w-3 h-3" />
-              Stinger: {stingerSfxOn ? 'ON' : 'MUTE'}
+              <Sparkles className="w-2.5 h-2.5" />
+              Stinger: {stingerSfxOn ? 'ON' : 'OFF'}
             </button>
 
             <button
@@ -393,33 +405,33 @@ export default function SceneBacksoundControl({
                   draftSfxEnabled: broadcast.draftSfxEnabled !== true
                 })
               }
-              className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-bold border ${
+              className={`inline-flex items-center justify-center gap-1 ${compact ? 'py-1 text-[9.5px] rounded' : 'py-1.5 text-[11px]'} font-bold border ${
                 draftSfxOn
                   ? 'bg-[#d4b675]/20 border-[#d4b675]/50 text-[#f0dca4]'
                   : 'bg-black/50 border-white/10 text-white/45'
               }`}
             >
-              <Swords className="w-3 h-3" />
-              Draft: {draftSfxOn ? 'ON' : 'MUTE'}
+              <Swords className="w-2.5 h-2.5" />
+              Draft: {draftSfxOn ? 'ON' : 'OFF'}
             </button>
           </div>
         </div>
 
         {/* ================= CHANNEL 3: MIC KAMERA LIVE ================= */}
-        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-2 gap-1.5' : 'p-3.5 gap-3'}`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Mic className="w-4 h-4 text-sky-400" />
-              <span className="text-xs font-bold text-white">
-                Mic Kamera ({onlineCamsWithAudio.length} Aktif)
+        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Mic className={`${compact ? 'w-3 h-3' : 'w-4 h-4'} text-sky-400 shrink-0`} />
+              <span className={`${compact ? 'text-[10.5px]' : 'text-xs'} font-bold text-white truncate`}>
+                Mic ({onlineCamsWithAudio.length} Aktif)
               </span>
             </div>
             <button
               type="button"
               onClick={muteAllCams}
-              className="px-2 py-0.5 bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 font-mono text-[9.5px] font-bold uppercase text-rose-300"
+              className={`px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 font-mono ${compact ? 'text-[8.5px]' : 'text-[9.5px]'} font-bold uppercase text-rose-300 shrink-0`}
             >
-              Mute Semua
+              Mute All
             </button>
           </div>
 
@@ -427,9 +439,10 @@ export default function SceneBacksoundControl({
             active={onlineCamsWithAudio.length > 0}
             volume={onlineCamsWithAudio.length > 0 ? 72 : 0}
             pulseSeed={4.3}
+            compact={compact}
           />
 
-          <div className="grid grid-cols-2 gap-1.5 pt-1 max-h-[96px] overflow-y-auto">
+          <div className={`grid ${compact ? 'grid-cols-3 gap-1 pt-0.5' : 'grid-cols-2 gap-1.5 pt-1 max-h-[96px] overflow-y-auto'}`}>
             {CAMERA_SLOTS.map((slot) => {
               const cfg = getCameraSlotConfig(broadcast, slot.id);
               const isOnline = Boolean(camStatus?.[slot.id]);
@@ -439,7 +452,7 @@ export default function SceneBacksoundControl({
                   key={slot.id}
                   type="button"
                   onClick={() => toggleCamAudio(slot.id)}
-                  className={`flex items-center justify-between gap-1.5 px-2 py-1 text-[10.5px] font-semibold border transition ${
+                  className={`flex items-center justify-between gap-1 ${compact ? 'px-1.5 py-0.5 text-[9px] rounded' : 'px-2 py-1 text-[10.5px]'} font-semibold border transition ${
                     audioOn
                       ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392]'
                       : 'bg-black/45 border-white/[0.08] text-white/50 hover:text-white'
@@ -448,16 +461,16 @@ export default function SceneBacksoundControl({
                 >
                   <span className="truncate flex items-center gap-1">
                     <span
-                      className={`w-1.5 h-1.5 shrink-0 ${
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                         isOnline ? 'bg-[#25c471]' : 'bg-white/25'
                       }`}
                     />
                     {slot.shortLabel || slot.id}
                   </span>
                   {audioOn ? (
-                    <Volume2 className="w-3 h-3 shrink-0" />
+                    <Volume2 className="w-2.5 h-2.5 shrink-0" />
                   ) : (
-                    <VolumeX className="w-3 h-3 shrink-0 opacity-60" />
+                    <VolumeX className="w-2.5 h-2.5 shrink-0 opacity-60" />
                   )}
                 </button>
               );
