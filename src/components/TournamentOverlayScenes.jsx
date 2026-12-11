@@ -1,15 +1,56 @@
 import React, { useMemo } from 'react';
-import { Trophy } from 'lucide-react';
+import { Trophy, Crown } from 'lucide-react';
 import { computeGroupStandings } from '../../shared/tournamentEngine.js';
-import { MlbbStageBackdrop } from './MlbbOrnaments.jsx';
+import { resolveThemePalette, resolveBrandLogos } from '../constants/templates.js';
 
+function BroadcastStageBg({ bg, bgMid, primary, accent, heroImg, isAnimated }) {
+  return (
+    <>
+      <div
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background: `radial-gradient(ellipse 74% 66% at 50% 24%, ${primary}28 0%, ${bgMid} 48%, #040806 100%)`
+        }}
+      />
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.12]">
+        <img
+          src={heroImg}
+          alt=""
+          className={`w-full h-full object-cover object-center ${
+            isAnimated ? 'animate-ken-burns' : ''
+          }`}
+          style={{ filter: 'grayscale(0.6) contrast(1.25)' }}
+        />
+      </div>
+      <div
+        className={`pointer-events-none absolute inset-0 z-0 opacity-[0.05] ${
+          isAnimated ? 'animate-mlbb-grid' : ''
+        }`}
+        style={{
+          backgroundImage: `linear-gradient(${primary}66 1px, transparent 1px), linear-gradient(90deg, ${accent}55 1px, transparent 1px)`,
+          backgroundSize: '64px 64px'
+        }}
+      />
+      {isAnimated && (
+        <div
+          className="pointer-events-none absolute inset-x-0 h-[120px] z-0 opacity-20 animate-mlbb-scan"
+          style={{
+            background: `linear-gradient(180deg, transparent, ${primary}66, transparent)`
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/* ============================================================================
+   K22: GROUP STAGE & RUNNER-UP QUAL STANDINGS OVERLAY (M6 KIL S1 STYLE)
+   ============================================================================ */
 export function StandingsOverlayScene({ state, tournament }) {
   const { match, theme } = state;
-  const goldHex = theme.accentColor || '#d6bd7c';
-  const mainLogoUrl = match.tournamentLogo || '/brand/kg2-main-logo.png';
-  const organizerLogoUrl = match.organizerLogo || '/brand/kg2-emblem.png';
-  const accentWheelUrl = match.accentGraphic || '/brand/kg2-accent-wheel.png';
-  const isAnimated = theme.animateOverlay !== false;
+  const { bg, bgMid, primary, accent } = resolveThemePalette(theme);
+  const { tournamentLogo, esportsLogo } = resolveBrandLogos(match, tournament);
+  const isAnimated = theme?.animateOverlay !== false;
 
   const teamMap = useMemo(() => {
     const m = new Map();
@@ -20,181 +61,235 @@ export function StandingsOverlayScene({ state, tournament }) {
   const isQual = tournament?.overlayGroupPage === 'qual';
   const list = isQual ? tournament?.qualGroups || [] : tournament?.groups || [];
   const enableQual = tournament?.config?.enableRunnerUpQual;
+  const tournamentName = match?.tournamentName || tournament?.name || 'KG2 CLASH INTERNAL LEAGUE';
+  const stageTitle = isQual ? 'RUNNER-UP QUALIFICATION' : 'GROUP STAGE STANDINGS';
+
+  const tickerItems = [
+    tournamentName,
+    stageTitle,
+    isQual
+      ? 'PERINGKAT #1 LOLOS KE PLAYOFF BRACKET'
+      : 'PERINGKAT #1 JUARA GRUP (PLAYOFF) · PERINGKAT #2 RUNNER-UP QUAL',
+    'ESPORT SMK KARYA GUNA 2 BEKASI',
+    'ESPORT.SMKKG2.SCH.ID'
+  ];
 
   return (
-    <div className="absolute inset-0 flex flex-col px-[82px] py-[62px] overflow-hidden">
-      <MlbbStageBackdrop theme={theme} showFrame={true} showClashBeams={false} />
-      {accentWheelUrl && (
-        <img
-          src={accentWheelUrl}
-          alt=""
-          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] object-contain opacity-[0.08] pointer-events-none ${
-            isAnimated ? 'animate-wheel-slow' : ''
-          }`}
-        />
-      )}
+    <div
+      className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
+      style={{ backgroundColor: '#040806' }}
+    >
+      <BroadcastStageBg
+        bg={bg}
+        bgMid={bgMid}
+        primary={primary}
+        accent={accent}
+        heroImg="/heroes/splash/117-fredrinn.jpg"
+        isAnimated={isAnimated}
+      />
 
-      {/* Header */}
-      <div className="relative z-10 flex items-center justify-between mb-6">
-        {mainLogoUrl ? (
-          <img src={mainLogoUrl} alt="KG2" className="h-[64px] object-contain" />
-        ) : (
-          <div className="w-[140px]" />
-        )}
-        <div className="text-center">
-          <div
-            className="inline-block px-6 py-1 text-[13px] font-extrabold tracking-[0.24em] uppercase rounded-[2px]"
-            style={{ backgroundColor: goldHex, color: '#0b0804' }}
-          >
-            {match.tournamentName || 'KG2 CLASH INTERNAL LEAGUE'}
+      {/* TOP COMMAND BAR */}
+      <div className="relative z-20 px-[64px] pt-[30px] pb-[18px] flex items-center justify-between gap-6 border-b border-white/10 bg-black/55">
+        <div className="flex items-center gap-4">
+          <img
+            src={tournamentLogo}
+            alt="Tournament"
+            className="h-[58px] max-w-[210px] w-auto object-contain"
+          />
+          <span className="w-[1.5px] h-10 bg-white/18" />
+          <div>
+            <div
+              className="font-mono text-[11px] font-black uppercase tracking-[0.28em]"
+              style={{ color: primary }}
+            >
+              {tournamentName}
+            </div>
+            <h1 className="font-display text-[48px] font-black uppercase tracking-[0.05em] text-white leading-none mt-0.5">
+              {stageTitle}
+            </h1>
           </div>
-          <h1 className="font-display text-[54px] font-bold tracking-[0.14em] uppercase text-[#f8f4eb] leading-none mt-1.5">
-            {isQual ? 'RUNNER-UP QUALIFICATION' : 'GROUP STAGE STANDINGS'}
-          </h1>
         </div>
-        <div className="w-[140px] flex justify-end">
-          {organizerLogoUrl && (
-            <img src={organizerLogoUrl} alt="KG2" className="h-[64px] object-contain" />
-          )}
+
+        {/* Clean Color Legend + KG2 Crest */}
+        <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4 px-5 py-2.5 bg-black/75 border border-white/12 font-mono text-[11px] font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-2 text-[#4be392]">
+              <span className="w-3 h-3 bg-[#12a859]/40 border border-[#25c471]" />
+              {isQual ? '#1 LOLOS PLAYOFF' : '#1 JUARA GRUP'}
+            </span>
+            {!isQual && enableQual && (
+              <span className="inline-flex items-center gap-2 text-[#d4b675]">
+                <span className="w-3 h-3 bg-[#c8ab6a]/30 border border-[#d4b675]" />
+                #2 RUNNER-UP QUAL
+              </span>
+            )}
+          </div>
+          <img src={esportsLogo} alt="KG2 Esports" className="h-[48px] w-auto object-contain" />
         </div>
       </div>
 
-      {/* Group Cards Grid */}
-      {list.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center text-xl font-bold tracking-[0.2em] uppercase text-white/40">
-          BELUM ADA DATA GRUP (UNDI GRUP DI TAB TURNAMEN)
-        </div>
-      ) : (
-        <div
-          className={`relative z-10 flex-1 grid gap-5 ${
-            list.length <= 2
-              ? 'grid-cols-2 max-w-[1400px] w-full mx-auto items-center'
-              : list.length <= 4
-                ? 'grid-cols-2'
-                : 'grid-cols-3'
-          }`}
-        >
-          {list.map((g) => {
-            const rows = computeGroupStandings(g);
-            return (
-              <div
-                key={g.id}
-                className="rounded-[2px] flex flex-col overflow-hidden shadow-2xl"
-                style={{
-                  backgroundColor: 'rgba(15, 11, 6, 0.92)',
-                  border: `1.5px solid ${goldHex}88`
-                }}
-              >
+      {/* GROUP STANDINGS CARDS GRID */}
+      <div className="relative z-20 flex-1 px-[64px] py-[26px] flex flex-col justify-center min-h-0">
+        {list.length === 0 ? (
+          <div className="text-center font-mono text-lg font-bold tracking-[0.26em] uppercase text-white/40">
+            BELUM ADA DATA GRUP · UNDI GRUP DI TAB TURNAMEN
+          </div>
+        ) : (
+          <div
+            className={`grid gap-5 w-full ${
+              list.length <= 2
+                ? 'grid-cols-2 max-w-[1440px] mx-auto'
+                : list.length <= 4
+                  ? 'grid-cols-2'
+                  : 'grid-cols-3'
+            }`}
+          >
+            {list.map((g, gIdx) => {
+              const rows = computeGroupStandings(g);
+              return (
                 <div
-                  className="px-5 py-2.5 flex items-center justify-between"
-                  style={{ backgroundColor: goldHex, color: '#0b0804' }}
+                  key={g.id}
+                  className="relative bg-[#0a100d]/92 border border-white/12 flex flex-col overflow-hidden shadow-2xl"
                 >
-                  <span className="font-display text-[24px] font-bold tracking-[0.14em] uppercase leading-none">
-                    {g.name}
-                  </span>
-                  <span className="text-[11px] font-extrabold tracking-[0.18em] uppercase opacity-80">
-                    {isQual ? 'TOP 1 → PLAYOFF' : 'W-L • PTS'}
-                  </span>
-                </div>
+                  {isAnimated && (
+                    <div
+                      className="pointer-events-none absolute inset-y-0 w-[110px] animate-card-sheen opacity-60"
+                      style={{
+                        animationDelay: `${gIdx * 0.7}s`,
+                        background: `linear-gradient(90deg, transparent, ${primary}33, transparent)`
+                      }}
+                    />
+                  )}
 
-                <div className="flex-1 p-3 space-y-1.5">
-                  {rows.map((r, idx) => {
-                    const team = teamMap.get(r.teamId);
-                    const isTop1 = idx === 0;
-                    const isTop2Qual = !isQual && idx === 1 && enableQual;
-                    return (
-                      <div
-                        key={r.teamId}
-                        className="px-3.5 py-2 rounded-[2px] flex items-center justify-between text-[17px]"
-                        style={{
-                          backgroundColor: isTop1
-                            ? `${goldHex}28`
-                            : isTop2Qual
-                              ? 'rgba(56,189,248,0.12)'
-                              : 'rgba(255,255,255,0.03)',
-                          borderLeft: isTop1
-                            ? `4px solid ${goldHex}`
-                            : isTop2Qual
-                              ? '4px solid #38bdf8'
-                              : '4px solid transparent'
-                        }}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className="font-display font-bold w-6 text-center shrink-0"
-                            style={{ color: isTop1 ? goldHex : 'rgba(255,255,255,0.45)' }}
-                          >
-                            {idx + 1}
-                          </span>
-                          {team?.logo && (
-                            <img
-                              src={team.logo}
-                              alt=""
-                              className="w-6 h-6 object-contain shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-[#f8f4eb] uppercase tracking-wide truncate">
-                                {team?.name || r.teamId}
-                              </span>
-                              {isTop1 && r.points > 0 && (
-                                <span
-                                  className="px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider shrink-0"
-                                  style={{ backgroundColor: goldHex, color: '#0b0804' }}
-                                >
-                                  JUARA
-                                </span>
-                              )}
-                              {isTop2Qual && r.points > 0 && (
-                                <span className="px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider bg-sky-400/20 border border-sky-400/50 text-sky-300 shrink-0">
-                                  RUNNER-UP
-                                </span>
-                              )}
-                            </div>
-                            {r.tieReason && (
-                              <div className="font-mono text-[10px] text-amber-300/90 leading-tight truncate">
-                                Tie-Breaker: {r.tieReason}
-                              </div>
+                  {/* Group Header */}
+                  <div className="px-5 py-3 bg-white/[0.04] border-b border-white/10 flex items-center justify-between">
+                    <span className="font-display text-[30px] font-black uppercase tracking-[0.08em] text-white leading-none">
+                      {g.name}
+                    </span>
+                    <span
+                      className="font-mono text-[10px] font-black uppercase tracking-[0.2em] px-2.5 py-1 bg-black/60 border border-white/10"
+                      style={{ color: accent }}
+                    >
+                      W-L · K/D · PTS
+                    </span>
+                  </div>
+
+                  {/* Standings Rows */}
+                  <div className="p-3.5 space-y-1.5">
+                    {rows.map((r, idx) => {
+                      const team = teamMap.get(r.teamId);
+                      const isTop1 = idx === 0 && r.points > 0;
+                      const isTop2Qual = !isQual && idx === 1 && r.points > 0 && enableQual;
+
+                      return (
+                        <div
+                          key={r.teamId}
+                          className="px-3.5 py-2.5 flex items-center justify-between gap-3 border"
+                          style={{
+                            backgroundColor: isTop1
+                              ? `${primary}20`
+                              : isTop2Qual
+                                ? `${accent}18`
+                                : 'rgba(255,255,255,0.025)',
+                            borderColor: isTop1
+                              ? `${primary}55`
+                              : isTop2Qual
+                                ? `${accent}45`
+                                : 'rgba(255,255,255,0.05)'
+                          }}
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <span
+                              className="font-mono text-[15px] font-black w-5 text-center shrink-0"
+                              style={{
+                                color: isTop1
+                                  ? primary
+                                  : isTop2Qual
+                                    ? accent
+                                    : 'rgba(255,255,255,0.45)'
+                              }}
+                            >
+                              {idx + 1}
+                            </span>
+                            {team?.logo && (
+                              <img
+                                src={team.logo}
+                                alt=""
+                                className="w-6 h-6 object-contain shrink-0"
+                              />
                             )}
+                            <span className="font-display text-[24px] font-bold uppercase tracking-[0.03em] text-white leading-none truncate">
+                              {team?.name || r.teamId}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-4 shrink-0 font-mono tabular-nums">
+                            <span className="text-[13px] font-bold text-white/75 w-10 text-center">
+                              {r.wins}-{r.losses}
+                            </span>
+                            <span
+                              className={`text-[13px] font-bold w-10 text-center ${
+                                r.killDiff > 0
+                                  ? 'text-emerald-300'
+                                  : r.killDiff < 0
+                                    ? 'text-rose-400'
+                                    : 'text-white/45'
+                              }`}
+                            >
+                              {r.kills === 0 && r.deaths === 0
+                                ? '—'
+                                : r.killDiff > 0
+                                  ? `+${r.killDiff}`
+                                  : r.killDiff}
+                            </span>
+                            <span
+                              className="font-display text-[26px] font-black leading-none w-8 text-right"
+                              style={{ color: isTop1 ? primary : accent }}
+                            >
+                              {r.points}
+                            </span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-3 shrink-0 font-display font-bold tabular-nums">
-                          {r.winDurationSec > 0 && (
-                            <span className="font-mono text-[11px] text-white/55">
-                              {r.winDurationStr}
-                            </span>
-                          )}
-                          <span className="text-white/65 text-[16px]">
-                            {r.wins}-{r.losses}
-                          </span>
-                          <span
-                            className="w-8 text-right text-[20px]"
-                            style={{ color: goldHex }}
-                          >
-                            {r.points}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* BOTTOM SCROLLING TICKER */}
+      <div
+        className="relative z-30 h-[44px] w-full bg-[#040806] border-t-2 flex items-center overflow-hidden"
+        style={{ borderColor: `${accent}88` }}
+      >
+        <div
+          className={`flex items-center gap-10 whitespace-nowrap font-mono text-[13px] font-extrabold uppercase tracking-[0.24em] text-white/85 ${
+            isAnimated ? 'animate-broadcast-ticker' : ''
+          }`}
+        >
+          {[...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map((txt, idx) => (
+            <React.Fragment key={idx}>
+              <span style={{ color: idx % 2 === 0 ? accent : primary }}>▶</span>
+              <span>{txt}</span>
+            </React.Fragment>
+          ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
+/* ============================================================================
+   K23: PLAYOFF BRACKET OVERLAY (M6 KIL S1 OBSIDIAN + EMERALD + GOLD STYLE)
+   ============================================================================ */
 export function BracketOverlayScene({ state, tournament }) {
   const { match, theme } = state;
-  const goldHex = theme.accentColor || '#d6bd7c';
-  const mainLogoUrl = match.tournamentLogo || '/brand/kg2-main-logo.png';
-  const organizerLogoUrl = match.organizerLogo || '/brand/kg2-emblem.png';
-  const accentWheelUrl = match.accentGraphic || '/brand/kg2-accent-wheel.png';
-  const isAnimated = theme.animateOverlay !== false;
+  const { bg, bgMid, primary, accent, blue, red } = resolveThemePalette(theme);
+  const { tournamentLogo, esportsLogo } = resolveBrandLogos(match, tournament);
+  const isAnimated = theme?.animateOverlay !== false;
 
   const teamMap = useMemo(() => {
     const m = new Map();
@@ -204,6 +299,7 @@ export function BracketOverlayScene({ state, tournament }) {
 
   const matches = tournament?.playoffMatches || [];
   const byRound = (roundName) => matches.filter((m) => m.round === roundName);
+  const tournamentName = match?.tournamentName || tournament?.name || 'KG2 CLASH INTERNAL LEAGUE';
 
   const gf = matches.find((m) => m.id === 'gf');
   const champId =
@@ -219,52 +315,66 @@ export function BracketOverlayScene({ state, tournament }) {
     const r = m.redId ? teamMap.get(m.redId) : null;
     const bWin = m.completed && Number(m.blueScore) > Number(m.redScore);
     const rWin = m.completed && Number(m.redScore) > Number(m.blueScore);
+    const isFinal = m.bracket === 'final';
+    const bo =
+      Number(m.bestOf) ||
+      (isFinal
+        ? Number(tournament?.config?.grandFinalBestOf) || 5
+        : Number(tournament?.config?.playoffBestOf) || 3);
 
     return (
       <div
         key={m.id}
-        className="w-full rounded-[2px] overflow-hidden shadow-xl"
+        className="w-full overflow-hidden shadow-2xl bg-[#0a100d]/95 border"
         style={{
-          backgroundColor: 'rgba(15, 11, 6, 0.94)',
-          border:
-            m.bracket === 'final'
-              ? `2px solid ${goldHex}`
-              : `1px solid ${goldHex}66`
+          borderColor: isFinal ? accent : 'rgba(255,255,255,0.14)'
         }}
       >
         <div
-          className="px-3 py-1 text-[10px] font-extrabold tracking-[0.16em] uppercase flex items-center justify-between gap-2"
+          className="px-3 py-1.5 text-[10px] font-mono font-black tracking-[0.14em] uppercase flex items-center justify-between gap-2 border-b"
           style={{
-            backgroundColor: m.bracket === 'final' ? goldHex : `${goldHex}1e`,
-            color: m.bracket === 'final' ? '#0b0804' : goldHex
+            backgroundColor: isFinal ? `${accent}24` : 'rgba(255,255,255,0.03)',
+            borderColor: isFinal ? `${accent}45` : 'rgba(255,255,255,0.08)',
+            color: isFinal ? accent : 'rgba(255,255,255,0.7)'
           }}
         >
-          <span>{m.label}</span>
+          <span className="truncate">{m.label}</span>
           <span
-            className="px-1.5 py-[1px] text-[9px] font-bold"
+            className="px-1.5 py-[1px] text-[9px] font-black shrink-0"
             style={{
-              backgroundColor: m.bracket === 'final' ? 'rgba(0,0,0,0.2)' : 'rgba(37,196,113,0.18)',
-              color: m.bracket === 'final' ? '#0b0804' : '#4be392'
+              backgroundColor: isFinal ? accent : `${primary}22`,
+              color: isFinal ? '#060807' : primary
             }}
           >
-            BO {Number(m.bestOf) || (m.bracket === 'final' ? tournament?.config?.grandFinalBestOf || 5 : tournament?.config?.playoffBestOf || 3)}
+            BO {bo}
           </span>
-          <span>{m.completed ? 'FINAL' : 'LIVE / NEXT'}</span>
+          <span className="shrink-0 text-[9.5px] opacity-75">
+            {m.completed ? 'FINAL' : 'NEXT'}
+          </span>
         </div>
 
         {[
-          { team: b, score: m.blueScore, win: bWin },
-          { team: r, score: m.redScore, win: rWin }
+          { team: b, score: m.blueScore, win: bWin, color: blue },
+          { team: r, score: m.redScore, win: rWin, color: red }
         ].map((side, i) => (
           <div
             key={i}
-            className="px-3 py-2 flex items-center justify-between gap-2 border-t"
+            className="px-3 py-2 flex items-center justify-between gap-2 border-t border-white/[0.06]"
             style={{
-              borderColor: `${goldHex}22`,
-              backgroundColor: side.win ? `${goldHex}24` : 'transparent'
+              backgroundColor: side.win ? `${primary}20` : 'transparent'
             }}
           >
             <div className="flex items-center gap-2 min-w-0">
+              <span
+                className="w-1 h-4 shrink-0"
+                style={{
+                  backgroundColor: side.win
+                    ? primary
+                    : side.team
+                      ? side.color
+                      : 'rgba(255,255,255,0.12)'
+                }}
+              />
               {side.team?.logo && (
                 <img
                   src={side.team.logo}
@@ -273,16 +383,26 @@ export function BracketOverlayScene({ state, tournament }) {
                 />
               )}
               <span
-                className={`text-[15px] font-bold uppercase truncate ${
-                  side.team ? 'text-[#f8f4eb]' : 'text-white/30'
+                className={`font-display text-[20px] font-bold uppercase tracking-[0.02em] leading-none truncate ${
+                  side.win
+                    ? 'text-white'
+                    : side.team
+                      ? 'text-white/90'
+                      : 'text-white/30'
                 }`}
               >
                 {side.team?.name || 'TBD'}
               </span>
             </div>
             <span
-              className="font-display text-[22px] font-bold leading-none tabular-nums"
-              style={{ color: side.win ? goldHex : 'rgba(255,255,255,0.65)' }}
+              className="font-display text-[24px] font-black leading-none tabular-nums"
+              style={{
+                color: side.win
+                  ? primary
+                  : side.team
+                    ? accent
+                    : 'rgba(255,255,255,0.28)'
+              }}
             >
               {side.score ?? 0}
             </span>
@@ -292,145 +412,159 @@ export function BracketOverlayScene({ state, tournament }) {
     );
   };
 
-  const upperCols = [
-    { title: 'UB QUARTERFINAL', items: byRound('UB QUARTERFINAL').length ? byRound('UB QUARTERFINAL') : byRound('QUARTERFINAL') },
-    { title: 'UB SEMIFINAL', items: byRound('UB SEMIFINAL').length ? byRound('UB SEMIFINAL') : byRound('SEMIFINAL') },
-    { title: 'UPPER FINAL', items: byRound('UPPER FINAL') }
-  ].filter((c) => c.items.length > 0);
+  const upperQF = byRound('UPPER QUARTERFINAL');
+  const upperSF = byRound('UPPER SEMIFINAL');
+  const upperF = byRound('UPPER FINAL');
+  const lowerR1 = byRound('LOWER ROUND 1');
+  const lowerQF = byRound('LOWER QUARTERFINAL');
+  const lowerSF = byRound('LOWER SEMIFINAL');
+  const lowerF = byRound('LOWER FINAL');
+  const grandF = byRound('GRAND FINAL');
 
-  const lowerCols = [
-    { title: 'LB ROUND 1', items: byRound('LB ROUND 1') },
-    { title: 'LB QUARTERFINAL', items: byRound('LB QUARTERFINAL') },
-    { title: 'LB SEMIFINAL', items: byRound('LB SEMIFINAL') },
-    { title: 'LOWER FINAL', items: byRound('LOWER FINAL') }
-  ].filter((c) => c.items.length > 0);
+  const tickerItems = [
+    tournamentName,
+    'PLAYOFF BRACKET · DOUBLE ELIMINATION',
+    champ ? `CHAMPION: ${champ.name}` : 'ROAD TO GRAND FINAL',
+    'ESPORT SMK KARYA GUNA 2 BEKASI'
+  ];
 
   return (
-    <div className="absolute inset-0 flex flex-col px-[82px] py-[62px] overflow-hidden">
-      <MlbbStageBackdrop theme={theme} showFrame={true} showClashBeams={false} />
-      {accentWheelUrl && (
-        <img
-          src={accentWheelUrl}
-          alt=""
-          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] object-contain opacity-[0.08] pointer-events-none ${
-            isAnimated ? 'animate-wheel-slow' : ''
-          }`}
-        />
-      )}
+    <div
+      className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
+      style={{ backgroundColor: '#040806' }}
+    >
+      <BroadcastStageBg
+        bg={bg}
+        bgMid={bgMid}
+        primary={primary}
+        accent={accent}
+        heroImg="/heroes/splash/120-arlott.jpg"
+        isAnimated={isAnimated}
+      />
 
-      {/* Header */}
-      <div className="relative z-10 flex items-center justify-between mb-5">
-        {mainLogoUrl ? (
-          <img src={mainLogoUrl} alt="KG2" className="h-[60px] object-contain" />
-        ) : (
-          <div className="w-[140px]" />
-        )}
-        <div className="text-center">
-          <div
-            className="inline-block px-6 py-1 text-[12.5px] font-extrabold tracking-[0.24em] uppercase rounded-[2px]"
-            style={{ backgroundColor: goldHex, color: '#0b0804' }}
-          >
-            {match.tournamentName || 'KG2 CLASH INTERNAL LEAGUE'}
+      {/* TOP COMMAND BAR */}
+      <div className="relative z-20 px-[64px] pt-[28px] pb-[16px] flex items-center justify-between gap-6 border-b border-white/10 bg-black/55">
+        <div className="flex items-center gap-4">
+          <img
+            src={tournamentLogo}
+            alt="Tournament"
+            className="h-[56px] max-w-[200px] w-auto object-contain"
+          />
+          <span className="w-[1.5px] h-9 bg-white/18" />
+          <div>
+            <div
+              className="font-mono text-[11px] font-black uppercase tracking-[0.28em]"
+              style={{ color: primary }}
+            >
+              {tournamentName}
+            </div>
+            <h1 className="font-display text-[46px] font-black uppercase tracking-[0.06em] text-white leading-none mt-0.5">
+              PLAYOFF BRACKET
+            </h1>
           </div>
-          <h1 className="font-display text-[50px] font-bold tracking-[0.14em] uppercase text-[#f8f4eb] leading-none mt-1">
-            PLAYOFF BRACKET
-          </h1>
         </div>
-        <div className="w-[140px] flex justify-end">
-          {organizerLogoUrl && (
-            <img src={organizerLogoUrl} alt="KG2" className="h-[60px] object-contain" />
+
+        <div className="flex items-center gap-4">
+          {champ && (
+            <div
+              className="px-5 py-2 bg-black/80 border flex items-center gap-3"
+              style={{ borderColor: accent }}
+            >
+              <Crown className="w-5 h-5" style={{ color: accent }} />
+              <span className="font-mono text-[11px] font-black uppercase tracking-[0.2em]" style={{ color: accent }}>
+                CHAMPION: {champ.name}
+              </span>
+            </div>
           )}
+          <img src={esportsLogo} alt="KG2 Esports" className="h-[46px] w-auto object-contain" />
         </div>
       </div>
 
-      {matches.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center text-xl font-bold tracking-[0.2em] uppercase text-white/40">
-          BELUM ADA PLAYOFF BRACKET (BUAT BRACKET DI TAB TURNAMEN)
-        </div>
-      ) : (
-        <div className="relative z-10 flex-1 flex items-stretch gap-6">
-          {/* Left 75%: Upper + Lower Brackets */}
-          <div className="flex-1 flex flex-col justify-between gap-5">
-            {/* UPPER BRACKET */}
-            <div className="flex-1 flex flex-col">
-              <div
-                className="text-[12px] font-extrabold tracking-[0.26em] uppercase mb-2"
-                style={{ color: goldHex }}
-              >
-                UPPER BRACKET
+      {/* BRACKET BODY */}
+      <div className="relative z-20 flex-1 px-[56px] py-[22px] flex flex-col justify-center gap-5 min-h-0">
+        {matches.length === 0 ? (
+          <div className="text-center font-mono text-lg font-bold tracking-[0.26em] uppercase text-white/40">
+            PLAYOFF BRACKET BELUM DIGENERATE · UNDI DI TAB TURNAMEN
+          </div>
+        ) : (
+          <>
+            {/* UPPER BRACKET + GRAND FINAL */}
+            <div>
+              <div className="flex items-center gap-3 mb-2.5">
+                <span className="w-7 h-[2px]" style={{ backgroundColor: primary }} />
+                <span
+                  className="font-mono text-[11px] font-black uppercase tracking-[0.28em]"
+                  style={{ color: primary }}
+                >
+                  UPPER BRACKET &amp; GRAND FINAL
+                </span>
               </div>
-              <div
-                className="flex-1 grid gap-5 items-center"
-                style={{ gridTemplateColumns: `repeat(${upperCols.length}, minmax(0, 1fr))` }}
-              >
-                {upperCols.map((col) => (
-                  <div key={col.title} className="space-y-3">
-                    {col.items.map(renderMatchBox)}
-                  </div>
-                ))}
+              <div className="grid grid-cols-4 gap-5 items-center">
+                <div className="space-y-3">{upperQF.map(renderMatchBox)}</div>
+                <div className="space-y-12">{upperSF.map(renderMatchBox)}</div>
+                <div>{upperF.map(renderMatchBox)}</div>
+                <div className="space-y-3">
+                  {grandF.map(renderMatchBox)}
+                  {champ && (
+                    <div
+                      className="p-4 bg-black/85 border text-center flex flex-col items-center gap-1"
+                      style={{ borderColor: accent }}
+                    >
+                      <Trophy className="w-6 h-6" style={{ color: accent }} />
+                      <div className="font-mono text-[10px] font-black uppercase tracking-[0.24em]" style={{ color: accent }}>
+                        CHAMPION
+                      </div>
+                      <div className="font-display text-[32px] font-black uppercase text-white leading-none">
+                        {champ.name}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
             {/* LOWER BRACKET */}
-            {lowerCols.length > 0 && (
-              <div
-                className="pt-4 border-t flex flex-col"
-                style={{ borderColor: `${goldHex}30` }}
-              >
-                <div className="text-[12px] font-extrabold tracking-[0.26em] uppercase mb-2 text-sky-300">
-                  LOWER BRACKET
+            {(lowerR1.length > 0 || lowerQF.length > 0 || lowerSF.length > 0 || lowerF.length > 0) && (
+              <div className="pt-4 border-t border-white/10">
+                <div className="flex items-center gap-3 mb-2.5">
+                  <span className="w-7 h-[2px]" style={{ backgroundColor: accent }} />
+                  <span
+                    className="font-mono text-[11px] font-black uppercase tracking-[0.28em]"
+                    style={{ color: accent }}
+                  >
+                    LOWER BRACKET
+                  </span>
                 </div>
-                <div
-                  className="grid gap-4 items-center"
-                  style={{ gridTemplateColumns: `repeat(${lowerCols.length}, minmax(0, 1fr))` }}
-                >
-                  {lowerCols.map((col) => (
-                    <div key={col.title} className="space-y-3">
-                      {col.items.map(renderMatchBox)}
-                    </div>
-                  ))}
+                <div className="grid grid-cols-4 gap-5 items-center">
+                  <div className="space-y-3">{lowerR1.map(renderMatchBox)}</div>
+                  <div className="space-y-3">{lowerQF.map(renderMatchBox)}</div>
+                  <div>{lowerSF.map(renderMatchBox)}</div>
+                  <div>{lowerF.map(renderMatchBox)}</div>
                 </div>
               </div>
             )}
-          </div>
+          </>
+        )}
+      </div>
 
-          {/* Right 25%: GRAND FINAL & CHAMPION */}
-          <div
-            className="w-[360px] shrink-0 pl-6 border-l flex flex-col justify-center gap-6"
-            style={{ borderColor: `${goldHex}38` }}
-          >
-            <div className="text-center">
-              <span
-                className="text-[13px] font-extrabold tracking-[0.28em] uppercase"
-                style={{ color: goldHex }}
-              >
-                CHAMPIONSHIP STAGE
-              </span>
-            </div>
-
-            {gf && renderMatchBox(gf)}
-
-            {/* Champion Showcase Block (ala Poster "Champion | 1 TIM") */}
-            <div
-              className="rounded-[2px] p-5 text-center shadow-2xl"
-              style={{
-                backgroundColor: champ ? goldHex : 'rgba(15,11,6,0.9)',
-                border: `2px solid ${goldHex}`,
-                color: champ ? '#0b0804' : goldHex
-              }}
-            >
-              <Trophy className="w-9 h-9 mx-auto mb-2" />
-              <div className="text-[11px] font-extrabold tracking-[0.26em] uppercase opacity-80">
-                CHAMPION • 1 TIM
-              </div>
-              <div className="font-display text-[36px] font-bold uppercase tracking-wider leading-tight mt-1">
-                {champ ? champ.name : 'TO BE CROWNED'}
-              </div>
-            </div>
-          </div>
+      {/* BOTTOM SCROLLING TICKER */}
+      <div
+        className="relative z-30 h-[44px] w-full bg-[#040806] border-t-2 flex items-center overflow-hidden"
+        style={{ borderColor: `${accent}88` }}
+      >
+        <div
+          className={`flex items-center gap-10 whitespace-nowrap font-mono text-[13px] font-extrabold uppercase tracking-[0.24em] text-white/85 ${
+            isAnimated ? 'animate-broadcast-ticker' : ''
+          }`}
+        >
+          {[...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map((txt, idx) => (
+            <React.Fragment key={idx}>
+              <span style={{ color: idx % 2 === 0 ? accent : primary }}>▶</span>
+              <span>{txt}</span>
+            </React.Fragment>
+          ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }
-

@@ -6,14 +6,14 @@ import { resolveThemePalette, resolveBrandLogos } from '../constants/templates.j
 const FALLBACK_BLUE_PORTRAITS = [
   '/heroes/splash/117-fredrinn.jpg',
   '/heroes/splash/122-nolan.jpg',
-  '/heroes/splash/115-xavier.jpg',
-  '/heroes/splash/121-ixia.jpg',
+  '/heroes/splash/126-suyou.jpg',
+  '/heroes/splash/109-aamon.jpg',
   '/heroes/splash/120-arlott.jpg'
 ];
 
 const FALLBACK_RED_PORTRAITS = [
   '/heroes/splash/127-lukas.jpg',
-  '/heroes/splash/126-suyou.jpg',
+  '/heroes/splash/97-benedetta.jpg',
   '/heroes/splash/125-zhuxin.jpg',
   '/heroes/splash/105-beatrix.jpg',
   '/heroes/portraits/116-julian.png'
@@ -634,51 +634,116 @@ export function GrandFinalChampionScene({ state }) {
     winnerName.length > 18 ? '176px' : winnerName.length > 13 ? '224px' : '290px';
 
   const formation = [
-    { h: 520, z: 10, tagPos: 'left-3' },
-    { h: 580, z: 20, tagPos: 'left-3' },
-    { h: 645, z: 30, tagPos: 'right-3' },
-    { h: 580, z: 20, tagPos: 'right-3' },
-    { h: 520, z: 10, tagPos: 'right-3' }
+    { h: 500, z: 10 },
+    { h: 555, z: 20 },
+    { h: 615, z: 30 },
+    { h: 555, z: 20 },
+    { h: 500, z: 10 }
+  ];
+
+  const isAnimated = theme?.animateOverlay !== false;
+  const champEmbers = [
+    { left: '8%', bottom: '12%', size: 8, delay: '0s', dur: '4.6s' },
+    { left: '20%', bottom: '20%', size: 6, delay: '1.0s', dur: '5.5s' },
+    { left: '34%', bottom: '8%', size: 9, delay: '2.1s', dur: '4.9s' },
+    { left: '49%', bottom: '16%', size: 7, delay: '0.5s', dur: '5.2s' },
+    { left: '65%', bottom: '10%', size: 9, delay: '1.7s', dur: '4.8s' },
+    { left: '80%', bottom: '22%', size: 6, delay: '2.8s', dur: '5.6s' },
+    { left: '92%', bottom: '14%', size: 8, delay: '0.9s', dur: '5.0s' }
+  ];
+  const champTicker = [
+    `CONGRATULATIONS ${winnerName} — GRAND CHAMPION`,
+    `${match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE'} · FINAL SCORE ${winner.score ?? 0} - ${loser.score ?? 0}`,
+    'ESPORT SMK KARYA GUNA 2 BEKASI',
+    'OFFICIAL CHAMPIONSHIP CORONATION'
   ];
 
   return (
     <div
       className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
-      style={{ backgroundColor: bg }}
+      style={{ backgroundColor: '#040806' }}
     >
+      {/* Dramatic Volumetric Coronation Spotlight Backdrop */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse 85% 65% at 50% 34%, ${bgMid} 0%, ${bg} 65%, #040706 100%)`
+          background: `radial-gradient(ellipse 68% 58% at 50% 18%, ${accent}42 0%, ${primary}22 36%, ${bgMid} 62%, #030605 100%)`
+        }}
+      />
+      {/* Diagonal Golden Arena Light Rays */}
+      <svg
+        viewBox="0 0 1920 1080"
+        className="pointer-events-none absolute inset-0 w-full h-full opacity-35"
+        fill="none"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient id="gfChampRay" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.42" />
+            <stop offset="100%" stopColor={accent} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon points="820,0 1100,0 1520,1080 400,1080" fill="url(#gfChampRay)" />
+        <polygon points="900,0 1020,0 1240,1080 680,1080" fill="url(#gfChampRay)" opacity="0.65" />
+      </svg>
+      <div
+        className={`pointer-events-none absolute inset-0 opacity-[0.06] ${
+          isAnimated ? 'animate-mlbb-grid' : ''
+        }`}
+        style={{
+          backgroundImage: `linear-gradient(${accent}55 1px, transparent 1px), linear-gradient(90deg, ${primary}55 1px, transparent 1px)`,
+          backgroundSize: '68px 68px'
         }}
       />
 
+      {/* Rising Golden Coronation Embers */}
+      {isAnimated &&
+        champEmbers.map((e, i) => (
+          <span
+            key={i}
+            className="pointer-events-none absolute z-30 animate-mlbb-ember"
+            style={{
+              left: e.left,
+              bottom: e.bottom,
+              width: `${e.size}px`,
+              height: `${e.size}px`,
+              backgroundColor: i % 2 === 0 ? accent : primary,
+              boxShadow: `0 0 16px ${i % 2 === 0 ? accent : primary}`,
+              animationDelay: e.delay,
+              animationDuration: e.dur
+            }}
+          />
+        ))}
+
       {/* Top Bar */}
-      <div className="relative z-30 flex items-center justify-between px-[64px] pt-[34px]">
+      <div className="relative z-30 flex items-center justify-between px-[64px] pt-[30px]">
         <div className="flex items-center gap-5">
-          <img src={tournamentLogo} alt="KIL S1" className="h-[58px] w-auto object-contain" />
+          <img src={tournamentLogo} alt="KIL S1" className="h-[58px] max-w-[210px] w-auto object-contain" />
           <span className="w-[1.5px] h-9 bg-white/20" />
           <div>
             <div className="font-mono text-[11px] font-black uppercase tracking-[0.28em]" style={{ color: accent }}>
               {gf.title || 'GRAND FINAL'} · CHAMPION
             </div>
-            <div className="font-mono text-[13px] font-bold uppercase tracking-[0.18em] text-white/80">
+            <div className="font-mono text-[13px] font-bold uppercase tracking-[0.18em] text-white/85">
               {match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE'}
             </div>
           </div>
         </div>
-        <div className="px-5 py-2 bg-black/80 border flex items-center gap-3" style={{ borderColor: accent }}>
+        <div className="px-6 py-2 bg-black/80 border border-white/15 flex items-center gap-3.5">
           <Trophy className="w-5 h-5" style={{ color: accent }} />
-          <span className="font-display text-[32px] font-black text-white tabular-nums leading-none">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">
+            FINAL
+          </span>
+          <span className="font-display text-[34px] font-black text-white tabular-nums leading-none">
             {winner.score ?? 0} - {loser.score ?? 0}
           </span>
         </div>
       </div>
 
-      {/* Colossal Subtle Watermark Team Name Behind 5 Player Photos */}
-      <div className="pointer-events-none absolute inset-x-[60px] top-[76px] z-10 flex items-center justify-center overflow-hidden opacity-[0.16]">
+      {/* Colossal Subtle Watermark Team Name Behind Headline */}
+      <div className="pointer-events-none absolute inset-x-[40px] top-[62px] z-10 flex items-center justify-center overflow-hidden opacity-[0.12]">
         <div
-          className="font-display font-black uppercase tracking-[-0.02em] leading-[0.86] whitespace-nowrap text-center"
+          className="font-display font-black uppercase tracking-[-0.02em] leading-[0.84] whitespace-nowrap text-center"
           style={{
             fontSize: monolithSize,
             color: 'transparent',
@@ -689,33 +754,35 @@ export function GrandFinalChampionScene({ state }) {
         </div>
       </div>
 
-      {/* MASSIVE CENTERPIECE "CHAMPION" HEADLINE + WINNING TEAM LOCKUP */}
-      <div className="pointer-events-none absolute inset-x-0 top-[92px] z-20 flex flex-col items-center text-center">
-        <div className="inline-flex items-center gap-4 mb-1">
+      {/* MASSIVE CENTERPIECE "CHAMPION" CORONATION HEADLINE + WINNING TEAM LOCKUP */}
+      <div className="pointer-events-none absolute inset-x-0 top-[76px] z-20 flex flex-col items-center text-center">
+        <div className="inline-flex items-center gap-3 mb-1">
           <span className="w-16 h-[2px]" style={{ backgroundColor: primary }} />
+          <Crown className="w-5 h-5" style={{ color: accent }} />
           <span
-            className="font-mono text-[15px] font-black uppercase tracking-[0.38em]"
+            className="font-mono text-[14px] font-black uppercase tracking-[0.38em]"
             style={{ color: primary }}
           >
-            {match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE'} · GRAND FINAL
+            OFFICIAL GRAND FINAL WINNER
           </span>
+          <Crown className="w-5 h-5" style={{ color: accent }} />
           <span className="w-16 h-[2px]" style={{ backgroundColor: accent }} />
         </div>
 
         <h1
-          className="font-display text-[176px] font-black uppercase tracking-[0.06em] leading-[0.8]"
+          className="font-display text-[190px] font-black uppercase tracking-[0.06em] leading-[0.78]"
           style={{
-            backgroundImage: `linear-gradient(180deg, #fffdf2 0%, ${accent} 52%, #8e6f32 100%)`,
+            backgroundImage: `linear-gradient(180deg, #ffffff 0%, #fff3cc 44%, ${accent} 78%, #8e6f32 100%)`,
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
-            filter: `drop-shadow(0 16px 44px rgba(0,0,0,0.95)) drop-shadow(0 0 36px ${accent}44)`
+            filter: `drop-shadow(0 18px 46px rgba(0,0,0,0.96)) drop-shadow(0 0 42px ${accent}55)`
           }}
         >
           CHAMPION
         </h1>
 
         <div
-          className="mt-3 px-9 py-3 bg-black/88 border flex items-center gap-4 shadow-2xl"
+          className="mt-3 px-10 py-2.5 bg-black/90 border flex items-center gap-4 shadow-[0_18px_50px_rgba(0,0,0,0.9)]"
           style={{ borderColor: `${accent}88` }}
         >
           <img
@@ -724,14 +791,14 @@ export function GrandFinalChampionScene({ state }) {
             className="h-[46px] w-auto object-contain"
           />
           <span className="w-[1px] h-8 bg-white/20" />
-          <div className="font-display text-[48px] font-black uppercase tracking-[0.06em] text-white leading-none">
+          <div className="font-display text-[50px] font-black uppercase tracking-[0.06em] text-white leading-none">
             {winnerName}
           </div>
         </div>
       </div>
 
-      {/* 5 Real Player Photos in V-Formation */}
-      <div className="relative z-20 mt-auto px-[86px] flex items-end justify-center gap-3">
+      {/* 5 Crisp Champion Roster Portraits in V-Formation */}
+      <div className="relative z-20 mt-auto px-[80px] flex items-end justify-center gap-3">
         {Array.from({ length: 5 }, (_, idx) => {
           const fm = formation[idx];
           const roleId = winner.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx] || 'exp';
@@ -743,41 +810,57 @@ export function GrandFinalChampionScene({ state }) {
           return (
             <div
               key={idx}
-              className="relative flex-1 overflow-hidden border-t-[3px] border-x bg-[#050a08] shadow-[0_24px_60px_rgba(0,0,0,0.9)]"
+              className="relative flex-1 overflow-hidden border bg-[#050a08] shadow-[0_24px_60px_rgba(0,0,0,0.92)]"
               style={{
                 height: `${fm.h}px`,
                 zIndex: fm.z,
-                borderColor: isCenter ? accent : `${primary}88`,
-                marginLeft: idx > 0 ? '-14px' : '0px'
+                borderColor: isCenter ? accent : 'rgba(255,255,255,0.16)',
+                marginLeft: idx > 0 ? '-10px' : '0px'
               }}
             >
-              <img src={photo} alt={playerName} className="w-full h-full object-cover object-top" />
+              <img
+                src={photo}
+                alt={playerName}
+                className={`w-full h-full object-cover ${isAnimated ? 'animate-ken-burns' : ''}`}
+                style={{
+                  objectPosition: '50% 18%',
+                  animationDelay: `${idx * 1.4}s`,
+                  filter: 'contrast(1.1) saturate(1.06)'
+                }}
+              />
+              {isAnimated && (
+                <div
+                  className="pointer-events-none absolute inset-y-0 w-[110px] animate-card-sheen"
+                  style={{
+                    animationDelay: `${idx * 0.9}s`,
+                    background: `linear-gradient(90deg, transparent, ${isCenter ? accent : primary}44, transparent)`
+                  }}
+                />
+              )}
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, transparent 40%, rgba(4,8,6,0.45) 68%, rgba(4,8,6,0.96) 100%)'
+                    'linear-gradient(180deg, rgba(4,8,6,0.22) 0%, transparent 32%, rgba(4,8,6,0.48) 66%, rgba(4,8,6,0.97) 100%)'
                 }}
               />
-              <div
-                className={`absolute top-[46%] ${fm.tagPos} z-30 py-3 px-1.5 bg-black/90 border flex flex-col items-center gap-1.5`}
-                style={{ borderColor: isCenter ? accent : primary }}
-              >
-                <span style={{ color: isCenter ? accent : primary }}>
-                  <RoleIcon role={roleId} className="w-3.5 h-3.5" />
-                </span>
-                <span
-                  className="font-mono text-[13px] font-black uppercase tracking-[0.14em] text-white whitespace-nowrap"
-                  style={{ writingMode: 'vertical-rl' }}
-                >
-                  {playerName}
-                </span>
-              </div>
-              <div className="absolute inset-x-0 bottom-[26px] z-20 px-4 text-center">
-                <div className="font-mono text-[10px] font-extrabold uppercase tracking-[0.22em]" style={{ color: accent }}>
-                  {roleMeta.short}
+
+              {/* Clean Bottom Role + Player Nameplate */}
+              <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-5 pt-3 text-center">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-black/75 border border-white/15 mb-1.5">
+                  <RoleIcon
+                    role={roleId}
+                    className="w-3.5 h-3.5"
+                    style={{ color: isCenter ? accent : primary }}
+                  />
+                  <span
+                    className="font-mono text-[10px] font-black uppercase tracking-[0.2em]"
+                    style={{ color: isCenter ? accent : primary }}
+                  >
+                    {roleMeta.short}
+                  </span>
                 </div>
-                <div className="font-display text-[30px] font-black uppercase text-white leading-none truncate mt-0.5">
+                <div className="font-display text-[34px] font-black uppercase text-white leading-none truncate drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]">
                   {playerName}
                 </div>
               </div>
@@ -786,14 +869,23 @@ export function GrandFinalChampionScene({ state }) {
         })}
       </div>
 
-      {/* Bottom Grand Champion Ticker */}
-      <div className="relative z-40 w-full bg-[#040806] border-t-2 px-14 py-3.5 flex items-center justify-between" style={{ borderColor: accent }}>
-        <span className="font-display text-[26px] font-black uppercase tracking-[0.12em] text-white">
-          CONGRATULATIONS <span style={{ color: accent }}>{winnerName}</span> — GRAND CHAMPION!
-        </span>
-        <span className="font-mono text-[11px] font-extrabold uppercase tracking-[0.24em] text-white/70">
-          ESPORT SMK KARYA GUNA 2 BEKASI · KIL S1
-        </span>
+      {/* Bottom Continuous Scrolling Championship Ticker */}
+      <div
+        className="relative z-40 h-[46px] w-full bg-[#040806] border-t-2 flex items-center overflow-hidden"
+        style={{ borderColor: accent }}
+      >
+        <div
+          className={`flex items-center gap-10 whitespace-nowrap font-mono text-[14px] font-black uppercase tracking-[0.24em] text-white/90 ${
+            isAnimated ? 'animate-broadcast-ticker' : ''
+          }`}
+        >
+          {[...champTicker, ...champTicker, ...champTicker, ...champTicker].map((txt, idx) => (
+            <React.Fragment key={idx}>
+              <span style={{ color: idx % 2 === 0 ? accent : primary }}>★</span>
+              <span>{txt}</span>
+            </React.Fragment>
+          ))}
+        </div>
       </div>
     </div>
   );

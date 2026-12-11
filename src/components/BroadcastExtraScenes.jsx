@@ -1245,93 +1245,221 @@ export function BreakBrbScene({ state, now }) {
 }
 
 /* =========================================================================
- * 5. CLOSING / THANKS FOR WATCHING SCENE
+ * 5. CLOSING / THANKS FOR WATCHING SCENE (Kinetic Motion Graphic Sign-Off)
  * ========================================================================= */
 export function ClosingScene({ state }) {
   const { match, theme, broadcast } = state;
-  const { bg, bgMid, primary, accent } = resolveThemePalette(theme);
+  const { bgMid, primary, accent } = resolveThemePalette(theme);
   const { tournamentLogo, esportsLogo } = resolveBrandLogos(match);
   const isAnimated = theme?.animateOverlay !== false;
   const cfg = broadcast?.closing || {};
 
+  const title = (cfg.title || 'THANKS FOR WATCHING').toUpperCase();
+  const subtitle = (cfg.subtitle || 'SAMPAI JUMPA DI PERTANDINGAN BERIKUTNYA').toUpperCase();
+  const socials = (cfg.socials || '@KG2ESPORTS · YOUTUBE · INSTAGRAM · TIKTOK').toUpperCase();
+  const tournamentName = (match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE').toUpperCase();
+  const yearStr = String(new Date().getFullYear());
+
   return (
     <div
-      className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between px-[92px] py-[68px]"
-      style={{ backgroundColor: bg }}
+      className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
+      style={{ backgroundColor: '#030605' }}
     >
+      {/* DEEP VOLUMETRIC MOTION GRAPHIC BACKDROP */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 z-0"
         style={{
-          background: `radial-gradient(circle at 50% 42%, ${primary}34 0%, ${bgMid}dd 48%, ${bg} 100%)`
+          background: `radial-gradient(ellipse 64% 68% at 24% 48%, ${primary}4e 0%, transparent 62%), radial-gradient(ellipse 64% 68% at 76% 52%, ${accent}3a 0%, transparent 62%), radial-gradient(ellipse 90% 90% at 50% 50%, ${bgMid} 0%, #030605 78%)`
         }}
       />
 
-      {/* Seamless Masked MLBB Hero Backdrop (Ixia) */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        style={{
-          WebkitMaskImage:
-            'radial-gradient(circle at 50% 42%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.18) 55%, rgba(0,0,0,0) 100%)',
-          maskImage:
-            'radial-gradient(circle at 50% 42%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.18) 55%, rgba(0,0,0,0) 100%)'
-        }}
-      >
+      {/* ULTRA-SUBTLE FULL-BLEED MLBB TEXTURE */}
+      <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden opacity-[0.1]">
         <img
           src="/heroes/splash/121-ixia.jpg"
-          alt="MLBB Ixia"
-          className={`w-full h-full object-cover object-top opacity-[0.42] ${
-            isAnimated ? 'animate-mlbb-hero-float' : ''
+          alt=""
+          className={`w-full h-full object-cover object-center ${
+            isAnimated ? 'animate-ken-burns' : ''
           }`}
+          style={{ filter: 'grayscale(0.75) contrast(1.35) brightness(0.65)' }}
         />
       </div>
 
-      <SafeAreaFrame primaryHex={primary} accentHex={accent} />
-
-      {/* Top Row: Separated Tournament Logo & KG2 Esports Logo */}
-      <div className="relative z-10 flex items-center justify-between">
-        <img src={tournamentLogo} alt="Tournament" className="h-[68px] max-w-[280px] object-contain" />
-        <img src={esportsLogo} alt="KG2 Esports" className="h-[56px] object-contain" />
-      </div>
-
-      {/* Center Sign-Off Message */}
-      <div className="relative z-10 my-auto flex flex-col items-center text-center space-y-6">
+      {/* GIANT KINETIC "THANK YOU" TYPOGRAPHY WALL */}
+      <div className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center overflow-hidden">
         <div
-          className="inline-flex items-center gap-2.5 px-5 py-2 bg-black/70 font-mono text-[14px] font-extrabold uppercase tracking-[0.3em]"
-          style={{ border: `1px solid ${accent}66`, color: accent }}
+          className={`font-display font-black uppercase whitespace-nowrap leading-[0.72] tracking-[-0.04em] select-none ${
+            isAnimated ? 'animate-ambient-breath' : ''
+          }`}
+          style={{
+            fontSize: '580px',
+            transform: 'scaleY(1.44)',
+            backgroundImage: `linear-gradient(125deg, ${primary}70 0%, ${primary}1c 28%, ${accent}58 54%, ${primary}22 76%, ${primary}70 100%)`,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent'
+          }}
         >
-          <Sparkles className="w-4 h-4" style={{ color: primary }} />
-          <span>{match?.tournamentName || 'KG2 CLASH LEAGUE'}</span>
+          THANKYOU
         </div>
-
-        <h1
-          className="font-display text-[138px] font-black uppercase tracking-[0.03em] text-white leading-[0.88] max-w-[1400px]"
-          style={{ textShadow: `0 12px 44px ${primary}55` }}
-        >
-          {cfg.title || 'THANKS FOR WATCHING'}
-        </h1>
-
-        <div className="flex items-center gap-4">
-          <span className="w-20 h-[3px]" style={{ backgroundColor: primary }} />
-          <span className="w-8 h-[3px]" style={{ backgroundColor: accent }} />
-          <span className="w-20 h-[3px]" style={{ backgroundColor: primary }} />
-        </div>
-
-        <p
-          className="font-mono text-[22px] font-bold uppercase tracking-[0.22em]"
-          style={{ color: accent }}
-        >
-          {cfg.subtitle || 'SAMPAI JUMPA DI PERTANDINGAN BERIKUTNYA'}
-        </p>
       </div>
 
-      {/* Bottom Socials / Community Strip */}
-      <div className="relative z-10 flex items-center justify-between pt-5 border-t border-white/15">
-        <span className="font-mono text-[14px] font-extrabold uppercase tracking-[0.24em] text-white/85">
-          {cfg.socials || '@KG2ESPORTS · YOUTUBE · INSTAGRAM · TIKTOK'}
-        </span>
-        <span className="font-mono text-[12px] font-bold uppercase tracking-[0.22em] text-white/50">
-          MOBILE LEGENDS · {new Date().getFullYear()}
-        </span>
+      {/* CENTER RADIAL DARKENING */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[3]"
+        style={{
+          background:
+            'radial-gradient(ellipse 56% 56% at 50% 50%, rgba(3,7,5,0.84) 0%, rgba(3,7,5,0.46) 56%, rgba(3,7,5,0.88) 100%)'
+        }}
+      />
+
+      {/* WIREFRAME & CROSSHAIR NODES */}
+      <div className="pointer-events-none absolute inset-0 z-[4]">
+        <div
+          className="absolute left-[310px] top-[205px] w-[300px] h-[270px] border"
+          style={{ borderColor: `${primary}55` }}
+        >
+          <span className="absolute -top-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
+          <span className="absolute -bottom-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
+        </div>
+        <div
+          className="absolute right-[310px] bottom-[210px] w-[280px] h-[240px] border"
+          style={{ borderColor: `${accent}55` }}
+        >
+          <span className="absolute -top-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
+          <span className="absolute -bottom-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
+        </div>
+        <span className="absolute left-[64px] top-1/2 -translate-y-1/2 font-mono text-[26px] font-light text-white/55">+</span>
+        <span className="absolute right-[64px] top-1/2 -translate-y-1/2 font-mono text-[26px] font-light text-white/55">+</span>
+        {isAnimated && (
+          <div
+            className="absolute inset-x-0 h-[120px] opacity-18 animate-mlbb-scan"
+            style={{
+              background: `linear-gradient(180deg, transparent, ${primary}88, transparent)`
+            }}
+          />
+        )}
+      </div>
+
+      {/* TOP MOTION GRAPHIC CHEVRON BAR */}
+      <div className="relative z-20 h-[52px] w-full flex items-center justify-between px-[36px] bg-black/75 border-b border-white/10">
+        <div className="flex-1 h-[10px]" style={{ backgroundColor: primary }} />
+        <div className="px-6 flex items-center gap-4 font-mono text-[15px] font-black uppercase tracking-[0.28em]">
+          <span style={{ color: primary }}>««««</span>
+          <span className="text-white">END OF BROADCAST · {tournamentName}</span>
+          <span style={{ color: accent }}>»»»»</span>
+        </div>
+        <div className="flex-1 h-[10px]" style={{ backgroundColor: accent }} />
+      </div>
+
+      {/* MAIN SIGN-OFF STAGE */}
+      <div className="relative z-20 flex-1 flex flex-col items-center justify-between px-[90px] py-[44px]">
+        <div className="text-center font-mono text-[12px] font-bold uppercase tracking-[0.34em] leading-[1.45] text-white/75">
+          <div>KG2 ESPORTS BROADCAST</div>
+          <div style={{ color: primary }}>SMK KARYA GUNA 2 BEKASI · {yearStr}</div>
+        </div>
+
+        {/* Left & Right Floating Emblem Anchors */}
+        <div className="pointer-events-none absolute left-[84px] top-1/2 -translate-y-1/2 flex flex-col items-start gap-4">
+          <img
+            src={esportsLogo}
+            alt="KG2 Esports"
+            className={`h-[94px] w-auto object-contain ${isAnimated ? 'animate-logo-float' : ''}`}
+          />
+          <div className="font-mono text-[10px] font-extrabold uppercase tracking-[0.24em] text-white/55 space-y-1">
+            <div>:: {yearStr}</div>
+            <div style={{ color: primary }}>:: SIGN OFF</div>
+          </div>
+        </div>
+
+        <div className="pointer-events-none absolute right-[84px] top-1/2 -translate-y-1/2 flex flex-col items-end gap-4 text-right">
+          <img
+            src={tournamentLogo}
+            alt="Tournament"
+            className={`h-[84px] max-w-[200px] w-auto object-contain ${isAnimated ? 'animate-logo-float' : ''}`}
+            style={{ animationDelay: '1.2s' }}
+          />
+          <div className="font-mono text-[10px] font-extrabold uppercase tracking-[0.24em] text-white/55 space-y-1">
+            <div>SEE YOU ::</div>
+            <div style={{ color: accent }}>NEXT MATCH ::</div>
+          </div>
+        </div>
+
+        {/* CENTER SIGN-OFF LOCKUP */}
+        <div className="my-auto flex flex-col items-center text-center relative">
+          <div className="w-[1060px] flex items-center justify-between font-mono text-[18px] font-black uppercase tracking-[0.26em] mb-1">
+            <span style={{ color: primary }}>{yearStr}</span>
+            <span className="text-white/90 tracking-[0.36em] text-[20px] font-semibold">
+              OFFICIAL LIVE STREAM
+            </span>
+            <span style={{ color: accent }}>GGWP</span>
+          </div>
+
+          <div className="relative inline-flex items-center justify-center">
+            <h1
+              className="font-display font-black uppercase tracking-[-0.01em] leading-[0.82] text-white"
+              style={{
+                fontSize: title.length > 16 ? '164px' : '212px',
+                textShadow: `0 18px 50px rgba(0,0,0,0.95), 0 0 42px ${primary}33`
+              }}
+            >
+              {title}
+            </h1>
+            <span
+              className="pointer-events-none absolute -bottom-[30px] right-[10px] font-editorial italic text-[94px] leading-none"
+              style={{
+                color: accent,
+                textShadow: `0 8px 28px rgba(0,0,0,0.96)`,
+                transform: 'rotate(-5deg)'
+              }}
+            >
+              See You Soon
+            </span>
+          </div>
+
+          <div className="mt-12 font-mono text-[18px] font-extrabold uppercase tracking-[0.26em] text-white/85">
+            {subtitle}
+          </div>
+
+          <div className="mt-5 px-8 py-2.5 bg-black/75 border border-white/15 font-mono text-[14px] font-bold uppercase tracking-[0.24em] text-white/80">
+            {socials}
+          </div>
+
+          <div
+            className="mt-5 px-8 py-2.5 rounded-full bg-black/80 border font-mono text-[15px] font-black uppercase tracking-[0.22em] text-white"
+            style={{ borderColor: `${primary}88`, boxShadow: `0 0 28px ${primary}28` }}
+          >
+            ESPORT.SMKKG2.SCH.ID
+          </div>
+        </div>
+
+        <div className="w-full flex items-end justify-between font-mono text-[12px] font-bold uppercase tracking-[0.24em] text-white/55">
+          <div>
+            <div>KG2 ESPORTS</div>
+            <div style={{ color: primary }}>SMK KARYA GUNA 2 BEKASI</div>
+          </div>
+          <div className="text-right">
+            <div>STREAM ENDED</div>
+            <div style={{ color: accent }}>THANK YOU</div>
+          </div>
+        </div>
+      </div>
+
+      {/* BOTTOM ANIMATED CHEVRON MARQUEE BAR */}
+      <div className="relative z-30 h-[48px] w-full bg-black/85 border-t border-white/10 flex items-center overflow-hidden">
+        <div
+          className={`flex items-center gap-6 whitespace-nowrap font-mono text-[15px] font-black uppercase tracking-[0.28em] ${
+            isAnimated ? 'animate-broadcast-ticker' : ''
+          }`}
+        >
+          {Array.from({ length: 8 }, (_, idx) => (
+            <React.Fragment key={idx}>
+              <span style={{ color: primary }}>»»»»»»</span>
+              <span className="text-white">{title}</span>
+              <span style={{ color: accent }}>««««««</span>
+              <span className="text-white/85">ESPORT.SMKKG2.SCH.ID</span>
+            </React.Fragment>
+          ))}
+        </div>
       </div>
     </div>
   );
