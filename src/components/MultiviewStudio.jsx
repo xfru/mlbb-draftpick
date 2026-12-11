@@ -31,7 +31,9 @@ export const MULTIVIEW_OPTIONS = [
   // Camera-Driven Scenes
   { id: 'scene:draft', kind: 'scene', scene: 'draft', label: 'K6 · Draft Pick', group: 'Scene Kamera' },
   { id: 'scene:ingame', kind: 'scene', scene: 'ingame', label: 'K11 · Header + Tim', group: 'Scene Kamera' },
-  { id: 'scene:ingame-caster', kind: 'scene', scene: 'ingame-caster', label: 'K11B · Header + Caster', group: 'Scene Kamera' },
+  { id: 'scene:ingame-caster', kind: 'scene', scene: 'ingame-caster', patch: { ingame: { casterCamSlot: 'caster1' } }, label: 'K11B · Header + Caster 1', group: 'Scene Kamera' },
+  { id: 'scene:ingame-caster2', kind: 'scene', scene: 'ingame-caster', patch: { ingame: { casterCamSlot: 'caster2' } }, label: 'K11C · Header + Caster 2', group: 'Scene Kamera' },
+  { id: 'scene:ingame-dual-caster', kind: 'scene', scene: 'ingame-caster', patch: { ingame: { casterCamSlot: 'dual' } }, label: 'K11D · Header + 2 Caster', group: 'Scene Kamera' },
   { id: 'scene:fullcam-dual', kind: 'scene', scene: 'fullcam', patch: { fullCamLayout: 'dual' }, label: 'K12 · UI Caster (2)', group: 'Scene Kamera' },
   { id: 'scene:fullcam-single', kind: 'scene', scene: 'fullcam', patch: { fullCamLayout: 'single' }, label: 'K13 · Caster Full', group: 'Scene Kamera' },
   { id: 'scene:audience', kind: 'scene', scene: 'audience', label: 'K14 · Penonton', group: 'Scene Kamera' },
@@ -152,6 +154,9 @@ export default function MultiviewStudio({
       broadcast: {
         ...broadcast,
         ...opt.patch,
+        ingame: opt.patch.ingame
+          ? { ...(broadcast.ingame || {}), ...opt.patch.ingame }
+          : broadcast.ingame,
         breakScore: opt.patch.breakScore
           ? { ...(broadcast.breakScore || {}), ...opt.patch.breakScore }
           : broadcast.breakScore
@@ -201,6 +206,12 @@ export default function MultiviewStudio({
   const isSceneLive = (opt) => {
     if (!opt || opt.kind !== 'scene') return false;
     if (opt.scene !== activeScene) return false;
+    if (opt.id === 'scene:ingame-caster') {
+      const slot = broadcast.ingame?.casterCamSlot || 'caster1';
+      return slot !== 'caster2' && slot !== 'dual';
+    }
+    if (opt.id === 'scene:ingame-caster2') return broadcast.ingame?.casterCamSlot === 'caster2';
+    if (opt.id === 'scene:ingame-dual-caster') return broadcast.ingame?.casterCamSlot === 'dual';
     if (opt.id === 'scene:fullcam-dual') return (broadcast.fullCamLayout || 'dual') === 'dual';
     if (opt.id === 'scene:fullcam-single') return broadcast.fullCamLayout === 'single';
     if (opt.id === 'scene:break-caster') return broadcast.breakScore?.layout === 'bottom-center-caster';

@@ -145,7 +145,9 @@ const DECK_PADS = [
   // Group 03: In-Game HUD, UI Caster Cameras & Crowd Cam
   { id: 'ingame-clean', group: 'ingame', scene: 'ingame-clean', key: 'K10', label: 'Header Saja', sub: 'HUD Tanpa Cam', icon: Monitor, accent: '#38bdf8' },
   { id: 'ingame', group: 'ingame', scene: 'ingame', key: 'K11', label: 'Header + Tim', sub: 'HUD & Cam Tim', icon: Video, accent: '#25c471', requiredCams: ['blue', 'red'] },
-  { id: 'ingame-caster', group: 'ingame', scene: 'ingame-caster', key: 'K11B', label: 'Header + Caster', sub: 'HUD & Cam Caster', icon: Mic, accent: '#d4b675', requiredCams: ['caster1', 'caster2'], camMode: 'any' },
+  { id: 'ingame-caster', group: 'ingame', scene: 'ingame-caster', patch: { ingame: { casterCamSlot: 'caster1' } }, key: 'K11B', label: 'Header + Caster 1', sub: 'HUD & Cam Caster 1', icon: Mic, accent: '#d4b675', requiredCams: ['caster1'] },
+  { id: 'ingame-caster2', group: 'ingame', scene: 'ingame-caster', patch: { ingame: { casterCamSlot: 'caster2' } }, key: 'K11C', label: 'Header + Caster 2', sub: 'HUD & Cam Caster 2', icon: Mic, accent: '#38bdf8', requiredCams: ['caster2'] },
+  { id: 'ingame-dual-caster', group: 'ingame', scene: 'ingame-caster', patch: { ingame: { casterCamSlot: 'dual' } }, key: 'K11D', label: 'Header + 2 Caster', sub: '2 Cam Caster Terpisah', icon: Users, accent: '#25c471', requiredCams: ['caster1', 'caster2'] },
   { id: 'fullcam-dual', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'dual' }, key: 'K12', label: 'UI Caster (2)', sub: 'Caster 1 & 2', icon: Video, accent: '#20c474', requiredCams: ['caster1', 'caster2'] },
   { id: 'fullcam-single', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'single' }, key: 'K13', label: 'Caster Full', sub: 'Desk Wide Cam', icon: Camera, accent: '#60a5fa', requiredCams: ['caster1', 'caster2'], camMode: 'any' },
   { id: 'audience', group: 'ingame', scene: 'audience', key: 'K14', label: 'Penonton', sub: 'Crowd / Venue Cam', icon: Users, accent: '#d4b675', requiredCams: ['audience'] },
@@ -665,6 +667,12 @@ export default function LiveModeView({
     if (pad.id === 'lineup-both') return (broadcast.lineup?.mode || 'both') === 'both';
     if (pad.id === 'fullcam-dual') return (broadcast.fullCamLayout || 'dual') === 'dual';
     if (pad.id === 'fullcam-single') return broadcast.fullCamLayout === 'single';
+    if (pad.id === 'ingame-caster') {
+      const slot = broadcast.ingame?.casterCamSlot || 'caster1';
+      return slot !== 'caster2' && slot !== 'dual';
+    }
+    if (pad.id === 'ingame-caster2') return broadcast.ingame?.casterCamSlot === 'caster2';
+    if (pad.id === 'ingame-dual-caster') return broadcast.ingame?.casterCamSlot === 'dual';
     if (pad.id === 'break-center') return (broadcast.breakScore?.layout || 'bottom-center') === 'bottom-center';
     if (pad.id === 'break-left') return broadcast.breakScore?.layout === 'bottom-left';
     if (pad.id === 'break-caster') return broadcast.breakScore?.layout === 'bottom-center-caster';
@@ -708,6 +716,9 @@ export default function LiveModeView({
           broadcast: {
             ...broadcast,
             ...pad.patch,
+            ingame: pad.patch.ingame
+              ? { ...(broadcast.ingame || {}), ...pad.patch.ingame }
+              : broadcast.ingame,
             lineup: pad.patch.lineup
               ? { ...(broadcast.lineup || {}), ...pad.patch.lineup }
               : broadcast.lineup,

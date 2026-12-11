@@ -38,6 +38,12 @@ export function resolveActiveAudioKey(state, sceneOverride = null) {
     if (m === 'red') return 'lineup-red';
     return 'lineup-both';
   }
+  if (sc === 'ingame-caster') {
+    const cSlot = b.ingame?.casterCamSlot || 'caster1';
+    if (cSlot === 'caster2') return 'ingame-caster2';
+    if (cSlot === 'dual') return 'ingame-dual-caster';
+    return 'ingame-caster';
+  }
   if (sc === 'fullcam') {
     return b.fullCamLayout === 'single' ? 'fullcam-single' : 'fullcam-dual';
   }
