@@ -119,13 +119,9 @@ export default function SceneBacksoundPlayer({ state, displayedScene, previewBac
   if (!isActive) return null;
 
   if (ytId) {
-    const originParam =
-      typeof window !== 'undefined' && window.location?.origin
-        ? `&origin=${encodeURIComponent(window.location.origin)}`
-        : '';
-    const embedSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&loop=${
+    const embedSrc = `https://www.youtube.com/embed/${ytId}?autoplay=1&loop=${
       loop ? 1 : 0
-    }&playlist=${ytId}&mute=0&controls=0&rel=0&playsinline=1&enablejsapi=1${originParam}`;
+    }&playlist=${ytId}&mute=0&controls=0&rel=0&playsinline=1&enablejsapi=1`;
 
     return (
       <div
@@ -137,6 +133,7 @@ export default function SceneBacksoundPlayer({ state, displayedScene, previewBac
           key={`${audioKey}:${ytId}`}
           src={embedSrc}
           title={`Backsound ${audioKey}`}
+          referrerPolicy="strict-origin-when-cross-origin"
           allow="autoplay; encrypted-media"
           className="w-full h-full border-0"
         />

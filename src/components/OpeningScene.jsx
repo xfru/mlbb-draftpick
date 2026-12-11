@@ -305,14 +305,10 @@ export default function OpeningScene({ state, now, previewBackdrop = false }) {
     const ytId = extractYouTubeId(rawVideoUrl);
     const isDirectVideo = !ytId && Boolean(rawVideoUrl);
     const videoMuted = previewBackdrop || broadcast?.countdownVideoMuted !== false;
-    const originParam =
-      typeof window !== 'undefined' && window.location?.origin
-        ? `&origin=${encodeURIComponent(window.location.origin)}`
-        : '';
     const ytEmbedSrc = ytId
-      ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&loop=1&playlist=${ytId}&mute=${
+      ? `https://www.youtube.com/embed/${ytId}?autoplay=1&loop=1&playlist=${ytId}&mute=${
           videoMuted ? 1 : 0
-        }&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1${originParam}`
+        }&controls=0&rel=0&modestbranding=1&playsinline=1`
       : '';
 
     const stageHeading =
@@ -430,81 +426,51 @@ export default function OpeningScene({ state, now, previewBackdrop = false }) {
 
         {/* ================= 2. MAIN SPLIT STAGE: LEFT HERO/TALENT | RIGHT 16:9 VIDEO SCREEN ================= */}
         <div className="relative z-10 flex-1 px-[56px] pt-4 pb-5 flex items-end justify-between gap-8 min-h-0">
-          {/* LEFT COLUMN (35%): Dramatic MLBB Heroes + Bottom Nameplate Bar */}
+          {/* LEFT COLUMN (35%): CLEAN FULL-BLEED 4K MLBB HERO + MATCHUP RIBBON (NO CASTERS) */}
           <div className="relative w-[640px] h-full flex flex-col justify-end shrink-0">
-            {/* Hero Visual Composite (Xavier & Zhuxin — seamlessly masked with zero box edges) */}
-            <div className="relative flex-1 w-full overflow-hidden">
-              <img
-                src="/heroes/splash/115-xavier.jpg"
-                alt="Xavier"
-                className={`absolute bottom-0 left-0 w-[62%] h-[92%] object-cover object-top ${
-                  isAnimated ? 'animate-mlbb-hero-float' : ''
-                }`}
-                style={{
-                  WebkitMaskImage:
-                    'linear-gradient(180deg, transparent 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 66%, transparent 100%)',
-                  maskImage:
-                    'linear-gradient(180deg, transparent 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 66%, transparent 100%)'
-                }}
-              />
+            <div className="relative flex-1 w-full overflow-hidden border border-white/10 bg-[#050a08]">
               <img
                 src="/heroes/splash/125-zhuxin.jpg"
-                alt="Zhuxin"
-                className={`absolute bottom-0 right-0 w-[68%] h-[96%] object-cover object-top ${
-                  isAnimated ? 'animate-mlbb-hero-float' : ''
+                alt="Mobile Legends Hero"
+                className={`w-full h-full object-cover ${
+                  isAnimated ? 'animate-ken-burns' : ''
                 }`}
                 style={{
-                  animationDelay: '1.1s',
-                  WebkitMaskImage:
-                    'linear-gradient(90deg, transparent 0%, rgba(0,0,0,1) 24%, rgba(0,0,0,1) 92%, transparent 100%)',
-                  maskImage:
-                    'linear-gradient(90deg, transparent 0%, rgba(0,0,0,1) 24%, rgba(0,0,0,1) 92%, transparent 100%)'
+                  objectPosition: '56% 18%',
+                  filter: 'contrast(1.1) saturate(1.08)'
                 }}
               />
               <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[140px]"
+                className="pointer-events-none absolute inset-0"
                 style={{
-                  background: `linear-gradient(180deg, transparent 0%, ${bgHex} 100%)`
+                  background: `linear-gradient(180deg, rgba(4,9,7,0.35) 0%, transparent 28%, rgba(4,9,7,0.45) 68%, ${bgHex} 100%)`
                 }}
               />
+              <div className="pointer-events-none absolute top-4 left-4 px-3 py-1 bg-black/75 border border-white/15 font-mono text-[10px] font-black uppercase tracking-[0.24em]" style={{ color: primaryHex }}>
+                MOBILE LEGENDS: BANG BANG
+              </div>
             </div>
 
-            {/* Bottom Nameplate Ribbon (Shows Casters if filled, otherwise Blue VS Red Matchup!) */}
-            <div
-              className="relative z-20 w-full px-5 py-3 bg-[#07110e] border-t-[3px] flex items-center justify-around gap-3 shadow-2xl"
-              style={{ borderColor: primaryHex }}
-            >
-              {casterList.length > 0 ? (
-                casterList.slice(0, 3).map((name, i) => (
-                  <React.Fragment key={name}>
-                    {i > 0 && <span className="w-[1px] h-5 bg-white/20" />}
-                    <span className="font-display text-[26px] font-black uppercase tracking-[0.06em] text-white truncate">
-                      {name}
-                    </span>
-                  </React.Fragment>
-                ))
-              ) : (
-                <>
-                  <span
-                    className="font-display text-[26px] font-black uppercase tracking-[0.05em] truncate"
-                    style={{ color: blueHex }}
-                  >
-                    {teams.blue.name}
-                  </span>
-                  <span
-                    className="px-2.5 py-0.5 font-mono text-[11px] font-black uppercase"
-                    style={{ backgroundColor: accentHex, color: bgHex }}
-                  >
-                    VS · BO{match?.bestOf || 3}
-                  </span>
-                  <span
-                    className="font-display text-[26px] font-black uppercase tracking-[0.05em] truncate"
-                    style={{ color: redHex }}
-                  >
-                    {teams.red.name}
-                  </span>
-                </>
-              )}
+            {/* Bottom Matchup Ribbon (Blue VS Red) */}
+            <div className="relative z-20 w-full px-5 py-3.5 bg-[#07110e] border border-white/15 flex items-center justify-around gap-3 shadow-2xl">
+              <span
+                className="font-display text-[26px] font-black uppercase tracking-[0.05em] truncate"
+                style={{ color: blueHex }}
+              >
+                {teams.blue.name}
+              </span>
+              <span
+                className="px-2.5 py-0.5 font-mono text-[11px] font-black uppercase shrink-0"
+                style={{ backgroundColor: accentHex, color: bgHex }}
+              >
+                VS · BO{match?.bestOf || 3}
+              </span>
+              <span
+                className="font-display text-[26px] font-black uppercase tracking-[0.05em] truncate"
+                style={{ color: redHex }}
+              >
+                {teams.red.name}
+              </span>
             </div>
           </div>
 
