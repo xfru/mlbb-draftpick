@@ -1805,7 +1805,7 @@ export default function LiveModeView({
                       </div>
                     )}
 
-                    <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 gap-2">
+                    <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-1.5">
                       {groupPads.map((pad) => {
                         const Icon = pad.icon;
                         const live = isPadLive(pad);
@@ -1829,11 +1829,11 @@ export default function LiveModeView({
                                 setMonitorMode('pvw1');
                               }
                             }}
-                            className={`relative aspect-square p-2 rounded-xl border transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
+                            className={`relative h-[64px] p-1.5 rounded-lg border transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
                               live
-                                ? 'bg-[#10291c] border-[#25c471] text-white shadow-[0_0_16px_rgba(37,196,113,0.18)]'
+                                ? 'bg-[#10291c] border-[#25c471] text-white shadow-[0_0_12px_rgba(37,196,113,0.18)]'
                                 : inPvw1
-                                  ? 'bg-[#241e11] border-[#d4b675] text-white shadow-[0_0_14px_rgba(212,182,117,0.16)]'
+                                  ? 'bg-[#241e11] border-[#d4b675] text-white shadow-[0_0_10px_rgba(212,182,117,0.16)]'
                                   : camHealth?.status === 'off'
                                     ? 'bg-[#180f12] hover:bg-[#221318] border-rose-500/45 hover:border-rose-400/75 text-white/90'
                                     : 'bg-[#0b0d0e] hover:bg-[#161b1f] border-white/[0.09] hover:border-white/[0.22] text-white/90'
@@ -1841,7 +1841,7 @@ export default function LiveModeView({
                           >
                             {/* Top Row: Key Code + Status Pill */}
                             <div className="w-full flex items-center justify-between gap-0.5">
-                              <span className="font-mono text-[8.5px] font-bold text-white/45 leading-none">
+                              <span className="font-mono text-[8px] font-bold text-white/45 leading-none">
                                 {pad.key}
                               </span>
                               <span className="inline-flex items-center gap-0.5 shrink-0">
@@ -1849,16 +1849,16 @@ export default function LiveModeView({
                                   <Music className="w-2.5 h-2.5 text-[#4be392]" />
                                 )}
                                 {live ? (
-                                  <span className="px-1 py-[1px] rounded bg-[#25c471] text-[#060807] font-mono text-[7.5px] font-black uppercase leading-none">
+                                  <span className="px-1 py-[1px] rounded bg-[#25c471] text-[#060807] font-mono text-[7px] font-black uppercase leading-none">
                                     LIVE
                                   </span>
                                 ) : inPvw1 ? (
-                                  <span className="px-1 py-[1px] rounded bg-[#d4b675] text-[#060807] font-mono text-[7.5px] font-black uppercase leading-none">
+                                  <span className="px-1 py-[1px] rounded bg-[#d4b675] text-[#060807] font-mono text-[7px] font-black uppercase leading-none">
                                     PVW
                                   </span>
                                 ) : camHealth ? (
                                   <span
-                                    className={`w-2 h-2 rounded-full ${
+                                    className={`w-1.5 h-1.5 rounded-full ${
                                       camHealth.status === 'ok'
                                         ? 'bg-[#25c471]'
                                         : camHealth.status === 'partial'
@@ -1872,27 +1872,15 @@ export default function LiveModeView({
                             </div>
 
                             {/* Center Stream Deck Icon */}
-                            <div
-                              className="w-8 h-8 rounded-lg flex items-center justify-center border shrink-0"
+                            <Icon
+                              className="w-4 h-4 shrink-0"
                               style={{
-                                backgroundColor: live
-                                  ? 'rgba(37,196,113,0.18)'
-                                  : inPvw1
-                                    ? 'rgba(212,182,117,0.18)'
-                                    : 'rgba(255,255,255,0.03)',
-                                borderColor: live
-                                  ? 'rgba(37,196,113,0.4)'
-                                  : inPvw1
-                                    ? 'rgba(212,182,117,0.4)'
-                                    : 'rgba(255,255,255,0.07)',
                                 color: live ? '#4be392' : inPvw1 ? '#d4b675' : pad.accent
                               }}
-                            >
-                              <Icon className="w-4 h-4" />
-                            </div>
+                            />
 
                             {/* Bottom Label */}
-                            <div className="w-full text-[10px] font-semibold leading-[1.15] line-clamp-2">
+                            <div className="w-full text-[9.5px] font-semibold leading-tight truncate">
                               {pad.label}
                             </div>
                           </button>
@@ -1933,6 +1921,7 @@ export default function LiveModeView({
                     state={state}
                     camStatus={camStatus}
                     emit={emit}
+                    compact={true}
                   />
                 );
               })()}
