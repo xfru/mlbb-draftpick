@@ -57,6 +57,7 @@ import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
 import SceneBacksoundControl from './SceneBacksoundControl.jsx';
 import SceneBacksoundPlayer, { resolveActiveAudioKey } from './SceneBacksoundPlayer.jsx';
 import PersistentCameraAudio from './PersistentCameraAudio.jsx';
+import MultiviewStudio from './MultiviewStudio.jsx';
 import { resolveNextMatchData } from './NextMatchScene.jsx';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { STINGER_TEMPLATES } from './StingerTransition.jsx';
@@ -554,6 +555,7 @@ export default function LiveModeView({
   const [showHotkeys, setShowHotkeys] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showPostMatchModal, setShowPostMatchModal] = useState(false);
+  const [showMultiview, setShowMultiview] = useState(false);
   const [monitorAudioSource, setMonitorAudioSource] = useState('off'); // 'off' | 'pvw' | 'pgm'
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [autoFullscreen, setAutoFullscreen] = useState(() => {
@@ -4057,6 +4059,16 @@ export default function LiveModeView({
 
             <button
               type="button"
+              onClick={() => setShowMultiview(true)}
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#1a2230] hover:bg-[#232e42] border border-[#25c471]/35 text-[#4be392] text-xs font-semibold px-3 py-2 rounded-md transition"
+              title="Buka tampilan OBS Multiview (Preview + Program + 8 Slot Kamera & Scene yang bisa dipilih)"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>OBS Multiview</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 const next = monitorAudioSource === 'off' ? 'pgm' : 'off';
                 setMonitorAudioSource(next);
@@ -4196,6 +4208,32 @@ export default function LiveModeView({
           </div>
         </div>
       </div>
+
+      {/* ================= OBS MULTIVIEW FULLSCREEN OVERLAY ================= */}
+      {showMultiview && (
+        <MultiviewStudio
+          state={state}
+          heroMap={heroMap}
+          clockOffset={clockOffset}
+          camStatus={camStatus}
+          emit={emit}
+          previewPadId={pvw1PadId}
+          onSelectPreviewPad={(padId) => {
+            setQueuedPadId(padId);
+            setMonitorMode('pvw1');
+          }}
+          onExecuteTake={(padId, withStinger, opt) => {
+            const matchedPad = DECK_PADS.find((p) => p.id === padId);
+            if (matchedPad) {
+              executeTake(matchedPad, withStinger);
+            } else if (opt?.scene) {
+              if (opt.patch) emit('broadcast:update', opt.patch);
+              emit('broadcast:setScene', { scene: opt.scene, withStinger });
+            }
+          }}
+          onClose={() => setShowMultiview(false)}
+        />
+      )}
 
       {/* ================= MODAL: PILIHAN CEPAT PASCA-MATCH (SETELAH SIMPAN SKOR) ================= */}
       {showPostMatchModal && (

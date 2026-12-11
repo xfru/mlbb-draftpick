@@ -9,6 +9,7 @@ import CameraSenderPage from './pages/CameraSenderPage.jsx';
 import PublicTournamentPage from './pages/PublicTournamentPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import DraftOnlyPage from './pages/DraftOnlyPage.jsx';
+import MultiviewPage from './pages/MultiviewPage.jsx';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/public" element={<PublicTournamentPage />} />
           <Route path="/tournament" element={<PublicTournamentPage />} />
           <Route path="/draft-only" element={<DraftOnlyPage />} />
+          <Route path="/multiview" element={<MultiviewPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

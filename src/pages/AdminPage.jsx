@@ -268,6 +268,12 @@ export default function AdminPage() {
       url: `${baseOrigin}/draft-only`,
       href: '/draft-only'
     },
+    {
+      key: 'multiview',
+      label: 'OBS Multiview Monitor 2 (/multiview)',
+      url: `${baseOrigin}/multiview`,
+      href: '/multiview'
+    },
     ...(httpsLanOrigin
       ? [
         {
