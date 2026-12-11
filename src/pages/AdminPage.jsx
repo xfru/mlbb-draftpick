@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Link2,
@@ -49,6 +49,91 @@ export default function AdminPage() {
   const [showLinks, setShowLinks] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
   const [networkInfo, setNetworkInfo] = useState({ port: 3000, httpsPort: 3443, ips: [] });
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const [isViewportFullscreen, setIsViewportFullscreen] = useState(false);
+
+  const isAutoFsEnabled = () => {
+    try {
+      return window.localStorage.getItem('kg2_streamdeck_autofullscreen') !== 'false';
+    } catch {
+      return true;
+    }
+  };
+
+  useEffect(() => {
+    const onFsChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      setIsNativeFullscreen(Boolean(fsEl));
+      if (!fsEl) {
+        setIsViewportFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+    };
+  }, []);
+
+  const enterStreamFullscreen = useCallback(() => {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) {
+      try {
+        const res = req.call(el, { navigationUI: 'hide' });
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {
+            setIsViewportFullscreen(true);
+          });
+        }
+        return;
+      } catch {
+        // fallback below
+      }
+    }
+    setIsViewportFullscreen(true);
+  }, []);
+
+  const exitStreamFullscreen = useCallback(() => {
+    setIsViewportFullscreen(false);
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) {
+        try {
+          const res = exit.call(document);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }, []);
+
+  const toggleStreamFullscreen = useCallback(() => {
+    if (isNativeFullscreen || isViewportFullscreen) {
+      exitStreamFullscreen();
+    } else {
+      enterStreamFullscreen();
+    }
+  }, [isNativeFullscreen, isViewportFullscreen, enterStreamFullscreen, exitStreamFullscreen]);
+
+  const openStreamDeckView = useCallback(() => {
+    setView('stream');
+    if (isAutoFsEnabled()) {
+      enterStreamFullscreen();
+    }
+  }, [enterStreamFullscreen]);
+
+  // Exit fullscreen automatically if user switches away from Live Studio
+  useEffect(() => {
+    if (view !== 'stream' && (isNativeFullscreen || isViewportFullscreen)) {
+      exitStreamFullscreen();
+    }
+  }, [view, isNativeFullscreen, isViewportFullscreen, exitStreamFullscreen]);
+
+  const isStudioFullscreen = view === 'stream' && (isNativeFullscreen || isViewportFullscreen);
 
   useEffect(() => {
     try {
@@ -214,7 +299,8 @@ export default function AdminPage() {
             }}
           />
 
-          {/* Minimalist Horizontal Top Navigation Bar (Linear / Vercel Style) */}
+          {/* Minimalist Horizontal Top Navigation Bar (auto-hides in Stream Deck Fullscreen) */}
+          {!isStudioFullscreen && (
           <header className="sticky top-0 z-40 h-14 bg-[#0b0d0e]/90 backdrop-blur-xl border-b border-white/[0.07] px-4 sm:px-6">
             <div className="max-w-[1520px] h-full mx-auto flex items-center justify-between gap-4">
               {/* Left: Clean Brand + Live Sync Dot */}
@@ -256,7 +342,7 @@ export default function AdminPage() {
 
                 <button
                   type="button"
-                  onClick={() => setView('stream')}
+                  onClick={openStreamDeckView}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full transition-all ${
                     view === 'stream'
                       ? 'bg-[#25c471]/20 text-[#4be392] font-medium border border-[#25c471]/35'
@@ -363,6 +449,7 @@ export default function AdminPage() {
               </div>
             </div>
           </header>
+          )}
 
           {/* Main Workspace */}
           <main className="relative z-10 flex-1">
@@ -370,7 +457,7 @@ export default function AdminPage() {
               <TournamentHubView
                 onCreateNew={handleCreateTournament}
                 onOpenTournament={handleOpenTournament}
-                onOpenStreamDeck={() => setView('stream')}
+                onOpenStreamDeck={openStreamDeckView}
                 onOpenGlobalSettings={() => setView('settings')}
               />
             )}
@@ -397,7 +484,7 @@ export default function AdminPage() {
                   }
                   setView('wizard');
                 }}
-                onStreamMatch={() => setView('stream')}
+                onStreamMatch={openStreamDeckView}
               />
             )}
 
@@ -414,8 +501,8 @@ export default function AdminPage() {
 
             {view === 'stream' && (
               <div>
-                {tournament && (
-                  <div className="max-w-[1440px] mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between">
+                {tournament && !isStudioFullscreen && (
+                  <div className="w-full px-4 sm:px-6 pt-3.5 flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => setView('manage')}
@@ -434,6 +521,21 @@ export default function AdminPage() {
                   clockOffset={clockOffset}
                   camStatus={camStatus}
                   emit={emit}
+                  isStudioFullscreen={isStudioFullscreen}
+                  onEnterFullscreen={enterStreamFullscreen}
+                  onExitFullscreen={exitStreamFullscreen}
+                  onToggleFullscreen={toggleStreamFullscreen}
+                  onBackToManage={
+                    tournament
+                      ? () => {
+                          exitStreamFullscreen();
+                          setView('manage');
+                        }
+                      : () => {
+                          exitStreamFullscreen();
+                          setView('hub');
+                        }
+                  }
                 />
               </div>
             )}

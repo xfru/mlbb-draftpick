@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Tv,
   Swords,
@@ -40,7 +40,10 @@ import {
   ChevronDown,
   Radio,
   MoreHorizontal,
-  Smartphone
+  Smartphone,
+  Maximize2,
+  Minimize2,
+  ArrowLeft
 } from 'lucide-react';
 import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
@@ -176,7 +179,12 @@ export default function LiveModeView({
   heroMap,
   clockOffset,
   camStatus,
-  emit
+  emit,
+  isStudioFullscreen = false,
+  onEnterFullscreen,
+  onExitFullscreen,
+  onToggleFullscreen,
+  onBackToManage
 }) {
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [modalTab, setModalTab] = useState('schedule'); // 'schedule' | 'quick'
@@ -247,7 +255,60 @@ export default function LiveModeView({
   const [showHotkeys, setShowHotkeys] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [autoFullscreen, setAutoFullscreen] = useState(() => {
+    try {
+      return window.localStorage.getItem('kg2_streamdeck_autofullscreen') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const userDismissedFsRef = useRef(false);
+  const prevFsRef = useRef(isStudioFullscreen);
   const confirm = useConfirm();
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        'kg2_streamdeck_autofullscreen',
+        autoFullscreen ? 'true' : 'false'
+      );
+    } catch {
+      // ignore
+    }
+  }, [autoFullscreen]);
+
+  // Track if user pressed ESC or exited fullscreen manually so we don't fight them
+  useEffect(() => {
+    if (prevFsRef.current && !isStudioFullscreen) {
+      userDismissedFsRef.current = true;
+    }
+    prevFsRef.current = isStudioFullscreen;
+  }, [isStudioFullscreen]);
+
+  // Auto-enter native fullscreen on first user gesture if opened directly on /admin?view=stream
+  useEffect(() => {
+    if (!autoFullscreen || isStudioFullscreen || userDismissedFsRef.current || !onEnterFullscreen) {
+      return undefined;
+    }
+    const triggerOnFirstGesture = (e) => {
+      if (e.target?.closest?.('[data-no-autofs="true"]')) return;
+      onEnterFullscreen();
+    };
+    window.addEventListener('pointerdown', triggerOnFirstGesture, { once: true, capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', triggerOnFirstGesture, { capture: true });
+    };
+  }, [autoFullscreen, isStudioFullscreen, onEnterFullscreen]);
+
+  const handleManualToggleFullscreen = () => {
+    if (isStudioFullscreen) {
+      userDismissedFsRef.current = true;
+      onExitFullscreen?.();
+    } else {
+      userDismissedFsRef.current = false;
+      onToggleFullscreen?.();
+    }
+  };
 
   const onlineCameraCount = CAMERA_SLOTS.filter((s) => Boolean(camStatus?.[s.id])).length;
 
@@ -362,6 +423,11 @@ export default function LiveModeView({
         if (k === 't') {
           e.preventDefault();
           triggerPanicScene('tech-pause', 'Tech Pause');
+          return;
+        }
+        if (k === 'f') {
+          e.preventDefault();
+          handleManualToggleFullscreen();
           return;
         }
         const tabMap = {
@@ -768,7 +834,13 @@ export default function LiveModeView({
   };
 
   return (
-    <div className="max-w-[1460px] mx-auto px-4 sm:px-6 pt-5 pb-14 space-y-5">
+    <div
+      className={`w-full mx-auto transition-all ${
+        isStudioFullscreen
+          ? 'px-3 sm:px-4 pt-3 pb-8 space-y-3.5'
+          : 'px-4 sm:px-6 pt-4 pb-14 space-y-4'
+      }`}
+    >
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 bg-white text-[#0b0d0e] text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2">
           <Check className="w-4 h-4 text-[#16a34a]" />
@@ -879,6 +951,37 @@ export default function LiveModeView({
             </button>
           )}
 
+          {/* Fullscreen Toggle (Works on any monitor / screen) */}
+          {onToggleFullscreen && (
+            <button
+              type="button"
+              data-no-autofs="true"
+              onClick={handleManualToggleFullscreen}
+              className={`inline-flex items-center gap-1.5 border text-xs font-medium px-3 py-2 rounded-lg transition ${
+                isStudioFullscreen
+                  ? 'bg-[#25c471]/15 border-[#25c471]/40 text-[#4be392] hover:bg-[#25c471]/25'
+                  : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.09] text-white/75 hover:text-white'
+              }`}
+              title={
+                isStudioFullscreen
+                  ? 'Keluar dari Fullscreen (ESC atau Alt + F)'
+                  : 'Masuk Fullscreen Stream Deck di layar ini (Alt + F)'
+              }
+            >
+              {isStudioFullscreen ? (
+                <>
+                  <Minimize2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Keluar Full</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Fullscreen</span>
+                </>
+              )}
+            </button>
+          )}
+
           {/* Secondary Actions Dropdown (Declutters Top Bar) */}
           <div className="relative">
             <button
@@ -941,6 +1044,50 @@ export default function LiveModeView({
                     <span className="font-mono text-[10px] text-white/40">Keys</span>
                   </button>
 
+                  <button
+                    type="button"
+                    data-no-autofs="true"
+                    onClick={() => {
+                      const next = !autoFullscreen;
+                      setAutoFullscreen(next);
+                      showToast(
+                        next
+                          ? 'Auto-Fullscreen Stream Deck: AKTIF'
+                          : 'Auto-Fullscreen Stream Deck: NONAKTIF'
+                      );
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:bg-white/[0.06] transition text-left"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Maximize2 className="w-3.5 h-3.5 text-[#4be392]" />
+                      Auto-Fullscreen
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        autoFullscreen
+                          ? 'bg-[#25c471]/20 text-[#4be392]'
+                          : 'bg-white/[0.08] text-white/45'
+                      }`}
+                    >
+                      {autoFullscreen ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+
+                  {isStudioFullscreen && onBackToManage && (
+                    <button
+                      type="button"
+                      data-no-autofs="true"
+                      onClick={() => {
+                        setShowMoreMenu(false);
+                        onBackToManage();
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#d4b675] hover:bg-white/[0.06] transition text-left"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Kembali ke Turnamen</span>
+                    </button>
+                  )}
+
                   <div className="my-1 border-t border-white/[0.07]" />
 
                   <a
@@ -999,6 +1146,10 @@ export default function LiveModeView({
             <span>
               <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white mr-1">Alt+1..6</kbd>
               Pindah Tab Kategori
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#25c471]/20 border border-[#25c471]/40 text-[#4be392] mr-1">Alt+F</kbd>
+              Fullscreen Studio
             </span>
           </div>
           <span className="text-[10px] text-white/40">Otomatis nonaktif saat mengetik di kolom input</span>
