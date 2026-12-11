@@ -1528,7 +1528,7 @@ html.obs-transparent body {
 }
 
 /* ============================================================================
-   DIRECT PRINT / EXPORT PDF (DARK KG2 ESPORTS THEME PRESERVED)
+   DIRECT PRINT / EXPORT PDF (PRINTER-FRIENDLY WHITE PAPER + CRISP BLACK INK)
    ============================================================================ */
 @page {
   size: A4 landscape;
@@ -1539,9 +1539,9 @@ html.obs-transparent body {
   html,
   body,
   #root {
-    background: #080a09 !important;
-    background-color: #080a09 !important;
-    color: #f3f3f1 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111111 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
@@ -1551,8 +1551,117 @@ html.obs-transparent body {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
   }
 
+  /* Strip dark backgrounds to crisp white paper */
+  .min-h-screen,
+  main,
+  section,
+  div,
+  table,
+  thead,
+  tbody,
+  tr {
+    background-image: none !important;
+  }
+
+  .bg-\[\#080a09\],
+  .bg-\[\#0f1311\],
+  .bg-\[\#0c100e\],
+  .bg-\[\#0e1a14\],
+  .bg-\[\#14130d\],
+  .bg-black\/25,
+  .bg-black\/35,
+  .bg-black\/50,
+  .bg-white\/\[0\.02\],
+  .bg-white\/\[0\.03\],
+  .bg-white\/\[0\.04\],
+  .bg-white\/\[0\.05\] {
+    background-color: #ffffff !important;
+  }
+
+  /* Subtle ink-friendly row highlights for #1 Juara & #2 Runner-Up */
+  .bg-\[\#12a859\]\/\[0\.1\],
+  .bg-\[\#25c471\]\/\[0\.14\],
+  .bg-\[\#12a859\]\/15,
+  .bg-\[\#12a859\]\/25,
+  .bg-\[\#12a859\]\/35 {
+    background-color: #e8f5ee !important;
+  }
+
+  .bg-\[\#c8ab6a\]\/\[0\.07\],
+  .bg-\[\#c8ab6a\]\/25,
+  .bg-\[\#d4b675\]\/15,
+  .bg-\[\#d4b675\]\/20,
+  .bg-amber-500\/\[0\.08\] {
+    background-color: #fef7e0 !important;
+  }
+
+  /* Crisp black & dark-gray typography */
+  .text-white,
+  .text-\[\#f3f3f1\],
+  .text-white\/90,
+  .text-white\/85,
+  .text-white\/80,
+  .text-white\/75,
+  .text-white\/70,
+  .text-white\/65,
+  .text-white\/60,
+  .text-white\/55,
+  .text-white\/50,
+  .text-white\/45,
+  .text-white\/40,
+  .text-white\/35,
+  .text-white\/30,
+  .text-\[\#f0dca4\],
+  .text-\[\#f5e3b0\] {
+    color: #111111 !important;
+  }
+
+  .text-\[\#4be392\],
+  .text-emerald-300 {
+    color: #0b6e3b !important;
+  }
+
+  .text-\[\#d4b675\],
+  .text-amber-300 {
+    color: #8a5a00 !important;
+  }
+
+  .text-rose-400 {
+    color: #b91c1c !important;
+  }
+
+  /* Override inline bright colors on scores/statuses to crisp black */
+  td[style],
+  span[style] {
+    color: #111111 !important;
+  }
+
+  /* Crisp black borders & table dividers */
+  .border,
+  .border-b,
+  .border-t,
+  .border-l-2,
+  .divide-y > :not([hidden]) ~ :not([hidden]),
+  tr,
+  th,
+  td {
+    border-color: #1f2937 !important;
+  }
+
+  /* Bracket SVG orthogonal connector lines in solid black */
+  svg path,
+  svg line,
+  svg polyline {
+    stroke: #111111 !important;
+    stroke-opacity: 1 !important;
+  }
+
+  /* Hide decorative ambient glow blobs & web-only UI */
+  .blur-3xl,
   .no-print {
     display: none !important;
   }
