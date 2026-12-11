@@ -904,62 +904,60 @@ function CameraSenderContent() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#080a09] text-[#f3f3f1] flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden">
+    <div className="relative min-h-screen lg:h-screen bg-[#080a09] text-[#f3f3f1] flex flex-col p-2 sm:p-3 lg:overflow-hidden">
       {/* Subtle Ambient Emerald + Gold Top Glow */}
       <div
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full opacity-25 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full opacity-20 blur-3xl"
         style={{
           background:
             'radial-gradient(ellipse at center, rgba(37,196,113,0.35) 0%, rgba(212,182,117,0.16) 52%, transparent 75%)'
         }}
       />
 
-      <div className="relative z-10 w-full max-w-[1440px] bg-[#0f1311] border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden">
-        {/* Top Broadcast Bar */}
-        <div className="px-5 py-4 bg-[#0b0e0c] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
+      <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col bg-[#0f1311] border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden">
+        {/* Compact Top Broadcast Bar */}
+        <div className="shrink-0 px-4 py-2 bg-[#0b0e0c] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
             <img
               src="/brand/kg2-esports-logo.png"
               alt="KG2 Esports"
-              className="w-9 h-9 object-contain shrink-0"
+              className="w-7 h-7 object-contain shrink-0"
             />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-[0.14em] border"
-                  style={{
-                    color: slotMeta.accent,
-                    backgroundColor: `${slotMeta.accent}18`,
-                    borderColor: `${slotMeta.accent}50`
-                  }}
-                >
-                  {slotMeta.label}
-                </span>
-                {streaming ? (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#25c471]/20 border border-[#25c471]/50 text-[#4be392] font-mono text-[10px] font-bold uppercase">
-                    <Radio className="w-3 h-3 animate-pulse" />
-                    LIVE · {viewerCount} OBS
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 bg-white/[0.05] border border-white/10 text-white/50 font-mono text-[10px] font-bold uppercase">
-                    STANDBY
-                  </span>
-                )}
-                {streaming && locked && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#d4b675]/15 border border-[#d4b675]/45 text-[#d4b675] font-mono text-[10px] font-bold uppercase">
-                    <Lock className="w-3 h-3" />
-                    TERKUNCI {wakeLockActive ? '· ANTI-SLEEP' : ''}
-                  </span>
-                )}
-                {reconnecting && (
-                  <span className="px-2 py-0.5 bg-amber-500/20 border border-amber-400/45 text-amber-300 font-mono text-[10px] font-bold uppercase animate-pulse">
-                    RECONNECTING...
-                  </span>
-                )}
-              </div>
-              <h1 className="text-base sm:text-lg font-bold tracking-[-0.015em] text-white truncate mt-1">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span
+                className="px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-[0.14em] border"
+                style={{
+                  color: slotMeta.accent,
+                  backgroundColor: `${slotMeta.accent}18`,
+                  borderColor: `${slotMeta.accent}50`
+                }}
+              >
+                {slotMeta.label}
+              </span>
+              <span className="text-xs sm:text-sm font-bold text-white truncate hidden sm:inline">
                 {team?.name || slotMeta.usage}
-              </h1>
+              </span>
+              {streaming ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#25c471]/20 border border-[#25c471]/50 text-[#4be392] font-mono text-[9.5px] font-bold uppercase">
+                  <Radio className="w-3 h-3 animate-pulse" />
+                  LIVE · {viewerCount} OBS
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 bg-white/[0.05] border border-white/10 text-white/50 font-mono text-[9.5px] font-bold uppercase">
+                  STANDBY
+                </span>
+              )}
+              {streaming && locked && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#d4b675]/15 border border-[#d4b675]/45 text-[#d4b675] font-mono text-[9.5px] font-bold uppercase">
+                  <Lock className="w-2.5 h-2.5" />
+                  LOCKED {wakeLockActive ? '· ANTI-SLEEP' : ''}
+                </span>
+              )}
+              {reconnecting && (
+                <span className="px-2 py-0.5 bg-amber-500/20 border border-amber-400/45 text-amber-300 font-mono text-[9.5px] font-bold uppercase animate-pulse">
+                  RECONNECTING...
+                </span>
+              )}
             </div>
           </div>
 
@@ -977,7 +975,7 @@ function CameraSenderContent() {
                   ? 'Buka kunci terlebih dahulu untuk pindah slot kamera'
                   : 'Pindah cepat ke slot kamera lain'
               }
-              className="bg-[#080a09] border border-white/15 disabled:opacity-40 px-2.5 py-1.5 font-mono text-[11px] text-white/85 focus:outline-none"
+              className="bg-[#080a09] border border-white/15 disabled:opacity-40 px-2 py-1 font-mono text-[10.5px] text-white/85 focus:outline-none"
             >
               {CAMERA_SLOTS.map((s) => (
                 <option key={s.id} value={s.id} className="bg-[#0f1311]">
@@ -988,18 +986,18 @@ function CameraSenderContent() {
 
             {streaming && locked ? (
               <span
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/45 bg-white/[0.03] border border-white/10 px-3 py-1.5 cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-white/45 bg-white/[0.03] border border-white/10 px-2.5 py-1 cursor-not-allowed"
                 title="Buka kunci kamera terlebih dahulu untuk kembali ke Panel Operator"
               >
-                <Lock className="w-3.5 h-3.5 text-[#d4b675]" />
-                Tab Terkunci
+                <Lock className="w-3 h-3 text-[#d4b675]" />
+                Terkunci
               </span>
             ) : (
               <Link
                 to="/admin"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-white/70 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-3.5 py-1.5 transition"
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/70 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-3 py-1 transition"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3 h-3" />
                 Panel Operator
               </Link>
             )}
@@ -1008,15 +1006,15 @@ function CameraSenderContent() {
 
         {/* Auto Tally Light Banner — Accurate ON AIR Status + Toggleable Live Overlay Return Monitor */}
         <div
-          className={`px-5 py-2.5 border-b flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] font-black uppercase tracking-[0.14em] transition-colors ${
+          className={`shrink-0 px-4 py-1.5 border-b flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] font-black uppercase tracking-[0.14em] transition-colors ${
             streaming && isOnAirInObs
               ? 'bg-rose-600/25 border-rose-500/70 text-rose-100'
               : 'bg-[#0b100e] border-white/[0.07] text-white/60'
           }`}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <span
-              className={`w-3 h-3 shrink-0 ${
+              className={`w-2.5 h-2.5 shrink-0 ${
                 streaming && isOnAirInObs
                   ? 'bg-rose-500 animate-ping'
                   : streaming
@@ -1033,40 +1031,40 @@ function CameraSenderContent() {
 
           <div className="flex items-center gap-2 shrink-0">
             {instantMuted && (
-              <span className="px-2 py-0.5 bg-rose-500 text-white text-[10px] font-black">
+              <span className="px-2 py-0.5 bg-rose-500 text-white text-[9.5px] font-black">
                 MIC MUTED
               </span>
             )}
             <button
               type="button"
               onClick={() => setShowOverlayMonitor((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[10px] font-bold uppercase transition ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-[10px] font-bold uppercase transition ${
                 showOverlayMonitor
                   ? 'bg-[#25c471]/25 border-[#25c471]/60 text-[#4be392]'
                   : 'bg-black/45 hover:bg-white/10 border-white/15 text-white/80'
               }`}
-              title="Tampilkan / sembunyikan layar live OBS Overlay di halaman ini"
+              title="Tampilkan / sembunyikan layar live OBS Overlay di pojok kamera"
             >
-              <Tv className="w-3.5 h-3.5" />
-              {showOverlayMonitor ? 'Tutup Monitor OBS' : 'Lihat Monitor OBS'}
+              <Tv className="w-3 h-3" />
+              {showOverlayMonitor ? 'Tutup Monitor OBS' : 'Monitor OBS'}
             </button>
           </div>
         </div>
 
-        {/* Widescreen 2-Column Desktop Studio Layout (Stacks cleanly on Mobile HP) */}
-        <div className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT STAGE (7 COLS ON DESKTOP): Viewfinder + Device Controls + Lock Actions + Return Monitor */}
-          <div className="lg:col-span-7 space-y-4">
-            {/* Pro Broadcast Camera Viewfinder */}
-          <div
-            className={`relative w-full aspect-video bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-all ${
-              streaming && isOnAirInObs
-                ? 'border-rose-500 shadow-[0_0_28px_rgba(244,63,94,0.35)]'
-                : streaming
-                  ? 'border-[#25c471]/70'
-                  : 'border-white/[0.09]'
-            }`}
-          >
+        {/* 1-Screen Full-Viewport Desktop Studio Layout (Camera Prioritized 8 Cols | Controls 4 Cols) */}
+        <div className="flex-1 min-h-0 p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+          {/* LEFT STAGE (8 COLS ON DESKTOP): MAXIMIZED CAMERA VIEWFINDER + COMPACT ACTION STRIP */}
+          <div className="lg:col-span-8 flex flex-col min-h-0 gap-2.5">
+            {/* Pro Broadcast Camera Viewfinder — fills all remaining vertical height on Desktop! */}
+            <div
+              className={`relative w-full aspect-video lg:aspect-auto lg:flex-1 lg:min-h-0 bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-all ${
+                streaming && isOnAirInObs
+                  ? 'border-rose-500 shadow-[0_0_28px_rgba(244,63,94,0.35)]'
+                  : streaming
+                    ? 'border-[#25c471]/70'
+                    : 'border-white/[0.09]'
+              }`}
+            >
             {/* Subtle Viewfinder Corner Brackets */}
             <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 w-4 h-4 border-t-2 border-l-2 border-white/30" />
             <span className="pointer-events-none absolute top-2.5 right-2.5 z-10 w-4 h-4 border-t-2 border-r-2 border-white/30" />
@@ -1150,6 +1148,27 @@ function CameraSenderContent() {
                   <p className="text-xs text-white/45 mt-0.5">
                     Pilih perangkat kamera di bawah lalu klik <strong className="text-[#4be392]">Hubungkan &amp; Kunci Kamera</strong>.
                   </p>
+                </div>
+              </div>
+            )}
+
+            {/* Floating Bottom-Right PiP Live OBS Return Monitor on Desktop (zero screen waste!) */}
+            {showOverlayMonitor && state && (
+              <div className="hidden lg:block absolute bottom-3 right-3 z-20 w-[330px] bg-[#050806] border-2 border-[#25c471]/75 shadow-[0_12px_40px_rgba(0,0,0,0.85)] overflow-hidden">
+                <div className="px-2.5 py-1 bg-black/85 border-b border-white/10 flex items-center justify-between font-mono text-[9px] uppercase">
+                  <span className="text-[#4be392] font-bold inline-flex items-center gap-1">
+                    <Radio className="w-2.5 h-2.5 animate-pulse" />
+                    OBS LIVE · {activeObsSceneLabel}
+                  </span>
+                </div>
+                <div className="relative w-full aspect-video bg-black overflow-hidden">
+                  <OverlayCanvas
+                    state={state}
+                    heroMap={heroMap}
+                    clockOffset={clockOffset}
+                    previewBackdrop={true}
+                    enableSfx={false}
+                  />
                 </div>
               </div>
             )}
@@ -1324,15 +1343,15 @@ function CameraSenderContent() {
             )}
           </div>
 
-          {/* Toggleable Live OBS Program Return Monitor (cleanly under viewfinder) */}
+          {/* Toggleable Live OBS Program Return Monitor (Mobile only — Desktop uses PiP overlay inside viewfinder!) */}
           {showOverlayMonitor && state && (
-            <div className="bg-[#050806] border border-[#25c471]/40 overflow-hidden">
+            <div className="lg:hidden bg-[#050806] border border-[#25c471]/40 overflow-hidden">
               <div className="px-3 py-1.5 bg-black/70 border-b border-white/10 flex items-center justify-between font-mono text-[10px] uppercase">
                 <span className="text-[#4be392] font-bold inline-flex items-center gap-1.5">
                   <Radio className="w-3 h-3 animate-pulse" />
-                  LIVE RETURN MONITOR (OBS PROGRAM · {activeObsSceneLabel})
+                  LIVE RETURN MONITOR (OBS · {activeObsSceneLabel})
                 </span>
-                <span className="text-white/45">TANPA SUARA (ANTI-ECHO)</span>
+                <span className="text-white/45">ANTI-ECHO</span>
               </div>
               <div className="relative w-full aspect-video bg-black overflow-hidden">
                 <OverlayCanvas
@@ -1346,17 +1365,17 @@ function CameraSenderContent() {
             </div>
           )}
 
-          {/* Anti-Sleep & Lock Info Footer */}
-          <div className="flex items-start gap-2.5 text-[11px] text-white/55 bg-[#080a09] border border-white/[0.07] p-3 leading-relaxed">
+          {/* Anti-Sleep & Lock Info Footer (Compact on desktop so viewfinder stays huge) */}
+          <div className="lg:hidden flex items-start gap-2.5 text-[11px] text-white/55 bg-[#080a09] border border-white/[0.07] p-2.5 leading-relaxed">
             <ShieldCheck className="w-4 h-4 text-[#25c471] shrink-0 mt-0.5" />
             <p>
-              Saat <strong className="text-white/85">Kunci Kamera</strong> aktif: tombol putus, ganti kamera, dan keluar tab dikunci, layar dijaga tetap menyala (<em>Wake Lock</em>), slot tidak bisa ditimpa perangkat lain, dan sinyal otomatis menyambung ulang jika jaringan berkedip.
+              Saat <strong className="text-white/85">Kunci Kamera</strong> aktif: tombol putus, ganti kamera, dan keluar tab dikunci, layar tetap menyala (<em>Wake Lock</em>), dan sinyal otomatis menyambung ulang.
             </p>
           </div>
           </div>
 
-          {/* RIGHT STUDIO RACK (5 COLS ON DESKTOP): Intercom Partner + Broadcast Audio DSP + Pro Camera Controls */}
-          <div className="lg:col-span-5 space-y-4">
+          {/* RIGHT STUDIO RACK (4 COLS ON DESKTOP): Fits 1-screen cleanly with independent scroll if needed */}
+          <div className="lg:col-span-4 flex flex-col min-h-0 gap-2.5 lg:overflow-y-auto lg:pr-0.5">
           {/* Broadcast Audio DSP Studio + Live Mic VU Meter + Instant Mute & Headphone Monitor */}
           {includeAudio && (
             <div className="bg-[#080a09] border border-[#25c471]/30 p-3.5 space-y-3">
