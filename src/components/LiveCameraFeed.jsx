@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { getCameraSlotConfig, buildCameraMediaStyle } from '../constants/cameras.js';
-import { getRtcConfigSync } from '../utils/rtcConfig.js';
+import { subscribeCameraStream } from '../utils/webrtcPool.js';
 
 export default function LiveCameraFeed({
   slot = 'blue',
@@ -15,7 +15,6 @@ export default function LiveCameraFeed({
   const slotCfg = getCameraSlotConfig(state?.broadcast, slot);
   const mediaStyle = buildCameraMediaStyle(slotCfg);
   const videoRef = useRef(null);
-  const pcRef = useRef(null);
   const [hasStream, setHasStream] = useState(false);
 
   const trimmedUrl = String(externalUrl || '').trim();
@@ -78,193 +77,40 @@ export default function LiveCameraFeed({
   }, [shouldMute, hasStream]);
 
   useEffect(() => {
-    if (effectiveMode !== 'webrtc' || !socket) {
-      setHasStream(false);
-      return;
-    }
-
-    let retryTimer = null;
-    let watchdogTimer = null;
-    let remoteDescReady = false;
-    let pendingIce = [];
-    let activeRemoteStream = null;
-
-    const cleanupPeer = () => {
-      if (retryTimer) {
-        clearTimeout(retryTimer);
-        retryTimer = null;
-      }
-      if (watchdogTimer) {
-        clearTimeout(watchdogTimer);
-        watchdogTimer = null;
-      }
-      remoteDescReady = false;
-      pendingIce = [];
-      activeRemoteStream = null;
-      if (pcRef.current) {
-        try {
-          pcRef.current.close();
-        } catch {}
-        pcRef.current = null;
-      }
+    if (effectiveMode !== 'webrtc' || !socket || !camStatus?.[slot]) {
       if (videoRef.current) {
         videoRef.current.srcObject = null;
       }
       setHasStream(false);
-    };
-
-    const requestWatch = () => {
-      if (!socket.connected) return;
-      socket.emit('cam:watch', { slot });
-      if (watchdogTimer) clearTimeout(watchdogTimer);
-      watchdogTimer = setTimeout(() => {
-        watchdogTimer = null;
-        // If sender is online but stream still hasn't arrived, retry watch automatically
-        if (camStatus?.[slot] && socket.connected && !activeRemoteStream) {
-          requestWatch();
-        }
-      }, 2800);
-    };
-
-    const scheduleReconnect = () => {
-      if (retryTimer) return;
-      retryTimer = setTimeout(() => {
-        retryTimer = null;
-        if (camStatus?.[slot] && socket.connected) {
-          requestWatch();
-        }
-      }, 1500);
-    };
-
-    const onSenderAvailable = ({ slot: s }) => {
-      if (s === slot) {
-        cleanupPeer();
-        requestWatch();
-      }
-    };
-
-    const onOffer = async ({ from, slot: s, sdp }) => {
-      if (s !== slot || !from || !sdp) return;
-      cleanupPeer();
-      const pc = new RTCPeerConnection(getRtcConfigSync());
-      pcRef.current = pc;
-
-      const mediaStream = new MediaStream();
-
-      pc.ontrack = (ev) => {
-        const incomingStream = ev.streams?.[0];
-        if (incomingStream) {
-          incomingStream.getTracks().forEach((t) => {
-            if (!mediaStream.getTracks().some((existing) => existing.id === t.id)) {
-              mediaStream.addTrack(t);
-            }
-          });
-        } else if (ev.track) {
-          if (!mediaStream.getTracks().some((existing) => existing.id === ev.track.id)) {
-            mediaStream.addTrack(ev.track);
-          }
-        }
-        activeRemoteStream = mediaStream;
-        if (watchdogTimer) {
-          clearTimeout(watchdogTimer);
-          watchdogTimer = null;
-        }
-        const vid = videoRef.current;
-        if (vid) {
-          if (vid.srcObject !== mediaStream) {
-            vid.srcObject = mediaStream;
-          }
-          vid.muted = shouldMuteRef.current;
-          vid.volume = clampedVolRef.current;
-          vid.play().catch(() => {
-            vid.muted = true;
-            vid.play().catch(() => {});
-          });
-          setHasStream(true);
-        }
-      };
-
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) {
-          socket.emit('cam:ice', { to: from, slot, candidate: ev.candidate });
-        }
-      };
-
-      pc.onconnectionstatechange = () => {
-        if (
-          pc.connectionState === 'disconnected' ||
-          pc.connectionState === 'failed' ||
-          pc.connectionState === 'closed'
-        ) {
-          setHasStream(false);
-          if (pc.connectionState !== 'closed') {
-            scheduleReconnect();
-          }
-        }
-      };
-
-      pc.oniceconnectionstatechange = () => {
-        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
-          scheduleReconnect();
-        }
-      };
-
-      try {
-        await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-        remoteDescReady = true;
-        // Flush any ICE candidates that arrived before setRemoteDescription finished
-        if (pendingIce.length > 0) {
-          const queued = pendingIce;
-          pendingIce = [];
-          for (const cand of queued) {
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(cand));
-            } catch {}
-          }
-        }
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        socket.emit('cam:answer', { to: from, slot, sdp: pc.localDescription });
-      } catch (err) {
-        console.warn('WebRTC answer error:', err);
-        scheduleReconnect();
-      }
-    };
-
-    const onIce = async ({ slot: s, candidate }) => {
-      if (s !== slot || !candidate) return;
-      if (!pcRef.current || !remoteDescReady) {
-        pendingIce.push(candidate);
-        return;
-      }
-      try {
-        await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate));
-      } catch {}
-    };
-
-    const onReconnect = () => {
-      if (camStatus?.[slot]) {
-        requestWatch();
-      }
-    };
-
-    socket.on('cam:sender-available', onSenderAvailable);
-    socket.on('cam:offer', onOffer);
-    socket.on('cam:ice', onIce);
-    socket.on('connect', onReconnect);
-
-    if (camStatus?.[slot]) {
-      requestWatch();
-    } else {
-      cleanupPeer();
+      return;
     }
 
+    const unsubscribe = subscribeCameraStream(socket, slot, (stream) => {
+      const vid = videoRef.current;
+      if (!vid) return;
+      if (!stream) {
+        vid.srcObject = null;
+        setHasStream(false);
+        return;
+      }
+      if (vid.srcObject !== stream) {
+        vid.srcObject = stream;
+      }
+      vid.muted = shouldMuteRef.current;
+      vid.volume = clampedVolRef.current;
+      vid.play().catch(() => {
+        vid.muted = true;
+        vid.play().catch(() => {});
+      });
+      setHasStream(true);
+    });
+
     return () => {
-      socket.off('cam:sender-available', onSenderAvailable);
-      socket.off('cam:offer', onOffer);
-      socket.off('cam:ice', onIce);
-      socket.off('connect', onReconnect);
-      cleanupPeer();
+      unsubscribe();
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
+      setHasStream(false);
     };
   }, [socket, slot, effectiveMode, camStatus?.[slot]]);
 
