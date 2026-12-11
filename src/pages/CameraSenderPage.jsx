@@ -134,16 +134,6 @@ function CameraSenderContent() {
     setPartnerSlot(DEFAULT_PARTNER_MAP[safeSlot] || 'caster2');
   }, [safeSlot]);
 
-  // Re-attach local camera stream whenever Main Stage swaps between Left & Right-Bottom Dock
-  useEffect(() => {
-    if (streaming && streamRef.current && videoRef.current) {
-      if (videoRef.current.srcObject !== streamRef.current) {
-        videoRef.current.srcObject = streamRef.current;
-      }
-      videoRef.current.play().catch(() => {});
-    }
-  }, [swapMainStage, showOverlayMonitor, streaming]);
-
   const playPartnerVideoSafe = (unmuteNow = intercomAudioOnRef.current) => {
     const vid = partnerVideoRef.current;
     if (!vid) return;
@@ -273,6 +263,16 @@ function CameraSenderContent() {
   const [micClipping, setMicClipping] = useState(false);
   const [viewerCount, setViewerCount] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Re-attach local camera stream whenever Main Stage swaps between Left & Right-Bottom Dock
+  useEffect(() => {
+    if (streaming && streamRef.current && videoRef.current) {
+      if (videoRef.current.srcObject !== streamRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+      }
+      videoRef.current.play().catch(() => {});
+    }
+  }, [swapMainStage, showOverlayMonitor, streaming]);
 
   // Auto-save device & audio preferences per slot
   useEffect(() => {
