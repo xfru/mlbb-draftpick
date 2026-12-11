@@ -1,10 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { getCameraSlotConfig } from '../constants/cameras.js';
-
-const RTC_CONFIG = {
-  iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
-};
+import { DEFAULT_RTC_CONFIG, getRtcConfig } from '../utils/rtcConfig.js';
 
 export default function LiveCameraFeed({
   slot = 'blue',
@@ -127,7 +124,8 @@ export default function LiveCameraFeed({
     const onOffer = async ({ from, slot: s, sdp }) => {
       if (s !== slot || !from || !sdp) return;
       cleanupPeer();
-      const pc = new RTCPeerConnection(RTC_CONFIG);
+      const rtcCfg = await getRtcConfig().catch(() => DEFAULT_RTC_CONFIG);
+      const pc = new RTCPeerConnection(rtcCfg);
       pcRef.current = pc;
 
       pc.ontrack = (ev) => {
@@ -162,6 +160,12 @@ export default function LiveCameraFeed({
           if (pc.connectionState !== 'closed') {
             scheduleReconnect();
           }
+        }
+      };
+
+      pc.oniceconnectionstatechange = () => {
+        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
+          scheduleReconnect();
         }
       };
 

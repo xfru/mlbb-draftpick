@@ -1019,6 +1019,26 @@ app.get('/api/landing', (req, res) => {
   res.json(landingConfig);
 });
 
+// WebRTC ICE Servers Config (Multi-STUN + Optional TURN via env for hybrid LAN/4G-5G cameras)
+app.get('/api/rtc-config', (req, res) => {
+  const iceServers = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' }
+  ];
+  const turnUrl = String(process.env.TURN_URL || '').trim();
+  if (turnUrl) {
+    const turnEntry = { urls: turnUrl.split(',').map((u) => u.trim()).filter(Boolean) };
+    if (process.env.TURN_USERNAME) turnEntry.username = process.env.TURN_USERNAME;
+    if (process.env.TURN_CREDENTIAL) turnEntry.credential = process.env.TURN_CREDENTIAL;
+    iceServers.push(turnEntry);
+  }
+  res.json({
+    iceServers,
+    hasTurn: Boolean(turnUrl)
+  });
+});
+
 // ==================== DATABASE BACKUP & RESTORE (ADMIN ONLY — FOR DEPLOY) ====================
 app.get('/api/backup/download', requireAdmin, (req, res) => {
   const payload = {

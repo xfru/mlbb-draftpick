@@ -13,7 +13,8 @@ import {
   Sliders,
   Plus,
   Minus,
-  Printer
+  Printer,
+  Download
 } from 'lucide-react';
 import {
   computeGroupStandings,
@@ -24,6 +25,7 @@ import {
 import { useConfirm } from './ConfirmDialog.jsx';
 import ExcelSyncBar from './ExcelSyncBar.jsx';
 import StageRouletteDrawPanel from './StageRouletteDrawPanel.jsx';
+import { adminFetch } from '../utils/adminAuth.js';
 
 export default function TournamentManageView({
   tournament,
@@ -713,6 +715,30 @@ export default function TournamentManageView({
                 <Copy className="w-3.5 h-3.5 text-white/45" /> Salin Link
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const res = await adminFetch('/api/backup/download');
+                if (!res.ok) return;
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `kg2-esports-db-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+              } catch {}
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 text-white/80 text-xs font-medium transition-colors"
+            title="Unduh Backup Full Database (.json) sebelum/sesudah update skor"
+          >
+            <Download className="w-3.5 h-3.5 text-[#d4b675]" />
+            Backup JSON
           </button>
 
           <a

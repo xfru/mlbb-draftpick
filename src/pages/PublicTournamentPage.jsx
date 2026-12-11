@@ -1,6 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Trophy, Lock, ArrowLeft, Radio, Users, Printer, FileDown } from 'lucide-react';
+import {
+  Trophy,
+  Lock,
+  ArrowLeft,
+  Radio,
+  Users,
+  Printer,
+  FileDown,
+  CalendarDays,
+  X,
+  Clock,
+  Swords
+} from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { computeGroupStandings, getGroupTieBreakerNotes } from '../../shared/tournamentEngine.js';
 import PlayoffBracketTree from '../components/PlayoffBracketTree.jsx';
@@ -11,8 +23,12 @@ export default function PublicTournamentPage() {
   const { state, tournament: activeTournament, connected } = useDraft();
   const initialSection = searchParams.get('section');
   const [section, setSection] = useState(
-    initialSection === 'qual' || initialSection === 'bracket' ? initialSection : 'groups'
+    initialSection === 'qual' || initialSection === 'bracket' || initialSection === 'schedule'
+      ? initialSection
+      : 'groups'
   );
+  const [scheduleFilter, setScheduleFilter] = useState('all'); // 'all' | 'upcoming' | 'completed' | 'group' | 'qual' | 'playoff'
+  const [selectedTeamId, setSelectedTeamId] = useState(null);
   const [printMode, setPrintMode] = useState(null); // null | 'current' | 'all'
   const autoPrintedRef = useRef(false);
   const [loadedTournament, setLoadedTournament] = useState(null);
@@ -137,6 +153,103 @@ export default function PublicTournamentPage() {
       pot2Qual: qWinners
     };
   }, [tournament?.groups, tournament?.qualGroups]);
+
+  // Unified Match Center list across Group Stage, Runner-Up Qual, and Playoff
+  const allPublicMatches = useMemo(() => {
+    if (!tournament) return [];
+    const list = [];
+    const cfg = tournament.config || {};
+    (tournament.groups || []).forEach((g) => {
+      (g.matches || []).forEach((m, idx) => {
+        if (!m.blueId && !m.redId) return;
+        list.push({
+          uid: `group:${g.id}:${m.id}`,
+          source: 'group',
+          groupId: g.id,
+          matchId: m.id,
+          stage: g.name,
+          label: `${g.name} · MATCH ${idx + 1}`,
+          bestOf: Number(m.bestOf) || Number(cfg.groupBestOf) || 1,
+          ...m
+        });
+      });
+    });
+    (tournament.qualGroups || []).forEach((g) => {
+      (g.matches || []).forEach((m, idx) => {
+        if (!m.blueId && !m.redId) return;
+        list.push({
+          uid: `qual:${g.id}:${m.id}`,
+          source: 'qual',
+          groupId: g.id,
+          matchId: m.id,
+          stage: g.name,
+          label: `${g.name} · MATCH ${idx + 1}`,
+          bestOf: Number(m.bestOf) || Number(cfg.qualBestOf) || 1,
+          ...m
+        });
+      });
+    });
+    (tournament.playoffMatches || []).forEach((m) => {
+      if (!m.blueId && !m.redId) return;
+      const isFinal = m.bracket === 'final';
+      list.push({
+        uid: `playoff::${m.id}`,
+        source: 'playoff',
+        groupId: null,
+        matchId: m.id,
+        stage: m.round || 'PLAYOFF',
+        label: m.label || m.round || 'PLAYOFF',
+        bestOf:
+          Number(m.bestOf) ||
+          (isFinal ? Number(cfg.grandFinalBestOf) || 5 : Number(cfg.playoffBestOf) || 3),
+        ...m
+      });
+    });
+    return list;
+  }, [tournament]);
+
+  const filteredPublicMatches = useMemo(() => {
+    return allPublicMatches.filter((m) => {
+      if (scheduleFilter === 'upcoming') return !m.completed;
+      if (scheduleFilter === 'completed') return Boolean(m.completed);
+      if (scheduleFilter === 'group') return m.source === 'group';
+      if (scheduleFilter === 'qual') return m.source === 'qual';
+      if (scheduleFilter === 'playoff') return m.source === 'playoff';
+      return true;
+    });
+  }, [allPublicMatches, scheduleFilter]);
+
+  const selectedTeamProfile = useMemo(() => {
+    if (!selectedTeamId) return null;
+    const team = teamMap.get(selectedTeamId);
+    if (!team) return null;
+    const teamMatches = allPublicMatches.filter(
+      (m) => m.blueId === selectedTeamId || m.redId === selectedTeamId
+    );
+    let wins = 0;
+    let losses = 0;
+    let kills = 0;
+    let deaths = 0;
+    teamMatches.forEach((m) => {
+      if (!m.completed) return;
+      const isBlue = m.blueId === selectedTeamId;
+      const myScore = Number(isBlue ? m.blueScore : m.redScore) || 0;
+      const oppScore = Number(isBlue ? m.redScore : m.blueScore) || 0;
+      if (myScore > oppScore) wins += 1;
+      else if (oppScore > myScore) losses += 1;
+      kills += Number(isBlue ? m.blueKills : m.redKills) || 0;
+      deaths += Number(isBlue ? m.redKills : m.blueKills) || 0;
+    });
+    return {
+      team,
+      matches: teamMatches,
+      wins,
+      losses,
+      kills,
+      deaths,
+      played: wins + losses
+    };
+  }, [selectedTeamId, teamMap, allPublicMatches]);
 
   if (accessState === 'private') {
     return (
@@ -321,7 +434,12 @@ export default function PublicTournamentPage() {
                             {idx + 1}
                           </td>
                           <td className="py-2 text-white align-middle max-w-[165px]">
-                            <div className="flex items-center gap-2 flex-nowrap min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedTeamId(r.teamId)}
+                              className="flex items-center gap-2 flex-nowrap min-w-0 text-left hover:text-[#4be392] transition-colors group"
+                              title="Klik untuk melihat Profil & Roster Tim"
+                            >
                               {team?.logo && (
                                 <img
                                   src={team.logo}
@@ -329,10 +447,10 @@ export default function PublicTournamentPage() {
                                   className="w-4 h-4 object-contain shrink-0"
                                 />
                               )}
-                              <span className="truncate font-medium whitespace-nowrap">
+                              <span className="truncate font-medium whitespace-nowrap group-hover:underline">
                                 {team?.name || r.teamId}
                               </span>
-                            </div>
+                            </button>
                           </td>
                           <td className="py-2 text-center font-mono text-[11px] text-white/75 tabular-nums align-top">
                             {r.wins}-{r.losses}
@@ -533,6 +651,18 @@ export default function PublicTournamentPage() {
                 }`}
               >
                 Playoff Bracket
+              </button>
+              <button
+                type="button"
+                onClick={() => setSection('schedule')}
+                className={`px-4 py-1.5 rounded-full text-xs transition-colors inline-flex items-center gap-1.5 ${
+                  section === 'schedule'
+                    ? 'bg-white text-[#080a09] font-medium'
+                    : 'text-white/65 hover:text-white'
+                }`}
+              >
+                <CalendarDays className="w-3.5 h-3.5" />
+                Jadwal &amp; Hasil
               </button>
             </nav>
 
@@ -812,7 +942,314 @@ export default function PublicTournamentPage() {
             </div>
           </section>
         )}
+
+        {/* Match Center: Jadwal & Hasil Pertandingan */}
+        {section === 'schedule' && printMode !== 'all' && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0f1311] border border-white/[0.08] p-4">
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#4be392]">
+                  MATCH CENTER · JADWAL &amp; HASIL PERTANDINGAN
+                </div>
+                <p className="text-xs text-white/55 mt-0.5">
+                  Klik nama tim untuk melihat profil lengkap, roster 5 pemain, dan riwayat match.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'all', label: `Semua (${allPublicMatches.length})` },
+                  {
+                    id: 'upcoming',
+                    label: `Akan Datang (${allPublicMatches.filter((m) => !m.completed).length})`
+                  },
+                  {
+                    id: 'completed',
+                    label: `Selesai (${allPublicMatches.filter((m) => m.completed).length})`
+                  },
+                  { id: 'group', label: 'Group' },
+                  { id: 'qual', label: 'Qual' },
+                  { id: 'playoff', label: 'Playoff' }
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setScheduleFilter(f.id)}
+                    className={`px-3 py-1 font-mono text-[10.5px] uppercase border transition-colors ${
+                      scheduleFilter === f.id
+                        ? 'bg-[#25c471]/20 border-[#25c471]/55 text-[#4be392] font-bold'
+                        : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredPublicMatches.length === 0 ? (
+              <div className="bg-[#0f1311] border border-white/[0.08] py-12 text-center font-mono text-xs text-white/45 uppercase">
+                Belum ada pertandingan pada filter ini.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {filteredPublicMatches.map((m) => {
+                  const blue = m.blueId ? teamMap.get(m.blueId) : null;
+                  const red = m.redId ? teamMap.get(m.redId) : null;
+                  const bWin = m.completed && (Number(m.blueScore) || 0) > (Number(m.redScore) || 0);
+                  const rWin = m.completed && (Number(m.redScore) || 0) > (Number(m.blueScore) || 0);
+                  const isLive =
+                    isThisTournamentStreaming &&
+                    activeRef?.matchId === m.matchId &&
+                    activeRef?.source === m.source;
+                  const hasKills = (Number(m.blueKills) || 0) > 0 || (Number(m.redKills) || 0) > 0;
+
+                  return (
+                    <div
+                      key={m.uid}
+                      className={`bg-[#0f1311] border p-4 space-y-3 ${
+                        isLive
+                          ? 'border-[#25c471]/60 bg-[#12a859]/[0.08]'
+                          : 'border-white/[0.08]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.06] font-mono text-[10px] uppercase">
+                        <span className="text-[#d4b675] font-bold truncate">
+                          {m.label} · BO{m.bestOf}
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {m.scheduleTime && (
+                            <span className="inline-flex items-center gap-1 text-white/60">
+                              <Clock className="w-3 h-3" />
+                              {m.scheduleTime} WIB
+                            </span>
+                          )}
+                          {isLive ? (
+                            <span className="px-2 py-0.5 bg-[#25c471] text-[#060a08] font-black inline-flex items-center gap-1">
+                              <Radio className="w-2.5 h-2.5 animate-pulse" /> LIVE
+                            </span>
+                          ) : m.completed ? (
+                            <span className="px-2 py-0.5 bg-white/[0.06] text-white/65">
+                              {m.isWo ? 'WO' : 'FINAL'}
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 bg-[#d4b675]/15 text-[#d4b675]">
+                              UPCOMING
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          disabled={!blue}
+                          onClick={() => blue && setSelectedTeamId(blue.id)}
+                          className={`flex items-center gap-2.5 min-w-0 flex-1 text-left group ${
+                            bWin ? 'text-white font-semibold' : 'text-white/75'
+                          }`}
+                        >
+                          {blue?.logo && (
+                            <img src={blue.logo} alt="" className="w-6 h-6 object-contain shrink-0" />
+                          )}
+                          <span className="truncate text-sm group-hover:text-[#4be392] group-hover:underline">
+                            {blue?.name || 'TBD'}
+                          </span>
+                        </button>
+
+                        <div className="px-3 py-1 bg-black/50 border border-white/10 font-mono text-base font-black text-[#d4b675] tabular-nums shrink-0">
+                          {m.blueScore ?? 0} : {m.redScore ?? 0}
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={!red}
+                          onClick={() => red && setSelectedTeamId(red.id)}
+                          className={`flex items-center justify-end gap-2.5 min-w-0 flex-1 text-right group ${
+                            rWin ? 'text-white font-semibold' : 'text-white/75'
+                          }`}
+                        >
+                          <span className="truncate text-sm group-hover:text-[#4be392] group-hover:underline">
+                            {red?.name || 'TBD'}
+                          </span>
+                          {red?.logo && (
+                            <img src={red.logo} alt="" className="w-6 h-6 object-contain shrink-0" />
+                          )}
+                        </button>
+                      </div>
+
+                      {(hasKills || m.durationStr) && (
+                        <div className="flex items-center justify-center gap-4 pt-2 border-t border-white/[0.05] font-mono text-[10.5px] text-white/50">
+                          {hasKills && (
+                            <span className="inline-flex items-center gap-1">
+                              <Swords className="w-3 h-3 text-[#4be392]" />
+                              KILL: <b className="text-sky-300">{m.blueKills ?? 0}</b> -{' '}
+                              <b className="text-rose-300">{m.redKills ?? 0}</b>
+                            </span>
+                          )}
+                          {m.durationStr && (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-[#d4b675]" />
+                              DURASI: <b className="text-white/80">{m.durationStr}</b>
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
       </main>
+
+      {/* Public Team Profile & Roster Modal */}
+      {selectedTeamProfile && (
+        <div
+          className="no-print fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedTeamId(null)}
+        >
+          <div
+            className="w-full max-w-xl bg-[#0e1311] border border-white/15 shadow-2xl max-h-[88vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-5 border-b border-white/10 flex items-center justify-between gap-4 bg-black/40">
+              <div className="flex items-center gap-3.5 min-w-0">
+                {selectedTeamProfile.team.logo ? (
+                  <img
+                    src={selectedTeamProfile.team.logo}
+                    alt={selectedTeamProfile.team.name}
+                    className="w-12 h-12 object-contain shrink-0 bg-black/40 border border-white/10 p-1.5"
+                  />
+                ) : (
+                  <div className="w-12 h-12 bg-[#12a859]/20 border border-[#25c471]/40 flex items-center justify-center font-mono text-sm font-black text-[#4be392] shrink-0">
+                    {selectedTeamProfile.team.shortName || 'TM'}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#d4b675]">
+                    PROFIL &amp; ROSTER TIM · {tournament.name}
+                  </div>
+                  <h3 className="text-xl font-semibold text-white truncate">
+                    {selectedTeamProfile.team.name}
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedTeamId(null)}
+                className="p-2 bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/70 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Stats Summary */}
+            <div className="grid grid-cols-3 gap-px bg-white/10 border-b border-white/10">
+              <div className="bg-[#0b100e] p-3.5 text-center">
+                <div className="font-mono text-[10px] uppercase text-white/45">REKOR W-L</div>
+                <div className="font-mono text-lg font-black text-[#4be392] mt-0.5 tabular-nums">
+                  {selectedTeamProfile.wins} - {selectedTeamProfile.losses}
+                </div>
+              </div>
+              <div className="bg-[#0b100e] p-3.5 text-center">
+                <div className="font-mono text-[10px] uppercase text-white/45">KILL / DEATH</div>
+                <div className="font-mono text-lg font-black text-white mt-0.5 tabular-nums">
+                  {selectedTeamProfile.kills} / {selectedTeamProfile.deaths}
+                </div>
+              </div>
+              <div className="bg-[#0b100e] p-3.5 text-center">
+                <div className="font-mono text-[10px] uppercase text-white/45">WIN RATE</div>
+                <div className="font-mono text-lg font-black text-[#d4b675] mt-0.5 tabular-nums">
+                  {selectedTeamProfile.played > 0
+                    ? `${Math.round((selectedTeamProfile.wins / selectedTeamProfile.played) * 100)}%`
+                    : '—'}
+                </div>
+              </div>
+            </div>
+
+            {/* Roster 5 Pemain */}
+            <div className="p-5 space-y-4">
+              <div className="space-y-2">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+                  ROSTER RESMI
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                  {(selectedTeamProfile.team.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5']).map(
+                    (pName, idx) => {
+                      const role =
+                        (selectedTeamProfile.team.roles || ['EXP', 'JUNGLE', 'MID', 'GOLD', 'ROAM'])[idx] ||
+                        'PLAYER';
+                      return (
+                        <div
+                          key={idx}
+                          className="p-2.5 bg-black/40 border border-white/10 text-center"
+                        >
+                          <div className="font-mono text-[9.5px] font-bold uppercase text-[#4be392]">
+                            {role}
+                          </div>
+                          <div className="text-xs font-medium text-white truncate mt-0.5">
+                            {pName || `Player ${idx + 1}`}
+                          </div>
+                        </div>
+                      );
+                    }
+                  )}
+                </div>
+              </div>
+
+              {/* Match History */}
+              <div className="space-y-2">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
+                  RIWAYAT &amp; JADWAL MATCH ({selectedTeamProfile.matches.length})
+                </div>
+                <div className="space-y-1.5">
+                  {selectedTeamProfile.matches.map((m) => {
+                    const isBlue = m.blueId === selectedTeamId;
+                    const opp = teamMap.get(isBlue ? m.redId : m.blueId);
+                    const myScore = Number(isBlue ? m.blueScore : m.redScore) || 0;
+                    const oppScore = Number(isBlue ? m.redScore : m.blueScore) || 0;
+                    const won = m.completed && myScore > oppScore;
+                    const lost = m.completed && oppScore > myScore;
+                    return (
+                      <div
+                        key={m.uid}
+                        className="px-3 py-2 bg-black/35 border border-white/[0.08] flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-mono text-[9.5px] uppercase text-white/45">
+                            {m.label} {m.durationStr ? `· ${m.durationStr}` : ''}
+                          </div>
+                          <div className="text-white/90 truncate">
+                            vs <span className="font-semibold">{opp?.name || 'TBD'}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0 font-mono">
+                          <span className="font-bold text-[#d4b675] tabular-nums">
+                            {myScore} - {oppScore}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 text-[9.5px] font-bold uppercase ${
+                              won
+                                ? 'bg-[#12a859]/25 text-[#4be392]'
+                                : lost
+                                  ? 'bg-rose-500/20 text-rose-300'
+                                  : 'bg-white/10 text-white/60'
+                            }`}
+                          >
+                            {won ? 'WIN' : lost ? 'LOSS' : 'NEXT'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

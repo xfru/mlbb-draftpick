@@ -16,10 +16,7 @@ import {
 import { useDraft } from '../context/DraftContext.jsx';
 import AdminLoginGate from '../components/AdminLoginGate.jsx';
 import { CAMERA_SLOT_MAP } from '../constants/cameras.js';
-
-const RTC_CONFIG = {
-  iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
-};
+import { DEFAULT_RTC_CONFIG, getRtcConfig } from '../utils/rtcConfig.js';
 
 export default function CameraSenderPage() {
   return (
@@ -413,7 +410,8 @@ function CameraSenderContent() {
         } catch {}
       }
 
-      const pc = new RTCPeerConnection(RTC_CONFIG);
+      const rtcCfg = await getRtcConfig().catch(() => DEFAULT_RTC_CONFIG);
+      const pc = new RTCPeerConnection(rtcCfg);
       peersRef.current.set(watcherId, pc);
       setViewerCount(peersRef.current.size);
 

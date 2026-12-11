@@ -236,6 +236,7 @@ export default function LiveModeView({
   const [cdMinutes, setCdMinutes] = useState(5);
   const [cdSeconds, setCdSeconds] = useState(0);
   const [showTransitionPicker, setShowTransitionPicker] = useState(false);
+  const [showHotkeys, setShowHotkeys] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const confirm = useConfirm();
 
@@ -302,6 +303,75 @@ export default function LiveModeView({
   const isEditingPvw = Boolean(monitorMode === 'pvw' && queuedPad && !queuedPad.isAction);
   const controlScene = isEditingPvw ? queuedPad.scene : activeScene;
   const controlPad = isEditingPvw ? queuedPad : livePad;
+
+  const triggerPanicScene = (sceneId, label) => {
+    const pad = DECK_PADS.find((p) => p.scene === sceneId);
+    if (pad) {
+      executeTake(pad, true);
+    } else {
+      emit('broadcast:setScene', { scene: sceneId });
+    }
+    showToast(`PANIC SWITCH → ${label} tayang di OBS!`);
+  };
+
+  // Global Studio Keyboard Hotkeys (disabled while typing in inputs/modals)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (showMatchModal) return;
+      const tag = (e.target?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) {
+        return;
+      }
+
+      // Space = Transition (Preview -> Live with Stinger)
+      if (e.code === 'Space' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (tag === 'BUTTON') return;
+        if (queuedPad && !queuedPad.isAction) {
+          e.preventDefault();
+          executeTake(queuedPad, true);
+        }
+        return;
+      }
+
+      // Shift+Enter = Hard Cut (Preview -> Live without Stinger)
+      if (e.code === 'Enter' && e.shiftKey && !e.altKey && !e.ctrlKey) {
+        if (queuedPad && !queuedPad.isAction) {
+          e.preventDefault();
+          executeTake(queuedPad, false);
+        }
+        return;
+      }
+
+      // Alt+B = Panic BRB, Alt+T = Panic Tech Pause
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const k = e.key.toLowerCase();
+        if (k === 'b') {
+          e.preventDefault();
+          triggerPanicScene('brb', 'Break / BRB');
+          return;
+        }
+        if (k === 't') {
+          e.preventDefault();
+          triggerPanicScene('tech-pause', 'Tech Pause');
+          return;
+        }
+        const tabMap = {
+          '1': 'prematch',
+          '2': 'draft',
+          '3': 'ingame',
+          '4': 'break',
+          '5': 'tournament',
+          '6': 'grandfinal'
+        };
+        if (tabMap[k]) {
+          e.preventDefault();
+          setSelectedGroup(tabMap[k]);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   // Execute transition of queued PVW pad -> Live PGM on OBS
   const executeTake = (targetPad, withStinger = true) => {
@@ -787,6 +857,29 @@ export default function LiveModeView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => triggerPanicScene('brb', 'Break / BRB')}
+            className="inline-flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-bold px-3 py-2 transition"
+            title="Darurat: langsung potong OBS ke layar Break / BRB (Shortcut: Alt + B)"
+          >
+            <AlertTriangle className="w-3.5 h-3.5 text-rose-300" />
+            <span>Panic BRB</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowHotkeys((v) => !v)}
+            className={`inline-flex items-center gap-1.5 border text-xs font-mono px-3 py-2 transition ${
+              showHotkeys
+                ? 'bg-[#25c471]/20 border-[#25c471]/50 text-[#4be392]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-white/[0.1] text-white/70'
+            }`}
+            title="Lihat daftar tombol shortcut keyboard Live Studio"
+          >
+            <span>Hotkeys</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleNextGame}
             className="inline-flex items-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[#f3f3f1] text-xs font-semibold px-3.5 py-2 transition"
             title="Tukar Side & Reset Draft untuk lanjut Game berikutnya"
@@ -808,6 +901,34 @@ export default function LiveModeView({
           )}
         </div>
       </div>
+
+      {showHotkeys && (
+        <div className="bg-[#0c100e] border border-[#25c471]/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-white/75">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <span>
+              <kbd className="px-1.5 py-0.5 bg-white/10 border border-white/20 text-white mr-1">Space</kbd>
+              Transition (PVW → LIVE)
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 bg-white/10 border border-white/20 text-white mr-1">Shift+Enter</kbd>
+              Hard Cut
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 bg-rose-500/20 border border-rose-400/40 text-rose-200 mr-1">Alt+B</kbd>
+              Panic BRB
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 bg-amber-500/20 border border-amber-400/40 text-amber-200 mr-1">Alt+T</kbd>
+              Tech Pause
+            </span>
+            <span>
+              <kbd className="px-1.5 py-0.5 bg-white/10 border border-white/20 text-white mr-1">Alt+1..6</kbd>
+              Pindah Tab Kategori
+            </span>
+          </div>
+          <span className="text-[10px] text-white/40">Otomatis nonaktif saat mengetik di kolom input</span>
+        </div>
+      )}
 
       {/* ================= TIER 1: FULL-WIDTH STREAM KEYS ON TOP ================= */}
       <div className="space-y-4">
