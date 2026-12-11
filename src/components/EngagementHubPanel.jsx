@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   MessageSquare,
   BarChart2,
@@ -12,10 +12,17 @@ import {
   Upload,
   Send,
   Link2,
-  Unlink
+  Unlink,
+  Search,
+  Pause,
+  Play,
+  ShieldAlert,
+  Sparkles
 } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { adminFetch } from '../utils/adminAuth.js';
+
+const VOTE_COLORS = ['#38bdf8', '#fb7185', '#25c471', '#d4b675'];
 
 export default function EngagementHubPanel({ state, emit, onToast }) {
   const { ytChatFeed = [], ytStatus = {} } = useDraft();
@@ -27,18 +34,44 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
 
   const [ytUrl, setYtUrl] = useState(ytStatus.videoId || '');
   const [ytBusy, setYtBusy] = useState(false);
+  const [chatSearch, setChatSearch] = useState('');
+  const [onlyQuestions, setOnlyQuestions] = useState(false);
+  const [pauseFeed, setPauseFeed] = useState(false);
+  const [frozenFeed, setFrozenFeed] = useState([]);
+  const [showBlacklist, setShowBlacklist] = useState(false);
   const [simAuthor, setSimAuthor] = useState('Fajar KG2');
-  const [simText, setSimText] = useState('#1 gas terus menang!');
+  const [simText, setSimText] = useState('#1 gas menang!');
   const [uploadingId, setUploadingId] = useState('');
 
   const isYtConnected = ytStatus.status === 'connected';
-  const blueName = String(vote.opt1Label || '').trim() || state?.teams?.blue?.name || 'TIM BLUE';
-  const redName = String(vote.opt2Label || '').trim() || state?.teams?.red?.name || 'TIM RED';
-  const v1 = Math.max(0, Number(vote.opt1Votes) || 0);
-  const v2 = Math.max(0, Number(vote.opt2Votes) || 0);
-  const totalV = v1 + v2;
-  const pct1 = totalV > 0 ? Math.round((v1 / totalV) * 100) : 50;
-  const pct2 = totalV > 0 ? 100 - pct1 : 50;
+  const activeFeed = pauseFeed ? frozenFeed : ytChatFeed;
+
+  const filteredFeed = useMemo(() => {
+    const q = chatSearch.trim().toLowerCase();
+    return activeFeed.filter((m) => {
+      if (onlyQuestions && !String(m.text || '').includes('?')) return false;
+      if (q) {
+        return (
+          String(m.author || '').toLowerCase().includes(q) ||
+          String(m.text || '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [activeFeed, chatSearch, onlyQuestions]);
+
+  // Normalize 2-4 voting options
+  const voteOptions = useMemo(() => {
+    if (Array.isArray(vote.options) && vote.options.length >= 2) {
+      return vote.options;
+    }
+    return [
+      { id: 'v1', key: vote.opt1Key || '#1', label: vote.opt1Label || '', votes: Number(vote.opt1Votes) || 0, color: VOTE_COLORS[0] },
+      { id: 'v2', key: vote.opt2Key || '#2', label: vote.opt2Label || '', votes: Number(vote.opt2Votes) || 0, color: VOTE_COLORS[1] }
+    ];
+  }, [vote]);
+
+  const totalVotes = voteOptions.reduce((sum, o) => sum + (Number(o.votes) || 0), 0);
 
   const handleConnectYt = () => {
     if (!ytUrl.trim()) return;
@@ -59,6 +92,15 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
     });
   };
 
+  const handleTogglePause = () => {
+    if (!pauseFeed) {
+      setFrozenFeed(ytChatFeed);
+      setPauseFeed(true);
+    } else {
+      setPauseFeed(false);
+    }
+  };
+
   const handleSimulateChat = (e) => {
     e.preventDefault();
     if (!simText.trim()) return;
@@ -66,32 +108,100 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
     setSimText('');
   };
 
+  const updateCommentCfg = (patch) =>
+    emit('popups:pinComment', { ...comment, visible: Boolean(comment.visible), ...patch });
+
   const updateVote = (patch) => emit('popups:updateVote', patch);
   const updateSponsor = (patch) => emit('popups:updateSponsor', patch);
 
+  const applyVotePreset = (presetType) => {
+    const bName = state?.teams?.blue?.name || 'TIM BLUE';
+    const rName = state?.teams?.red?.name || 'TIM RED';
+    if (presetType === 'winner') {
+      updateVote({
+        question: 'SIAPA YANG AKAN MENANG?',
+        style: 'split',
+        resetVotes: true,
+        options: [
+          { id: 'v1', key: '#1', label: '', votes: 0, color: VOTE_COLORS[0] },
+          { id: 'v2', key: '#2', label: '', votes: 0, color: VOTE_COLORS[1] }
+        ]
+      });
+    } else if (presetType === 'mvp') {
+      updateVote({
+        question: 'SIAPA MVP MATCH INI?',
+        style: 'bars',
+        resetVotes: true,
+        options: [
+          { id: 'v1', key: '#1', label: state?.teams?.blue?.players?.[1] || 'JUNGLER BLUE', votes: 0, color: VOTE_COLORS[0] },
+          { id: 'v2', key: '#2', label: state?.teams?.blue?.players?.[3] || 'GOLD BLUE', votes: 0, color: VOTE_COLORS[2] },
+          { id: 'v3', key: '#3', label: state?.teams?.red?.players?.[1] || 'JUNGLER RED', votes: 0, color: VOTE_COLORS[1] },
+          { id: 'v4', key: '#4', label: state?.teams?.red?.players?.[3] || 'GOLD RED', votes: 0, color: VOTE_COLORS[3] }
+        ]
+      });
+    } else if (presetType === 'score') {
+      updateVote({
+        question: 'TEBAK SKOR AKHIR BO3!',
+        style: 'bars',
+        resetVotes: true,
+        options: [
+          { id: 'v1', key: '#1', label: `2-0 ${bName}`, votes: 0, color: VOTE_COLORS[0] },
+          { id: 'v2', key: '#2', label: `2-1 ${bName}`, votes: 0, color: VOTE_COLORS[2] },
+          { id: 'v3', key: '#3', label: `2-0 ${rName}`, votes: 0, color: VOTE_COLORS[1] },
+          { id: 'v4', key: '#4', label: `2-1 ${rName}`, votes: 0, color: VOTE_COLORS[3] }
+        ]
+      });
+    }
+    onToast?.('Preset voting diterapkan!');
+  };
+
+  const handleAddVoteOption = () => {
+    if (voteOptions.length >= 4) return;
+    const idx = voteOptions.length;
+    updateVote({
+      style: 'bars',
+      options: [
+        ...voteOptions,
+        { id: `v${idx + 1}`, key: `#${idx + 1}`, label: `PILIHAN ${idx + 1}`, votes: 0, color: VOTE_COLORS[idx % 4] }
+      ]
+    });
+  };
+
+  const handleRemoveVoteOption = (idx) => {
+    if (voteOptions.length <= 2) return;
+    updateVote({ options: voteOptions.filter((_, i) => i !== idx) });
+  };
+
+  const handleUpdateVoteOption = (idx, patch) => {
+    const next = voteOptions.map((o, i) => (i === idx ? { ...o, ...patch } : o));
+    updateVote({ options: next });
+  };
+
   const handleAddSponsor = () => {
     const id = `sp-${Date.now().toString(36)}`;
-    const nextItems = [
-      ...sponsorItems,
-      {
-        id,
-        badge: 'SPONSOR RESMI',
-        title: 'NAMA SPONSOR / PROMO',
-        subtitle: 'Deskripsi singkat promo atau akun Instagram',
-        imageUrl: ''
-      }
-    ];
-    updateSponsor({ items: nextItems, activeId: id });
+    updateSponsor({
+      items: [
+        ...sponsorItems,
+        {
+          id,
+          badge: 'SPONSOR RESMI',
+          title: 'NAMA SPONSOR / PROMO',
+          subtitle: 'Deskripsi singkat promo atau akun Instagram',
+          cta: '@SPONSOR',
+          layout: 'card',
+          imageUrl: ''
+        }
+      ],
+      activeId: id
+    });
   };
 
   const handleEditSponsorItem = (id, patch) => {
-    const nextItems = sponsorItems.map((it) => (it.id === id ? { ...it, ...patch } : it));
-    updateSponsor({ items: nextItems });
+    updateSponsor({ items: sponsorItems.map((it) => (it.id === id ? { ...it, ...patch } : it)) });
   };
 
   const handleDeleteSponsorItem = (id) => {
-    const nextItems = sponsorItems.filter((it) => it.id !== id);
-    updateSponsor({ items: nextItems });
+    updateSponsor({ items: sponsorItems.filter((it) => it.id !== id) });
   };
 
   const handleUploadSponsorImg = async (id, file) => {
@@ -115,26 +225,37 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-      {/* ==================== COL 1 (4 COLS): YOUTUBE LIVE CHAT & 1-KLIK PIN ==================== */}
-      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+      {/* ==================== COL 1 (4 COLS): YOUTUBE LIVE CHAT & PRO MODERATION ==================== */}
+      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-2.5">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-[#4be392]" />
             <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
               1. YouTube Live Chat
             </h3>
           </div>
-          <span
-            className={`px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase border ${
-              isYtConnected
-                ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392]'
-                : ytStatus.status === 'error'
-                  ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
-                  : 'bg-white/[0.04] border-white/10 text-white/45'
-            }`}
-          >
-            {isYtConnected ? 'LIVE SYNC' : ytStatus.status === 'connecting' ? 'CONNECTING' : 'OFFLINE'}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {comment.visible && (
+              <button
+                type="button"
+                onClick={() => emit('popups:hideComment')}
+                className="px-2 py-0.5 bg-rose-500/25 border border-rose-400/55 text-rose-200 font-mono text-[9.5px] font-bold uppercase"
+              >
+                Tutup OBS
+              </button>
+            )}
+            <span
+              className={`px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase border ${
+                isYtConnected
+                  ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392]'
+                  : ytStatus.status === 'error'
+                    ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
+                    : 'bg-white/[0.04] border-white/10 text-white/45'
+              }`}
+            >
+              {isYtConnected ? 'LIVE SYNC' : ytStatus.status === 'connecting' ? 'CONNECTING' : 'OFFLINE'}
+            </span>
+          </div>
         </div>
 
         {/* Connect YouTube Live URL */}
@@ -167,88 +288,131 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             </button>
           )}
         </div>
-        {ytStatus.message && (
-          <div className="font-mono text-[10px] text-white/50 truncate">{ytStatus.message}</div>
-        )}
 
-        {/* Comment Popup Settings */}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#080a09] border border-white/[0.07] px-2.5 py-2 font-mono text-[10px]">
-          <select
-            value={comment.position || 'bottom-center'}
-            onChange={(e) =>
-              emit('popups:pinComment', { ...comment, visible: comment.visible, position: e.target.value })
-            }
-            className="bg-[#0f1311] border border-white/15 px-2 py-1 text-white/80"
-          >
-            <option value="bottom-center">Posisi: Tengah Bawah</option>
-            <option value="bottom-left">Posisi: Kiri Bawah</option>
-            <option value="bottom-right">Posisi: Kanan Bawah</option>
-          </select>
+        {/* Style + Position + Scale + Auto-Hide */}
+        <div className="bg-[#080a09] border border-white/[0.07] p-2.5 space-y-2 font-mono text-[10px]">
+          <div className="grid grid-cols-3 gap-1.5">
+            <select
+              value={comment.style || 'card'}
+              onChange={(e) => updateCommentCfg({ style: e.target.value })}
+              className="bg-[#0f1311] border border-white/15 px-1.5 py-1 text-white/85"
+              title="Gaya tampilan komentar di OBS"
+            >
+              <option value="card">Gaya: Card Pro</option>
+              <option value="lower-third">Gaya: Lower-Third</option>
+              <option value="compact">Gaya: Compact</option>
+            </select>
+            <select
+              value={comment.position || 'bottom-center'}
+              onChange={(e) => updateCommentCfg({ position: e.target.value })}
+              className="bg-[#0f1311] border border-white/15 px-1.5 py-1 text-white/85"
+            >
+              <option value="bottom-center">Tengah Bawah</option>
+              <option value="bottom-left">Kiri Bawah</option>
+              <option value="bottom-right">Kanan Bawah</option>
+              <option value="top-right">Kanan Atas</option>
+            </select>
+            <label className="inline-flex items-center justify-end gap-1 text-white/60">
+              <span>Hide</span>
+              <input
+                type="number"
+                min={0}
+                max={60}
+                value={comment.durationSec ?? 10}
+                onChange={(e) => updateCommentCfg({ durationSec: Number(e.target.value) || 0 })}
+                className="w-10 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
+              />
+              <span>dtk</span>
+            </label>
+          </div>
 
-          <label className="inline-flex items-center gap-1 text-white/60">
-            <span>Auto-Hide</span>
+          <div className="flex items-center gap-2">
+            <span className="text-white/50">UKURAN</span>
             <input
-              type="number"
-              min={0}
-              max={60}
-              value={comment.durationSec ?? 10}
-              onChange={(e) =>
-                emit('popups:pinComment', {
-                  ...comment,
-                  visible: Boolean(comment.visible),
-                  durationSec: Number(e.target.value) || 0
-                })
-              }
-              className="w-11 bg-[#0f1311] border border-white/15 px-1.5 py-0.5 text-center text-[#4be392]"
+              type="range"
+              min={75}
+              max={120}
+              step={5}
+              value={comment.scale ?? 100}
+              onChange={(e) => updateCommentCfg({ scale: Number(e.target.value) })}
+              className="flex-1 accent-[#25c471]"
             />
-            <span>dtk</span>
-          </label>
-
-          {comment.visible && (
+            <span className="text-[#4be392] font-bold w-8 text-right">{comment.scale ?? 100}%</span>
             <button
               type="button"
-              onClick={() => emit('popups:hideComment')}
-              className="px-2 py-1 bg-rose-500/20 border border-rose-400/45 text-rose-200 font-bold uppercase"
+              onClick={() => setShowBlacklist((v) => !v)}
+              className={`px-1.5 py-0.5 border inline-flex items-center gap-1 ${
+                showBlacklist || comment.blacklist
+                  ? 'border-amber-400/50 text-amber-300 bg-amber-500/10'
+                  : 'border-white/12 text-white/50'
+              }`}
+              title="Filter kata kasar / spam otomatis"
             >
-              Tutup Popup
+              <ShieldAlert className="w-3 h-3" />
+              Filter
             </button>
+          </div>
+
+          {showBlacklist && (
+            <input
+              type="text"
+              value={comment.blacklist || ''}
+              onChange={(e) => updateCommentCfg({ blacklist: e.target.value })}
+              placeholder="Kata dilarang (pisah koma, misal: judol, slot, kasar)"
+              className="w-full bg-[#0f1311] border border-amber-400/35 px-2 py-1 text-[10.5px] text-amber-200"
+            />
           )}
         </div>
 
-        {/* Simulator / Test Comment */}
-        <form onSubmit={handleSimulateChat} className="flex items-center gap-1.5">
-          <input
-            type="text"
-            value={simAuthor}
-            onChange={(e) => setSimAuthor(e.target.value)}
-            placeholder="Nama"
-            className="w-24 bg-[#080a09] border border-white/12 px-2 py-1 text-[11px] text-white/85"
-          />
-          <input
-            type="text"
-            value={simText}
-            onChange={(e) => setSimText(e.target.value)}
-            placeholder="Tes komentar / #1 / #2..."
-            className="flex-1 bg-[#080a09] border border-white/12 px-2 py-1 text-[11px] text-white"
-          />
+        {/* Search + Pause Scroll + Only Questions Filter */}
+        <div className="flex items-center gap-1.5">
+          <div className="relative flex-1">
+            <Search className="w-3 h-3 text-white/40 absolute left-2 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={chatSearch}
+              onChange={(e) => setChatSearch(e.target.value)}
+              placeholder="Cari chat / username..."
+              className="w-full bg-[#080a09] border border-white/12 pl-6 pr-2 py-1 text-[11px] text-white"
+            />
+          </div>
           <button
-            type="submit"
-            className="px-2.5 py-1 bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-white text-[10.5px] font-mono inline-flex items-center gap-1"
-            title="Kirim komentar simulasi untuk tes Pin OBS & Auto-Vote"
+            type="button"
+            onClick={() => setOnlyQuestions((v) => !v)}
+            className={`px-2 py-1 font-mono text-[10px] border ${
+              onlyQuestions
+                ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#f0dca4] font-bold'
+                : 'bg-[#080a09] border-white/12 text-white/55'
+            }`}
+            title="Hanya tampilkan chat berisi tanda tanya (?)"
           >
-            <Send className="w-3 h-3" />
-            Tes
+            ? Tanya
           </button>
-        </form>
+          <button
+            type="button"
+            onClick={handleTogglePause}
+            className={`px-2 py-1 font-mono text-[10px] border inline-flex items-center gap-1 ${
+              pauseFeed
+                ? 'bg-amber-500/20 border-amber-400/55 text-amber-300 font-bold'
+                : 'bg-[#080a09] border-white/12 text-white/60'
+            }`}
+            title="Pause daftar chat biar tidak lari saat mau klik Pin OBS"
+          >
+            {pauseFeed ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+            {pauseFeed ? 'Lanjut' : 'Pause'}
+          </button>
+        </div>
 
-        {/* Live Chat Feed (Moderated 1-Click Pin to OBS) */}
-        <div className="flex-1 min-h-[210px] max-h-[290px] overflow-y-auto space-y-1.5 bg-[#080a09] border border-white/[0.08] p-2">
-          {ytChatFeed.length === 0 ? (
+        {/* Live Chat Feed */}
+        <div className="flex-1 min-h-[210px] max-h-[265px] overflow-y-auto space-y-1.5 bg-[#080a09] border border-white/[0.08] p-2">
+          {filteredFeed.length === 0 ? (
             <div className="h-full flex items-center justify-center text-center font-mono text-[10.5px] text-white/35 px-4">
-              Hubungkan Link YouTube Live atau kirim Tes Chat di atas. Klik &quot;Pin OBS&quot; untuk memunculkan komentar ke layar siaran.
+              {ytChatFeed.length === 0
+                ? 'Hubungkan YouTube Live atau kirim Tes Chat di bawah.'
+                : 'Tidak ada chat yang cocok dengan filter.'}
             </div>
           ) : (
-            ytChatFeed.map((msg) => {
+            filteredFeed.map((msg) => {
               const isPinned = comment.visible && comment.id === msg.id;
               return (
                 <div
@@ -273,8 +437,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                         author: msg.author,
                         avatar: msg.avatar,
                         text: msg.text,
-                        durationSec: comment.durationSec ?? 10,
-                        position: comment.position || 'bottom-center'
+                        visible: true
                       })
                     }
                     className={`px-2 py-1 font-mono text-[9.5px] font-bold uppercase border shrink-0 inline-flex items-center gap-1 ${
@@ -291,15 +454,40 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             })
           )}
         </div>
+
+        {/* Simulator */}
+        <form onSubmit={handleSimulateChat} className="flex items-center gap-1.5">
+          <input
+            type="text"
+            value={simAuthor}
+            onChange={(e) => setSimAuthor(e.target.value)}
+            placeholder="Nama"
+            className="w-20 bg-[#080a09] border border-white/12 px-2 py-1 text-[10.5px] text-white/85"
+          />
+          <input
+            type="text"
+            value={simText}
+            onChange={(e) => setSimText(e.target.value)}
+            placeholder="Tes komentar / #1 / #2..."
+            className="flex-1 bg-[#080a09] border border-white/12 px-2 py-1 text-[10.5px] text-white"
+          />
+          <button
+            type="submit"
+            className="px-2.5 py-1 bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-white text-[10px] font-mono inline-flex items-center gap-1"
+          >
+            <Send className="w-3 h-3" />
+            Tes
+          </button>
+        </form>
       </div>
 
-      {/* ==================== COL 2 (4 COLS): AUTO FAN VOTE POPUP ==================== */}
-      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+      {/* ==================== COL 2 (4 COLS): FLEXIBLE 2–4 OPTION AUTO-VOTING ==================== */}
+      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-2.5">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <BarChart2 className="w-4 h-4 text-[#d4b675]" />
             <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
-              2. Auto-Voting Penonton
+              2. Auto-Voting (2–4 Opsi)
             </h3>
           </div>
           <button
@@ -316,127 +504,188 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
           </button>
         </div>
 
-        {/* Live Vote Scoreboard */}
-        <div className="bg-[#080a09] border border-white/[0.08] p-3 space-y-2">
-          <div className="flex items-center justify-between font-mono text-[11px]">
-            <span className="text-sky-300 font-bold truncate">
-              {vote.opt1Key || '#1'} {blueName} · {pct1}% ({v1})
-            </span>
-            <span className="text-rose-300 font-bold truncate">
-              ({v2}) {pct2}% · {redName} {vote.opt2Key || '#2'}
-            </span>
-          </div>
-          <div className="h-2.5 w-full bg-black border border-white/15 flex overflow-hidden">
-            <div className="h-full bg-sky-400 transition-[width] duration-300" style={{ width: `${pct1}%` }} />
-            <div className="h-full bg-rose-400 transition-[width] duration-300" style={{ width: `${pct2}%` }} />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+        {/* 1-Click Vote Presets */}
+        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+          <span className="text-white/45 inline-flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-[#d4b675]" /> PRESET:
+          </span>
+          <button
+            type="button"
+            onClick={() => applyVotePreset('winner')}
+            className="px-2 py-1 bg-[#080a09] hover:bg-white/[0.08] border border-white/12 text-white/80"
+          >
+            Siapa Menang (2)
+          </button>
+          <button
+            type="button"
+            onClick={() => applyVotePreset('mvp')}
+            className="px-2 py-1 bg-[#080a09] hover:bg-white/[0.08] border border-white/12 text-white/80"
+          >
+            MVP Match (4)
+          </button>
+          <button
+            type="button"
+            onClick={() => applyVotePreset('score')}
+            className="px-2 py-1 bg-[#080a09] hover:bg-white/[0.08] border border-white/12 text-white/80"
+          >
+            Tebak Skor BO3 (4)
+          </button>
+        </div>
+
+        {/* Question + Live Controls */}
+        <input
+          type="text"
+          value={vote.question || ''}
+          onChange={(e) => updateVote({ question: e.target.value })}
+          placeholder="Pertanyaan Voting..."
+          className="w-full bg-[#080a09] border border-white/15 px-2.5 py-1.5 text-xs font-semibold text-white"
+        />
+
+        {/* Dynamic 2–4 Vote Options with Live Bar + +1 Test Button */}
+        <div className="space-y-1.5 bg-[#080a09] border border-white/[0.08] p-2.5">
+          {voteOptions.map((o, idx) => {
+            const pct = totalVotes > 0 ? Math.round(((Number(o.votes) || 0) / totalVotes) * 100) : 0;
+            const autoPlaceholder =
+              idx === 0
+                ? `Auto: ${state?.teams?.blue?.name || 'Blue'}`
+                : idx === 1
+                  ? `Auto: ${state?.teams?.red?.name || 'Red'}`
+                  : `Label Opsi ${idx + 1}`;
+            return (
+              <div key={o.id || idx} className="space-y-1">
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={o.key || `#${idx + 1}`}
+                    onChange={(e) => handleUpdateVoteOption(idx, { key: e.target.value })}
+                    className="w-12 bg-[#0f1311] border border-white/15 px-1.5 py-1 font-mono text-[10.5px] font-bold text-center"
+                    style={{ color: o.color || VOTE_COLORS[idx % 4] }}
+                  />
+                  <input
+                    type="text"
+                    value={o.label || ''}
+                    onChange={(e) => handleUpdateVoteOption(idx, { label: e.target.value })}
+                    placeholder={autoPlaceholder}
+                    className="flex-1 bg-[#0f1311] border border-white/12 px-2 py-1 text-[11px] text-white"
+                  />
+                  <span className="font-mono text-[10px] text-white/70 tabular-nums w-14 text-right">
+                    {pct}% ({o.votes || 0})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateVote({ addVoteIdx: idx })}
+                    className="px-1.5 py-1 bg-white/[0.06] hover:bg-white/[0.15] border border-white/12 font-mono text-[9.5px] text-white"
+                    title="Tambah +1 suara tes"
+                  >
+                    +1
+                  </button>
+                  {voteOptions.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveVoteOption(idx)}
+                      className="p-1 text-rose-300/70 hover:text-rose-300"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+                <div className="h-1.5 w-full bg-black overflow-hidden">
+                  <div
+                    className="h-full transition-[width] duration-300"
+                    style={{ width: `${pct}%`, backgroundColor: o.color || VOTE_COLORS[idx % 4] }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/[0.06]">
             <button
               type="button"
               onClick={() => updateVote({ listening: !vote.listening })}
-              className={`px-2.5 py-1 font-mono text-[10px] uppercase border ${
+              className={`px-2 py-1 font-mono text-[10px] uppercase border ${
                 vote.listening !== false
                   ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392] font-bold'
                   : 'bg-white/[0.04] border-white/15 text-white/50'
               }`}
             >
-              Auto-Hitung Chat: {vote.listening !== false ? 'ON' : 'PAUSE'}
+              Auto-Chat: {vote.listening !== false ? 'ON' : 'PAUSE'}
             </button>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => updateVote({ addVote: 1 })}
-                className="px-2 py-1 bg-sky-500/15 border border-sky-400/35 text-sky-300 font-mono text-[10px]"
-              >
-                +1 Blue
-              </button>
-              <button
-                type="button"
-                onClick={() => updateVote({ addVote: 2 })}
-                className="px-2 py-1 bg-rose-500/15 border border-rose-400/35 text-rose-300 font-mono text-[10px]"
-              >
-                +1 Red
-              </button>
+            <div className="flex items-center gap-1.5">
+              {voteOptions.length < 4 && (
+                <button
+                  type="button"
+                  onClick={handleAddVoteOption}
+                  className="px-2 py-1 bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 font-mono text-[10px] text-[#d4b675] inline-flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" /> Opsi
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => updateVote({ resetVotes: true })}
-                className="p-1 bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 text-white/70"
+                className="px-2 py-1 bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 font-mono text-[10px] text-white/75 inline-flex items-center gap-1"
                 title="Reset semua suara ke 0"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3 h-3" /> Reset
               </button>
             </div>
           </div>
         </div>
 
-        {/* Vote Configuration */}
-        <div className="space-y-2 text-xs">
-          <input
-            type="text"
-            value={vote.question || ''}
-            onChange={(e) => updateVote({ question: e.target.value })}
-            placeholder="Pertanyaan (misal: SIAPA YANG AKAN MENANG?)"
-            className="w-full bg-[#080a09] border border-white/15 px-2.5 py-1.5 text-white"
-          />
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="text"
-              value={vote.opt1Key || '#1'}
-              onChange={(e) => updateVote({ opt1Key: e.target.value })}
-              placeholder="Keyword 1 (#1)"
-              className="bg-[#080a09] border border-sky-400/35 px-2.5 py-1.5 font-mono text-[11px] text-sky-300"
-            />
-            <input
-              type="text"
-              value={vote.opt2Key || '#2'}
-              onChange={(e) => updateVote({ opt2Key: e.target.value })}
-              placeholder="Keyword 2 (#2)"
-              className="bg-[#080a09] border border-rose-400/35 px-2.5 py-1.5 font-mono text-[11px] text-rose-300"
-            />
-            <input
-              type="text"
-              value={vote.opt1Label || ''}
-              onChange={(e) => updateVote({ opt1Label: e.target.value })}
-              placeholder={`Auto: ${state?.teams?.blue?.name || 'Blue'}`}
-              className="bg-[#080a09] border border-white/12 px-2.5 py-1.5 text-[11px] text-white"
-            />
-            <input
-              type="text"
-              value={vote.opt2Label || ''}
-              onChange={(e) => updateVote({ opt2Label: e.target.value })}
-              placeholder={`Auto: ${state?.teams?.red?.name || 'Red'}`}
-              className="bg-[#080a09] border border-white/12 px-2.5 py-1.5 text-[11px] text-white"
-            />
-          </div>
-          <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
+        {/* Vote Layout, Position, Scale, Auto-Hide */}
+        <div className="bg-[#080a09] border border-white/[0.07] p-2.5 space-y-2 font-mono text-[10px]">
+          <div className="grid grid-cols-3 gap-1.5">
+            <select
+              value={vote.style || 'split'}
+              onChange={(e) => updateVote({ style: e.target.value })}
+              className="bg-[#0f1311] border border-white/15 px-1.5 py-1 text-white/85"
+            >
+              <option value="split">Gaya: Split MPL</option>
+              <option value="bars">Gaya: Bar Vertikal</option>
+            </select>
             <select
               value={vote.position || 'top-right'}
               onChange={(e) => updateVote({ position: e.target.value })}
-              className="bg-[#080a09] border border-white/15 px-2 py-1 text-white/80"
+              className="bg-[#0f1311] border border-white/15 px-1.5 py-1 text-white/85"
             >
-              <option value="top-right">Posisi: Kanan Atas</option>
-              <option value="bottom-right">Posisi: Kanan Bawah</option>
-              <option value="bottom-left">Posisi: Kiri Bawah</option>
+              <option value="top-right">Kanan Atas</option>
+              <option value="bottom-right">Kanan Bawah</option>
+              <option value="bottom-left">Kiri Bawah</option>
+              <option value="bottom-center">Tengah Bawah</option>
             </select>
-            <label className="inline-flex items-center gap-1 text-white/55">
-              <span>Auto-Hide (0=manual)</span>
+            <label className="inline-flex items-center justify-end gap-1 text-white/60">
+              <span>Hide</span>
               <input
                 type="number"
                 min={0}
-                max={120}
+                max={180}
                 value={vote.durationSec ?? 0}
                 onChange={(e) => updateVote({ durationSec: Number(e.target.value) || 0 })}
-                className="w-12 bg-[#080a09] border border-white/15 px-1.5 py-0.5 text-center text-[#d4b675]"
+                className="w-10 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
               />
               <span>dtk</span>
             </label>
           </div>
+          <div className="flex items-center gap-2">
+            <span className="text-white/50">UKURAN</span>
+            <input
+              type="range"
+              min={75}
+              max={120}
+              step={5}
+              value={vote.scale ?? 100}
+              onChange={(e) => updateVote({ scale: Number(e.target.value) })}
+              className="flex-1 accent-[#d4b675]"
+            />
+            <span className="text-[#d4b675] font-bold w-8 text-right">{vote.scale ?? 100}%</span>
+          </div>
         </div>
       </div>
 
-      {/* ==================== COL 3 (4 COLS): POPUP IKLAN & SPONSOR ==================== */}
-      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+      {/* ==================== COL 3 (4 COLS): FLEXIBLE SPONSOR & AD POPUPS ==================== */}
+      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-2.5">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <Megaphone className="w-4 h-4 text-[#d4b675]" />
             <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-white">
@@ -464,62 +713,75 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
           </div>
         </div>
 
-        {/* Sponsor Global Settings: Position, Duration, Auto-Rotate */}
-        <div className="bg-[#080a09] border border-white/[0.08] p-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-          <select
-            value={sponsor.position || 'bottom-left'}
-            onChange={(e) => updateSponsor({ position: e.target.value })}
-            className="bg-[#0f1311] border border-white/15 px-2 py-1 text-white/80"
-          >
-            <option value="bottom-left">Kiri Bawah</option>
-            <option value="bottom-right">Kanan Bawah</option>
-            <option value="top-right">Kanan Atas</option>
-            <option value="bottom-center">Tengah Bawah</option>
-          </select>
+        {/* Sponsor Global Settings: Position, Duration, Scale, Auto-Rotate */}
+        <div className="bg-[#080a09] border border-white/[0.08] p-2.5 space-y-2 font-mono text-[10px]">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <select
+              value={sponsor.position || 'bottom-left'}
+              onChange={(e) => updateSponsor({ position: e.target.value })}
+              className="bg-[#0f1311] border border-white/15 px-2 py-1 text-white/85"
+            >
+              <option value="bottom-left">Kiri Bawah</option>
+              <option value="bottom-right">Kanan Bawah</option>
+              <option value="top-right">Kanan Atas</option>
+              <option value="bottom-center">Tengah Bawah</option>
+            </select>
 
-          <label className="inline-flex items-center gap-1 text-white/60">
-            <span>Tampil</span>
-            <input
-              type="number"
-              min={3}
-              max={60}
-              value={sponsor.durationSec ?? 12}
-              onChange={(e) => updateSponsor({ durationSec: Number(e.target.value) || 12 })}
-              className="w-11 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
-            />
-            <span>dtk</span>
-          </label>
+            <label className="inline-flex items-center gap-1 text-white/60">
+              <span>Tampil</span>
+              <input
+                type="number"
+                min={3}
+                max={60}
+                value={sponsor.durationSec ?? 12}
+                onChange={(e) => updateSponsor({ durationSec: Number(e.target.value) || 12 })}
+                className="w-10 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
+              />
+              <span>dtk</span>
+            </label>
 
-          <button
-            type="button"
-            onClick={() => updateSponsor({ autoRotate: !sponsor.autoRotate })}
-            className={`px-2 py-1 uppercase border ${
-              sponsor.autoRotate
-                ? 'bg-[#12a859]/20 border-[#25c471]/55 text-[#4be392] font-bold'
-                : 'bg-white/[0.04] border-white/12 text-white/55'
-            }`}
-          >
-            Auto-Rotate: {sponsor.autoRotate ? `TIAP ${sponsor.rotateIntervalMin || 3}M` : 'OFF'}
-          </button>
+            <button
+              type="button"
+              onClick={() => updateSponsor({ autoRotate: !sponsor.autoRotate })}
+              className={`px-2 py-1 uppercase border ${
+                sponsor.autoRotate
+                  ? 'bg-[#12a859]/20 border-[#25c471]/55 text-[#4be392] font-bold'
+                  : 'bg-white/[0.04] border-white/12 text-white/55'
+              }`}
+            >
+              Auto: {sponsor.autoRotate ? `${sponsor.rotateIntervalMin || 3}M` : 'OFF'}
+            </button>
 
-          {sponsor.autoRotate && (
-            <label className="inline-flex items-center gap-1 text-white/55">
-              <span>Tiap</span>
+            {sponsor.autoRotate && (
               <input
                 type="number"
                 min={1}
                 max={30}
                 value={sponsor.rotateIntervalMin ?? 3}
                 onChange={(e) => updateSponsor({ rotateIntervalMin: Number(e.target.value) || 3 })}
+                title="Interval auto-rotate (menit)"
                 className="w-10 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
               />
-              <span>mnt</span>
-            </label>
-          )}
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-white/50">UKURAN</span>
+            <input
+              type="range"
+              min={75}
+              max={120}
+              step={5}
+              value={sponsor.scale ?? 100}
+              onChange={(e) => updateSponsor({ scale: Number(e.target.value) })}
+              className="flex-1 accent-[#d4b675]"
+            />
+            <span className="text-[#d4b675] font-bold w-8 text-right">{sponsor.scale ?? 100}%</span>
+          </div>
         </div>
 
-        {/* Sponsor Cards List */}
-        <div className="flex-1 max-h-[290px] overflow-y-auto space-y-2 pr-0.5">
+        {/* Sponsor Cards List with Thumbnail Preview + 3 Layout Modes + CTA */}
+        <div className="flex-1 max-h-[300px] overflow-y-auto space-y-2 pr-0.5">
           {sponsorItems.map((it) => {
             const isLive = sponsor.visible && sponsor.activeId === it.id;
             return (
@@ -531,18 +793,22 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                     : 'bg-[#080a09] border-white/[0.08]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <input
-                    type="text"
-                    value={it.badge || ''}
-                    onChange={(e) => handleEditSponsorItem(it.id, { badge: e.target.value })}
-                    placeholder="BADGE (SPONSOR)"
-                    className="w-32 bg-[#0f1311] border border-white/10 px-2 py-0.5 font-mono text-[10px] text-[#d4b675] uppercase"
-                  />
+                <div className="flex items-center justify-between gap-1.5">
+                  <select
+                    value={it.layout || 'card'}
+                    onChange={(e) => handleEditSponsorItem(it.id, { layout: e.target.value })}
+                    className="bg-[#0f1311] border border-white/12 px-1.5 py-1 font-mono text-[9.5px] text-white/80"
+                    title="Pilih bentuk iklan di OBS"
+                  >
+                    <option value="card">Card Logo+Teks</option>
+                    <option value="banner">Poster Penuh</option>
+                    <option value="strip">Strip Tipis</option>
+                  </select>
+
                   <div className="flex items-center gap-1">
                     <label className="px-2 py-1 bg-white/[0.05] hover:bg-white/[0.12] border border-white/12 font-mono text-[9.5px] text-white/75 cursor-pointer inline-flex items-center gap-1">
                       <Upload className="w-3 h-3" />
-                      {uploadingId === it.id ? '...' : 'Gambar'}
+                      {uploadingId === it.id ? '...' : 'Img'}
                       <input
                         type="file"
                         accept="image/*"
@@ -568,20 +834,49 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                     )}
                   </div>
                 </div>
-                <input
-                  type="text"
-                  value={it.title || ''}
-                  onChange={(e) => handleEditSponsorItem(it.id, { title: e.target.value })}
-                  placeholder="Judul Sponsor / Iklan"
-                  className="w-full bg-[#0f1311] border border-white/10 px-2 py-1 text-xs font-semibold text-white"
-                />
-                <input
-                  type="text"
-                  value={it.subtitle || ''}
-                  onChange={(e) => handleEditSponsorItem(it.id, { subtitle: e.target.value })}
-                  placeholder="Subjudul / Promo / Website"
-                  className="w-full bg-[#0f1311] border border-white/10 px-2 py-1 text-[11px] text-white/75"
-                />
+
+                <div className="flex items-start gap-2">
+                  {it.imageUrl && (
+                    <img
+                      src={it.imageUrl}
+                      alt=""
+                      className="w-11 h-11 object-contain bg-black/60 border border-white/12 p-1 shrink-0"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <input
+                      type="text"
+                      value={it.title || ''}
+                      onChange={(e) => handleEditSponsorItem(it.id, { title: e.target.value })}
+                      placeholder="Judul Sponsor / Iklan"
+                      className="w-full bg-[#0f1311] border border-white/10 px-2 py-1 text-xs font-semibold text-white"
+                    />
+                    <input
+                      type="text"
+                      value={it.subtitle || ''}
+                      onChange={(e) => handleEditSponsorItem(it.id, { subtitle: e.target.value })}
+                      placeholder="Subjudul / Promo"
+                      className="w-full bg-[#0f1311] border border-white/10 px-2 py-0.5 text-[11px] text-white/75"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5">
+                  <input
+                    type="text"
+                    value={it.badge || ''}
+                    onChange={(e) => handleEditSponsorItem(it.id, { badge: e.target.value })}
+                    placeholder="BADGE (SPONSOR)"
+                    className="bg-[#0f1311] border border-white/10 px-2 py-0.5 font-mono text-[10px] text-[#d4b675] uppercase"
+                  />
+                  <input
+                    type="text"
+                    value={it.cta || ''}
+                    onChange={(e) => handleEditSponsorItem(it.id, { cta: e.target.value })}
+                    placeholder="CTA / IG (@inkscod.garment)"
+                    className="bg-[#0f1311] border border-white/10 px-2 py-0.5 font-mono text-[10px] text-[#4be392]"
+                  />
+                </div>
               </div>
             );
           })}

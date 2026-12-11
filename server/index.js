@@ -182,7 +182,10 @@ export const DEFAULT_BROADCAST = {
       text: '',
       durationSec: 10,
       shownAt: 0,
-      position: 'bottom-center'
+      position: 'bottom-center',
+      style: 'card', // 'card' | 'lower-third' | 'compact'
+      scale: 100, // 75..120
+      blacklist: '' // comma-separated banned words
     },
     vote: {
       visible: false,
@@ -194,6 +197,12 @@ export const DEFAULT_BROADCAST = {
       opt2Key: '#2',
       opt1Votes: 0,
       opt2Votes: 0,
+      options: [
+        { id: 'v1', key: '#1', label: '', votes: 0, color: '#38bdf8' },
+        { id: 'v2', key: '#2', label: '', votes: 0, color: '#fb7185' }
+      ],
+      style: 'split', // 'split' | 'bars'
+      scale: 100,
       durationSec: 0,
       shownAt: 0,
       position: 'top-right'
@@ -206,12 +215,15 @@ export const DEFAULT_BROADCAST = {
       autoRotate: false,
       rotateIntervalMin: 3,
       position: 'bottom-left',
+      scale: 100,
       items: [
         {
           id: 'sp-kg2',
           badge: 'OFFICIAL BROADCAST',
           title: 'SMK KARYA GUNA 2 BEKASI',
           subtitle: 'Website Resmi Esports & Turnamen · esport.smkkg2.sch.id',
+          cta: 'ESPORT.SMKKG2.SCH.ID',
+          layout: 'card', // 'card' | 'banner' | 'strip'
           imageUrl: '/brand/kg2-esports-logo.png'
         }
       ]
@@ -1746,38 +1758,71 @@ function scheduleVoteFlush() {
 
 function handleIncomingChatMessages(fresh = []) {
   if (!Array.isArray(fresh) || fresh.length === 0) return;
-  // Keep latest 80 messages in memory (sent ONLY to admin room — zero load on OBS!)
-  ytChatFeed = [...fresh.reverse(), ...ytChatFeed].slice(0, 80);
+  const popups = ensurePopupsState();
+
+  // Filter out blacklisted words if configured
+  const bannedWords = String(popups.comment?.blacklist || '')
+    .split(',')
+    .map((w) => w.trim().toLowerCase())
+    .filter(Boolean);
+
+  const cleanFresh =
+    bannedWords.length > 0
+      ? fresh.filter((m) => {
+          const low = String(m.text || '').toLowerCase();
+          return !bannedWords.some((w) => low.includes(w));
+        })
+      : fresh;
+
+  if (cleanFresh.length === 0) return;
+
+  // Keep latest 100 messages in memory (sent ONLY to admin room — zero load on OBS!)
+  ytChatFeed = [...cleanFresh.reverse(), ...ytChatFeed].slice(0, 100);
   io.to('admin').emit('yt:chatFeed', ytChatFeed);
 
-  // Auto-Vote parser (1 fair vote per authorId, throttled broadcast every 500ms!)
-  const popups = ensurePopupsState();
+  // Auto-Vote parser supporting 2 to 4 dynamic options (1 fair vote per authorId, throttled 500ms!)
   const v = popups.vote;
   if (!v.listening) return;
 
-  const k1 = String(v.opt1Key || '#1').trim().toLowerCase();
-  const k2 = String(v.opt2Key || '#2').trim().toLowerCase();
+  const opts =
+    Array.isArray(v.options) && v.options.length >= 2
+      ? v.options
+      : [
+          { id: 'v1', key: v.opt1Key || '#1', label: v.opt1Label || '', votes: Number(v.opt1Votes) || 0, color: '#38bdf8' },
+          { id: 'v2', key: v.opt2Key || '#2', label: v.opt2Label || '', votes: Number(v.opt2Votes) || 0, color: '#fb7185' }
+        ];
+  v.options = opts;
+
   const blueShort = String(state?.teams?.blue?.shortName || '').trim().toLowerCase();
   const redShort = String(state?.teams?.red?.shortName || '').trim().toLowerCase();
 
   let voteChanged = false;
-  for (const msg of fresh) {
+  for (const msg of cleanFresh) {
     const lower = String(msg.text || '').toLowerCase();
-    let pick = 0;
-    if ((k1 && lower.includes(k1)) || lower.includes('#blue') || (blueShort && lower.includes(`#${blueShort}`))) {
-      pick = 1;
-    } else if ((k2 && lower.includes(k2)) || lower.includes('#red') || (redShort && lower.includes(`#${redShort}`))) {
-      pick = 2;
+    let pickIdx = -1;
+    for (let i = 0; i < opts.length; i++) {
+      const kw = String(opts[i].key || `#${i + 1}`).trim().toLowerCase();
+      if (kw && lower.includes(kw)) {
+        pickIdx = i;
+        break;
+      }
     }
-    if (!pick) continue;
+    if (pickIdx === -1 && opts.length === 2) {
+      if (lower.includes('#blue') || (blueShort && lower.includes(`#${blueShort}`))) pickIdx = 0;
+      else if (lower.includes('#red') || (redShort && lower.includes(`#${redShort}`))) pickIdx = 1;
+    }
+    if (pickIdx < 0) continue;
 
-    const prev = ytVoteVoters.get(msg.authorId);
-    if (prev === pick) continue;
-    if (prev === 1) v.opt1Votes = Math.max(0, (Number(v.opt1Votes) || 0) - 1);
-    if (prev === 2) v.opt2Votes = Math.max(0, (Number(v.opt2Votes) || 0) - 1);
-    if (pick === 1) v.opt1Votes = (Number(v.opt1Votes) || 0) + 1;
-    if (pick === 2) v.opt2Votes = (Number(v.opt2Votes) || 0) + 1;
-    ytVoteVoters.set(msg.authorId, pick);
+    const prevIdx = ytVoteVoters.get(msg.authorId);
+    if (prevIdx === pickIdx) continue;
+    if (typeof prevIdx === 'number' && opts[prevIdx]) {
+      opts[prevIdx].votes = Math.max(0, (Number(opts[prevIdx].votes) || 0) - 1);
+    }
+    opts[pickIdx].votes = (Number(opts[pickIdx].votes) || 0) + 1;
+    ytVoteVoters.set(msg.authorId, pickIdx);
+    // Keep legacy opt1Votes/opt2Votes synced
+    v.opt1Votes = opts[0]?.votes || 0;
+    v.opt2Votes = opts[1]?.votes || 0;
     voteChanged = true;
   }
 
@@ -2470,18 +2515,24 @@ io.on('connection', (socket) => {
   socket.on('popups:pinComment', (payload = {}) => {
     const popups = ensurePopupsState();
     const durationSec = Math.max(0, Math.min(60, Number(payload.durationSec ?? popups.comment.durationSec ?? 10)));
+    const nextVisible = payload.visible !== undefined ? Boolean(payload.visible) : true;
     popups.comment = {
       ...popups.comment,
-      visible: true,
-      id: payload.id || `pin-${Date.now()}`,
-      author: String(payload.author || 'Viewer'),
-      avatar: String(payload.avatar || ''),
-      text: String(payload.text || ''),
+      ...payload,
+      visible: nextVisible,
+      id: payload.id ?? popups.comment.id ?? `pin-${Date.now()}`,
+      author: payload.author !== undefined ? String(payload.author) : popups.comment.author,
+      avatar: payload.avatar !== undefined ? String(payload.avatar) : popups.comment.avatar,
+      text: payload.text !== undefined ? String(payload.text) : popups.comment.text,
       durationSec,
       position: payload.position || popups.comment.position || 'bottom-center',
-      shownAt: Date.now()
+      style: payload.style || popups.comment.style || 'card',
+      scale: Math.max(75, Math.min(125, Number(payload.scale ?? popups.comment.scale ?? 100))),
+      shownAt: nextVisible ? Date.now() : popups.comment.shownAt
     };
-    schedulePopupAutoHide('comment', durationSec);
+    if (nextVisible) {
+      schedulePopupAutoHide('comment', durationSec);
+    }
     persistAndBroadcast(io);
   });
 
@@ -2497,21 +2548,38 @@ io.on('connection', (socket) => {
 
   socket.on('popups:updateVote', (patch = {}) => {
     const popups = ensurePopupsState();
+    const curOpts =
+      Array.isArray(popups.vote.options) && popups.vote.options.length >= 2
+        ? popups.vote.options
+        : [
+            { id: 'v1', key: popups.vote.opt1Key || '#1', label: popups.vote.opt1Label || '', votes: Number(popups.vote.opt1Votes) || 0, color: '#38bdf8' },
+            { id: 'v2', key: popups.vote.opt2Key || '#2', label: popups.vote.opt2Label || '', votes: Number(popups.vote.opt2Votes) || 0, color: '#fb7185' }
+          ];
+
+    let nextOpts = Array.isArray(patch.options) ? patch.options : curOpts;
+
     if (patch.resetVotes) {
       ytVoteVoters.clear();
-      popups.vote.opt1Votes = 0;
-      popups.vote.opt2Votes = 0;
+      nextOpts = nextOpts.map((o) => ({ ...o, votes: 0 }));
     }
-    if (patch.addVote === 1) {
-      popups.vote.opt1Votes = (Number(popups.vote.opt1Votes) || 0) + 1;
-    } else if (patch.addVote === 2) {
-      popups.vote.opt2Votes = (Number(popups.vote.opt2Votes) || 0) + 1;
+    if (typeof patch.addVoteIdx === 'number' && nextOpts[patch.addVoteIdx]) {
+      nextOpts = nextOpts.map((o, idx) =>
+        idx === patch.addVoteIdx ? { ...o, votes: (Number(o.votes) || 0) + 1 } : o
+      );
+    } else if (patch.addVote === 1 && nextOpts[0]) {
+      nextOpts = nextOpts.map((o, idx) => (idx === 0 ? { ...o, votes: (Number(o.votes) || 0) + 1 } : o));
+    } else if (patch.addVote === 2 && nextOpts[1]) {
+      nextOpts = nextOpts.map((o, idx) => (idx === 1 ? { ...o, votes: (Number(o.votes) || 0) + 1 } : o));
     }
-    const { resetVotes, addVote, ...rest } = patch;
+
+    const { resetVotes, addVote, addVoteIdx, ...rest } = patch;
     const wasVisible = Boolean(popups.vote.visible);
     popups.vote = {
       ...popups.vote,
       ...rest,
+      options: nextOpts,
+      opt1Votes: nextOpts[0]?.votes || 0,
+      opt2Votes: nextOpts[1]?.votes || 0,
       shownAt: rest.visible && !wasVisible ? Date.now() : popups.vote.shownAt
     };
     if (popups.vote.visible && Number(popups.vote.durationSec) > 0) {
