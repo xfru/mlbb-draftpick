@@ -3,6 +3,7 @@ import { MonitorUp, MonitorOff } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { setLocalPublishedStream } from '../utils/webrtcPool.js';
+import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/webrtcQuality.js';
 
 /**
  * 1-Click Gameplay Screen/Window Share from PC OBS (/admin) -> All Casters (/cam/:slot)
@@ -67,6 +68,7 @@ export default function GameplayShareControl({ onToast }) {
       });
 
       streamRef.current = stream;
+      applyTrackContentHints(stream, { isGameplay: true });
       setLocalPublishedStream('gameplay', stream);
 
       const vTrack = stream.getVideoTracks()[0];
@@ -113,6 +115,7 @@ export default function GameplayShareControl({ onToast }) {
       streamRef.current.getTracks().forEach((track) => {
         pc.addTrack(track, streamRef.current);
       });
+      applyBroadcastSenderQuality(pc, { isGameplay: true });
 
       pc.onicecandidate = (ev) => {
         if (ev.candidate) {

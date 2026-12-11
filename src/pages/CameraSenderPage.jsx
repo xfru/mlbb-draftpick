@@ -38,6 +38,7 @@ import {
 } from '../constants/cameras.js';
 import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { subscribeCameraStream, setLocalPublishedStream } from '../utils/webrtcPool.js';
+import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/webrtcQuality.js';
 import { AUDIO_PRESETS, createBroadcastAudioChain } from '../utils/audioProcessor.js';
 
 const DEFAULT_PARTNER_MAP = {
@@ -734,6 +735,7 @@ function CameraSenderContent() {
         outTracks.push(...stream.getAudioTracks());
       }
       outboundStreamRef.current = new MediaStream(outTracks);
+      applyTrackContentHints(outboundStreamRef.current, { isGameplay: false });
       setLocalPublishedStream(safeSlot, stream);
 
       const videoTrack = stream.getVideoTracks?.()[0];
@@ -826,6 +828,7 @@ function CameraSenderContent() {
       sendStream.getTracks().forEach((track) => {
         pc.addTrack(track, sendStream);
       });
+      applyBroadcastSenderQuality(pc, { isGameplay: false });
 
       pc.onicecandidate = (ev) => {
         if (ev.candidate) {
