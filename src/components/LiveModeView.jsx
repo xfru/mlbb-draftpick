@@ -58,7 +58,7 @@ import { resolveActiveAudioKey } from './SceneBacksoundPlayer.jsx';
 import { resolveNextMatchData } from './NextMatchScene.jsx';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { STINGER_TEMPLATES } from './StingerTransition.jsx';
-import { CAMERA_SLOTS } from '../constants/cameras.js';
+import { CAMERA_SLOTS, getCameraSlotConfig } from '../constants/cameras.js';
 import { BREAK_SCORE_LAYOUTS } from './BreakScoreScene.jsx';
 import { LINEUP_MODES } from './DraftLineupScene.jsx';
 import { OPENING_STYLES } from './OpeningScene.jsx';
@@ -171,6 +171,182 @@ const DECK_PADS = [
 ];
 
 const FLOW_ORDER = ['opening-reticle', 'opening-countdown', 'opening-livenow', 'schedule', 'vs', 'draft', 'lineup-both', 'ingame', 'victory', 'mvp', 'brb', 'standings', 'bracket', 'champion', 'closing'];
+
+const V_SEGMENTS = 14;
+
+/**
+ * OBS-Style Vertical Scene Audio Meter Bar (placed left of Preview & right of Program)
+ * Shows Backsound, Scene Camera Mics, and SFX connected to that specific scene.
+ */
+function SceneVerticalAudioBar({ pad, broadcast, camStatus, emit, onOpenAudioTab }) {
+  const [tick, setTick] = useState(0);
+  const sceneAudioMap = broadcast?.sceneAudio || {};
+  const bgmEntry = pad?.id ? sceneAudioMap[pad.id] : null;
+  const hasBgm = Boolean(String(bgmEntry?.url || '').trim());
+  const bgmOn = hasBgm && Boolean(bgmEntry?.enabled);
+  const bgmVol = Number(bgmEntry?.volume ?? 45);
+  const sfxOn = broadcast?.sfxEnabled !== false;
+
+  const camChannels = (pad?.requiredCams || []).map((slotId, idx) => {
+    const meta = CAMERA_SLOTS.find((s) => s.id === slotId);
+    const cfg = getCameraSlotConfig(broadcast, slotId);
+    const online = Boolean(camStatus?.[slotId]);
+    const audioOn = cfg.audioEnabled !== false;
+    return {
+      id: `cam-${slotId}`,
+      slotId,
+      label: (meta?.shortLabel || slotId).slice(0, 6),
+      fullLabel: meta?.label || slotId,
+      online,
+      active: online && audioOn,
+      muted: !audioOn,
+      level: online && audioOn ? 74 : 0,
+      seed: idx + 1,
+      onToggle: () => {
+        emit('broadcast:update', {
+          cameras: {
+            [slotId]: { ...cfg, audioEnabled: !audioOn }
+          }
+        });
+      }
+    };
+  });
+
+  const channels = [
+    {
+      id: 'bgm',
+      label: 'BGM',
+      fullLabel: hasBgm ? `Backsound (${bgmVol}%)` : 'Belum ada Backsound (klik untuk atur)',
+      online: hasBgm,
+      active: bgmOn && bgmVol > 0,
+      muted: !bgmOn,
+      level: bgmOn ? bgmVol : 0,
+      seed: 0,
+      onToggle: () => {
+        if (!hasBgm) {
+          onOpenAudioTab?.();
+          return;
+        }
+        emit('broadcast:update', {
+          sceneAudio: {
+            ...sceneAudioMap,
+            [pad.id]: { ...bgmEntry, enabled: !bgmOn }
+          }
+        });
+      }
+    },
+    ...camChannels,
+    ...(camChannels.length === 0
+      ? [
+          {
+            id: 'sfx',
+            label: 'SFX',
+            fullLabel: sfxOn ? 'Efek Suara & Stinger: ON' : 'Efek Suara & Stinger: MUTED',
+            online: true,
+            active: sfxOn,
+            muted: !sfxOn,
+            level: sfxOn ? 55 : 0,
+            seed: 5,
+            onToggle: () => emit('broadcast:update', { sfxEnabled: !sfxOn })
+          }
+        ]
+      : [])
+  ];
+
+  const anyActive = channels.some((c) => c.active);
+
+  useEffect(() => {
+    if (!anyActive) return undefined;
+    const id = setInterval(() => setTick((t) => (t + 1) % 1000), 140);
+    return () => clearInterval(id);
+  }, [anyActive]);
+
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="hidden sm:flex flex-col w-[92px] lg:w-[104px] shrink-0 bg-[#0b0d0e] border border-white/[0.08] rounded-md p-1.5 justify-between gap-1.5 select-none"
+      title={`Audio terhubung di scene ${pad?.label || ''}`}
+    >
+      <button
+        type="button"
+        onClick={onOpenAudioTab}
+        className="w-full text-center font-mono text-[8.5px] font-bold uppercase tracking-wider text-white/50 hover:text-[#4be392] border-b border-white/[0.07] pb-1 transition truncate"
+        title="Klik untuk buka Audio Mixer lengkap"
+      >
+        AUDIO
+      </button>
+
+      <div className="flex-1 min-h-0 flex items-stretch justify-around gap-1 px-0.5">
+        {channels.map((ch) => {
+          const wave = ch.active
+            ? Math.sin(tick * 0.75 + ch.seed * 1.9) * 14 + ((tick * 17 + ch.seed * 31) % 15) - 7
+            : 0;
+          const pct = ch.active ? Math.max(8, Math.min(100, ch.level + wave)) : 0;
+          const litCount = Math.round((pct / 100) * V_SEGMENTS);
+
+          return (
+            <div key={ch.id} className="flex flex-col items-center gap-1 flex-1 min-w-0">
+              {/* Vertical Segmented OBS VU Bar */}
+              <div
+                title={ch.fullLabel}
+                className="flex-1 w-2.5 bg-[#050706] border border-white/[0.08] rounded-[2px] p-[1px] flex flex-col-reverse gap-[1.5px]"
+              >
+                {Array.from({ length: V_SEGMENTS }, (_, i) => {
+                  const segPct = (i + 1) / V_SEGMENTS;
+                  const isLit = i < litCount;
+                  const segColor =
+                    segPct > 0.85 ? '#f43f5e' : segPct > 0.64 ? '#facc15' : '#25c471';
+                  return (
+                    <span
+                      key={i}
+                      className="w-full flex-1 rounded-[1px] transition-opacity duration-75"
+                      style={{
+                        backgroundColor: !ch.online && ch.id !== 'bgm' ? '#f43f5e' : segColor,
+                        opacity: isLit ? 1 : !ch.online && ch.id !== 'bgm' ? 0.16 : 0.1
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Quick Mute / Status Button */}
+              <button
+                type="button"
+                onClick={ch.onToggle}
+                title={ch.fullLabel}
+                className={`p-0.5 rounded transition ${
+                  !ch.online
+                    ? 'text-rose-400/70 hover:text-rose-300'
+                    : ch.muted
+                      ? 'text-rose-400 bg-rose-500/15'
+                      : 'text-[#4be392] hover:bg-[#25c471]/15'
+                }`}
+              >
+                {ch.muted || !ch.online ? (
+                  <VolumeX className="w-3 h-3" />
+                ) : (
+                  <Volume2 className="w-3 h-3" />
+                )}
+              </button>
+
+              <span
+                className={`font-mono text-[8px] font-bold uppercase truncate w-full text-center leading-none ${
+                  !ch.online
+                    ? 'text-rose-400/80'
+                    : ch.muted
+                      ? 'text-white/35'
+                      : 'text-white/75'
+                }`}
+              >
+                {ch.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function LiveModeView({
   state,
@@ -1145,20 +1321,31 @@ export default function LiveModeView({
                 </div>
               </div>
 
-              <div
-                className={`obs-preview-frame w-full aspect-video max-h-[300px] mx-auto overflow-hidden rounded-md border bg-black transition-colors ${
-                  isEditingPvw
-                    ? 'border-[#d4b675]/80 shadow-[0_0_20px_rgba(212,182,117,0.12)]'
-                    : 'border-white/[0.12] hover:border-[#d4b675]/50'
-                }`}
-              >
-                <OverlayCanvas
-                  state={pvwState}
-                  overrideScene={pvwPad?.scene || null}
-                  heroMap={heroMap}
-                  clockOffset={clockOffset}
-                  previewBackdrop={true}
+              <div className="flex items-stretch gap-2">
+                {/* LEFT BAR: AUDIO CONNECTED TO PREVIEW SCENE */}
+                <SceneVerticalAudioBar
+                  pad={pvwPad}
+                  broadcast={broadcast}
+                  camStatus={camStatus}
+                  emit={emit}
+                  onOpenAudioTab={() => setDockTab('audio')}
                 />
+
+                <div
+                  className={`obs-preview-frame flex-1 min-w-0 aspect-video max-h-[290px] overflow-hidden rounded-md border bg-black transition-colors ${
+                    isEditingPvw
+                      ? 'border-[#d4b675]/80 shadow-[0_0_20px_rgba(212,182,117,0.12)]'
+                      : 'border-white/[0.12] hover:border-[#d4b675]/50'
+                  }`}
+                >
+                  <OverlayCanvas
+                    state={pvwState}
+                    overrideScene={pvwPad?.scene || null}
+                    heroMap={heroMap}
+                    clockOffset={clockOffset}
+                    previewBackdrop={true}
+                  />
+                </div>
               </div>
             </div>
 
@@ -1264,19 +1451,30 @@ export default function LiveModeView({
                 </div>
               </div>
 
-              <div
-                className={`obs-preview-frame w-full aspect-video max-h-[300px] mx-auto overflow-hidden rounded-md border bg-black transition-colors ${
-                  monitorMode === 'pgm'
-                    ? 'border-[#25c471]/80 shadow-[0_0_20px_rgba(37,196,113,0.12)]'
-                    : 'border-[#25c471]/40 hover:border-[#25c471]/70'
-                }`}
-              >
-                <OverlayCanvas
-                  state={state}
-                  overrideScene={null}
-                  heroMap={heroMap}
-                  clockOffset={clockOffset}
-                  previewBackdrop={true}
+              <div className="flex items-stretch gap-2">
+                <div
+                  className={`obs-preview-frame flex-1 min-w-0 aspect-video max-h-[290px] overflow-hidden rounded-md border bg-black transition-colors ${
+                    monitorMode === 'pgm'
+                      ? 'border-[#25c471]/80 shadow-[0_0_20px_rgba(37,196,113,0.12)]'
+                      : 'border-[#25c471]/40 hover:border-[#25c471]/70'
+                  }`}
+                >
+                  <OverlayCanvas
+                    state={state}
+                    overrideScene={null}
+                    heroMap={heroMap}
+                    clockOffset={clockOffset}
+                    previewBackdrop={true}
+                  />
+                </div>
+
+                {/* RIGHT BAR: AUDIO CONNECTED TO LIVE PROGRAM SCENE */}
+                <SceneVerticalAudioBar
+                  pad={livePad}
+                  broadcast={broadcast}
+                  camStatus={camStatus}
+                  emit={emit}
+                  onOpenAudioTab={() => setDockTab('audio')}
                 />
               </div>
             </div>
