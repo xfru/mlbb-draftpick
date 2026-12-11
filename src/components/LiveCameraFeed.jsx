@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { getCameraSlotConfig, buildCameraMediaStyle } from '../constants/cameras.js';
-import { DEFAULT_RTC_CONFIG, getRtcConfig } from '../utils/rtcConfig.js';
+import { getRtcConfigSync } from '../utils/rtcConfig.js';
 
 export default function LiveCameraFeed({
   slot = 'blue',
@@ -84,12 +84,23 @@ export default function LiveCameraFeed({
     }
 
     let retryTimer = null;
+    let watchdogTimer = null;
+    let remoteDescReady = false;
+    let pendingIce = [];
+    let activeRemoteStream = null;
 
     const cleanupPeer = () => {
       if (retryTimer) {
         clearTimeout(retryTimer);
         retryTimer = null;
       }
+      if (watchdogTimer) {
+        clearTimeout(watchdogTimer);
+        watchdogTimer = null;
+      }
+      remoteDescReady = false;
+      pendingIce = [];
+      activeRemoteStream = null;
       if (pcRef.current) {
         try {
           pcRef.current.close();
@@ -103,7 +114,16 @@ export default function LiveCameraFeed({
     };
 
     const requestWatch = () => {
+      if (!socket.connected) return;
       socket.emit('cam:watch', { slot });
+      if (watchdogTimer) clearTimeout(watchdogTimer);
+      watchdogTimer = setTimeout(() => {
+        watchdogTimer = null;
+        // If sender is online but stream still hasn't arrived, retry watch automatically
+        if (camStatus?.[slot] && socket.connected && !activeRemoteStream) {
+          requestWatch();
+        }
+      }, 2800);
     };
 
     const scheduleReconnect = () => {
@@ -126,19 +146,37 @@ export default function LiveCameraFeed({
     const onOffer = async ({ from, slot: s, sdp }) => {
       if (s !== slot || !from || !sdp) return;
       cleanupPeer();
-      const rtcCfg = await getRtcConfig().catch(() => DEFAULT_RTC_CONFIG);
-      const pc = new RTCPeerConnection(rtcCfg);
+      const pc = new RTCPeerConnection(getRtcConfigSync());
       pcRef.current = pc;
 
+      const mediaStream = new MediaStream();
+
       pc.ontrack = (ev) => {
-        const stream = ev.streams?.[0];
-        if (stream && videoRef.current) {
-          const vid = videoRef.current;
-          vid.srcObject = stream;
+        const incomingStream = ev.streams?.[0];
+        if (incomingStream) {
+          incomingStream.getTracks().forEach((t) => {
+            if (!mediaStream.getTracks().some((existing) => existing.id === t.id)) {
+              mediaStream.addTrack(t);
+            }
+          });
+        } else if (ev.track) {
+          if (!mediaStream.getTracks().some((existing) => existing.id === ev.track.id)) {
+            mediaStream.addTrack(ev.track);
+          }
+        }
+        activeRemoteStream = mediaStream;
+        if (watchdogTimer) {
+          clearTimeout(watchdogTimer);
+          watchdogTimer = null;
+        }
+        const vid = videoRef.current;
+        if (vid) {
+          if (vid.srcObject !== mediaStream) {
+            vid.srcObject = mediaStream;
+          }
           vid.muted = shouldMuteRef.current;
           vid.volume = clampedVolRef.current;
           vid.play().catch(() => {
-            // If browser autoplay policy blocks unmuted playback, start muted so video never freezes
             vid.muted = true;
             vid.play().catch(() => {});
           });
@@ -173,24 +211,47 @@ export default function LiveCameraFeed({
 
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+        remoteDescReady = true;
+        // Flush any ICE candidates that arrived before setRemoteDescription finished
+        if (pendingIce.length > 0) {
+          const queued = pendingIce;
+          pendingIce = [];
+          for (const cand of queued) {
+            try {
+              await pc.addIceCandidate(new RTCIceCandidate(cand));
+            } catch {}
+          }
+        }
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
         socket.emit('cam:answer', { to: from, slot, sdp: pc.localDescription });
       } catch (err) {
         console.warn('WebRTC answer error:', err);
+        scheduleReconnect();
       }
     };
 
     const onIce = async ({ slot: s, candidate }) => {
-      if (s !== slot || !candidate || !pcRef.current) return;
+      if (s !== slot || !candidate) return;
+      if (!pcRef.current || !remoteDescReady) {
+        pendingIce.push(candidate);
+        return;
+      }
       try {
         await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate));
       } catch {}
     };
 
+    const onReconnect = () => {
+      if (camStatus?.[slot]) {
+        requestWatch();
+      }
+    };
+
     socket.on('cam:sender-available', onSenderAvailable);
     socket.on('cam:offer', onOffer);
     socket.on('cam:ice', onIce);
+    socket.on('connect', onReconnect);
 
     if (camStatus?.[slot]) {
       requestWatch();
@@ -202,6 +263,7 @@ export default function LiveCameraFeed({
       socket.off('cam:sender-available', onSenderAvailable);
       socket.off('cam:offer', onOffer);
       socket.off('cam:ice', onIce);
+      socket.off('connect', onReconnect);
       cleanupPeer();
     };
   }, [socket, slot, effectiveMode, camStatus?.[slot]]);

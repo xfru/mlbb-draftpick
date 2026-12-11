@@ -31,7 +31,7 @@ import {
   getCameraSlotConfig,
   buildCameraMediaStyle
 } from '../constants/cameras.js';
-import { DEFAULT_RTC_CONFIG, getRtcConfig } from '../utils/rtcConfig.js';
+import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { AUDIO_PRESETS, createBroadcastAudioChain } from '../utils/audioProcessor.js';
 
 const QUALITY_PRESETS = {
@@ -633,23 +633,25 @@ function CameraSenderContent() {
   };
 
   useEffect(() => {
-    if (!socket || !streaming) return;
+    if (!socket) return;
+
+    const pendingIceMap = new Map();
 
     const createOfferForWatcher = async ({ slot: s, watcherId }) => {
-      if (s !== safeSlot || !watcherId || !streamRef.current) return;
+      const sendStream = outboundStreamRef.current || streamRef.current;
+      if (s !== safeSlot || !watcherId || !sendStream) return;
 
       if (peersRef.current.has(watcherId)) {
         try {
           peersRef.current.get(watcherId).close();
         } catch {}
       }
+      pendingIceMap.set(watcherId, []);
 
-      const rtcCfg = await getRtcConfig().catch(() => DEFAULT_RTC_CONFIG);
-      const pc = new RTCPeerConnection(rtcCfg);
+      const pc = new RTCPeerConnection(getRtcConfigSync());
       peersRef.current.set(watcherId, pc);
       setViewerCount(peersRef.current.size);
 
-      const sendStream = outboundStreamRef.current || streamRef.current;
       sendStream.getTracks().forEach((track) => {
         pc.addTrack(track, sendStream);
       });
@@ -671,6 +673,7 @@ function CameraSenderContent() {
           pc.connectionState === 'closed'
         ) {
           peersRef.current.delete(watcherId);
+          pendingIceMap.delete(watcherId);
           setViewerCount(peersRef.current.size);
         }
       };
@@ -694,13 +697,25 @@ function CameraSenderContent() {
       if (!pc) return;
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+        const queued = pendingIceMap.get(from) || [];
+        pendingIceMap.set(from, []);
+        for (const cand of queued) {
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(cand));
+          } catch {}
+        }
       } catch {}
     };
 
     const onIce = async ({ from, slot: s, candidate }) => {
       if (s !== safeSlot || !from || !candidate) return;
       const pc = peersRef.current.get(from);
-      if (!pc) return;
+      if (!pc || !pc.remoteDescription) {
+        const list = pendingIceMap.get(from) || [];
+        list.push(candidate);
+        pendingIceMap.set(from, list);
+        return;
+      }
       try {
         await pc.addIceCandidate(new RTCIceCandidate(candidate));
       } catch {}
@@ -726,7 +741,7 @@ function CameraSenderContent() {
       socket.off('cam:ice', onIce);
       socket.off('connect', onSocketReconnect);
     };
-  }, [socket, streaming, safeSlot, authenticateSocket]);
+  }, [socket, safeSlot, authenticateSocket]);
 
   useEffect(() => {
     return () => {
