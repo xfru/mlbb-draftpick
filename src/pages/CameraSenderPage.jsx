@@ -21,10 +21,15 @@ import {
   MicOff,
   SlidersHorizontal,
   Headphones,
-  Sparkles
+  Sparkles,
+  Tv,
+  Volume2,
+  VolumeX,
+  Users
 } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import AdminLoginGate from '../components/AdminLoginGate.jsx';
+import OverlayCanvas from '../components/OverlayCanvas.jsx';
 import {
   CAMERA_SLOTS,
   CAMERA_SLOT_MAP,
@@ -32,7 +37,45 @@ import {
   buildCameraMediaStyle
 } from '../constants/cameras.js';
 import { getRtcConfigSync } from '../utils/rtcConfig.js';
+import { subscribeCameraStream } from '../utils/webrtcPool.js';
 import { AUDIO_PRESETS, createBroadcastAudioChain } from '../utils/audioProcessor.js';
+
+const DEFAULT_PARTNER_MAP = {
+  caster1: 'caster2',
+  caster2: 'caster1',
+  blue: 'red',
+  red: 'blue',
+  casterFull: 'caster1',
+  audience: 'casterFull',
+  breakCam: 'casterFull',
+  draftCam: 'casterFull'
+};
+
+const OBS_SCENE_NAMES = {
+  'brand-splash': 'K0 · KG2 Showcase',
+  'ff-soon': 'K0B · FF Coming Soon',
+  opening: 'K1/K2/K3 · Opening / Countdown',
+  schedule: 'K4 · Match Schedule',
+  'next-match': 'K4B · Jadwal Next',
+  vs: 'K5 · Match VS',
+  draft: 'K6 · Draft Pick',
+  lineup: 'K7/K8/K9 · Lineup',
+  'ingame-clean': 'K10 · Header In-Game',
+  ingame: 'K11 · Header + Tim',
+  'ingame-caster': 'K11B · Header + Caster',
+  fullcam: 'K12/K13 · UI Caster',
+  audience: 'K14 · Penonton',
+  'tech-pause': 'K15 · Tech Pause',
+  brb: 'K16 · Break / BRB',
+  victory: 'K17 · Victory',
+  mvp: 'K18 · MVP Match',
+  'break-score': 'K19/K20/K21 · Skor Jeda',
+  standings: 'K22 · Klasemen',
+  bracket: 'K23 · Bracket',
+  draw: 'K24 · Undian Live',
+  champion: 'K25 · Champion #1',
+  closing: 'K26 · Closing'
+};
 
 const QUALITY_PRESETS = {
   '720p30': { label: '720p HD · 30fps', width: 1280, height: 720, fps: 30 },
@@ -65,7 +108,69 @@ function CameraSenderContent() {
   const navigate = useNavigate();
   const safeSlot = CAMERA_SLOT_MAP[slot] ? slot : 'blue';
   const slotMeta = CAMERA_SLOT_MAP[safeSlot];
-  const { socket, state, connected, authenticateSocket, emit } = useDraft();
+  const { socket, state, heroMap, clockOffset, camStatus, connected, authenticateSocket, emit } = useDraft();
+
+  const [showOverlayMonitor, setShowOverlayMonitor] = useState(false);
+  const [partnerSlot, setPartnerSlot] = useState(DEFAULT_PARTNER_MAP[safeSlot] || 'caster2');
+  const [intercomAudioOn, setIntercomAudioOn] = useState(false);
+  const [intercomVolume, setIntercomVolume] = useState(0.85);
+  const [intercomShowVideo, setIntercomShowVideo] = useState(true);
+  const [partnerHasStream, setPartnerHasStream] = useState(false);
+  const partnerVideoRef = useRef(null);
+
+  useEffect(() => {
+    setPartnerSlot(DEFAULT_PARTNER_MAP[safeSlot] || 'caster2');
+  }, [safeSlot]);
+
+  // Subscribe to Partner Camera WebRTC stream (Intercom Audio + Mini Video)
+  useEffect(() => {
+    const partnerOnline = Boolean(camStatus?.[partnerSlot]);
+    if (!socket || !partnerSlot || partnerSlot === safeSlot || !partnerOnline || (!intercomAudioOn && !intercomShowVideo)) {
+      if (partnerVideoRef.current) {
+        partnerVideoRef.current.srcObject = null;
+      }
+      setPartnerHasStream(false);
+      return;
+    }
+
+    const unsubscribe = subscribeCameraStream(socket, partnerSlot, (stream) => {
+      const vid = partnerVideoRef.current;
+      if (!vid) return;
+      if (!stream) {
+        vid.srcObject = null;
+        setPartnerHasStream(false);
+        return;
+      }
+      if (vid.srcObject !== stream) {
+        vid.srcObject = stream;
+      }
+      vid.muted = !intercomAudioOn;
+      vid.volume = Math.max(0, Math.min(1, intercomVolume));
+      vid.play().catch(() => {
+        vid.muted = true;
+        vid.play().catch(() => {});
+      });
+      setPartnerHasStream(true);
+    });
+
+    return () => {
+      unsubscribe();
+      if (partnerVideoRef.current) {
+        partnerVideoRef.current.srcObject = null;
+      }
+      setPartnerHasStream(false);
+    };
+  }, [socket, safeSlot, partnerSlot, camStatus?.[partnerSlot], intercomAudioOn, intercomShowVideo]);
+
+  useEffect(() => {
+    const vid = partnerVideoRef.current;
+    if (!vid) return;
+    vid.muted = !intercomAudioOn;
+    vid.volume = Math.max(0, Math.min(1, intercomVolume));
+    if (partnerHasStream && vid.paused) {
+      vid.play().catch(() => {});
+    }
+  }, [intercomAudioOn, intercomVolume, partnerHasStream]);
 
   const prefsKey = `kg2_cam_prefs_${safeSlot}`;
   const loadSavedPrefs = () => {
@@ -180,25 +285,42 @@ function CameraSenderContent() {
     return () => window.removeEventListener('keydown', onKey);
   }, [streaming]);
 
-  // Auto Tally Light: detect if THIS camera slot is currently LIVE on OBS
+  // Auto Tally Light: 100% accurate check against real OverlayCanvas activeScene IDs
+  const activeObsScene = state?.broadcast?.activeScene || 'draft';
+  const activeObsSceneLabel =
+    activeObsScene === 'fullcam'
+      ? state?.broadcast?.fullCamLayout === 'single'
+        ? 'K13 · Caster Full'
+        : 'K12 · UI Caster (2)'
+      : OBS_SCENE_NAMES[activeObsScene] || activeObsScene.toUpperCase();
+
   const isOnAirInObs = useMemo(() => {
     const b = state?.broadcast;
     if (!b) return false;
     const sc = b.activeScene;
-    if (sc === 'ingame-cam') return safeSlot === 'blue' || safeSlot === 'red';
-    if (sc === 'ingame-caster') return safeSlot === (b.ingame?.casterCamSlot || 'casterFull');
-    if (sc === 'caster-dual') return safeSlot === 'caster1' || safeSlot === 'caster2';
-    if (sc === 'caster-full') return safeSlot === 'casterFull';
+    if (sc === 'ingame') return safeSlot === 'blue' || safeSlot === 'red';
+    if (sc === 'ingame-caster') {
+      const cSlot = b.ingame?.casterCamSlot || 'casterFull';
+      if (cSlot === 'dual') return safeSlot === 'caster1' || safeSlot === 'caster2';
+      return safeSlot === cSlot;
+    }
+    if (sc === 'fullcam') {
+      if (b.fullCamLayout === 'single') return safeSlot === 'casterFull';
+      return safeSlot === 'caster1' || safeSlot === 'caster2';
+    }
     if (sc === 'audience') return safeSlot === 'audience';
-    if (sc === 'break-center' || sc === 'break-left') {
-      const bgSlot = b.breakBgCamera || 'breakCam';
+    if (sc === 'break-score') {
+      const layout = b.breakScore?.layout || 'bottom-center';
+      if (layout === 'bottom-center-caster') {
+        return safeSlot === 'casterFull' || safeSlot === 'breakCam';
+      }
+      const bgSlot = b.breakBgCamSlot || 'breakCam';
       if (bgSlot === 'dual-teams') return safeSlot === 'blue' || safeSlot === 'red';
       if (bgSlot === 'dual-casters') return safeSlot === 'caster1' || safeSlot === 'caster2';
       return safeSlot === bgSlot || safeSlot === 'breakCam';
     }
-    if (sc === 'break-caster') return safeSlot === 'casterFull' || safeSlot === 'breakCam';
     if (sc === 'draft') {
-      const bgSlot = b.draftBgCamera || 'none';
+      const bgSlot = b.draftBgCamSlot || 'none';
       if (bgSlot === 'dual-teams') return safeSlot === 'blue' || safeSlot === 'red';
       if (bgSlot === 'dual-casters') return safeSlot === 'caster1' || safeSlot === 'caster2';
       return safeSlot === bgSlot;
@@ -852,32 +974,74 @@ function CameraSenderContent() {
           </div>
         </div>
 
-        {/* Auto Tally Light Banner — Turns Bright Red when THIS Camera is LIVE on OBS! */}
-        {streaming && (
-          <div
-            className={`px-5 py-2.5 border-b flex items-center justify-between gap-3 font-mono text-xs font-black uppercase tracking-[0.18em] transition-colors ${
-              isOnAirInObs
-                ? 'bg-rose-600/25 border-rose-500/70 text-rose-200'
-                : 'bg-[#0b100e] border-white/[0.07] text-white/55'
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`w-3 h-3 ${
-                  isOnAirInObs ? 'bg-rose-500 animate-ping' : 'bg-[#25c471]/60'
-                }`}
-              />
-              <span>
-                {isOnAirInObs
-                  ? 'ON AIR — KAMERA INI SEDANG TAYANG LIVE DI OBS!'
-                  : 'STANDBY — TERHUBUNG KE OBS (BELUM TAYANG DI LAYAR)'}
-              </span>
-            </div>
+        {/* Auto Tally Light Banner — Accurate ON AIR Status + Toggleable Live Overlay Return Monitor */}
+        <div
+          className={`px-5 py-2.5 border-b flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] font-black uppercase tracking-[0.14em] transition-colors ${
+            streaming && isOnAirInObs
+              ? 'bg-rose-600/25 border-rose-500/70 text-rose-100'
+              : 'bg-[#0b100e] border-white/[0.07] text-white/60'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className={`w-3 h-3 shrink-0 ${
+                streaming && isOnAirInObs
+                  ? 'bg-rose-500 animate-ping'
+                  : streaming
+                    ? 'bg-[#25c471]/70'
+                    : 'bg-white/25'
+              }`}
+            />
+            <span className="truncate">
+              {streaming && isOnAirInObs
+                ? `● ON AIR — KAMERA INI SEDANG TAYANG DI OBS (${activeObsSceneLabel})`
+                : `STANDBY · OBS LIVE: ${activeObsSceneLabel}`}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
             {instantMuted && (
               <span className="px-2 py-0.5 bg-rose-500 text-white text-[10px] font-black">
                 MIC MUTED
               </span>
             )}
+            <button
+              type="button"
+              onClick={() => setShowOverlayMonitor((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-[10px] font-bold uppercase transition ${
+                showOverlayMonitor
+                  ? 'bg-[#25c471]/25 border-[#25c471]/60 text-[#4be392]'
+                  : 'bg-black/45 hover:bg-white/10 border-white/15 text-white/80'
+              }`}
+              title="Tampilkan / sembunyikan layar live OBS Overlay di halaman ini"
+            >
+              <Tv className="w-3.5 h-3.5" />
+              {showOverlayMonitor ? 'Tutup Monitor OBS' : 'Lihat Monitor OBS'}
+            </button>
+          </div>
+        </div>
+
+        {/* Optional Live OBS Program Return Monitor (toggled by user to save battery/CPU) */}
+        {showOverlayMonitor && state && (
+          <div className="px-5 pt-4">
+            <div className="bg-[#050806] border border-[#25c471]/40 overflow-hidden">
+              <div className="px-3 py-1.5 bg-black/70 border-b border-white/10 flex items-center justify-between font-mono text-[10px] uppercase">
+                <span className="text-[#4be392] font-bold inline-flex items-center gap-1.5">
+                  <Radio className="w-3 h-3 animate-pulse" />
+                  LIVE RETURN MONITOR (OBS PROGRAM · {activeObsSceneLabel})
+                </span>
+                <span className="text-white/45">TANPA SUARA (ANTI-ECHO)</span>
+              </div>
+              <div className="relative w-full aspect-video bg-black overflow-hidden">
+                <OverlayCanvas
+                  state={state}
+                  heroMap={heroMap}
+                  clockOffset={clockOffset}
+                  previewBackdrop={true}
+                  enableSfx={false}
+                />
+              </div>
+            </div>
           </div>
         )}
 
@@ -1247,6 +1411,128 @@ function CameraSenderContent() {
               </div>
             </div>
           )}
+
+          {/* Partner Intercom & Return Audio/Video (Hear & See Partner Caster / Other Camera!) */}
+          <div className="bg-[#080a09] border border-[#d4b675]/30 p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Users className="w-3.5 h-3.5 text-[#d4b675]" />
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#d4b675]">
+                  INTERCOM PARTNER (DENGAR &amp; LIHAT KAMERA LAIN)
+                </span>
+                <span
+                  className={`px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase border ${
+                    camStatus?.[partnerSlot]
+                      ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392]'
+                      : 'bg-white/[0.04] border-white/10 text-white/40'
+                  }`}
+                >
+                  {camStatus?.[partnerSlot] ? 'ONLINE' : 'OFFLINE'}
+                </span>
+              </div>
+
+              <select
+                value={partnerSlot}
+                onChange={(e) => setPartnerSlot(e.target.value)}
+                className="bg-[#0f1311] border border-white/15 px-2.5 py-1 font-mono text-[10.5px] text-white/85 focus:outline-none"
+                title="Pilih kamera partner yang ingin didengar/dilihat"
+              >
+                {CAMERA_SLOTS.filter((s) => s.id !== safeSlot).map((s) => (
+                  <option key={s.id} value={s.id} className="bg-[#0f1311]">
+                    {camStatus?.[s.id] ? '● ' : '○ '}
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              {/* Mini Partner Video PiP */}
+              {intercomShowVideo && (
+                <div className="relative w-full sm:w-44 aspect-video bg-black border border-white/15 overflow-hidden shrink-0 flex items-center justify-center">
+                  <video
+                    ref={partnerVideoRef}
+                    autoPlay
+                    playsInline
+                    muted={!intercomAudioOn}
+                    className={`w-full h-full object-cover ${
+                      partnerHasStream ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                  {!partnerHasStream && (
+                    <span className="absolute font-mono text-[9.5px] uppercase text-white/40 text-center px-2">
+                      {camStatus?.[partnerSlot] ? 'MENGHUBUNGKAN...' : 'PARTNER OFFLINE'}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Hidden audio-only video element when video PiP is hidden */}
+              {!intercomShowVideo && (
+                <video
+                  ref={partnerVideoRef}
+                  autoPlay
+                  playsInline
+                  muted={!intercomAudioOn}
+                  className="hidden"
+                />
+              )}
+
+              <div className="flex-1 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIntercomAudioOn((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase border transition ${
+                      intercomAudioOn
+                        ? 'bg-[#25c471]/25 border-[#25c471]/60 text-[#4be392]'
+                        : 'bg-[#0f1311] hover:bg-white/[0.08] border-white/15 text-white/75'
+                    }`}
+                  >
+                    {intercomAudioOn ? (
+                      <Volume2 className="w-3.5 h-3.5" />
+                    ) : (
+                      <VolumeX className="w-3.5 h-3.5" />
+                    )}
+                    {intercomAudioOn ? 'Suara Partner: ON' : 'Dengar Suara Partner'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIntercomShowVideo((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[10.5px] uppercase border transition ${
+                      intercomShowVideo
+                        ? 'bg-white/[0.08] border-white/25 text-white'
+                        : 'bg-[#0f1311] border-white/12 text-white/55'
+                    }`}
+                  >
+                    <Video className="w-3.5 h-3.5" />
+                    {intercomShowVideo ? 'Video: ON' : 'Audio Saja'}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2.5 font-mono text-[10px]">
+                  <span className="text-white/50 shrink-0">VOL PARTNER</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={intercomVolume}
+                    onChange={(e) => setIntercomVolume(Number(e.target.value))}
+                    className="flex-1 accent-[#d4b675]"
+                  />
+                  <span className="text-[#d4b675] font-bold tabular-nums w-9 text-right">
+                    {Math.round(intercomVolume * 100)}%
+                  </span>
+                </div>
+
+                <p className="text-[10.5px] text-white/45 leading-snug">
+                  Gunakan <strong>earphone / headset</strong> saat mengaktifkan suara partner agar suara tidak bocor kembali ke mic Anda.
+                </p>
+              </div>
+            </div>
+          </div>
 
           {/* Row 1B: Pro Broadcast Camera Controls (Synced Live to OBS!) */}
           <div className="bg-[#080a09] border border-white/[0.09] p-3.5 space-y-3">
