@@ -813,28 +813,43 @@ function persistAndBroadcast(io) {
 // Configure Express & Socket.io
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // Read real client IP behind Cloudflare Tunnel / Nginx
 const server = http.createServer(app);
 const io = new SocketIOServer(server, {
-  cors: { origin: '*' }
+  cors: { origin: '*' },
+  pingInterval: 20000,
+  pingTimeout: 20000
 });
 
-// Global Security Headers (OBS & YouTube-embed safe)
+// Global Security & Cloudflare-Friendly Cache Headers
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-XSS-Protection', '1; mode=block');
-  if (req.path.startsWith('/api/auth') || req.path.startsWith('/api/network')) {
+  if (req.path.startsWith('/api')) {
     res.setHeader('Cache-Control', 'no-store');
   }
   next();
 });
 
 app.use(express.json({ limit: '10mb' }));
-app.use('/heroes', express.static(HEROES_DIR, { maxAge: '1h', etag: true }));
+app.use(
+  '/heroes',
+  express.static(HEROES_DIR, {
+    maxAge: '7d',
+    etag: true,
+    setHeaders: (res) => {
+      res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
+    }
+  })
+);
 app.use(
   '/uploads',
   express.static(UPLOADS_DIR, {
+    maxAge: '1d',
+    etag: true,
     setHeaders: (res) => {
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader(
         'Content-Security-Policy',
@@ -843,7 +858,16 @@ app.use(
     }
   })
 );
-app.use('/brand', express.static(path.join(ROOT_DIR, 'public', 'brand')));
+app.use(
+  '/brand',
+  express.static(path.join(ROOT_DIR, 'public', 'brand'), {
+    maxAge: '7d',
+    etag: true,
+    setHeaders: (res) => {
+      res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
+    }
+  })
+);
 
 // Multer setup for general uploads (logos/audio) & custom hero uploads (SVG blocked to prevent XSS)
 const uploadStorage = multer.diskStorage({
@@ -2731,13 +2755,36 @@ io.on('connection', (socket) => {
   });
 });
 
-// Serve built frontend if dist/ exists
+// Serve built frontend if dist/ exists (Cloudflare Edge Cache optimized!)
 if (fs.existsSync(DIST_DIR)) {
-  app.use(express.static(DIST_DIR));
+  app.use(
+    '/assets',
+    express.static(path.join(DIST_DIR, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    })
+  );
+  app.use(
+    express.static(DIST_DIR, {
+      index: false,
+      maxAge: '1d',
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-store');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        }
+      }
+    })
+  );
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/heroes') || req.path.startsWith('/uploads')) {
       return next();
     }
+    res.setHeader('Cache-Control', 'no-store');
     res.sendFile(path.join(DIST_DIR, 'index.html'));
   });
 }
