@@ -229,6 +229,13 @@ export default function TournamentManageView({
     activeRef.matchId === matchId &&
     (!activeRef.tournamentId || activeRef.tournamentId === tournament.id);
 
+  const parseDurationSec = (str) => {
+    const s = String(str || '').trim();
+    const m = s.match(/^(\d{1,2})[:.](\d{1,2})$/);
+    if (!m) return 0;
+    return Number(m[1]) * 60 + Number(m[2]);
+  };
+
   const renderGroupSection = (list, isQual = false) => {
     if (!list || list.length === 0) {
       return (
@@ -342,7 +349,8 @@ export default function TournamentManageView({
                         <th className="py-1 text-left w-6 font-normal">#</th>
                         <th className="py-1 text-left font-normal">TIM</th>
                         <th className="py-1 text-center w-10 font-normal">W-L</th>
-                        <th className="py-1 text-center w-9 font-normal">DIFF</th>
+                        <th className="py-1 text-center w-11 font-normal">K/D</th>
+                        <th className="py-1 text-center w-14 font-normal">DUR WIN</th>
                         <th className="py-1 text-right w-9 font-normal">PTS</th>
                       </tr>
                     </thead>
@@ -370,12 +378,29 @@ export default function TournamentManageView({
                             <td className="py-1.5 text-center font-mono text-[11px] text-white/70 tabular-nums">
                               {row.wins}-{row.losses}
                             </td>
-                            <td className="py-1.5 text-center font-mono text-[11px] text-white/45 tabular-nums">
-                              {row.gameDiff > 0 ? `+${row.gameDiff}` : row.gameDiff}
+                            <td className="py-1.5 text-center font-mono text-[11px] tabular-nums">
+                              {row.kills === 0 && row.deaths === 0 ? (
+                                <span className="text-white/35">—</span>
+                              ) : (
+                                <span
+                                  className={
+                                    row.killDiff > 0
+                                      ? 'text-emerald-300'
+                                      : row.killDiff < 0
+                                        ? 'text-rose-400'
+                                        : 'text-white/55'
+                                  }
+                                >
+                                  {row.killDiff > 0 ? `+${row.killDiff}` : row.killDiff}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-1.5 text-center font-mono text-[11px] text-white/60 tabular-nums">
+                              {row.winDurationStr || '—'}
                             </td>
                             <td
-                              className="py-1.5 text-right font-mono text-xs tabular-nums"
-                              style={{ color: idx === 0 ? '#25c471' : '#eeeeee' }}
+                              className="py-1.5 text-right font-mono text-xs font-bold tabular-nums"
+                              style={{ color: idx === 0 ? '#25c471' : '#d4b675' }}
                             >
                               {row.points}
                             </td>
@@ -386,8 +411,8 @@ export default function TournamentManageView({
                   </table>
                 </div>
 
-                {/* Matches */}
-                <div className="p-3 space-y-2 max-h-72 overflow-y-auto">
+                {/* Matches with Complete Detailed Inputs (Score, Kill Blue/Red, Duration, Time, WO) */}
+                <div className="p-3 space-y-2.5 max-h-[420px] overflow-y-auto">
                   {(g.matches || []).map((m, mIdx) => {
                     const b = teamMap.get(m.blueId);
                     const r = teamMap.get(m.redId);
@@ -395,7 +420,7 @@ export default function TournamentManageView({
                     return (
                       <div
                         key={m.id}
-                        className={`px-3 py-2 rounded-[12px] border flex flex-wrap items-center justify-between gap-2 transition-colors ${
+                        className={`px-3 py-2.5 rounded-[10px] border space-y-2 transition-colors ${
                           onStream
                             ? 'bg-[#080a09] border-[#d4b675]'
                             : m.completed
@@ -403,86 +428,87 @@ export default function TournamentManageView({
                               : 'bg-[#080a09] border-white/[0.09]'
                         }`}
                       >
-                        <div className="flex items-center gap-2 flex-1 min-w-[190px]">
-                          <span className="text-xs text-[#f3f3f1] truncate flex-1 text-right">
-                            {b?.shortName || b?.name || 'TBD'}
-                          </span>
-
-                          <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] rounded-[8px] px-1 py-0.5">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateGroupMatch(isQual, g.id, m.id, {
-                                  blueScore: Math.max(0, (Number(m.blueScore) || 0) - 1)
-                                })
-                              }
-                              className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="font-mono text-xs text-[#f3f3f1] w-4 text-center tabular-nums">
-                              {m.blueScore ?? 0}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 flex-1 min-w-[190px]">
+                            <span className="text-xs font-medium text-sky-200 truncate flex-1 text-right">
+                              {b?.shortName || b?.name || 'TBD'}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateGroupMatch(isQual, g.id, m.id, {
-                                  blueScore: (Number(m.blueScore) || 0) + 1
-                                })
-                              }
-                              className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
+
+                            <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] px-1 py-0.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateGroupMatch(isQual, g.id, m.id, {
+                                    blueScore: Math.max(0, (Number(m.blueScore) || 0) - 1)
+                                  })
+                                }
+                                className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="font-mono text-xs font-bold text-[#f3f3f1] w-4 text-center tabular-nums">
+                                {m.blueScore ?? 0}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateGroupMatch(isQual, g.id, m.id, {
+                                    blueScore: (Number(m.blueScore) || 0) + 1
+                                  })
+                                }
+                                className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+
+                            <span className="font-mono text-[10px] text-white/45">:</span>
+
+                            <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] px-1 py-0.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateGroupMatch(isQual, g.id, m.id, {
+                                    redScore: Math.max(0, (Number(m.redScore) || 0) - 1)
+                                  })
+                                }
+                                className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="font-mono text-xs font-bold text-[#f3f3f1] w-4 text-center tabular-nums">
+                                {m.redScore ?? 0}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateGroupMatch(isQual, g.id, m.id, {
+                                    redScore: (Number(m.redScore) || 0) + 1
+                                  })
+                                }
+                                className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+
+                            <span className="text-xs font-medium text-rose-200 truncate flex-1">
+                              {r?.shortName || r?.name || 'TBD'}
+                            </span>
                           </div>
 
-                          <span className="font-mono text-[10px] text-white/45">:</span>
-
-                          <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] rounded-[8px] px-1 py-0.5">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
                               onClick={() =>
                                 updateGroupMatch(isQual, g.id, m.id, {
-                                  redScore: Math.max(0, (Number(m.redScore) || 0) - 1)
+                                  completed: !m.completed
                                 })
                               }
-                              className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
+                              className="p-1.5 border border-white/[0.09] bg-[#0f1311] transition-colors"
+                              style={{ color: m.completed ? '#25c471' : '#8a8380' }}
+                              title={m.completed ? 'Tandai Belum Selesai' : 'Tandai Selesai'}
                             >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="font-mono text-xs text-[#f3f3f1] w-4 text-center tabular-nums">
-                              {m.redScore ?? 0}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateGroupMatch(isQual, g.id, m.id, {
-                                  redScore: (Number(m.redScore) || 0) + 1
-                                })
-                              }
-                              className="p-0.5 text-white/45 hover:text-[#f3f3f1]"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                          </div>
-
-                          <span className="text-xs text-[#f3f3f1] truncate flex-1">
-                            {r?.shortName || r?.name || 'TBD'}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateGroupMatch(isQual, g.id, m.id, {
-                                completed: !m.completed
-                              })
-                            }
-                            className="p-1.5 rounded-[12px] border border-white/[0.09] bg-[#0f1311] transition-colors"
-                            style={{ color: m.completed ? '#25c471' : '#8a8380' }}
-                            title={m.completed ? 'Tandai Belum Selesai' : 'Tandai Selesai'}
-                          >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </button>
 
@@ -505,6 +531,101 @@ export default function TournamentManageView({
                           >
                             <Radio className="w-3 h-3" />
                             {onStream ? 'ON STREAM' : 'STREAM'}
+                          </button>
+                        </div>
+                        </div>
+
+                        {/* Row 2: Detailed Tie-Breaker Inputs (Kill Blue/Red, Durasi MM:SS, Jam, WO) */}
+                        <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-white/[0.06] font-mono text-[10px]">
+                          <label className="inline-flex items-center gap-1 text-white/50">
+                            <span>KILL</span>
+                            <input
+                              type="number"
+                              min={0}
+                              value={m.blueKills ?? 0}
+                              onChange={(e) =>
+                                updateGroupMatch(isQual, g.id, m.id, {
+                                  blueKills: Math.max(0, Number(e.target.value) || 0)
+                                })
+                              }
+                              title="Total Kill Tim Blue"
+                              className="w-11 px-1.5 py-0.5 bg-[#0f1311] border border-white/10 text-sky-300 text-center font-bold"
+                            />
+                            <span>/</span>
+                            <input
+                              type="number"
+                              min={0}
+                              value={m.redKills ?? 0}
+                              onChange={(e) =>
+                                updateGroupMatch(isQual, g.id, m.id, {
+                                  redKills: Math.max(0, Number(e.target.value) || 0)
+                                })
+                              }
+                              title="Total Kill Tim Red"
+                              className="w-11 px-1.5 py-0.5 bg-[#0f1311] border border-white/10 text-rose-300 text-center font-bold"
+                            />
+                          </label>
+
+                          <label className="inline-flex items-center gap-1 text-white/50">
+                            <span>DUR</span>
+                            <input
+                              type="text"
+                              value={m.durationStr || ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                updateGroupMatch(isQual, g.id, m.id, {
+                                  durationStr: val,
+                                  durationSec: parseDurationSec(val)
+                                });
+                              }}
+                              placeholder="14:30"
+                              title="Durasi Kemenangan (MM:SS)"
+                              className="w-14 px-1.5 py-0.5 bg-[#0f1311] border border-white/10 text-white text-center"
+                            />
+                          </label>
+
+                          <label className="inline-flex items-center gap-1 text-white/50">
+                            <span>JAM</span>
+                            <input
+                              type="text"
+                              value={m.scheduleTime || ''}
+                              onChange={(e) =>
+                                updateGroupMatch(isQual, g.id, m.id, {
+                                  scheduleTime: e.target.value
+                                })
+                              }
+                              placeholder="09:00"
+                              title="Jam Jadwal Tanding"
+                              className="w-14 px-1.5 py-0.5 bg-[#0f1311] border border-white/10 text-white/80 text-center"
+                            />
+                          </label>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextWo = !m.isWo;
+                              const bWon = (Number(m.blueScore) || 0) >= (Number(m.redScore) || 0);
+                              updateGroupMatch(isQual, g.id, m.id, {
+                                isWo: nextWo,
+                                ...(nextWo
+                                  ? {
+                                      durationStr: '15:00',
+                                      durationSec: 900,
+                                      blueKills: bWon ? 10 : 0,
+                                      redKills: bWon ? 0 : 10,
+                                      completed: true
+                                    }
+                                  : {})
+                              });
+                            }}
+                            className={`ml-auto px-2 py-0.5 border font-bold uppercase transition ${
+                              m.isWo
+                                ? 'bg-amber-500/25 border-amber-400/60 text-amber-300'
+                                : 'bg-[#0f1311] border-white/10 text-white/45 hover:text-white'
+                            }`}
+                            title="Tandai Walk Out (otomatis Durasi 15:00, Kill 10-0)"
+                          >
+                            WO {m.isWo ? 'ON' : ''}
                           </button>
                         </div>
                       </div>
@@ -861,6 +982,70 @@ export default function TournamentManageView({
                                 </div>
                               </div>
                             ))}
+
+                            {/* Detailed Playoff Match Metadata (Kill, Duration, Schedule Time, WO) */}
+                            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.07] font-mono text-[10px]">
+                              <label className="inline-flex items-center gap-1 text-white/50">
+                                <span>KILL</span>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={m.blueKills ?? 0}
+                                  onChange={(e) =>
+                                    updatePlayoffMatch(m.id, {
+                                      blueKills: Math.max(0, Number(e.target.value) || 0)
+                                    })
+                                  }
+                                  className="w-11 px-1 py-0.5 bg-[#080a09] border border-white/10 text-sky-300 text-center font-bold"
+                                />
+                                <span>/</span>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={m.redKills ?? 0}
+                                  onChange={(e) =>
+                                    updatePlayoffMatch(m.id, {
+                                      redKills: Math.max(0, Number(e.target.value) || 0)
+                                    })
+                                  }
+                                  className="w-11 px-1 py-0.5 bg-[#080a09] border border-white/10 text-rose-300 text-center font-bold"
+                                />
+                              </label>
+                              <input
+                                type="text"
+                                value={m.durationStr || ''}
+                                onChange={(e) =>
+                                  updatePlayoffMatch(m.id, {
+                                    durationStr: e.target.value,
+                                    durationSec: parseDurationSec(e.target.value)
+                                  })
+                                }
+                                placeholder="Dur 15:00"
+                                title="Durasi Match (MM:SS)"
+                                className="w-16 px-1.5 py-0.5 bg-[#080a09] border border-white/10 text-white text-center"
+                              />
+                              <input
+                                type="text"
+                                value={m.scheduleTime || ''}
+                                onChange={(e) =>
+                                  updatePlayoffMatch(m.id, { scheduleTime: e.target.value })
+                                }
+                                placeholder="Jam WIB"
+                                title="Jam Jadwal Tanding"
+                                className="w-16 px-1.5 py-0.5 bg-[#080a09] border border-white/10 text-white/80 text-center"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => updatePlayoffMatch(m.id, { isWo: !m.isWo })}
+                                className={`ml-auto px-2 py-0.5 border font-bold uppercase ${
+                                  m.isWo
+                                    ? 'bg-amber-500/25 border-amber-400/60 text-amber-300'
+                                    : 'bg-[#080a09] border-white/10 text-white/45 hover:text-white'
+                                }`}
+                              >
+                                WO
+                              </button>
+                            </div>
                           </div>
                         </div>
                       );

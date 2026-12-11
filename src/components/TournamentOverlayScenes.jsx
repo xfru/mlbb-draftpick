@@ -465,6 +465,29 @@ export function BracketOverlayScene({ state, tournament }) {
         </div>
 
         <div className="flex items-center gap-4">
+          {/* 2-Pot Seeding Legend Pill */}
+          <div className="px-4 py-2 bg-black/75 border border-white/12 flex items-center gap-3">
+            <span
+              className="px-2 py-0.5 font-mono text-[10px] font-black uppercase"
+              style={{ backgroundColor: primary, color: '#060a08' }}
+            >
+              POT 1
+            </span>
+            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/80">
+              TOP 4 JUARA GRUP
+            </span>
+            <span className="text-white/25 font-mono text-[10px]">VS</span>
+            <span
+              className="px-2 py-0.5 font-mono text-[10px] font-black uppercase"
+              style={{ backgroundColor: accent, color: '#060a08' }}
+            >
+              POT 2
+            </span>
+            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/80">
+              2 JUARA GRUP + 2 QUAL
+            </span>
+          </div>
+
           {champ && (
             <div
               className="px-5 py-2 bg-black/80 border flex items-center gap-3"

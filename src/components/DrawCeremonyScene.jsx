@@ -443,111 +443,154 @@ export default function DrawCeremonyScene({ state, tournament }) {
         {/* ---------- RIGHT (7 COLS): LIVE ALLOCATION BOARD ---------- */}
         <div className="col-span-7 flex flex-col justify-center min-h-0">
           {drawMode === 'playoff' && qfSlots.length > 0 ? (
-            /* MODE: PLAYOFF 2-POT (4 UPPER BRACKET QUARTERFINAL CARDS) */
-            <div className="grid grid-cols-2 gap-5 h-full content-center">
-              {qfSlots.map((q, qIdx) => {
-                const isTarget = qIdx === draw.targetGroupIndex;
-                const blueTeam = q.blueId ? teamMap.get(q.blueId) : null;
-                const redTeam = q.redId ? teamMap.get(q.redId) : null;
-                const isBlueLatest = draw.lastAssigned?.teamId && draw.lastAssigned.teamId === q.blueId;
-                const isRedLatest = draw.lastAssigned?.teamId && draw.lastAssigned.teamId === q.redId;
+            /* MODE: PLAYOFF 2-POT (EXPLANATION BAR + 4 UPPER BRACKET QUARTERFINAL CARDS) */
+            <div className="flex flex-col justify-center gap-4 h-full">
+              {/* 2-POT SEEDING EXPLANATION BAR */}
+              <div className="grid grid-cols-2 gap-4">
+                <div
+                  className="px-4 py-2.5 bg-black/80 border flex items-center justify-between gap-3"
+                  style={{ borderColor: `${primary}55` }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="px-2 py-0.5 font-mono text-[10px] font-black uppercase shrink-0"
+                      style={{ backgroundColor: primary, color: '#050a08' }}
+                    >
+                      POT 1
+                    </span>
+                    <span className="font-mono text-[11px] font-extrabold uppercase tracking-[0.12em] text-white truncate">
+                      TOP 4 JUARA GRUP (UNGGULAN)
+                    </span>
+                  </div>
+                  <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-white/50 shrink-0">
+                    POIN → DURASI TERCEPAT
+                  </span>
+                </div>
 
-                return (
-                  <div
-                    key={q.id}
-                    className="bg-black/82 border-2 flex flex-col justify-between overflow-hidden transition-all"
-                    style={{
-                      borderColor: isTarget ? accent : 'rgba(255,255,255,0.12)',
-                      boxShadow: isTarget ? `0 0 32px ${accent}38` : 'none'
-                    }}
-                  >
+                <div
+                  className="px-4 py-2.5 bg-black/80 border flex items-center justify-between gap-3"
+                  style={{ borderColor: `${accent}55` }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="px-2 py-0.5 font-mono text-[10px] font-black uppercase shrink-0"
+                      style={{ backgroundColor: accent, color: '#050a08' }}
+                    >
+                      POT 2
+                    </span>
+                    <span className="font-mono text-[11px] font-extrabold uppercase tracking-[0.12em] text-white truncate">
+                      2 JUARA GRUP + 2 JUARA QUAL
+                    </span>
+                  </div>
+                  <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-white/50 shrink-0">
+                    PENANTANG (RED)
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-5">
+                {qfSlots.map((q, qIdx) => {
+                  const isTarget = qIdx === draw.targetGroupIndex;
+                  const blueTeam = q.blueId ? teamMap.get(q.blueId) : null;
+                  const redTeam = q.redId ? teamMap.get(q.redId) : null;
+                  const isBlueLatest = draw.lastAssigned?.teamId && draw.lastAssigned.teamId === q.blueId;
+                  const isRedLatest = draw.lastAssigned?.teamId && draw.lastAssigned.teamId === q.redId;
+
+                  return (
                     <div
-                      className="px-5 py-3 flex items-center justify-between border-b"
+                      key={q.id}
+                      className="bg-black/82 border flex flex-col justify-between overflow-hidden transition-all"
                       style={{
-                        backgroundColor: isTarget ? `${accent}26` : 'rgba(255,255,255,0.03)',
-                        borderColor: isTarget ? `${accent}66` : 'rgba(255,255,255,0.08)'
+                        borderColor: isTarget ? accent : 'rgba(255,255,255,0.14)',
+                        boxShadow: isTarget ? `0 0 32px ${accent}38` : 'none'
                       }}
                     >
-                      <span
-                        className="font-display text-[28px] font-black uppercase tracking-[0.06em] leading-none"
-                        style={{ color: accent }}
-                      >
-                        {q.label}
-                      </span>
-                      <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-white/55">
-                        UPPER BRACKET QF
-                      </span>
-                    </div>
-
-                    <div className="p-5 space-y-3">
-                      {/* POT 1 SLOT */}
                       <div
-                        className="h-[68px] px-4 border flex items-center gap-3.5 transition-all"
+                        className="px-5 py-2.5 flex items-center justify-between border-b"
                         style={{
-                          backgroundColor: isBlueLatest ? `${primary}32` : 'rgba(18,168,89,0.1)',
-                          borderColor: isBlueLatest ? primary : `${primary}55`,
-                          borderLeftWidth: '4px'
+                          backgroundColor: isTarget ? `${accent}26` : 'rgba(255,255,255,0.03)',
+                          borderColor: isTarget ? `${accent}66` : 'rgba(255,255,255,0.08)'
                         }}
                       >
                         <span
-                          className="px-2 py-1 font-mono text-[10px] font-black uppercase shrink-0"
-                          style={{ backgroundColor: primary, color: '#050a08' }}
-                        >
-                          POT 1
-                        </span>
-                        {blueTeam?.logo && (
-                          <img src={blueTeam.logo} alt="" className="w-8 h-8 object-contain shrink-0" />
-                        )}
-                        <span
-                          className={`font-display text-[28px] font-black uppercase truncate leading-none ${
-                            blueTeam ? 'text-white' : 'text-white/25'
-                          }`}
-                        >
-                          {blueTeam ? blueTeam.name : 'MENUNGGU UNDIAN...'}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-center gap-3">
-                        <span className="flex-1 h-[1px] bg-white/10" />
-                        <span
-                          className="font-display text-[18px] font-black italic tracking-[0.2em]"
+                          className="font-display text-[26px] font-black uppercase tracking-[0.06em] leading-none"
                           style={{ color: accent }}
                         >
-                          VS
+                          {q.label}
                         </span>
-                        <span className="flex-1 h-[1px] bg-white/10" />
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">
+                          UPPER BRACKET QF
+                        </span>
                       </div>
 
-                      {/* POT 2 SLOT */}
-                      <div
-                        className="h-[68px] px-4 border flex items-center gap-3.5 transition-all"
-                        style={{
-                          backgroundColor: isRedLatest ? `${accent}32` : 'rgba(200,171,106,0.08)',
-                          borderColor: isRedLatest ? accent : `${accent}55`,
-                          borderLeftWidth: '4px'
-                        }}
-                      >
-                        <span
-                          className="px-2 py-1 font-mono text-[10px] font-black uppercase shrink-0"
-                          style={{ backgroundColor: accent, color: '#050a08' }}
+                      <div className="p-4 space-y-2.5">
+                        {/* POT 1 SLOT */}
+                        <div
+                          className="h-[62px] px-4 border flex items-center gap-3.5 transition-all"
+                          style={{
+                            backgroundColor: isBlueLatest ? `${primary}32` : 'rgba(18,168,89,0.1)',
+                            borderColor: isBlueLatest ? primary : `${primary}50`
+                          }}
                         >
-                          POT 2
-                        </span>
-                        {redTeam?.logo && (
-                          <img src={redTeam.logo} alt="" className="w-8 h-8 object-contain shrink-0" />
-                        )}
-                        <span
-                          className={`font-display text-[28px] font-black uppercase truncate leading-none ${
-                            redTeam ? 'text-white' : 'text-white/25'
-                          }`}
+                          <span
+                            className="px-2 py-1 font-mono text-[10px] font-black uppercase shrink-0"
+                            style={{ backgroundColor: primary, color: '#050a08' }}
+                          >
+                            POT 1
+                          </span>
+                          {blueTeam?.logo && (
+                            <img src={blueTeam.logo} alt="" className="w-8 h-8 object-contain shrink-0" />
+                          )}
+                          <span
+                            className={`font-display text-[26px] font-black uppercase truncate leading-none ${
+                              blueTeam ? 'text-white' : 'text-white/25'
+                            }`}
+                          >
+                            {blueTeam ? blueTeam.name : 'MENUNGGU UNDIAN...'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-center gap-3">
+                          <span className="flex-1 h-[1px] bg-white/10" />
+                          <span
+                            className="font-display text-[16px] font-black italic tracking-[0.2em]"
+                            style={{ color: accent }}
+                          >
+                            VS
+                          </span>
+                          <span className="flex-1 h-[1px] bg-white/10" />
+                        </div>
+
+                        {/* POT 2 SLOT */}
+                        <div
+                          className="h-[62px] px-4 border flex items-center gap-3.5 transition-all"
+                          style={{
+                            backgroundColor: isRedLatest ? `${accent}32` : 'rgba(200,171,106,0.08)',
+                            borderColor: isRedLatest ? accent : `${accent}50`
+                          }}
                         >
-                          {redTeam ? redTeam.name : 'MENUNGGU UNDIAN...'}
-                        </span>
+                          <span
+                            className="px-2 py-1 font-mono text-[10px] font-black uppercase shrink-0"
+                            style={{ backgroundColor: accent, color: '#050a08' }}
+                          >
+                            POT 2
+                          </span>
+                          {redTeam?.logo && (
+                            <img src={redTeam.logo} alt="" className="w-8 h-8 object-contain shrink-0" />
+                          )}
+                          <span
+                            className={`font-display text-[26px] font-black uppercase truncate leading-none ${
+                              redTeam ? 'text-white' : 'text-white/25'
+                            }`}
+                          >
+                            {redTeam ? redTeam.name : 'MENUNGGU UNDIAN...'}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           ) : drawMode === 'runnerup' ? (
             /* MODE: RUNNER-UP QUALIFICATION (2 LARGE EDITORIAL GROUP CARDS, 3 SLOTS EACH) */

@@ -345,6 +345,85 @@ export default function StageRouletteDrawPanel({
         </button>
       </div>
 
+      {/* Penjelasan Pembagian Pot 1 vs Pot 2 (Khusus Mode Playoff) */}
+      {mode === 'playoff' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-[#0c100e] border border-white/[0.1] p-4">
+          <div className="p-3 bg-black/40 border border-[#25c471]/35 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#4be392]">
+                POT 1 · UNGGULAN (BLUE SIDE)
+              </span>
+              <span className="font-mono text-[9.5px] text-white/45 uppercase">
+                TOP 4 JUARA GRUP (POIN → DURASI TERCEPAT)
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {groupWinnersRanked.slice(0, 4).map((w, idx) => {
+                const t = teamMap.get(w.teamId);
+                return (
+                  <span
+                    key={w.teamId}
+                    className="px-2 py-1 bg-[#12a859]/15 border border-[#25c471]/35 font-mono text-[10.5px] text-white"
+                  >
+                    <b className="text-[#4be392]">#{idx + 1}</b> {t?.name || w.teamId}{' '}
+                    <span className="text-white/50">({w.points} PTS)</span>
+                  </span>
+                );
+              })}
+            </div>
+            <div className="text-[10.5px] text-white/50">
+              Diundi lebih dulu ke 4 slot Blue (UB QF 1–4) agar 4 tim terkuat tidak saling bertemu di ronde pertama.
+            </div>
+          </div>
+
+          <div className="p-3 bg-black/40 border border-[#d4b675]/35 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#d4b675]">
+                POT 2 · PENANTANG (RED SIDE)
+              </span>
+              <span className="font-mono text-[9.5px] text-white/45 uppercase">
+                2 JUARA GRUP SISA + 2 JUARA QUAL
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {groupWinnersRanked.slice(4, 6).map((w) => {
+                const t = teamMap.get(w.teamId);
+                return (
+                  <span
+                    key={w.teamId}
+                    className="px-2 py-1 bg-[#d4b675]/12 border border-[#d4b675]/35 font-mono text-[10.5px] text-white"
+                  >
+                    {t?.name || w.teamId} <span className="text-white/50">({w.points} PTS)</span>
+                  </span>
+                );
+              })}
+              {qualWinnerIds.map((id) => {
+                const t = teamMap.get(id);
+                return (
+                  <span
+                    key={id}
+                    className="px-2 py-1 bg-white/[0.06] border border-[#d4b675]/35 font-mono text-[10.5px] text-white"
+                  >
+                    <b className="text-[#d4b675]">QUAL</b> {t?.name || id}
+                  </span>
+                );
+              })}
+              {Array.from({ length: Math.max(0, 2 - qualWinnerIds.length) }).map((_, i) => (
+                <span
+                  key={`tbd-${i}`}
+                  className="px-2 py-1 bg-white/[0.03] border border-dashed border-white/20 font-mono text-[10.5px] text-white/45"
+                >
+                  JUARA QUAL {qualWinnerIds.length + i + 1} (TBD)
+                </span>
+              ))}
+            </div>
+            <div className="text-[10.5px] text-white/50">
+              Diundi ke 4 slot Red (UB QF 1–4) untuk menentukan lawan masing-masing tim unggulan Pot 1.
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Roulette Stage */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-5 bg-[#0f1311] border border-white/[0.1] p-6 flex flex-col justify-between space-y-5">

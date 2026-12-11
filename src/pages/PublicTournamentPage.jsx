@@ -99,6 +99,45 @@ export default function PublicTournamentPage() {
     return m;
   }, [tournament?.participants]);
 
+  const playoffPots = useMemo(() => {
+    const gList = tournament?.groups || [];
+    const qList = tournament?.qualGroups || [];
+    const winners = [];
+    gList.forEach((g) => {
+      const st = computeGroupStandings(g);
+      if (st[0]?.teamId && st[0].points > 0) {
+        winners.push({
+          teamId: st[0].teamId,
+          points: st[0].points,
+          winDurationSec: st[0].winDurationSec || 99999,
+          winDurationStr: st[0].winDurationStr || '—',
+          groupName: g.name
+        });
+      }
+    });
+    winners.sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      return a.winDurationSec - b.winDurationSec;
+    });
+    const qWinners = [];
+    qList.forEach((qg) => {
+      const st = computeGroupStandings(qg);
+      if (st[0]?.teamId && st[0].points > 0) {
+        qWinners.push({
+          teamId: st[0].teamId,
+          points: st[0].points,
+          winDurationStr: st[0].winDurationStr || '—',
+          groupName: qg.name
+        });
+      }
+    });
+    return {
+      pot1: winners.slice(0, 4),
+      pot2Group: winners.slice(4, 6),
+      pot2Qual: qWinners
+    };
+  }, [tournament?.groups, tournament?.qualGroups]);
+
   if (accessState === 'private') {
     return (
       <div className="relative min-h-screen bg-[#080a09] text-[#f3f3f1] flex items-center justify-center p-6 overflow-hidden">
@@ -651,6 +690,117 @@ export default function PublicTournamentPage() {
                 03 · PLAYOFF BRACKET
               </div>
             )}
+
+            {/* Penjelasan Sistem Playoff & Pembagian 2-Pot */}
+            {config.enableGroupStage !== false && (
+              <div className="print-break-avoid bg-[#0e1311] border border-white/[0.1] p-4 sm:p-5 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+                  <div>
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4b675]">
+                      REGULASI PLAYOFF · 8 TIM DOUBLE ELIMINATION (2-POT SEEDED DRAW)
+                    </div>
+                    <p className="text-xs text-white/65 mt-0.5">
+                      Tim <b>Pot 1 (Unggulan)</b> diundi di sisi Blue dan tidak saling bertemu di Ronde 1 (<span className="font-mono text-white/85">UB QF 1–4</span>), lalu menghadapi tim <b>Pot 2 (Penantang)</b> di sisi Red. Kalah di Upper Bracket turun ke Lower Bracket; kalah di Lower Bracket gugur.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {/* POT 1 */}
+                  <div className="bg-black/35 border border-[#25c471]/35 p-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#4be392]">
+                        POT 1 · UNGGULAN (BLUE SIDE)
+                      </span>
+                      <span className="font-mono text-[9.5px] text-white/45 uppercase">
+                        TOP 4 JUARA GRUP · POIN → DURASI MENANG
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {playoffPots.pot1.length > 0 ? (
+                        playoffPots.pot1.map((w, idx) => {
+                          const t = teamMap.get(w.teamId);
+                          return (
+                            <span
+                              key={w.teamId}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#12a859]/15 border border-[#25c471]/35 font-mono text-[10.5px] text-white"
+                            >
+                              <span className="text-[#4be392] font-bold">#{idx + 1}</span>
+                              {t?.logo && (
+                                <img src={t.logo} alt="" className="w-3.5 h-3.5 object-contain" />
+                              )}
+                              <span className="font-semibold">{t?.name || w.teamId}</span>
+                              <span className="text-white/50 text-[9.5px]">
+                                ({w.points} PTS{w.winDurationStr !== '—' ? ` · ${w.winDurationStr}` : ''})
+                              </span>
+                            </span>
+                          );
+                        })
+                      ) : (
+                        <span className="font-mono text-[10.5px] text-white/40">
+                          Menunggu hasil klasemen Group Stage
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* POT 2 */}
+                  <div className="bg-black/35 border border-[#d4b675]/35 p-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#d4b675]">
+                        POT 2 · PENANTANG (RED SIDE)
+                      </span>
+                      <span className="font-mono text-[9.5px] text-white/45 uppercase">
+                        2 JUARA GRUP SISA + 2 JUARA RUNNER-UP QUAL
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {playoffPots.pot2Group.map((w) => {
+                        const t = teamMap.get(w.teamId);
+                        return (
+                          <span
+                            key={w.teamId}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#d4b675]/12 border border-[#d4b675]/35 font-mono text-[10.5px] text-white"
+                          >
+                            {t?.logo && (
+                              <img src={t.logo} alt="" className="w-3.5 h-3.5 object-contain" />
+                            )}
+                            <span className="font-semibold">{t?.name || w.teamId}</span>
+                            <span className="text-white/50 text-[9.5px]">
+                              ({w.points} PTS{w.winDurationStr !== '—' ? ` · ${w.winDurationStr}` : ''})
+                            </span>
+                          </span>
+                        );
+                      })}
+                      {playoffPots.pot2Qual.map((w) => {
+                        const t = teamMap.get(w.teamId);
+                        return (
+                          <span
+                            key={w.teamId}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.06] border border-[#d4b675]/35 font-mono text-[10.5px] text-white"
+                          >
+                            <span className="text-[#d4b675] font-bold text-[9.5px]">QUAL</span>
+                            {t?.logo && (
+                              <img src={t.logo} alt="" className="w-3.5 h-3.5 object-contain" />
+                            )}
+                            <span className="font-semibold">{t?.name || w.teamId}</span>
+                          </span>
+                        );
+                      })}
+                      {Array.from({ length: Math.max(0, 2 - playoffPots.pot2Qual.length) }).map((_, i) => (
+                        <span
+                          key={`tbd-q-${i}`}
+                          className="inline-flex items-center px-2.5 py-1 bg-white/[0.03] border border-dashed border-white/20 font-mono text-[10.5px] text-white/45"
+                        >
+                          JUARA QUAL {playoffPots.pot2Qual.length + i + 1} (TBD)
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="print-bracket-fit">
               <PlayoffBracketTree
                 playoffMatches={playoffMatches}
