@@ -809,10 +809,10 @@ export default function LiveModeView({
         </div>
       </div>
 
-      {/* ================= ZONE 2: FIXED 2-COLUMN STUDIO (LEFT: ACCORDION KEYS | RIGHT: MONITOR + 3 CLEAN SUB-TABS) ================= */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* LEFT COLUMN (4 COLS): COMPACT ACCORDION STREAM KEY LIST */}
-        <div className="xl:col-span-4 xl:sticky xl:top-20 bg-[#0f1311] border border-white/[0.08] p-3.5 flex flex-col gap-3 max-h-[calc(100vh-6rem)] overflow-y-auto">
+      {/* ================= ZONE 2: FIXED 2-COLUMN STUDIO (LEFT: FULL-HEIGHT STREAM KEYS | RIGHT: MONITOR + 3 CLEAN SUB-TABS) ================= */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        {/* LEFT COLUMN (4 COLS): FULL-HEIGHT STREAM KEY DECK */}
+        <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.08] p-4 flex flex-col gap-3.5 h-full">
           {/* Mode Switch: Safe PVW vs Direct Live */}
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
             <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/55">
@@ -889,7 +889,7 @@ export default function LiveModeView({
           </div>
 
           {/* Flat Stream Key Grid for Active Category Tab */}
-          <div className="space-y-3">
+          <div className="space-y-3 flex-1">
             {visibleGroups.map((group) => {
               const groupPads = DECK_PADS.filter((p) => p.group === group.id);
               const sceneAudioMap = broadcast.sceneAudio || {};
@@ -988,6 +988,18 @@ export default function LiveModeView({
                 </div>
               );
             })}
+          </div>
+
+          {/* Bottom Full-Height Status Footer inside Left Deck */}
+          <div className="mt-auto pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2 font-mono text-[10px]">
+            <span className="text-white/50 truncate">
+              LIVE: <strong className="text-[#4be392]">{livePad?.key} · {livePad?.label}</strong>
+            </span>
+            {queuedPad && (
+              <span className="text-white/50 truncate text-right">
+                PVW: <strong className="text-[#d4b675]">{queuedPad.key}</strong>
+              </span>
+            )}
           </div>
         </div>
 
