@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MonitorUp, MonitorOff } from 'lucide-react';
+import { MonitorUp, MonitorOff, Camera, Monitor, ChevronDown, RefreshCw } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { setLocalPublishedStream } from '../utils/webrtcPool.js';
@@ -12,10 +12,35 @@ import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/we
 export default function GameplayShareControl({ onToast }) {
   const { socket, connected, authenticateSocket } = useDraft();
   const [sharing, setSharing] = useState(false);
+  const [shareModeLabel, setShareModeLabel] = useState('');
   const [viewerCount, setViewerCount] = useState(0);
+  const [showPicker, setShowPicker] = useState(false);
+  const [videoDevices, setVideoDevices] = useState([]);
+  const [selectedDeviceId, setSelectedDeviceId] = useState('');
   const streamRef = useRef(null);
   const peersRef = useRef(new Map());
   const sharingRef = useRef(false);
+
+  const loadVideoDevices = async () => {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      const vids = all.filter((d) => d.kind === 'videoinput');
+      setVideoDevices(vids);
+      if (!selectedDeviceId && vids.length > 0) {
+        const obsCam = vids.find((d) => /obs|virtual|capture|hdmi|usb video/i.test(d.label || ''));
+        setSelectedDeviceId(obsCam ? obsCam.deviceId : vids[0].deviceId);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (showPicker) {
+      loadVideoDevices();
+    }
+  }, [showPicker]);
 
   useEffect(() => {
     sharingRef.current = sharing;
@@ -46,9 +71,60 @@ export default function GameplayShareControl({ onToast }) {
       socket.emit('cam:unregister-sender', { slot: 'gameplay' });
     }
     setSharing(false);
+    setShareModeLabel('');
   };
 
-  const startSharing = async () => {
+  const attachAndPublishStream = async (stream, modeLabel) => {
+    streamRef.current = stream;
+    applyTrackContentHints(stream, { isGameplay: true });
+    setLocalPublishedStream('gameplay', stream);
+
+    const vTrack = stream.getVideoTracks()[0];
+    if (vTrack) {
+      if (typeof vTrack.applyConstraints === 'function') {
+        vTrack.applyConstraints({ cursor: 'never' }).catch(() => {});
+      }
+      vTrack.onended = () => {
+        stopSharing();
+        onToast?.('Share Layar Gameplay dihentikan.');
+      };
+    }
+
+    if (authenticateSocket) {
+      await authenticateSocket();
+    }
+    socket?.emit('cam:register-sender', { slot: 'gameplay', locked: false });
+    setShareModeLabel(modeLabel);
+    setSharing(true);
+    setShowPicker(false);
+    onToast?.(`Gameplay (${modeLabel}) sedang dibagikan live ke semua Caster!`);
+  };
+
+  const startSharingDevice = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      onToast?.('Browser tidak mendukung akses kamera/capture card.');
+      return;
+    }
+    try {
+      const videoConstraint = {
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: 60, max: 60 },
+        ...(selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : {})
+      };
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraint,
+        audio: false
+      });
+      const devLabel =
+        videoDevices.find((d) => d.deviceId === selectedDeviceId)?.label || 'OBS Virtual Cam';
+      await attachAndPublishStream(stream, devLabel.slice(0, 22));
+    } catch (err) {
+      onToast?.(`Gagal membuka sumber video: ${err?.message || 'Cek izin kamera / OBS Virtual Cam'}`);
+    }
+  };
+
+  const startSharingScreen = async () => {
     if (!navigator.mediaDevices?.getDisplayMedia) {
       onToast?.('Browser tidak mendukung Share Screen (gunakan Chrome/Edge di PC OBS).');
       return;
@@ -85,27 +161,7 @@ export default function GameplayShareControl({ onToast }) {
         }
       }
 
-      streamRef.current = stream;
-      applyTrackContentHints(stream, { isGameplay: true });
-      setLocalPublishedStream('gameplay', stream);
-
-      const vTrack = stream.getVideoTracks()[0];
-      if (vTrack) {
-        if (typeof vTrack.applyConstraints === 'function') {
-          vTrack.applyConstraints({ cursor: 'never' }).catch(() => {});
-        }
-        vTrack.onended = () => {
-          stopSharing();
-          onToast?.('Share Layar Gameplay dihentikan.');
-        };
-      }
-
-      if (authenticateSocket) {
-        await authenticateSocket();
-      }
-      socket?.emit('cam:register-sender', { slot: 'gameplay', locked: false });
-      setSharing(true);
-      onToast?.('Gameplay MLBB sedang dibagikan live ke semua Caster!');
+      await attachAndPublishStream(stream, 'Screen Share');
     } catch (err) {
       if (err?.name !== 'NotAllowedError') {
         onToast?.(`Gagal share gameplay: ${err?.message || 'Dibatalkan'}`);
@@ -236,7 +292,7 @@ export default function GameplayShareControl({ onToast }) {
         type="button"
         onClick={stopSharing}
         className="inline-flex items-center gap-1.5 rounded-lg bg-[#12a859]/20 hover:bg-rose-500/20 border border-[#25c471]/50 hover:border-rose-400/50 text-[#4be392] hover:text-rose-200 text-xs font-semibold px-3 py-2 transition"
-        title="Gameplay MLBB sedang tayang ke Monitor Caster (kursor disembunyikan) — klik untuk berhenti berbagi"
+        title={`Gameplay aktif (${shareModeLabel || 'Live'}) — klik untuk berhenti berbagi`}
       >
         <MonitorOff className="w-3.5 h-3.5" />
         <span>Gameplay Live ({viewerCount})</span>
@@ -245,15 +301,86 @@ export default function GameplayShareControl({ onToast }) {
   }
 
   return (
-    <button
-      type="button"
-      disabled={!connected}
-      onClick={startSharing}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 text-xs font-semibold px-3 py-2 transition disabled:opacity-40"
-      title="Bagikan jendela Scrcpy / Emulator Mobile Legends ke Monitor OBS semua Caster (tanpa kursor mouse)"
-    >
-      <MonitorUp className="w-3.5 h-3.5 text-sky-300" />
-      <span>Share Gameplay</span>
-    </button>
+    <div className="relative">
+      <button
+        type="button"
+        disabled={!connected}
+        onClick={() => setShowPicker((v) => !v)}
+        className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 text-xs font-semibold px-3 py-2 transition disabled:opacity-40"
+        title="Bagikan gameplay MLBB ke Monitor OBS semua Caster (mendukung OBS Virtual Cam tanpa kursor)"
+      >
+        <MonitorUp className="w-3.5 h-3.5 text-sky-300" />
+        <span>Share Gameplay</span>
+        <ChevronDown className="w-3 h-3 opacity-70" />
+      </button>
+
+      {showPicker && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setShowPicker(false)} />
+          <div className="absolute right-0 mt-2 w-80 bg-[#14181b] border border-white/[0.1] rounded-xl shadow-2xl p-3.5 z-50 space-y-3">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-[#4be392] flex items-center gap-1.5">
+                  <Camera className="w-3.5 h-3.5" />
+                  OBS Virtual Cam / Capture Card
+                </span>
+                <span className="font-mono text-[9.5px] px-1.5 py-0.5 rounded-full bg-[#25c471]/15 text-[#4be392]">
+                  100% Tanpa Kursor
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={selectedDeviceId}
+                  onChange={(e) => setSelectedDeviceId(e.target.value)}
+                  className="flex-1 min-w-0 bg-[#0b0d0e] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:outline-none"
+                >
+                  {videoDevices.length === 0 ? (
+                    <option value="">Belum ada perangkat video</option>
+                  ) : (
+                    videoDevices.map((d, i) => (
+                      <option key={d.deviceId || i} value={d.deviceId} className="bg-[#111416]">
+                        {d.label || `Video Device ${i + 1}`}
+                      </option>
+                    ))
+                  )}
+                </select>
+                <button
+                  type="button"
+                  onClick={loadVideoDevices}
+                  className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-white/70"
+                  title="Muat ulang daftar perangkat video"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={startSharingDevice}
+                className="w-full py-2 rounded-lg bg-[#25c471] hover:bg-[#34d982] text-[#070a08] text-xs font-semibold transition"
+              >
+                Mulai dari Virtual Cam / Capture Card
+              </button>
+              <p className="text-[10px] text-white/45 leading-snug">
+                Di OBS: matikan centang <b>Capture Cursor</b> pada source Scrcpy/MLBB, lalu klik <b>Start Virtual Camera</b> (pilih Output: Source Scrcpy).
+              </p>
+            </div>
+
+            <div className="border-t border-white/[0.08] pt-2.5 space-y-1.5">
+              <button
+                type="button"
+                onClick={startSharingScreen}
+                className="w-full py-2 px-3 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition"
+              >
+                <Monitor className="w-3.5 h-3.5 text-sky-300" />
+                <span>Share Jendela / Layar (Cepat)</span>
+              </button>
+              <p className="text-[10px] text-white/40 leading-snug">
+                Chrome/Edge di Windows tetap merekam kursor OS saat mouse lewat di atas jendela game. Gunakan opsi Virtual Cam di atas agar 100% bebas kursor.
+              </p>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
