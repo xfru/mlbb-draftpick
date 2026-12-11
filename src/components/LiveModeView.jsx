@@ -1802,12 +1802,11 @@ export default function LiveModeView({
                       </div>
                     )}
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 gap-2">
                       {groupPads.map((pad) => {
                         const Icon = pad.icon;
                         const live = isPadLive(pad);
                         const inPvw1 = pvw1PadId === pad.id;
-                        const inPvw2 = pvw2PadId === pad.id;
                         const camHealth = getPadCamHealth(pad);
                         const hasBacksound = Boolean(
                           sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
@@ -1817,88 +1816,80 @@ export default function LiveModeView({
                           <button
                             key={pad.id}
                             type="button"
+                            title={`${pad.key} · ${pad.label} — ${pad.sub}${camHealth ? ` (${camHealth.title})` : ''}`}
                             onClick={() => {
                               if (directLive && !pad.isAction) {
                                 executeTake(pad, true);
                                 setMonitorMode('pgm');
                               } else {
                                 setQueuedPadId(pad.id);
-                                setMonitorMode(activePvwSlot === 2 ? 'pvw2' : 'pvw1');
+                                setMonitorMode('pvw1');
                               }
                             }}
-                            className={`relative px-2 py-1.5 rounded-md text-left border transition flex flex-col gap-1 ${
+                            className={`relative aspect-square p-2 rounded-xl border transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
                               live
-                                ? 'bg-[#10261b] border-[#25c471]/75 text-white'
+                                ? 'bg-[#10291c] border-[#25c471] text-white shadow-[0_0_16px_rgba(37,196,113,0.18)]'
                                 : inPvw1
-                                  ? 'bg-[#211c11] border-[#d4b675]/70 text-white'
-                                  : inPvw2
-                                    ? 'bg-[#101c26] border-sky-400/65 text-white'
-                                    : camHealth?.status === 'off'
-                                      ? 'bg-[#160f11] hover:bg-[#1f1316] border-rose-500/35 hover:border-rose-400/60 text-white/85'
-                                      : 'bg-[#0b0d0e] hover:bg-[#161b1e] border-white/[0.07] hover:border-white/[0.16] text-white/85'
+                                  ? 'bg-[#241e11] border-[#d4b675] text-white shadow-[0_0_14px_rgba(212,182,117,0.16)]'
+                                  : camHealth?.status === 'off'
+                                    ? 'bg-[#180f12] hover:bg-[#221318] border-rose-500/45 hover:border-rose-400/75 text-white/90'
+                                    : 'bg-[#0b0d0e] hover:bg-[#161b1f] border-white/[0.09] hover:border-white/[0.22] text-white/90'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="inline-flex items-center gap-1 min-w-0">
-                                <Icon
-                                  className="w-3.5 h-3.5 shrink-0"
-                                  style={{
-                                    color: live
-                                      ? '#4be392'
-                                      : inPvw1
-                                        ? '#d4b675'
-                                        : inPvw2
-                                          ? '#38bdf8'
-                                          : pad.accent
-                                  }}
-                                />
-                                <span className="font-mono text-[9px] font-semibold text-white/45">
-                                  {pad.key}
-                                </span>
+                            {/* Top Row: Key Code + Status Pill */}
+                            <div className="w-full flex items-center justify-between gap-0.5">
+                              <span className="font-mono text-[8.5px] font-bold text-white/45 leading-none">
+                                {pad.key}
                               </span>
-                              <span className="inline-flex items-center gap-1 shrink-0">
+                              <span className="inline-flex items-center gap-0.5 shrink-0">
                                 {hasBacksound && (
-                                  <Music
-                                    className="w-2.5 h-2.5 text-[#4be392]"
-                                    title="Backsound aktif di key ini"
-                                  />
+                                  <Music className="w-2.5 h-2.5 text-[#4be392]" />
                                 )}
-                                {camHealth && (
-                                  <span
-                                    title={camHealth.title}
-                                    className={`inline-flex items-center gap-0.5 px-1 py-[1px] rounded font-mono text-[8px] font-bold uppercase ${
-                                      camHealth.status === 'ok'
-                                        ? 'bg-[#25c471]/20 text-[#4be392]'
-                                        : camHealth.status === 'partial'
-                                          ? 'bg-amber-500/20 text-amber-300'
-                                          : 'bg-rose-500/25 text-rose-300'
-                                    }`}
-                                  >
-                                    <span
-                                      className={`w-1.5 h-1.5 rounded-full ${
-                                        camHealth.status === 'ok'
-                                          ? 'bg-[#25c471]'
-                                          : camHealth.status === 'partial'
-                                            ? 'bg-amber-400'
-                                            : 'bg-rose-500 animate-pulse'
-                                      }`}
-                                    />
-                                    {camHealth.label}
-                                  </span>
-                                )}
-                                {live && (
-                                  <span className="px-1 py-[1px] rounded bg-[#25c471] text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                {live ? (
+                                  <span className="px-1 py-[1px] rounded bg-[#25c471] text-[#060807] font-mono text-[7.5px] font-black uppercase leading-none">
                                     LIVE
                                   </span>
-                                )}
-                                {!live && inPvw1 && (
-                                  <span className="px-1 py-[1px] rounded bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
+                                ) : inPvw1 ? (
+                                  <span className="px-1 py-[1px] rounded bg-[#d4b675] text-[#060807] font-mono text-[7.5px] font-black uppercase leading-none">
                                     PVW
                                   </span>
-                                )}
+                                ) : camHealth ? (
+                                  <span
+                                    className={`w-2 h-2 rounded-full ${
+                                      camHealth.status === 'ok'
+                                        ? 'bg-[#25c471]'
+                                        : camHealth.status === 'partial'
+                                          ? 'bg-amber-400'
+                                          : 'bg-rose-500 animate-pulse'
+                                    }`}
+                                    title={camHealth.title}
+                                  />
+                                ) : null}
                               </span>
                             </div>
-                            <div className="text-[11px] font-medium leading-tight truncate">
+
+                            {/* Center Stream Deck Icon */}
+                            <div
+                              className="w-8 h-8 rounded-lg flex items-center justify-center border shrink-0"
+                              style={{
+                                backgroundColor: live
+                                  ? 'rgba(37,196,113,0.18)'
+                                  : inPvw1
+                                    ? 'rgba(212,182,117,0.18)'
+                                    : 'rgba(255,255,255,0.03)',
+                                borderColor: live
+                                  ? 'rgba(37,196,113,0.4)'
+                                  : inPvw1
+                                    ? 'rgba(212,182,117,0.4)'
+                                    : 'rgba(255,255,255,0.07)',
+                                color: live ? '#4be392' : inPvw1 ? '#d4b675' : pad.accent
+                              }}
+                            >
+                              <Icon className="w-4 h-4" />
+                            </div>
+
+                            {/* Bottom Label */}
+                            <div className="w-full text-[10px] font-semibold leading-[1.15] line-clamp-2">
                               {pad.label}
                             </div>
                           </button>
