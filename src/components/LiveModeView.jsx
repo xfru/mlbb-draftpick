@@ -4,6 +4,7 @@ import {
   Swords,
   Users,
   Video,
+  VideoOff,
   Trophy,
   LayoutGrid,
   EyeOff,
@@ -1871,30 +1872,45 @@ export default function LiveModeView({
                               >
                                 {pad.key}
                               </span>
-                              <span className="inline-flex items-center gap-0.5 shrink-0">
+                              <span className="inline-flex items-center gap-1 shrink-0">
                                 {hasBacksound && (
                                   <Music className="w-2.5 h-2.5 text-[#4be392]" />
                                 )}
-                                {live ? (
+                                {camHealth && (
+                                  camHealth.status === 'off' ? (
+                                    <span
+                                      title={camHealth.title}
+                                      className="inline-flex items-center gap-0.5 text-rose-400"
+                                    >
+                                      <VideoOff className="w-3 h-3" />
+                                    </span>
+                                  ) : camHealth.status === 'partial' ? (
+                                    <span
+                                      title={camHealth.title}
+                                      className="inline-flex items-center gap-0.5 font-mono text-[8px] font-bold text-amber-300"
+                                    >
+                                      <Video className="w-3 h-3" />
+                                      {camHealth.label}
+                                    </span>
+                                  ) : (
+                                    <span
+                                      title={camHealth.title}
+                                      className="inline-flex items-center text-[#4be392]"
+                                    >
+                                      <Video className="w-3 h-3" />
+                                    </span>
+                                  )
+                                )}
+                                {live && (
                                   <span className="px-1 py-[1px] rounded bg-[#25c471] text-[#060807] font-mono text-[7px] font-black uppercase leading-none">
                                     LIVE
                                   </span>
-                                ) : inPvw1 ? (
+                                )}
+                                {!live && inPvw1 && (
                                   <span className="px-1 py-[1px] rounded bg-[#d4b675] text-[#060807] font-mono text-[7px] font-black uppercase leading-none">
                                     PVW
                                   </span>
-                                ) : camHealth ? (
-                                  <span
-                                    className={`w-1.5 h-1.5 rounded-full ${
-                                      camHealth.status === 'ok'
-                                        ? 'bg-[#25c471]'
-                                        : camHealth.status === 'partial'
-                                          ? 'bg-amber-400'
-                                          : 'bg-rose-500 animate-pulse'
-                                    }`}
-                                    title={camHealth.title}
-                                  />
-                                ) : null}
+                                )}
                               </span>
                             </div>
 
