@@ -1,20 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { CAMERA_SLOTS, getCameraSlotConfig } from '../constants/cameras.js';
-
-const RTC_CONFIG = {
-  iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
-};
+import { subscribeCameraStream } from '../utils/webrtcPool.js';
 
 /**
- * Single WebRTC Audio-Only Listener for 1 camera slot.
- * Keeps audio playing smoothly across ALL scene changes (Draft, In-Game, Schedule, etc.)
- * without ever cutting out when visual <video> layers mount/unmount!
+ * Single WebRTC Audio-Only Listener for 1 camera slot (uses shared webrtcPool).
+ * Zero duplicate RTCPeerConnection collisions with Preview/Program monitors!
  */
 function SlotAudioReceiver({ slot, volume = 0.85, onAutoplayBlocked }) {
   const { socket, camStatus } = useDraft();
   const audioRef = useRef(null);
-  const pcRef = useRef(null);
   const volRef = useRef(volume);
 
   useEffect(() => {
@@ -25,110 +20,35 @@ function SlotAudioReceiver({ slot, volume = 0.85, onAutoplayBlocked }) {
   }, [volume]);
 
   useEffect(() => {
-    if (!socket) return;
-    let retryTimer = null;
+    if (!socket || !camStatus?.[slot]) {
+      if (audioRef.current) audioRef.current.srcObject = null;
+      return;
+    }
 
-    const cleanup = () => {
-      if (retryTimer) {
-        clearTimeout(retryTimer);
-        retryTimer = null;
+    const unsubscribe = subscribeCameraStream(socket, slot, (stream) => {
+      const el = audioRef.current;
+      if (!el) return;
+      if (!stream) {
+        el.srcObject = null;
+        return;
       }
-      if (pcRef.current) {
-        try {
-          pcRef.current.close();
-        } catch {}
-        pcRef.current = null;
+      if (el.srcObject !== stream) {
+        el.srcObject = stream;
       }
+      el.muted = false;
+      el.volume = volRef.current;
+      el.play().catch((err) => {
+        if (err?.name === 'NotAllowedError') {
+          onAutoplayBlocked?.();
+        }
+      });
+    });
+
+    return () => {
+      unsubscribe();
       if (audioRef.current) {
         audioRef.current.srcObject = null;
       }
-    };
-
-    const requestWatch = () => {
-      socket.emit('cam:watch', { slot });
-    };
-
-    const scheduleReconnect = () => {
-      if (retryTimer) return;
-      retryTimer = setTimeout(() => {
-        retryTimer = null;
-        if (camStatus?.[slot] && socket.connected) {
-          requestWatch();
-        }
-      }, 1500);
-    };
-
-    const onSenderAvailable = ({ slot: s }) => {
-      if (s === slot) {
-        cleanup();
-        requestWatch();
-      }
-    };
-
-    const onOffer = async ({ from, slot: s, sdp }) => {
-      if (s !== slot || !from || !sdp) return;
-      cleanup();
-      const pc = new RTCPeerConnection(RTC_CONFIG);
-      pcRef.current = pc;
-
-      pc.ontrack = (ev) => {
-        const stream = ev.streams?.[0];
-        if (stream && audioRef.current) {
-          const el = audioRef.current;
-          el.srcObject = stream;
-          el.muted = false;
-          el.volume = volRef.current;
-          el.play().catch(() => {
-            onAutoplayBlocked?.();
-          });
-        }
-      };
-
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) {
-          socket.emit('cam:ice', { to: from, slot, candidate: ev.candidate });
-        }
-      };
-
-      pc.onconnectionstatechange = () => {
-        if (
-          pc.connectionState === 'disconnected' ||
-          pc.connectionState === 'failed'
-        ) {
-          scheduleReconnect();
-        }
-      };
-
-      try {
-        await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        socket.emit('cam:answer', { to: from, slot, sdp: pc.localDescription });
-      } catch {}
-    };
-
-    const onIce = async ({ slot: s, candidate }) => {
-      if (s !== slot || !candidate || !pcRef.current) return;
-      try {
-        await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate));
-      } catch {}
-    };
-
-    socket.on('cam:sender-available', onSenderAvailable);
-    socket.on('cam:offer', onOffer);
-    socket.on('cam:ice', onIce);
-
-    if (camStatus?.[slot]) {
-      requestWatch();
-    } else {
-      cleanup();
-    }
-
-    return () => {
-      socket.off('cam:sender-available', onSenderAvailable);
-      socket.off('cam:offer', onOffer);
-      socket.off('cam:ice', onIce);
-      cleanup();
     };
   }, [socket, slot, camStatus?.[slot]]);
 
@@ -156,6 +76,10 @@ export function getVisibleCameraSlots(state) {
   if (scene === 'ingame') {
     return b.ingame?.showCameras === false ? [] : ['blue', 'red'];
   }
+  if (scene === 'ingame-caster') {
+    const cSlot = b.ingame?.casterCamSlot || 'casterFull';
+    return cSlot === 'dual' ? ['caster1', 'caster2'] : [cSlot];
+  }
   if (scene === 'fullcam') {
     return b.fullCamLayout === 'single' ? ['casterFull'] : ['caster1', 'caster2'];
   }
@@ -163,7 +87,12 @@ export function getVisibleCameraSlots(state) {
     return ['audience'];
   }
   if (scene === 'break-score') {
-    return expandBgSlot(b.breakScore?.bgCamSlot || 'none');
+    const layout = b.breakScore?.layout || 'bottom-center';
+    const base = expandBgSlot(b.breakScore?.bgCamSlot || 'none');
+    if (layout === 'bottom-center-caster' && !base.includes('casterFull')) {
+      base.push('casterFull');
+    }
+    return base;
   }
   return [];
 }

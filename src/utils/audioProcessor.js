@@ -71,7 +71,7 @@ export function createBroadcastAudioChain(rawStream, initialOpts = {}, onMeter) 
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
 
-  const ctx = new AudioCtx();
+  const ctx = new AudioCtx({ latencyHint: 'interactive' });
   if (ctx.state === 'suspended') {
     ctx.resume().catch(() => {});
   }

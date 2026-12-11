@@ -69,6 +69,10 @@ function cleanupPeer(entry, clearStream = true) {
     clearTimeout(entry.watchdogTimer);
     entry.watchdogTimer = null;
   }
+  if (entry.idleCloseTimer) {
+    clearTimeout(entry.idleCloseTimer);
+    entry.idleCloseTimer = null;
+  }
   entry.remoteDescReady = false;
   entry.pendingIce = [];
   const oldPc = entry.pc;
@@ -132,6 +136,13 @@ async function handleOffer({ from, slot, sdp }) {
 
   pc.ontrack = (ev) => {
     if (entry.pc !== pc) return;
+    // Ultra-low latency jitter buffer hint for Chrome & OBS CEF (~30ms instead of 300-500ms)
+    try {
+      if (ev.receiver) {
+        if ('playoutDelayHint' in ev.receiver) ev.receiver.playoutDelayHint = 0;
+        if ('jitterBufferTarget' in ev.receiver) ev.receiver.jitterBufferTarget = 0;
+      }
+    } catch {}
     if (ev.streams && ev.streams[0]) {
       boundStream = ev.streams[0];
     } else {
@@ -245,9 +256,16 @@ export function subscribeCameraStream(socket, slot, onStream) {
       pendingIce: [],
       retryTimer: null,
       watchdogTimer: null,
+      idleCloseTimer: null,
       subscribers: new Set()
     };
     slotEntries.set(slot, entry);
+  }
+
+  // Cancel any pending idle close when switching scenes quickly!
+  if (entry.idleCloseTimer) {
+    clearTimeout(entry.idleCloseTimer);
+    entry.idleCloseTimer = null;
   }
 
   entry.subscribers.add(onStream);
@@ -265,10 +283,19 @@ export function subscribeCameraStream(socket, slot, onStream) {
   return () => {
     entry.subscribers.delete(onStream);
     if (entry.subscribers.size === 0) {
-      if (!localStreams.has(slot)) {
-        cleanupPeer(entry, true);
+      if (localStreams.has(slot)) {
+        slotEntries.delete(slot);
+        return;
       }
-      slotEntries.delete(slot);
+      // Keep WebRTC warm for 15s on scene switch so returning to a camera scene is 0ms instant!
+      // (Video element is already unmounted/detached, so ZERO audio leaks while off-screen.)
+      entry.idleCloseTimer = setTimeout(() => {
+        entry.idleCloseTimer = null;
+        if (entry.subscribers.size === 0) {
+          cleanupPeer(entry, true);
+          slotEntries.delete(slot);
+        }
+      }, 15000);
     }
   };
 }

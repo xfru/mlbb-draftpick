@@ -42,19 +42,41 @@ export default function LiveCameraFeed({
     clampedVolRef.current = clampedVol;
   }, [shouldMute, clampedVol]);
 
+  // Helper: play video cleanly WITHOUT silently muting on AbortError!
+  const ensurePlayback = (vid) => {
+    if (!vid) return;
+    const wantMuted = shouldMuteRef.current;
+    vid.muted = wantMuted;
+    vid.volume = clampedVolRef.current;
+    const p = vid.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch((err) => {
+        // ONLY fallback to muted if browser autoplay policy explicitly blocks unmuted (NotAllowedError).
+        // Never mute on transient AbortError when switching scenes or adding video track!
+        if (err?.name === 'NotAllowedError' && !wantMuted) {
+          vid.muted = true;
+          vid.play().catch(() => {});
+        } else if (err?.name === 'AbortError') {
+          setTimeout(() => {
+            if (videoRef.current === vid && vid.srcObject) {
+              vid.muted = shouldMuteRef.current;
+              vid.volume = clampedVolRef.current;
+              vid.play().catch(() => {});
+            }
+          }, 80);
+        }
+      });
+    }
+  };
+
   // Sync mute & volume dynamically without tearing down the WebRTC stream
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid) return;
     vid.muted = shouldMute;
     vid.volume = clampedVol;
-    if (hasStream && vid.paused) {
-      vid.play().catch(() => {
-        if (!shouldMute) {
-          vid.muted = true;
-          vid.play().catch(() => {});
-        }
-      });
+    if (hasStream) {
+      ensurePlayback(vid);
     }
   }, [shouldMute, clampedVol, hasStream]);
 
@@ -96,12 +118,7 @@ export default function LiveCameraFeed({
       if (vid.srcObject !== stream) {
         vid.srcObject = stream;
       }
-      vid.muted = shouldMuteRef.current;
-      vid.volume = clampedVolRef.current;
-      vid.play().catch(() => {
-        vid.muted = true;
-        vid.play().catch(() => {});
-      });
+      ensurePlayback(vid);
       if (stream.getVideoTracks().length > 0) {
         setHasStream(true);
       }
