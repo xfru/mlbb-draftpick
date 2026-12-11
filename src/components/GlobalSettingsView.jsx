@@ -122,25 +122,25 @@ export default function GlobalSettingsView({
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 sm:px-10 py-10 space-y-8">
+    <div className="max-w-[1220px] mx-auto px-5 sm:px-8 py-8 space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
         <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onBack}
-            className="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/15 flex items-center justify-center text-white/80 hover:text-white transition-colors"
+            className="w-9 h-9 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.09] flex items-center justify-center text-white/75 hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
             <div className="f-eyebrow">STUDIO PREFERENCES</div>
-            <h1 className="text-2xl font-normal tracking-[-0.025em] text-white">
+            <h1 className="text-2xl font-medium tracking-[-0.025em] text-white">
               Global <span className="font-editorial italic text-[#d4b675]">Settings</span>
             </h1>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-full border border-white/15 bg-white/[0.03]">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-white/[0.08] bg-[#111416]">
           {[
             { id: 'landing', label: 'Landing Page' },
             { id: 'database', label: 'Database & Deploy' },
@@ -153,10 +153,10 @@ export default function GlobalSettingsView({
               key={t.id}
               type="button"
               onClick={() => setSubTab(t.id)}
-              className={`px-4 py-1.5 rounded-full text-xs transition-colors ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs transition-colors ${
                 subTab === t.id
-                  ? 'bg-white text-[#080a09] font-medium'
-                  : 'text-white/65 hover:text-white'
+                  ? 'bg-white text-[#0b0d0e] font-semibold'
+                  : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               {t.label}
@@ -168,13 +168,13 @@ export default function GlobalSettingsView({
       {subTab === 'landing' && <LandingSettingsTab />}
 
       {subTab === 'database' && (
-        <div className="max-w-2xl bg-[#0f1311] border border-white/[0.08] p-7 space-y-6">
+        <div className="max-w-2xl bg-[#111416] border border-white/[0.08] rounded-xl p-6 space-y-5">
           <div className="space-y-1">
             <div className="f-eyebrow flex items-center gap-1.5">
               <Database className="w-3.5 h-3.5 text-[#25c471]" />
               DATABASE BACKUP &amp; DEPLOY
             </div>
-            <h2 className="text-lg font-normal text-white">Download &amp; Restore Database</h2>
+            <h2 className="text-lg font-medium text-white">Download &amp; Restore Database</h2>
             <p className="text-xs text-white/55 leading-relaxed">
               Unduh seluruh data aplikasi (Turnamen, Klasemen Grup A–F, Bagan Playoff, Tim &amp; Roster,
               Landing Page, dan Katalog Hero) dalam 1 file JSON untuk dipindahkan saat deploy ke server/hosting.
@@ -183,7 +183,7 @@ export default function GlobalSettingsView({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 bg-black/40 border border-white/10 flex flex-col justify-between space-y-4">
+            <div className="p-4 rounded-xl bg-[#0b0d0e] border border-white/[0.08] flex flex-col justify-between space-y-4">
               <div>
                 <div className="font-mono text-[11px] font-bold uppercase text-[#25c471]">
                   1. DOWNLOAD BACKUP
@@ -196,14 +196,14 @@ export default function GlobalSettingsView({
                 type="button"
                 disabled={dbBusy}
                 onClick={handleDownloadDb}
-                className="w-full py-2.5 bg-[#25c471] hover:bg-[#2fd97f] disabled:opacity-40 text-[#070a08] font-mono text-xs font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2"
+                className="w-full py-2.5 rounded-lg bg-[#25c471] hover:bg-[#2fd97f] disabled:opacity-40 text-[#070a08] font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition"
               >
                 <Download className="w-4 h-4" />
                 Download Database (.json)
               </button>
             </div>
 
-            <div className="p-4 bg-black/40 border border-white/10 flex flex-col justify-between space-y-4">
+            <div className="p-4 rounded-xl bg-[#0b0d0e] border border-white/[0.08] flex flex-col justify-between space-y-4">
               <div>
                 <div className="font-mono text-[11px] font-bold uppercase text-[#d4b675]">
                   2. RESTORE DI SERVER DEPLOY
@@ -212,7 +212,7 @@ export default function GlobalSettingsView({
                   Upload file backup <code>.json</code> di server baru untuk langsung memulihkan semua data.
                 </p>
               </div>
-              <label className="w-full py-2.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 text-white font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer">
+              <label className="w-full py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white font-mono text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer transition">
                 <Upload className="w-4 h-4" />
                 Upload &amp; Restore (.json)
                 <input
@@ -227,7 +227,7 @@ export default function GlobalSettingsView({
           </div>
 
           {dbMsg && (
-            <div className="p-3 bg-[#12a859]/15 border border-[#25c471]/40 text-xs text-[#4be392] flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-[#12a859]/15 border border-[#25c471]/40 text-xs text-[#4be392] flex items-center gap-2">
               <Check className="w-4 h-4 shrink-0" />
               {dbMsg}
             </div>
@@ -238,7 +238,7 @@ export default function GlobalSettingsView({
       {subTab === 'security' && (
         <form
           onSubmit={saveSecurity}
-          className="max-w-lg bg-[#0f1311] border border-white/[0.08] rounded-[20px] p-7 space-y-5"
+          className="max-w-lg bg-[#111416] border border-white/[0.08] rounded-xl p-6 space-y-5"
         >
           <div className="space-y-1">
             <div className="f-eyebrow">SINGLE ADMIN GATE</div>

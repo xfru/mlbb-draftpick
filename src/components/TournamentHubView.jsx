@@ -70,51 +70,51 @@ export default function TournamentHubView({
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-6 sm:px-10 py-10 space-y-10">
-      {/* Editorial Header Matching Landing Page */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-white/[0.08]">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full border border-white/15 bg-white/[0.04] text-[10.5px] text-white/80">
+    <div className="max-w-[1220px] mx-auto px-5 sm:px-8 py-8 space-y-8">
+      {/* Minimalist Studio Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-white/[0.08]">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-white/[0.1] bg-white/[0.03] text-[10.5px] font-medium text-white/75">
             <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
             Admin Workspace
           </div>
-          <h1 className="text-3xl sm:text-4xl font-normal tracking-[-0.035em] text-white">
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-white">
             Manage{' '}
             <span className="font-editorial italic text-[#d4b675]">
               Competitions
             </span>
           </h1>
           <p className="text-xs text-white/50">
-            Buat turnamen baru, atur visibilitas Public/Private, kelola skor bagan, atau kirim match ke Stream Deck OBS.
+            Buat turnamen baru, atur visibilitas Public/Private, kelola skor bagan, atau kirim match ke Live Studio OBS.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onOpenGlobalSettings}
-            className="f-btn-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] text-xs font-medium text-white/80 hover:text-white transition"
           >
-            <Settings2 className="w-3.5 h-3.5 text-[#c8ab6a]" />
-            OBS, SFX &amp; PIN
+            <Settings2 className="w-3.5 h-3.5 text-[#d4b675]" />
+            Pengaturan
           </button>
 
           <button
             type="button"
             onClick={onOpenStreamDeck}
-            className="f-btn-dark inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] text-xs font-medium text-white/80 hover:text-white transition"
           >
             <Radio className="w-3.5 h-3.5 text-[#25c471]" />
-            Stream Deck
+            Live Studio
           </button>
 
           <button
             type="button"
             onClick={onCreateNew}
-            className="f-btn-light inline-flex items-center gap-1.5 px-5 py-2 text-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-white/90 text-[#0b0d0e] text-xs font-semibold transition"
           >
             <Plus className="w-3.5 h-3.5" />
-            Buat Turnamen Baru
+            Buat Turnamen
           </button>
         </div>
       </div>
@@ -122,13 +122,13 @@ export default function TournamentHubView({
       {/* Search & Public Portal Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative w-full sm:w-72">
-          <Search className="w-3.5 h-3.5 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari kompetisi atau slug..."
-            className="w-full pl-9 pr-4 py-2 rounded-full bg-white/[0.04] border border-white/15 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#c8ab6a]"
+            className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#111416] border border-white/[0.09] text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#d4b675]/60"
           />
         </div>
 
@@ -139,27 +139,27 @@ export default function TournamentHubView({
           className="inline-flex items-center gap-1.5 text-xs text-white/55 hover:text-[#d4b675] transition-colors"
         >
           <Globe className="w-3.5 h-3.5 text-[#25c471]" />
-          Lihat Landing Page Publik ({window.location.origin}/)
+          Lihat Landing Page Publik
           <ExternalLink className="w-3 h-3" />
         </a>
       </div>
 
-      {/* Competition Cards Grid (Unified with Landing Page's 3-card style!) */}
+      {/* Competition Cards Grid */}
       {filtered.length === 0 ? (
-        <div className="border border-white/[0.08] rounded-[20px] py-20 text-center space-y-4 bg-[#0f1311]">
+        <div className="border border-white/[0.08] rounded-xl py-16 text-center space-y-4 bg-[#111416]">
           <Trophy className="w-7 h-7 text-[#d4b675] mx-auto" />
           <div className="text-sm text-white">Belum ada turnamen ditemukan</div>
           <button
             type="button"
             onClick={onCreateNew}
-            className="f-btn-light inline-flex items-center gap-1.5 px-5 py-2 text-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-white/90 text-[#0b0d0e] text-xs font-semibold transition"
           >
             <Plus className="w-3.5 h-3.5" />
             Buat Turnamen Pertama
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((t, idx) => {
             const st = STATUS_META[t.status] || STATUS_META.setup;
             const isPublic = t.visibility === 'public';
@@ -171,19 +171,11 @@ export default function TournamentHubView({
               <div
                 key={t.id}
                 onClick={() => onOpenTournament(t)}
-                className={`group cursor-pointer rounded-[20px] p-6 flex flex-col justify-between gap-5 border transition-all ${
+                className={`group cursor-pointer rounded-xl p-5 flex flex-col justify-between gap-4 border transition-all bg-[#111416] ${
                   isActive
-                    ? 'border-[#38b877]/45'
-                    : 'border-white/[0.08] hover:border-white/20 bg-[#0f1311]'
+                    ? 'border-[#25c471]/45 shadow-[0_0_24px_rgba(37,196,113,0.08)]'
+                    : 'border-white/[0.08] hover:border-white/[0.16]'
                 }`}
-                style={
-                  isActive
-                    ? {
-                        background:
-                          'radial-gradient(120% 95% at 50% 90%, rgba(29, 138, 82, 0.34) 0%, rgba(164, 138, 78, 0.2) 45%, rgba(15, 19, 17, 0.96) 100%)'
-                      }
-                    : undefined
-                }
               >
                 <div className="space-y-4">
                   {/* Top Row: S1 Crest + Status Pills */}
@@ -309,7 +301,7 @@ export default function TournamentHubView({
                       e.stopPropagation();
                       onOpenTournament(t);
                     }}
-                    className="w-full py-2 rounded-full bg-white/[0.06] group-hover:bg-white border border-white/15 text-xs font-medium text-white group-hover:text-[#080a09] flex items-center justify-center gap-1.5 transition-colors"
+                    className="w-full py-2 rounded-lg bg-white/[0.05] group-hover:bg-white border border-white/[0.1] text-xs font-medium text-white group-hover:text-[#0b0d0e] flex items-center justify-center gap-1.5 transition-colors"
                   >
                     {t.status === 'setup' || t.status === 'draw'
                       ? 'Lanjutkan Setup & Undian'

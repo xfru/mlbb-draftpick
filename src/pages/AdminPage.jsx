@@ -157,6 +157,12 @@ export default function AdminPage() {
       href: '/overlay'
     },
     {
+      key: 'tiktok',
+      label: 'TikTok / Shorts Vertical (1080×1920)',
+      url: `${baseOrigin}/overlay-vertical`,
+      href: '/overlay-vertical?preview=1'
+    },
+    {
       key: 'draft',
       label: 'Operator Draft Ke-2 (/draft-only)',
       url: `${baseOrigin}/draft-only`,
@@ -194,55 +200,56 @@ export default function AdminPage() {
       }}
     >
       {!state ? (
-        <div className="min-h-screen bg-[#080a09] text-white/50 flex items-center justify-center font-mono text-xs uppercase tracking-widest">
+        <div className="min-h-screen bg-[#0b0d0e] text-white/45 flex items-center justify-center font-mono text-xs uppercase tracking-widest">
           MENGHUBUNGKAN KE KG2 STUDIO...
         </div>
       ) : (
-        <div className="relative min-h-screen w-full bg-[#080a09] text-[#f3f3f1] flex flex-col overflow-x-clip">
-          {/* Subtle Top Ambient Emerald + Gold Mist */}
+        <div className="admin-studio-ui relative min-h-screen w-full bg-[#0b0d0e] text-[#f1f3f5] flex flex-col overflow-x-clip">
+          {/* Ultra-Subtle Top Studio Light */}
           <div
-            className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[360px] rounded-full opacity-25 blur-3xl"
+            className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 w-[820px] h-[300px] rounded-full opacity-15 blur-3xl"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(22,168,92,0.3) 0%, rgba(202,171,104,0.16) 50%, transparent 75%)'
+                'radial-gradient(ellipse at center, rgba(37,196,113,0.3) 0%, rgba(212,182,117,0.12) 55%, transparent 75%)'
             }}
           />
 
-          {/* Top Navigation Bar (100% Unified with Landing Page) */}
-          <header className="sticky top-0 z-40 h-16 bg-[#080a09]/85 backdrop-blur-md border-b border-white/[0.07] px-6 sm:px-10">
-            <div className="max-w-[1440px] h-full mx-auto flex items-center justify-between gap-4">
-              {/* Left: KG2 esports Wordmark */}
+          {/* Minimalist Horizontal Top Navigation Bar (Linear / Vercel Style) */}
+          <header className="sticky top-0 z-40 h-14 bg-[#0b0d0e]/90 backdrop-blur-xl border-b border-white/[0.07] px-4 sm:px-6">
+            <div className="max-w-[1520px] h-full mx-auto flex items-center justify-between gap-4">
+              {/* Left: Clean Brand + Live Sync Dot */}
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setView('hub')}
                   className="flex items-baseline gap-1 text-left"
                 >
-                  <span className="text-[19px] font-semibold tracking-[-0.03em] text-white">
+                  <span className="text-[17px] font-semibold tracking-[-0.03em] text-white">
                     KG2
                   </span>
-                  <span className="font-editorial italic text-[21px] text-[#c8ab6a]">
+                  <span className="font-editorial italic text-[19px] text-[#d4b675]">
                     esports
                   </span>
                 </button>
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10.5px] text-white/65">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10.5px] font-medium text-white/60">
                   <span
                     className="w-1.5 h-1.5 rounded-full"
                     style={{ backgroundColor: connected ? '#25c471' : '#d4b675' }}
                   />
-                  Studio
+                  {connected ? 'Studio Live' : 'Reconnecting'}
                 </span>
               </div>
 
-              {/* Center: Pill Menu (Matching Landing Page Pill Bar) */}
-              <nav className="flex items-center gap-1 sm:gap-2 text-xs">
+              {/* Center: Clean Segmented Pill Navigation */}
+              <nav className="flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs">
                 <button
                   type="button"
                   onClick={() => setView('hub')}
-                  className={`px-3.5 py-1.5 rounded-full transition-colors ${isTournamentSection
-                      ? 'border border-white/20 bg-white/[0.06] text-white font-medium'
-                      : 'text-white/60 hover:text-white'
-                    }`}
+                  className={`px-3.5 py-1 rounded-full transition-all ${
+                    isTournamentSection
+                      ? 'bg-white/[0.1] text-white font-medium shadow-sm'
+                      : 'text-white/55 hover:text-white'
+                  }`}
                 >
                   Kompetisi
                 </button>
@@ -250,42 +257,44 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => setView('stream')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors ${view === 'stream'
-                      ? 'border border-[#25c471]/45 bg-[#12a859]/20 text-[#4be392] font-medium'
-                      : 'text-white/60 hover:text-white'
-                    }`}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full transition-all ${
+                    view === 'stream'
+                      ? 'bg-[#25c471]/20 text-[#4be392] font-medium border border-[#25c471]/35'
+                      : 'text-white/55 hover:text-white'
+                  }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
-                  Stream Deck
+                  Live Studio
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setView('settings')}
-                  className={`px-3.5 py-1.5 rounded-full transition-colors ${view === 'settings'
-                      ? 'border border-white/20 bg-white/[0.06] text-white font-medium'
-                      : 'text-white/60 hover:text-white'
-                    }`}
+                  className={`px-3.5 py-1 rounded-full transition-all ${
+                    view === 'settings'
+                      ? 'bg-white/[0.1] text-white font-medium shadow-sm'
+                      : 'text-white/55 hover:text-white'
+                  }`}
                 >
                   Pengaturan
                 </button>
               </nav>
 
-              {/* Right: Public Landing + Links Popover + Logout */}
+              {/* Right: Clean Utilities */}
               <div className="flex items-center gap-2 relative">
                 <Link
                   to="/"
                   target="_blank"
-                  className="hidden md:inline-flex items-center gap-1.5 text-xs text-white/65 hover:text-white mr-2 transition-colors"
+                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-white/60 hover:text-white hover:bg-white/[0.05] transition-colors"
                 >
-                  <Globe className="w-3.5 h-3.5 text-[#c8ab6a]" />
-                  Portal Publik
+                  <Globe className="w-3.5 h-3.5 text-[#d4b675]" />
+                  Portal
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => setShowLinks((v) => !v)}
-                  className="f-btn-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs text-white/80 transition-colors"
                 >
                   <Link2 className="w-3.5 h-3.5 text-[#d4b675]" />
                   <span className="hidden sm:inline">Links</span>
@@ -295,7 +304,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-8 h-8 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/15 flex items-center justify-center text-white/65 hover:text-white transition-colors"
+                    className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-rose-500/15 border border-white/[0.09] hover:border-rose-400/35 flex items-center justify-center text-white/60 hover:text-rose-200 transition-colors"
                     title="Kunci Sesi Admin"
                   >
                     <LogOut className="w-3.5 h-3.5" />
@@ -308,25 +317,27 @@ export default function AdminPage() {
                       className="fixed inset-0 z-40"
                       onClick={() => setShowLinks(false)}
                     />
-                    <div className="absolute right-0 top-12 z-50 w-80 bg-[#0f1311] border border-white/[0.12] rounded-[20px] p-4 space-y-2.5">
-                      <div className="f-eyebrow px-1">TAUTAN SIARAN &amp; PUBLIK</div>
+                    <div className="absolute right-0 top-11 z-50 w-80 bg-[#111416] border border-white/[0.12] rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] p-3.5 space-y-2">
+                      <div className="text-[10.5px] font-medium uppercase tracking-wider text-white/45 px-1">
+                        Tautan Siaran &amp; Publik
+                      </div>
                       {links.map((item) => (
                         <div
                           key={item.key}
-                          className="p-3 rounded-[14px] bg-black/40 border border-white/[0.07] space-y-1"
+                          className="p-2.5 rounded-lg bg-white/[0.025] border border-white/[0.07] space-y-1"
                         >
                           <div className="text-[11px] font-medium text-white/85">
                             {item.label}
                           </div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] text-white/45 truncate">
+                            <span className="font-mono text-[10.5px] text-white/45 truncate">
                               {item.url}
                             </span>
                             <div className="flex items-center gap-1 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => copyText(item.url, item.key)}
-                                className="w-7 h-7 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 flex items-center justify-center text-white"
+                                className="w-7 h-7 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 flex items-center justify-center text-white"
                               >
                                 {copiedKey === item.key ? (
                                   <Check className="w-3 h-3 text-[#4be392]" />
@@ -338,7 +349,7 @@ export default function AdminPage() {
                                 href={item.href}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="w-7 h-7 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 flex items-center justify-center text-white"
+                                className="w-7 h-7 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 flex items-center justify-center text-white"
                               >
                                 <ExternalLink className="w-3 h-3" />
                               </a>

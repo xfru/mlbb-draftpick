@@ -38,7 +38,9 @@ import {
   Coffee,
   Music,
   ChevronDown,
-  Radio
+  Radio,
+  MoreHorizontal,
+  Smartphone
 } from 'lucide-react';
 import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
@@ -243,6 +245,7 @@ export default function LiveModeView({
   const [cdSeconds, setCdSeconds] = useState(0);
   const [showTransitionPicker, setShowTransitionPicker] = useState(false);
   const [showHotkeys, setShowHotkeys] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const confirm = useConfirm();
 
@@ -765,32 +768,32 @@ export default function LiveModeView({
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-6 pb-14 space-y-6">
+    <div className="max-w-[1460px] mx-auto px-4 sm:px-6 pt-5 pb-14 space-y-5">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-white text-[#080a09] text-xs font-semibold px-4 py-2.5 flex items-center gap-2">
-          <Check className="w-4 h-4" />
+        <div className="fixed bottom-5 right-5 z-50 bg-white text-[#0b0d0e] text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2">
+          <Check className="w-4 h-4 text-[#16a34a]" />
           {toast}
         </div>
       )}
 
       {/* ================= ZONE 1: CLEAN MATCH & SCORE BAR ================= */}
-      <div className="bg-[#0f1311] border border-white/[0.08] px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="bg-[#111416] border border-white/[0.08] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => setShowMatchModal(true)}
-            className="inline-flex items-center gap-1.5 bg-white hover:bg-[#e5cf94] text-[#09090b] text-xs font-extrabold px-4 py-2 transition shrink-0"
+            className="inline-flex items-center gap-1.5 bg-white hover:bg-white/90 text-[#0b0d0e] text-xs font-semibold px-3.5 py-2 rounded-lg transition shrink-0"
           >
             <Calendar className="w-3.5 h-3.5" />
             <span>Pilih Match</span>
           </button>
 
           {/* Compact Scoreboard */}
-          <div className="flex flex-wrap items-center gap-2.5 bg-[#080a09] border border-white/[0.08] px-3.5 py-1.5">
-            <span className="text-xs font-bold text-[#60a5fa] uppercase truncate max-w-[160px]">
+          <div className="flex flex-wrap items-center gap-2.5 bg-[#0b0d0e] border border-white/[0.08] rounded-lg px-3 py-1.5">
+            <span className="text-xs font-semibold text-[#60a5fa] uppercase truncate max-w-[150px]">
               {state.teams.blue.name}
             </span>
-            <div className="flex items-center gap-1 bg-white/[0.04] px-1.5 py-0.5">
+            <div className="flex items-center gap-1 bg-white/[0.04] rounded-md px-1.5 py-0.5">
               <button
                 type="button"
                 onClick={() => updateScore('blue', -1)}
@@ -799,7 +802,7 @@ export default function LiveModeView({
               >
                 <Minus className="w-3 h-3" />
               </button>
-              <span className="font-display text-lg font-bold text-white px-1.5 tabular-nums leading-none">
+              <span className="font-display text-base font-bold text-white px-1.5 tabular-nums leading-none">
                 {state.teams.blue.score ?? 0}
               </span>
               <button
@@ -812,9 +815,9 @@ export default function LiveModeView({
               </button>
             </div>
 
-            <span className="text-white/30 font-bold text-xs">:</span>
+            <span className="text-white/25 font-bold text-xs">:</span>
 
-            <div className="flex items-center gap-1 bg-white/[0.04] px-1.5 py-0.5">
+            <div className="flex items-center gap-1 bg-white/[0.04] rounded-md px-1.5 py-0.5">
               <button
                 type="button"
                 onClick={() => updateScore('red', -1)}
@@ -823,7 +826,7 @@ export default function LiveModeView({
               >
                 <Minus className="w-3 h-3" />
               </button>
-              <span className="font-display text-lg font-bold text-white px-1.5 tabular-nums leading-none">
+              <span className="font-display text-base font-bold text-white px-1.5 tabular-nums leading-none">
                 {state.teams.red.score ?? 0}
               </span>
               <button
@@ -835,10 +838,10 @@ export default function LiveModeView({
                 <Plus className="w-3 h-3" />
               </button>
             </div>
-            <span className="text-xs font-bold text-[#fb7185] uppercase truncate max-w-[160px]">
+            <span className="text-xs font-semibold text-[#fb7185] uppercase truncate max-w-[150px]">
               {state.teams.red.name}
             </span>
-            <span className="hidden sm:inline text-[10.5px] font-mono text-white/45 border-l border-white/[0.09] pl-2.5">
+            <span className="hidden md:inline text-[11px] font-mono text-white/45 border-l border-white/[0.08] pl-2.5">
               {state.match.matchLabel}
             </span>
             <select
@@ -849,10 +852,10 @@ export default function LiveModeView({
                 })
               }
               title="Ubah format Best Of (BO) match aktif"
-              className="bg-white/[0.06] border border-white/15 text-[#d4b675] font-mono text-[10.5px] font-bold px-2 py-0.5 focus:outline-none"
+              className="bg-white/[0.05] border border-white/[0.1] rounded-md text-[#d4b675] font-mono text-[11px] font-semibold px-2 py-0.5 focus:outline-none"
             >
               {[1, 3, 5, 7].map((bo) => (
-                <option key={bo} value={bo} className="bg-[#0f1311] text-white">
+                <option key={bo} value={bo} className="bg-[#111416] text-white">
                   BO{bo}
                 </option>
               ))}
@@ -864,74 +867,137 @@ export default function LiveModeView({
           <ObsControlWidget onToast={showToast} />
           <GameplayShareControl onToast={showToast} />
 
-          <button
-            type="button"
-            onClick={() => triggerPanicScene('brb', 'Break / BRB')}
-            className="inline-flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-bold px-3 py-2 transition"
-            title="Darurat: langsung potong OBS ke layar Break / BRB (Shortcut: Alt + B)"
-          >
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-300" />
-            <span>Panic BRB</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowHotkeys((v) => !v)}
-            className={`inline-flex items-center gap-1.5 border text-xs font-mono px-3 py-2 transition ${
-              showHotkeys
-                ? 'bg-[#25c471]/20 border-[#25c471]/50 text-[#4be392]'
-                : 'bg-white/[0.04] hover:bg-white/[0.09] border-white/[0.1] text-white/70'
-            }`}
-            title="Lihat daftar tombol shortcut keyboard Live Studio"
-          >
-            <span>Hotkeys</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleNextGame}
-            className="inline-flex items-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[#f3f3f1] text-xs font-semibold px-3.5 py-2 transition"
-            title="Tukar Side & Reset Draft untuk lanjut Game berikutnya"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-[#f3f3f1]" />
-            <span>Game Baru</span>
-          </button>
-
           {activeRef && activeRef.source !== 'quick' && (
             <button
               type="button"
               onClick={handleCommitMatchResult}
-              className="inline-flex items-center gap-1.5 bg-[#d4b675] hover:bg-[#e5cf94] text-[#080a09] text-xs font-extrabold px-3.5 py-2 transition"
+              className="inline-flex items-center gap-1.5 bg-[#d4b675] hover:bg-[#e5cf94] text-[#0b0d0e] text-xs font-semibold px-3.5 py-2 rounded-lg transition"
               title="Otomatis simpan skor ini ke Klasemen Grup / Playoff Bracket"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Simpan Skor</span>
             </button>
           )}
+
+          {/* Secondary Actions Dropdown (Declutters Top Bar) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowMoreMenu((v) => !v)}
+              className={`inline-flex items-center gap-1.5 border text-xs font-medium px-3 py-2 rounded-lg transition ${
+                showMoreMenu
+                  ? 'bg-white/[0.1] border-white/20 text-white'
+                  : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.09] text-white/75 hover:text-white'
+              }`}
+              title="Aksi lainnya: Panic BRB, Game Baru, Hotkeys & Link Cepat"
+            >
+              <MoreHorizontal className="w-4 h-4" />
+              <span className="hidden sm:inline">Lainnya</span>
+            </button>
+
+            {showMoreMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowMoreMenu(false)}
+                />
+                <div className="absolute right-0 mt-2 w-60 bg-[#14181b] border border-white/[0.1] rounded-xl shadow-2xl p-1.5 z-50 space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      triggerPanicScene('brb', 'Break / BRB');
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-rose-300 hover:bg-rose-500/15 transition text-left"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      Panic BRB (Darurat)
+                    </span>
+                    <span className="font-mono text-[10px] text-rose-300/60">Alt+B</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      handleNextGame();
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:bg-white/[0.06] transition text-left"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-white/60" />
+                    <span>Game Baru (Tukar Side)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      setShowHotkeys((v) => !v);
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:bg-white/[0.06] transition text-left"
+                  >
+                    <span>{showHotkeys ? 'Sembunyikan Hotkeys' : 'Tampilkan Hotkeys'}</span>
+                    <span className="font-mono text-[10px] text-white/40">Keys</span>
+                  </button>
+
+                  <div className="my-1 border-t border-white/[0.07]" />
+
+                  <a
+                    href="/draft-only"
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => setShowMoreMenu(false)}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/75 hover:text-white hover:bg-white/[0.06] transition"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Swords className="w-3.5 h-3.5 text-[#38bdf8]" />
+                      Operator Ke-2 (Draft)
+                    </span>
+                    <ExternalLink className="w-3 h-3 text-white/35" />
+                  </a>
+
+                  <a
+                    href="/overlay-vertical"
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => setShowMoreMenu(false)}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-white/75 hover:text-white hover:bg-white/[0.06] transition"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Smartphone className="w-3.5 h-3.5 text-[#d4b675]" />
+                      Overlay TikTok 9:16
+                    </span>
+                    <ExternalLink className="w-3 h-3 text-white/35" />
+                  </a>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
       {showHotkeys && (
-        <div className="bg-[#0c100e] border border-[#25c471]/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-white/75">
+        <div className="bg-[#111416] border border-white/[0.08] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-white/75">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
             <span>
-              <kbd className="px-1.5 py-0.5 bg-white/10 border border-white/20 text-white mr-1">Space</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white mr-1">Space</kbd>
               Transition (PVW → LIVE)
             </span>
             <span>
-              <kbd className="px-1.5 py-0.5 bg-white/10 border border-white/20 text-white mr-1">Shift+Enter</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white mr-1">Shift+Enter</kbd>
               Hard Cut
             </span>
             <span>
-              <kbd className="px-1.5 py-0.5 bg-rose-500/20 border border-rose-400/40 text-rose-200 mr-1">Alt+B</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/35 text-rose-200 mr-1">Alt+B</kbd>
               Panic BRB
             </span>
             <span>
-              <kbd className="px-1.5 py-0.5 bg-amber-500/20 border border-amber-400/40 text-amber-200 mr-1">Alt+T</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/35 text-amber-200 mr-1">Alt+T</kbd>
               Tech Pause
             </span>
             <span>
-              <kbd className="px-1.5 py-0.5 bg-white/10 border border-white/20 text-white mr-1">Alt+1..6</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white mr-1">Alt+1..6</kbd>
               Pindah Tab Kategori
             </span>
           </div>
@@ -941,9 +1007,9 @@ export default function LiveModeView({
 
       {/* ================= TIER 1: FULL-WIDTH STREAM KEYS ON TOP ================= */}
       <div className="space-y-4">
-        <div className="bg-[#0f1311] border border-white/[0.08] p-4 flex flex-col gap-3">
+        <div className="bg-[#111416] border border-white/[0.08] rounded-xl p-4 flex flex-col gap-3">
           {/* Top Row: Horizontal Category Tabs + Preview/Live Click Mode Switch */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
             <div className="flex flex-wrap items-center gap-1">
               {DECK_GROUPS.map((group) => {
                 const isSelected = selectedGroup === group.id;
@@ -956,29 +1022,24 @@ export default function LiveModeView({
                     key={group.id}
                     type="button"
                     onClick={() => setSelectedGroup(group.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
                       isSelected
-                        ? 'bg-white/[0.09] text-white border-white/25'
-                        : 'bg-[#0a0d0b] text-white/55 hover:text-white border-white/[0.06]'
+                        ? 'bg-white/[0.09] text-white border-white/[0.14]'
+                        : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
                     }`}
-                    style={
-                      isSelected
-                        ? { borderBottomColor: group.accent, borderBottomWidth: '2px' }
-                        : undefined
-                    }
                   >
                     <span
-                      className="font-mono text-[10px] font-black"
+                      className="font-mono text-[10px] font-bold"
                       style={{ color: group.accent }}
                     >
                       {group.step}
                     </span>
                     <span>{group.shortLabel}</span>
                     {hasLive && (
-                      <span className="w-1.5 h-1.5 bg-[#25c471]" title="Scene LIVE di kategori ini" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" title="Scene LIVE di kategori ini" />
                     )}
                     {!hasLive && hasQueued && (
-                      <span className="w-1.5 h-1.5 bg-[#d4b675]" title="Scene PVW di kategori ini" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#d4b675]" title="Scene PVW di kategori ini" />
                     )}
                   </button>
                 );
@@ -986,23 +1047,23 @@ export default function LiveModeView({
               <button
                 type="button"
                 onClick={() => setSelectedGroup('all')}
-                className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold border transition ${
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
                   selectedGroup === 'all'
-                    ? 'bg-[#25c471]/20 text-[#4be392] border-[#25c471]/50'
-                    : 'bg-[#0a0d0b] text-white/55 hover:text-white border-white/[0.06]'
+                    ? 'bg-[#25c471]/15 text-[#4be392] border-[#25c471]/35'
+                    : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
                 }`}
               >
                 Semua ({DECK_PADS.length})
               </button>
             </div>
 
-            <div className="inline-flex bg-black/60 border border-white/10 p-0.5 font-mono text-[10px] shrink-0">
+            <div className="inline-flex bg-[#0b0d0e] border border-white/[0.08] rounded-lg p-0.5 font-mono text-[10px] shrink-0">
               <button
                 type="button"
                 onClick={() => setDirectLive(false)}
-                className={`px-2.5 py-1 transition ${
+                className={`px-2.5 py-1 rounded-md transition ${
                   !directLive
-                    ? 'bg-[#d4b675] text-[#070a08] font-bold'
+                    ? 'bg-[#d4b675] text-[#0b0d0e] font-bold'
                     : 'text-white/55 hover:text-white'
                 }`}
                 title="Klik Key masuk ke Preview kiri dulu sebelum klik Transition ke Program kanan"
@@ -1012,9 +1073,9 @@ export default function LiveModeView({
               <button
                 type="button"
                 onClick={() => setDirectLive(true)}
-                className={`px-2.5 py-1 transition ${
+                className={`px-2.5 py-1 rounded-md transition ${
                   directLive
-                    ? 'bg-[#25c471] text-[#070a08] font-bold'
+                    ? 'bg-[#25c471] text-[#0b0d0e] font-bold'
                     : 'text-white/55 hover:text-white'
                 }`}
                 title="Klik Key langsung tayang ke Program (OBS Live)"
@@ -1034,7 +1095,7 @@ export default function LiveModeView({
                 <div key={group.id} className="space-y-1.5">
                   {selectedGroup === 'all' && (
                     <div
-                      className="font-mono text-[10px] font-black uppercase tracking-wider"
+                      className="font-mono text-[10px] font-bold uppercase tracking-wider"
                       style={{ color: group.accent }}
                     >
                       {group.step} · {group.shortLabel} ({groupPads.length})
@@ -1063,12 +1124,12 @@ export default function LiveModeView({
                               setMonitorMode('pvw');
                             }
                           }}
-                          className={`relative px-2.5 py-2 text-left border transition flex flex-col gap-1 ${
+                          className={`relative px-2.5 py-2 rounded-lg text-left border transition flex flex-col gap-1 ${
                             live
-                              ? 'bg-[#10261b] border-[#25c471] text-white'
+                              ? 'bg-[#10261b] border-[#25c471]/70 text-white'
                               : queued
-                                ? 'bg-[#241e10] border-[#d4b675] text-white'
-                                : 'bg-[#0a0e0c] hover:bg-[#151e19] border-white/[0.08] hover:border-white/25 text-white/85'
+                                ? 'bg-[#231d11] border-[#d4b675]/70 text-white'
+                                : 'bg-[#0c0f11] hover:bg-[#161b1e] border-white/[0.07] hover:border-white/[0.16] text-white/85'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1">
@@ -1079,7 +1140,7 @@ export default function LiveModeView({
                                   color: live ? '#4be392' : queued ? '#d4b675' : pad.accent
                                 }}
                               />
-                              <span className="font-mono text-[9.5px] font-bold text-white/45">
+                              <span className="font-mono text-[9.5px] font-semibold text-white/45">
                                 {pad.key}
                               </span>
                             </span>
@@ -1091,18 +1152,18 @@ export default function LiveModeView({
                                 />
                               )}
                               {live && (
-                                <span className="px-1 py-[1px] bg-[#25c471] text-[#060807] font-mono text-[8px] font-black uppercase">
+                                <span className="px-1.5 py-[1px] rounded-full bg-[#25c471] text-[#060807] font-mono text-[8px] font-bold uppercase">
                                   LIVE
                                 </span>
                               )}
                               {!live && queued && (
-                                <span className="px-1 py-[1px] bg-[#d4b675] text-[#060807] font-mono text-[8px] font-black uppercase">
+                                <span className="px-1.5 py-[1px] rounded-full bg-[#d4b675] text-[#060807] font-mono text-[8px] font-bold uppercase">
                                   PVW
                                 </span>
                               )}
                             </span>
                           </div>
-                          <div className="text-[11.5px] font-semibold leading-tight truncate">
+                          <div className="text-[11.5px] font-medium leading-tight truncate">
                             {pad.label}
                           </div>
                         </button>
@@ -1136,7 +1197,7 @@ export default function LiveModeView({
               : state;
 
           return (
-            <div className="bg-[#0f1311] border border-white/[0.08] p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div className="bg-[#111416] border border-white/[0.08] rounded-xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
               {/* LEFT (5 COLS): PREVIEW MONITOR (PVW) */}
               <div
                 onClick={() => {
@@ -1146,25 +1207,25 @@ export default function LiveModeView({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="px-2 py-0.5 bg-[#d4b675] text-[#060807] font-mono text-[10px] font-black uppercase shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-[#d4b675]/15 border border-[#d4b675]/40 text-[#d4b675] font-mono text-[10px] font-bold uppercase shrink-0">
                       PREVIEW
                     </span>
-                    <span className="text-xs font-bold text-white truncate">
+                    <span className="text-xs font-medium text-white truncate">
                       {pvwPad?.key} · {pvwPad?.label || 'Scene'}
                     </span>
                   </div>
                   {monitorMode === 'pvw' && queuedPad && (
-                    <span className="font-mono text-[10px] font-bold text-[#d4b675] uppercase shrink-0">
+                    <span className="font-mono text-[10px] font-medium text-[#d4b675] uppercase shrink-0">
                       ● Sedang Diedit
                     </span>
                   )}
                 </div>
 
                 <div
-                  className={`w-full aspect-video overflow-hidden border-2 bg-black transition-colors ${
+                  className={`obs-preview-frame w-full aspect-video overflow-hidden rounded-lg border bg-black transition-colors ${
                     monitorMode === 'pvw' && queuedPad
-                      ? 'border-[#d4b675] shadow-[0_0_20px_rgba(212,182,117,0.18)]'
-                      : 'border-white/15 hover:border-[#d4b675]/60'
+                      ? 'border-[#d4b675]/80 shadow-[0_0_24px_rgba(212,182,117,0.14)]'
+                      : 'border-white/[0.1] hover:border-[#d4b675]/50'
                   }`}
                 >
                   <OverlayCanvas
@@ -1178,16 +1239,16 @@ export default function LiveModeView({
               </div>
 
               {/* CENTER (2 COLS): OBS STUDIO TRANSITION CONTROLS */}
-              <div className="lg:col-span-2 bg-[#080b09] border border-white/[0.08] p-3 flex flex-col justify-center gap-2.5">
-                <div className="text-center font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
-                  STUDIO TRANSITION
+              <div className="lg:col-span-2 bg-[#0b0d0e] border border-white/[0.07] rounded-xl p-3 flex flex-col justify-center gap-2.5">
+                <div className="text-center font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">
+                  Transition
                 </div>
 
                 <button
                   type="button"
                   disabled={!queuedPad}
                   onClick={() => executeTake(queuedPad, true)}
-                  className="w-full py-2.5 px-3 bg-[#25c471] hover:bg-[#34d982] disabled:bg-white/[0.06] disabled:text-white/30 text-[#060807] font-mono text-[11px] font-black uppercase tracking-wider transition"
+                  className="w-full py-2.5 px-3 rounded-lg bg-[#25c471] hover:bg-[#34d982] disabled:bg-white/[0.05] disabled:text-white/25 text-[#060807] font-mono text-[11px] font-bold uppercase tracking-wider transition"
                   title="Pindahkan Preview ke Program (OBS Live) dengan Stinger (Enter / Space)"
                 >
                   Transition →
@@ -1197,7 +1258,7 @@ export default function LiveModeView({
                   type="button"
                   disabled={!queuedPad}
                   onClick={() => executeTake(queuedPad, false)}
-                  className="w-full py-2 px-3 bg-white/[0.07] hover:bg-white/[0.14] disabled:opacity-30 border border-white/15 font-mono text-[11px] font-bold uppercase text-white transition"
+                  className="w-full py-2 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-30 border border-white/[0.1] font-mono text-[11px] font-semibold uppercase text-white transition"
                   title="Pindah instan tanpa Stinger"
                 >
                   Cut (Langsung)
@@ -1206,15 +1267,15 @@ export default function LiveModeView({
                 <button
                   type="button"
                   onClick={() => emit('broadcast:triggerStinger')}
-                  className="w-full py-2 px-3 bg-white/[0.04] hover:bg-white/[0.1] border border-[#d4b675]/45 font-mono text-[11px] font-bold uppercase text-[#d4b675] transition"
+                  className="w-full py-2 px-3 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-[#d4b675]/35 font-mono text-[11px] font-semibold uppercase text-[#d4b675] transition"
                   title="Mainkan efek Stinger saja (Shortcut: S)"
                 >
                   Stinger Saja
                 </button>
 
                 {/* OBS T-Bar Slider */}
-                <div className="pt-2 border-t border-white/[0.08] space-y-1">
-                  <div className="flex items-center justify-between font-mono text-[9.5px] text-white/45 uppercase">
+                <div className="pt-2 border-t border-white/[0.07] space-y-1">
+                  <div className="flex items-center justify-between font-mono text-[9.5px] text-white/40 uppercase">
                     <span>T-Bar</span>
                     <span>{swipeVal}%</span>
                   </div>
@@ -1247,26 +1308,26 @@ export default function LiveModeView({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#25c471] text-[#060807] font-mono text-[10px] font-black uppercase shrink-0">
-                      <span className="w-1.5 h-1.5 bg-[#060807] animate-pulse" />
-                      PROGRAM (LIVE)
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[10px] font-bold uppercase shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
+                      PROGRAM
                     </span>
-                    <span className="text-xs font-bold text-white truncate">
+                    <span className="text-xs font-medium text-white truncate">
                       {livePad?.key} · {livePad?.label || activeScene}
                     </span>
                   </div>
                   {monitorMode === 'pgm' && (
-                    <span className="font-mono text-[10px] font-bold text-[#4be392] uppercase shrink-0">
+                    <span className="font-mono text-[10px] font-medium text-[#4be392] uppercase shrink-0">
                       ● Sedang Diedit
                     </span>
                   )}
                 </div>
 
                 <div
-                  className={`w-full aspect-video overflow-hidden border-2 bg-black transition-colors ${
+                  className={`obs-preview-frame w-full aspect-video overflow-hidden rounded-lg border bg-black transition-colors ${
                     monitorMode === 'pgm'
-                      ? 'border-[#25c471] shadow-[0_0_20px_rgba(37,196,113,0.18)]'
-                      : 'border-[#25c471]/45 hover:border-[#25c471]'
+                      ? 'border-[#25c471]/80 shadow-[0_0_24px_rgba(37,196,113,0.14)]'
+                      : 'border-[#25c471]/35 hover:border-[#25c471]/70'
                   }`}
                 >
                   <OverlayCanvas
@@ -1282,10 +1343,8 @@ export default function LiveModeView({
           );
         })()}
 
-        {/* ================= TIER 3: FULL-WIDTH 3 CLEAN SUB-TABS ================= */}
+        {/* ================= TIER 3: FULL-WIDTH CLEAN SUB-TABS ================= */}
         <div className="space-y-4 min-w-0">
-
-          {/* ================= 3 CLEAN SUB-TABS: [PENGATURAN KEY INI] | [BACKSOUND KEY INI] | [KAMERA & TRANSISI] ================= */}
           {(() => {
             const targetPad = isEditingPvw ? queuedPad : livePad;
             const targetAudioKey = targetPad?.id || resolveActiveAudioKey(state, controlScene);
@@ -1297,21 +1356,21 @@ export default function LiveModeView({
               <div
                 role="tablist"
                 aria-label="Pengaturan Stream Key"
-                className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2"
+                className="flex flex-wrap items-center justify-between gap-2 bg-[#111416] border border-white/[0.08] rounded-xl p-1.5"
               >
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1">
                   <button
                     type="button"
                     role="tab"
                     aria-selected={dockTab === 'scene'}
                     onClick={() => setDockTab('scene')}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border transition ${
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
                       dockTab === 'scene'
-                        ? 'bg-[#25c471]/15 border-[#25c471]/55 text-[#4be392]'
-                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
+                        ? 'bg-white/[0.1] text-white'
+                        : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
                     }`}
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#4be392]" />
                     <span>Pengaturan: {controlPad?.label}</span>
                   </button>
 
@@ -1320,15 +1379,15 @@ export default function LiveModeView({
                     role="tab"
                     aria-selected={dockTab === 'audio'}
                     onClick={() => setDockTab('audio')}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border transition ${
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
                       dockTab === 'audio'
-                        ? 'bg-[#25c471]/15 border-[#25c471]/55 text-[#4be392]'
-                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
+                        ? 'bg-white/[0.1] text-white'
+                        : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
                     }`}
                   >
-                    <Music className="w-3.5 h-3.5" />
+                    <Music className="w-3.5 h-3.5 text-[#4be392]" />
                     <span>Audio Mixer</span>
-                    {hasKeyBacksound && <span className="w-2 h-2 bg-[#25c471]" />}
+                    {hasKeyBacksound && <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />}
                   </button>
 
                   <button
@@ -1336,13 +1395,13 @@ export default function LiveModeView({
                     role="tab"
                     aria-selected={dockTab === 'cameras'}
                     onClick={() => setDockTab('cameras')}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border transition ${
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
                       dockTab === 'cameras'
-                        ? 'bg-[#d4b675]/15 border-[#d4b675]/55 text-[#d4b675]'
-                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
+                        ? 'bg-white/[0.1] text-white'
+                        : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
                     }`}
                   >
-                    <Camera className="w-3.5 h-3.5" />
+                    <Camera className="w-3.5 h-3.5 text-[#d4b675]" />
                     <span>
                       Kamera &amp; Transisi ({onlineCameraCount}/{CAMERA_SLOTS.length})
                     </span>
@@ -1353,24 +1412,24 @@ export default function LiveModeView({
                     role="tab"
                     aria-selected={dockTab === 'engagement'}
                     onClick={() => setDockTab('engagement')}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border transition ${
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
                       dockTab === 'engagement'
-                        ? 'bg-sky-500/15 border-sky-400/55 text-sky-300'
-                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/60 hover:text-white'
+                        ? 'bg-white/[0.1] text-white'
+                        : 'text-white/55 hover:text-white hover:bg-white/[0.04]'
                     }`}
                   >
-                    <Radio className="w-3.5 h-3.5" />
+                    <Radio className="w-3.5 h-3.5 text-sky-400" />
                     <span>Chat, Vote &amp; Iklan</span>
                     {(broadcast.popups?.comment?.visible ||
                       broadcast.popups?.vote?.visible ||
                       broadcast.popups?.sponsor?.visible) && (
-                      <span className="w-2 h-2 bg-[#25c471] animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
                     )}
                   </button>
                 </div>
 
-                <span className="hidden lg:inline font-mono text-[10px] text-white/40">
-                  Enter = TAKE · S = Stinger
+                <span className="hidden lg:inline font-mono text-[10px] text-white/35 pr-2">
+                  Space / Enter = Transition · S = Stinger
                 </span>
               </div>
             );
@@ -3418,16 +3477,16 @@ export default function LiveModeView({
 
       {/* ================= MODAL: PILIH MATCH DARI JADWAL / QUICK MATCH ================= */}
       {showMatchModal && (
-        <div className="fixed inset-0 z-50 bg-[#080a09] backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-xl bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4 ">
-            <div className="flex items-center justify-between border-b border-white/[0.09] pb-3">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-xl bg-[#111416] border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setModalTab('schedule')}
-                  className={`px-3 py-1.5 rounded-[12px] text-xs font-bold transition ${modalTab === 'schedule'
-                      ? 'bg-white text-[#09090b]'
-                      : 'text-white/45 hover:text-white'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${modalTab === 'schedule'
+                      ? 'bg-white text-[#0b0d0e]'
+                      : 'text-white/50 hover:text-white hover:bg-white/[0.04]'
                     }`}
                 >
                   Jadwal Turnamen ({scheduleMatches.length})
@@ -3435,9 +3494,9 @@ export default function LiveModeView({
                 <button
                   type="button"
                   onClick={() => setModalTab('quick')}
-                  className={`px-3 py-1.5 rounded-[12px] text-xs font-bold transition ${modalTab === 'quick'
-                      ? 'bg-white text-[#09090b]'
-                      : 'text-white/45 hover:text-white'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${modalTab === 'quick'
+                      ? 'bg-white text-[#0b0d0e]'
+                      : 'text-white/50 hover:text-white hover:bg-white/[0.04]'
                     }`}
                 >
                   Quick Match Bebas
@@ -3446,7 +3505,7 @@ export default function LiveModeView({
               <button
                 type="button"
                 onClick={() => setShowMatchModal(false)}
-                className="p-1 text-white/45 hover:text-white"
+                className="p-1.5 rounded-lg text-white/45 hover:text-white hover:bg-white/[0.06] transition"
               >
                 <X className="w-4 h-4" />
               </button>

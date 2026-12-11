@@ -334,9 +334,9 @@ export default function TournamentManageView({
             return (
               <div
                 key={g.id}
-                className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] overflow-hidden flex flex-col"
+                className="bg-[#111416] border border-white/[0.08] rounded-xl overflow-hidden flex flex-col"
               >
-                <div className="px-4 py-2.5 bg-[#0c100e] border-b border-white/[0.09] flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em]">
+                <div className="px-4 py-2.5 bg-[#0d1012] border-b border-white/[0.08] flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em]">
                   <span className="text-[#f3f3f1]">{g.name}</span>
                   <span className="text-white/45">
                     {(g.matches || []).filter((m) => m.completed).length}/
@@ -644,14 +644,14 @@ export default function TournamentManageView({
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-7 space-y-6">
       {/* Top Bar */}
-      <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#111416] border border-white/[0.08] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onBackToHub}
-            className="p-2 rounded-[12px] bg-[#080a09] hover:bg-white/[0.11] border border-white/[0.09] text-white/70 hover:text-[#f3f3f1]"
+            className="p-2 rounded-lg bg-[#0b0d0e] hover:bg-white/[0.08] border border-white/[0.08] text-white/70 hover:text-white transition"
             title="Kembali ke Semua Turnamen"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -661,12 +661,12 @@ export default function TournamentManageView({
             <img
               src={tournament.logo}
               alt=""
-              className="w-9 h-9 object-contain rounded-[12px] bg-[#080a09] p-1 border border-white/[0.09]"
+              className="w-9 h-9 object-contain rounded-lg bg-[#0b0d0e] p-1 border border-white/[0.08]"
             />
           )}
 
           <div>
-            <h1 className="text-lg font-normal tracking-[-0.02em] text-[#f3f3f1] leading-tight">
+            <h1 className="text-lg font-medium tracking-[-0.02em] text-white leading-tight">
               {tournament.name}
             </h1>
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-white/45 mt-0.5">
@@ -686,7 +686,7 @@ export default function TournamentManageView({
                 visibility: tournament.visibility === 'public' ? 'private' : 'public'
               })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#080a09] border border-white/[0.09] hover:border-[#d4b675]/50 font-mono text-[11px] uppercase tracking-[0.06em]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0d0e] border border-white/[0.08] hover:border-white/20 font-mono text-[11px] uppercase tracking-[0.06em] transition"
             style={{
               color: tournament.visibility === 'public' ? '#25c471' : '#8a8380'
             }}

@@ -109,38 +109,27 @@ export default function AdminLoginGate({
   }
 
   return (
-    <div className="relative min-h-screen bg-[#080a09] text-[#f3f3f1] flex items-center justify-center p-6 overflow-hidden">
-      {/* Ambient Emerald + Gold Stage Glow */}
+    <div className="relative min-h-screen bg-[#0b0d0e] text-[#f1f3f5] flex items-center justify-center p-6 overflow-hidden">
       <div
-        className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full opacity-35 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[640px] h-[300px] rounded-full opacity-20 blur-3xl"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(22,168,92,0.32) 0%, rgba(202,171,104,0.18) 50%, transparent 75%)'
+            'radial-gradient(ellipse at center, rgba(37,196,113,0.3) 0%, rgba(212,182,117,0.14) 55%, transparent 75%)'
         }}
       />
 
-      <div
-        className="relative z-10 w-full max-w-sm rounded-[22px] border border-white/[0.1] p-8 space-y-6"
-        style={{
-          background:
-            'radial-gradient(120% 100% at 50% 100%, rgba(18,168,89,0.16) 0%, rgba(200,171,106,0.1) 45%, rgba(15,19,17,0.97) 100%)'
-        }}
-      >
-        <div className="text-center space-y-3">
+      <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#111416] border border-white/[0.09] shadow-[0_24px_80px_rgba(0,0,0,0.65)] p-7 space-y-6">
+        <div className="text-center space-y-2.5">
           <div className="inline-flex items-baseline gap-1">
-            <span className="text-xl font-semibold tracking-[-0.03em] text-white">
-              KG2
-            </span>
-            <span className="font-editorial italic text-2xl text-[#c8ab6a]">
-              esports
-            </span>
+            <span className="text-lg font-semibold tracking-[-0.03em] text-white">KG2</span>
+            <span className="font-editorial italic text-xl text-[#d4b675]">esports</span>
           </div>
 
           <div>
-            <h1 className="text-2xl font-normal tracking-[-0.025em] text-white">
+            <h1 className="text-xl font-medium tracking-[-0.02em] text-white">
               {title} <span className="font-editorial italic text-[#25c471]">{accentTitle}</span>
             </h1>
-            <p className="text-xs text-white/50 mt-1">
+            <p className="text-xs text-white/50 mt-1 leading-relaxed">
               {subtitle}
             </p>
           </div>
