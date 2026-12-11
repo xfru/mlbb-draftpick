@@ -54,18 +54,36 @@ export default function GameplayShareControl({ onToast }) {
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({
-        video: {
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-          frameRate: { ideal: 60, max: 60 }
-        },
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false
+      const audioConstraint = {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+      };
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            frameRate: { ideal: 60, max: 60 },
+            cursor: 'never'
+          },
+          audio: audioConstraint
+        });
+      } catch (firstErr) {
+        if (firstErr?.name === 'OverconstrainedError' || firstErr?.name === 'TypeError') {
+          stream = await navigator.mediaDevices.getDisplayMedia({
+            video: {
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+              frameRate: { ideal: 60, max: 60 }
+            },
+            audio: audioConstraint
+          });
+        } else {
+          throw firstErr;
         }
-      });
+      }
 
       streamRef.current = stream;
       applyTrackContentHints(stream, { isGameplay: true });
@@ -73,6 +91,9 @@ export default function GameplayShareControl({ onToast }) {
 
       const vTrack = stream.getVideoTracks()[0];
       if (vTrack) {
+        if (typeof vTrack.applyConstraints === 'function') {
+          vTrack.applyConstraints({ cursor: 'never' }).catch(() => {});
+        }
         vTrack.onended = () => {
           stopSharing();
           onToast?.('Share Layar Gameplay dihentikan.');
@@ -214,8 +235,8 @@ export default function GameplayShareControl({ onToast }) {
       <button
         type="button"
         onClick={stopSharing}
-        className="inline-flex items-center gap-1.5 bg-[#12a859]/25 hover:bg-rose-500/25 border border-[#25c471]/60 hover:border-rose-400/60 text-[#4be392] hover:text-rose-200 text-xs font-bold px-3 py-2 transition"
-        title="Gameplay MLBB sedang tayang ke Monitor Caster — klik untuk berhenti berbagi"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-[#12a859]/20 hover:bg-rose-500/20 border border-[#25c471]/50 hover:border-rose-400/50 text-[#4be392] hover:text-rose-200 text-xs font-semibold px-3 py-2 transition"
+        title="Gameplay MLBB sedang tayang ke Monitor Caster (kursor disembunyikan) — klik untuk berhenti berbagi"
       >
         <MonitorOff className="w-3.5 h-3.5" />
         <span>Gameplay Live ({viewerCount})</span>
@@ -228,8 +249,8 @@ export default function GameplayShareControl({ onToast }) {
       type="button"
       disabled={!connected}
       onClick={startSharing}
-      className="inline-flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-bold px-3 py-2 transition disabled:opacity-40"
-      title="Bagikan jendela Scrcpy / Emulator Mobile Legends ke Monitor OBS semua Caster (tetap transparan di OBS)"
+      className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 text-xs font-semibold px-3 py-2 transition disabled:opacity-40"
+      title="Bagikan jendela Scrcpy / Emulator Mobile Legends ke Monitor OBS semua Caster (tanpa kursor mouse)"
     >
       <MonitorUp className="w-3.5 h-3.5 text-sky-300" />
       <span>Share Gameplay</span>
