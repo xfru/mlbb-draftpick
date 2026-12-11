@@ -65,8 +65,36 @@ export const DEFAULT_CAMERA_SLOT_CONFIG = {
   mode: 'webrtc', // 'webrtc' | 'url' | 'obs-transparent'
   url: '',
   audioEnabled: false,
-  volume: 0.85
+  volume: 0.85,
+  mirror: false,
+  flipY: false,
+  rotate: 0, // 0 | 90 | 180 | 270
+  zoom: 1, // 1.0 .. 2.5
+  brightness: 100, // 60 .. 160
+  contrast: 100, // 60 .. 160
+  saturate: 100 // 0 .. 160
 };
+
+export function buildCameraMediaStyle(cfg = {}) {
+  const sx = cfg.mirror ? -1 : 1;
+  const sy = cfg.flipY ? -1 : 1;
+  const rot = Number(cfg.rotate) || 0;
+  const zoom = Math.max(1, Math.min(2.5, Number(cfg.zoom) || 1));
+  const transforms = [];
+  if (zoom !== 1) transforms.push(`scale(${zoom})`);
+  if (sx !== 1 || sy !== 1) transforms.push(`scale(${sx}, ${sy})`);
+  if (rot !== 0) transforms.push(`rotate(${rot}deg)`);
+
+  const b = Math.max(50, Math.min(180, Number(cfg.brightness ?? 100)));
+  const c = Math.max(50, Math.min(180, Number(cfg.contrast ?? 100)));
+  const s = Math.max(0, Math.min(200, Number(cfg.saturate ?? 100)));
+  const hasFilter = b !== 100 || c !== 100 || s !== 100;
+
+  return {
+    transform: transforms.length > 0 ? transforms.join(' ') : undefined,
+    filter: hasFilter ? `brightness(${b}%) contrast(${c}%) saturate(${s}%)` : undefined
+  };
+}
 
 export function getCameraSlotConfig(broadcast, slotId) {
   const cfg = broadcast?.cameras?.[slotId] || {};

@@ -5,18 +5,44 @@ import {
   VideoOff,
   RefreshCw,
   FlipHorizontal,
+  FlipVertical,
+  RotateCw,
+  ZoomIn,
+  Sun,
+  Grid3X3,
+  Flashlight,
+  RotateCcw,
   ArrowLeft,
   Radio,
   Lock,
   Unlock,
   ShieldCheck,
   Mic,
-  MicOff
+  MicOff,
+  SlidersHorizontal
 } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import AdminLoginGate from '../components/AdminLoginGate.jsx';
-import { CAMERA_SLOT_MAP } from '../constants/cameras.js';
+import {
+  CAMERA_SLOT_MAP,
+  getCameraSlotConfig,
+  buildCameraMediaStyle
+} from '../constants/cameras.js';
 import { DEFAULT_RTC_CONFIG, getRtcConfig } from '../utils/rtcConfig.js';
+
+const QUALITY_PRESETS = {
+  '720p30': { label: '720p HD · 30fps', width: 1280, height: 720, fps: 30 },
+  '1080p30': { label: '1080p Full HD · 30fps', width: 1920, height: 1080, fps: 30 },
+  '720p60': { label: '720p Smooth · 60fps', width: 1280, height: 720, fps: 60 },
+  '480p30': { label: '480p Hemat Kuota · 30fps', width: 854, height: 480, fps: 30 }
+};
+
+const COLOR_PRESETS = [
+  { id: 'normal', label: 'Normal', brightness: 100, contrast: 100, saturate: 100 },
+  { id: 'bright', label: 'Terang (Indoor)', brightness: 120, contrast: 106, saturate: 108 },
+  { id: 'vivid', label: 'Vivid Broadcast', brightness: 106, contrast: 116, saturate: 125 },
+  { id: 'warm', label: 'Stage Crisp', brightness: 112, contrast: 112, saturate: 114 }
+];
 
 export default function CameraSenderPage() {
   return (
@@ -34,7 +60,7 @@ function CameraSenderContent() {
   const { slot = 'blue' } = useParams();
   const safeSlot = CAMERA_SLOT_MAP[slot] ? slot : 'blue';
   const slotMeta = CAMERA_SLOT_MAP[safeSlot];
-  const { socket, state, connected, authenticateSocket } = useDraft();
+  const { socket, state, connected, authenticateSocket, emit } = useDraft();
 
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -47,19 +73,103 @@ function CameraSenderContent() {
   const selectedDeviceRef = useRef('');
   const includeAudioRef = useRef(true);
   const selectedAudioRef = useRef('');
+  const qualityPresetRef = useRef('720p30');
 
   const [devices, setDevices] = useState([]);
   const [audioDevices, setAudioDevices] = useState([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState('');
   const [selectedAudioId, setSelectedAudioId] = useState('');
   const [includeAudio, setIncludeAudio] = useState(true);
+  const [qualityPreset, setQualityPreset] = useState('720p30');
   const [streaming, setStreaming] = useState(false);
   const [locked, setLocked] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const [wakeLockActive, setWakeLockActive] = useState(false);
-  const [mirrored, setMirrored] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
+  const [showColorPanel, setShowColorPanel] = useState(false);
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [micLevel, setMicLevel] = useState(0);
   const [viewerCount, setViewerCount] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const slotCfg = getCameraSlotConfig(state?.broadcast, safeSlot);
+  const mediaStyle = buildCameraMediaStyle(slotCfg);
+  const mirrored = Boolean(slotCfg.mirror);
+  const flippedY = Boolean(slotCfg.flipY);
+  const rotation = Number(slotCfg.rotate) || 0;
+  const zoom = Number(slotCfg.zoom) || 1;
+  const brightness = Number(slotCfg.brightness ?? 100);
+  const contrast = Number(slotCfg.contrast ?? 100);
+  const saturate = Number(slotCfg.saturate ?? 100);
+
+  const updateSlotFx = (patch) => {
+    emit('broadcast:update', {
+      cameras: {
+        [safeSlot]: patch
+      }
+    });
+  };
+
+  const resetAllFx = () => {
+    updateSlotFx({
+      mirror: false,
+      flipY: false,
+      rotate: 0,
+      zoom: 1,
+      brightness: 100,
+      contrast: 100,
+      saturate: 100
+    });
+  };
+
+  useEffect(() => {
+    qualityPresetRef.current = qualityPreset;
+  }, [qualityPreset]);
+
+  // Real-time local Mic VU Meter using Web Audio API AnalyserNode
+  useEffect(() => {
+    if (!streaming || !includeAudio || !streamRef.current) {
+      setMicLevel(0);
+      return;
+    }
+    const audioTracks = streamRef.current.getAudioTracks?.() || [];
+    if (audioTracks.length === 0) {
+      setMicLevel(0);
+      return;
+    }
+    let ctx = null;
+    let rafId = null;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      ctx = new AudioCtx();
+      const src = ctx.createMediaStreamSource(new MediaStream([audioTracks[0]]));
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        const pct = Math.min(100, Math.round(rms * 320));
+        setMicLevel(pct);
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    } catch {
+      setMicLevel(0);
+    }
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ctx) ctx.close().catch(() => {});
+    };
+  }, [streaming, includeAudio]);
 
   const team = safeSlot === 'blue' || safeSlot === 'red' ? state?.teams?.[safeSlot] : null;
   const isInsecureLanHttp =
@@ -244,18 +354,24 @@ function CameraSenderContent() {
         : { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       : false;
 
+    const q = QUALITY_PRESETS[qualityPresetRef.current] || QUALITY_PRESETS['720p30'];
     const attempts = [];
     if (deviceIdOverride) {
       attempts.push({
         video: {
           deviceId: { ideal: deviceIdOverride },
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
+          width: { ideal: q.width },
+          height: { ideal: q.height },
+          frameRate: { ideal: q.fps }
         },
         audio: audioConstraint
       });
     }
     attempts.push(
+      {
+        video: { width: { ideal: q.width }, height: { ideal: q.height }, frameRate: { ideal: q.fps } },
+        audio: audioConstraint
+      },
       { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: audioConstraint },
       { video: true, audio: audioConstraint },
       { video: true, audio: false }
@@ -343,6 +459,14 @@ function CameraSenderContent() {
       const activeTrackId = videoTrack?.getSettings?.()?.deviceId;
       if (activeTrackId) {
         setSelectedDeviceId(activeTrackId);
+      }
+      try {
+        const caps = videoTrack?.getCapabilities?.();
+        setTorchSupported(Boolean(caps?.torch));
+        setTorchOn(false);
+      } catch {
+        setTorchSupported(false);
+        setTorchOn(false);
       }
 
       if (videoTrack) {
@@ -606,8 +730,23 @@ function CameraSenderContent() {
             {/* Top-Right Status Micro Badges */}
             <div className="pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase">
               {mirrored && (
-                <span className="px-2 py-0.5 bg-black/75 border border-white/15 text-white/75">
-                  MIRROR
+                <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
+                  MIRROR · OBS
+                </span>
+              )}
+              {flippedY && (
+                <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
+                  FLIP V
+                </span>
+              )}
+              {rotation !== 0 && (
+                <span className="px-2 py-0.5 bg-black/75 border border-[#d4b675]/45 text-[#d4b675]">
+                  {rotation}°
+                </span>
+              )}
+              {zoom > 1 && (
+                <span className="px-2 py-0.5 bg-black/75 border border-[#25c471]/45 text-[#4be392]">
+                  {zoom.toFixed(1)}X
                 </span>
               )}
               <span
@@ -621,12 +760,24 @@ function CameraSenderContent() {
               </span>
             </div>
 
+            {/* Optional Framing Grid Overlay (Viewfinder only, not in OBS) */}
+            {showGrid && (
+              <div className="pointer-events-none absolute inset-0 z-10">
+                <div className="absolute inset-y-0 left-1/3 w-px bg-white/25" />
+                <div className="absolute inset-y-0 left-2/3 w-px bg-white/25" />
+                <div className="absolute inset-x-0 top-1/3 h-px bg-white/25" />
+                <div className="absolute inset-x-0 top-2/3 h-px bg-white/25" />
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 border border-[#25c471]/75" />
+              </div>
+            )}
+
             <video
               ref={videoRef}
               autoPlay
               playsInline
               muted
-              className={`w-full h-full object-cover ${mirrored ? '-scale-x-100' : ''}`}
+              style={mediaStyle}
+              className="w-full h-full object-cover transition-transform duration-150"
             />
 
             {!streaming && (
@@ -746,10 +897,11 @@ function CameraSenderContent() {
 
               <button
                 type="button"
-                onClick={() => setMirrored((v) => !v)}
+                onClick={() => updateSlotFx({ mirror: !mirrored })}
+                title="Balik kamera horizontal — otomatis tersinkron ke OBS & Preview"
                 className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 border transition ${
                   mirrored
-                    ? 'bg-[#d4b675]/15 border-[#d4b675]/45 text-[#d4b675]'
+                    ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#f0dca4]'
                     : 'bg-[#080a09] hover:bg-white/[0.06] border-white/15 text-white/70'
                 }`}
               >
@@ -767,6 +919,272 @@ function CameraSenderContent() {
                 <RefreshCw className="w-4 h-4" />
               </button>
             </div>
+          </div>
+
+          {/* Live Mic VU Meter Strip */}
+          {streaming && includeAudio && (
+            <div className="bg-[#080a09] border border-white/[0.08] px-3.5 py-2 flex items-center gap-3">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4be392] shrink-0">
+                MIC LEVEL
+              </span>
+              <div className="flex-1 flex items-center gap-0.5 h-2.5">
+                {Array.from({ length: 24 }).map((_, i) => {
+                  const threshold = ((i + 1) / 24) * 100;
+                  const lit = micLevel >= threshold - 3;
+                  const barColor =
+                    i >= 20 ? 'bg-rose-500' : i >= 15 ? 'bg-amber-400' : 'bg-[#25c471]';
+                  return (
+                    <span
+                      key={i}
+                      className={`flex-1 h-full transition-opacity duration-75 ${
+                        lit ? barColor : 'bg-white/[0.07]'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              <span className="font-mono text-[10px] text-white/50 tabular-nums w-8 text-right">
+                {micLevel}%
+              </span>
+            </div>
+          )}
+
+          {/* Row 1B: Pro Broadcast Camera Controls (Synced Live to OBS!) */}
+          <div className="bg-[#080a09] border border-white/[0.09] p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#d4b675]">
+                KONTROL PRO KAMERA (SINKRON LANGSUNG KE OBS)
+              </span>
+              <button
+                type="button"
+                onClick={resetAllFx}
+                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-white/50 hover:text-white"
+                title="Reset Mirror, Flip, Rotasi, Zoom & Warna ke default"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset Semua
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => updateSlotFx({ mirror: !mirrored })}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] border transition ${
+                  mirrored
+                    ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#f0dca4] font-bold'
+                    : 'bg-[#0f1311] border-white/12 text-white/70 hover:text-white'
+                }`}
+              >
+                <FlipHorizontal className="w-3.5 h-3.5" />
+                Flip H
+              </button>
+
+              <button
+                type="button"
+                onClick={() => updateSlotFx({ flipY: !flippedY })}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] border transition ${
+                  flippedY
+                    ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#f0dca4] font-bold'
+                    : 'bg-[#0f1311] border-white/12 text-white/70 hover:text-white'
+                }`}
+              >
+                <FlipVertical className="w-3.5 h-3.5" />
+                Flip V
+              </button>
+
+              <button
+                type="button"
+                onClick={() => updateSlotFx({ rotate: (rotation + 90) % 360 })}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] border transition ${
+                  rotation !== 0
+                    ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#f0dca4] font-bold'
+                    : 'bg-[#0f1311] border-white/12 text-white/70 hover:text-white'
+                }`}
+                title="Putar kamera 90° (cocok untuk HP miring di tripod)"
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                Rotasi {rotation}°
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowGrid((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] border transition ${
+                  showGrid
+                    ? 'bg-[#25c471]/20 border-[#25c471]/50 text-[#4be392] font-bold'
+                    : 'bg-[#0f1311] border-white/12 text-white/70 hover:text-white'
+                }`}
+                title="Garis bantu framing (hanya tampil di viewfinder, tidak masuk OBS)"
+              >
+                <Grid3X3 className="w-3.5 h-3.5" />
+                Grid
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowColorPanel((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] border transition ${
+                  showColorPanel || brightness !== 100 || contrast !== 100 || saturate !== 100
+                    ? 'bg-[#25c471]/20 border-[#25c471]/50 text-[#4be392] font-bold'
+                    : 'bg-[#0f1311] border-white/12 text-white/70 hover:text-white'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                Cahaya &amp; Warna
+              </button>
+
+              {torchSupported && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const track = streamRef.current?.getVideoTracks?.()[0];
+                    if (!track) return;
+                    const next = !torchOn;
+                    try {
+                      await track.applyConstraints({ advanced: [{ torch: next }] });
+                      setTorchOn(next);
+                    } catch {}
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] border transition ${
+                    torchOn
+                      ? 'bg-amber-400/25 border-amber-400 text-amber-200 font-bold'
+                      : 'bg-[#0f1311] border-white/12 text-white/70 hover:text-white'
+                  }`}
+                >
+                  <Flashlight className="w-3.5 h-3.5" />
+                  Flash
+                </button>
+              )}
+
+              <select
+                value={qualityPreset}
+                disabled={streaming && locked}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setQualityPreset(next);
+                  qualityPresetRef.current = next;
+                  if (streaming && !locked) {
+                    startCamera(selectedDeviceId, { autoLock: false });
+                  }
+                }}
+                title="Resolusi & FPS kamera (buka kunci untuk mengubah saat live)"
+                className="ml-auto bg-[#0f1311] border border-white/15 disabled:opacity-45 px-2.5 py-1.5 font-mono text-[11px] text-white/85 focus:outline-none"
+              >
+                {Object.entries(QUALITY_PRESETS).map(([k, v]) => (
+                  <option key={k} value={k} className="bg-[#0f1311]">
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Digital Zoom Bar */}
+            <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-white/[0.06]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-white/60 w-24 shrink-0">
+                <ZoomIn className="w-3.5 h-3.5 text-[#4be392]" />
+                ZOOM {zoom.toFixed(1)}x
+              </span>
+              <input
+                type="range"
+                min={1}
+                max={2.5}
+                step={0.1}
+                value={zoom}
+                onChange={(e) => updateSlotFx({ zoom: Number(e.target.value) })}
+                className="flex-1 accent-[#25c471]"
+              />
+              <div className="flex items-center gap-1 shrink-0">
+                {[1, 1.3, 1.6, 2].map((z) => (
+                  <button
+                    key={z}
+                    type="button"
+                    onClick={() => updateSlotFx({ zoom: z })}
+                    className={`px-2 py-0.5 font-mono text-[10px] border ${
+                      Math.abs(zoom - z) < 0.05
+                        ? 'bg-[#25c471]/25 border-[#25c471]/50 text-[#4be392] font-bold'
+                        : 'bg-[#0f1311] border-white/10 text-white/55 hover:text-white'
+                    }`}
+                  >
+                    {z}x
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Expandable Color & Lighting Studio */}
+            {showColorPanel && (
+              <div className="pt-2.5 border-t border-white/[0.06] space-y-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-[10px] text-white/45 mr-1">PRESET:</span>
+                  {COLOR_PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() =>
+                        updateSlotFx({
+                          brightness: p.brightness,
+                          contrast: p.contrast,
+                          saturate: p.saturate
+                        })
+                      }
+                      className="px-2.5 py-1 bg-[#0f1311] hover:bg-white/[0.08] border border-white/12 font-mono text-[10px] text-white/80"
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-[10.5px]">
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-white/60">
+                      <span className="inline-flex items-center gap-1">
+                        <Sun className="w-3 h-3 text-amber-300" /> Cahaya
+                      </span>
+                      <span className="text-white">{brightness}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={60}
+                      max={160}
+                      value={brightness}
+                      onChange={(e) => updateSlotFx({ brightness: Number(e.target.value) })}
+                      className="w-full accent-[#d4b675]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-white/60">
+                      <span>Kontras</span>
+                      <span className="text-white">{contrast}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={60}
+                      max={160}
+                      value={contrast}
+                      onChange={(e) => updateSlotFx({ contrast: Number(e.target.value) })}
+                      className="w-full accent-[#25c471]"
+                    />
+                  </label>
+
+                  <label className="space-y-1">
+                    <div className="flex justify-between text-white/60">
+                      <span>Saturasi</span>
+                      <span className="text-white">{saturate}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={180}
+                      value={saturate}
+                      onChange={(e) => updateSlotFx({ saturate: Number(e.target.value) })}
+                      className="w-full accent-sky-400"
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Row 2: Primary Connect / Lock / Disconnect Action Bar */}

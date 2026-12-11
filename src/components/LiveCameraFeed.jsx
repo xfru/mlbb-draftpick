@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDraft } from '../context/DraftContext.jsx';
-import { getCameraSlotConfig } from '../constants/cameras.js';
+import { getCameraSlotConfig, buildCameraMediaStyle } from '../constants/cameras.js';
 import { DEFAULT_RTC_CONFIG, getRtcConfig } from '../utils/rtcConfig.js';
 
 export default function LiveCameraFeed({
@@ -11,7 +11,9 @@ export default function LiveCameraFeed({
   volume = 0.85,
   forceMuted = false // Always mute in admin preview monitors to prevent echo
 }) {
-  const { socket, camStatus } = useDraft();
+  const { socket, camStatus, state } = useDraft();
+  const slotCfg = getCameraSlotConfig(state?.broadcast, slot);
+  const mediaStyle = buildCameraMediaStyle(slotCfg);
   const videoRef = useRef(null);
   const pcRef = useRef(null);
   const [hasStream, setHasStream] = useState(false);
@@ -216,6 +218,7 @@ export default function LiveCameraFeed({
         <img
           src={trimmedUrl}
           alt={`Camera ${slot}`}
+          style={mediaStyle}
           className="absolute inset-0 w-full h-full object-cover z-10"
         />
       );
@@ -225,6 +228,7 @@ export default function LiveCameraFeed({
         src={trimmedUrl}
         title={`Camera ${slot}`}
         allow="autoplay; camera; microphone; fullscreen"
+        style={mediaStyle}
         className="absolute inset-0 w-full h-full border-0 z-10 pointer-events-none"
       />
     );
@@ -237,6 +241,7 @@ export default function LiveCameraFeed({
       autoPlay
       playsInline
       muted={shouldMute}
+      style={mediaStyle}
       className={`absolute inset-0 w-full h-full object-cover z-10 transition-opacity duration-300 ${
         hasStream ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
