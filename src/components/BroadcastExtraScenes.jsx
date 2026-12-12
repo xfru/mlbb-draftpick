@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Trophy, Award, AlertTriangle, Coffee, Sparkles } from 'lucide-react';
 import RoleIcon, { DEFAULT_PLAYER_ROLES, getRoleMeta } from './RoleIcon.jsx';
 import { resolveThemePalette, resolveBrandLogos } from '../constants/templates.js';
@@ -1497,8 +1497,18 @@ export function BrandSplashScene({ state }) {
   const tournamentName = (match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE').toUpperCase();
   const yearStr = String(new Date().getFullYear());
 
+  // Motion-graphic loop: elements fly in (staggered), hold, then fly out, and replay.
+  const [phase, setPhase] = useState('in');
+  useEffect(() => {
+    if (!isAnimated) return undefined;
+    const t = setTimeout(() => setPhase((p) => (p === 'in' ? 'out' : 'in')), phase === 'in' ? 13000 : 1700);
+    return () => clearTimeout(t);
+  }, [phase, isAnimated]);
+  const d = (inSec, outSec = 0) => ({ '--d': `${inSec}s`, '--o': `${outSec}s` });
+
   return (
     <div
+      data-phase={isAnimated ? phase : undefined}
       className="w-[1920px] h-[1080px] relative overflow-hidden select-none flex flex-col justify-between animate-scene-enter"
       style={{ backgroundColor: '#030605' }}
     >
@@ -1554,8 +1564,8 @@ export function BrandSplashScene({ state }) {
       <div className="pointer-events-none absolute inset-0 z-[4]">
         {/* Floating Offset Wireframe Rectangles */}
         <div
-          className="absolute left-[310px] top-[205px] w-[310px] h-[290px] border"
-          style={{ borderColor: `${primary}66` }}
+          className="mg-pop absolute left-[310px] top-[205px] w-[310px] h-[290px] border"
+          style={{ borderColor: `${primary}66`, ...d(0.35, 0.1) }}
         >
           <span className="absolute -top-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
           <span className="absolute -top-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
@@ -1563,8 +1573,8 @@ export function BrandSplashScene({ state }) {
           <span className="absolute -bottom-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
         </div>
         <div
-          className="absolute right-[310px] bottom-[210px] w-[280px] h-[250px] border"
-          style={{ borderColor: `${accent}55` }}
+          className="mg-pop absolute right-[310px] bottom-[210px] w-[280px] h-[250px] border"
+          style={{ borderColor: `${accent}55`, ...d(0.5, 0.1) }}
         >
           <span className="absolute -top-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
           <span className="absolute -bottom-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
@@ -1590,27 +1600,27 @@ export function BrandSplashScene({ state }) {
       </div>
 
       {/* ==================== TOP MOTION GRAPHIC CHEVRON BAR (REF 2 SIGNATURE) ==================== */}
-      <div className="relative z-20 h-[52px] w-full flex items-center justify-between px-[36px] bg-black/75 border-b border-white/10">
-        <div className="flex-1 h-[10px]" style={{ backgroundColor: primary }} />
+      <div className="mg-down relative z-20 h-[52px] w-full flex items-center justify-between px-[36px] bg-black/75 border-b border-white/10" style={d(0.05, 0.4)}>
+        <div className="mg-line-l flex-1 h-[10px]" style={{ backgroundColor: primary, ...d(0.45, 0.2) }} />
         <div className="px-6 flex items-center gap-4 font-mono text-[16px] font-black uppercase tracking-[0.28em]">
           <span style={{ color: primary }}>««««</span>
           <span className="text-white">MAKE SOME NOISE · {leftBadge}</span>
           <span style={{ color: accent }}>»»»»</span>
         </div>
-        <div className="flex-1 h-[10px]" style={{ backgroundColor: accent }} />
+        <div className="mg-line-r flex-1 h-[10px]" style={{ backgroundColor: accent, ...d(0.45, 0.2) }} />
       </div>
 
       {/* ==================== MAIN MOTION GRAPHIC STAGE ==================== */}
       <div className="relative z-20 flex-1 flex flex-col items-center justify-between px-[90px] py-[44px]">
         {/* Top Centered Micro Stack (Ref 1 Top Center) */}
-        <div className="text-center font-mono text-[12px] font-bold uppercase tracking-[0.34em] leading-[1.45] text-white/75">
+        <div className="mg-up text-center font-mono text-[12px] font-bold uppercase tracking-[0.34em] leading-[1.45] text-white/75" style={d(0.6, 0.3)}>
           <div>SMK KARYA GUNA 2</div>
           <div style={{ color: primary }}>BEKASI · {yearStr}</div>
           <div>MOBILE LEGENDS ARENA</div>
         </div>
 
         {/* Left & Right Floating Emblem Telemetry Anchors (Ref 2 Left/Right Sides) */}
-        <div className="pointer-events-none absolute left-[84px] top-1/2 -translate-y-1/2 flex flex-col items-start gap-4">
+        <div className="mg-left pointer-events-none absolute left-[84px] top-1/2 -translate-y-1/2 flex flex-col items-start gap-4" style={d(0.7, 0.2)}>
           <img
             src={esportsLogo}
             alt="KG2 Esports"
@@ -1625,7 +1635,7 @@ export function BrandSplashScene({ state }) {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute right-[84px] top-1/2 -translate-y-1/2 flex flex-col items-end gap-4 text-right">
+        <div className="mg-right pointer-events-none absolute right-[84px] top-1/2 -translate-y-1/2 flex flex-col items-end gap-4 text-right" style={d(0.8, 0.2)}>
           <img
             src={tournamentLogo}
             alt="Tournament Logo"
@@ -1644,7 +1654,7 @@ export function BrandSplashScene({ state }) {
         {/* CENTER MOTION GRAPHIC TYPOGRAPHY LOCKUP (REF 1 + REF 2 FUSION) */}
         <div className="my-auto flex flex-col items-center text-center relative">
           {/* Top-Left & Top-Right Date/Season Flanking Row (Ref 2 Signature) */}
-          <div className="w-[1060px] flex items-center justify-between font-mono text-[20px] font-black uppercase tracking-[0.26em] mb-1">
+          <div className="mg-up w-[1060px] flex items-center justify-between font-mono text-[20px] font-black uppercase tracking-[0.26em] mb-1" style={d(0.9, 0.25)}>
             <span style={{ color: primary }}>{yearStr}</span>
             <span className="text-white/90 tracking-[0.38em] text-[22px] font-semibold">
               NEXT LEVEL ESPORTS
@@ -1655,19 +1665,27 @@ export function BrandSplashScene({ state }) {
           {/* Giant Crisp White Bold Display + Overlapping Editorial Script Accent (Ref 1 Signature!) */}
           <div className="relative inline-flex items-center justify-center">
             <h1
-              className="font-display text-[248px] font-black uppercase tracking-[-0.01em] leading-[0.82] text-white"
+              className="mg-title font-display text-[248px] font-black uppercase tracking-[-0.01em] leading-[0.82] text-white"
               style={{
-                textShadow: `0 18px 50px rgba(0,0,0,0.95), 0 0 42px ${primary}33`
+                textShadow: `0 18px 50px rgba(0,0,0,0.95), 0 0 42px ${primary}33`,
+                ...d(1.1, 0.1)
               }}
             >
               {mainTitle}
             </h1>
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div
+                className="mg-streak absolute top-0 bottom-0 w-[220px] opacity-0"
+                style={{ background: `linear-gradient(90deg, transparent, ${primary}66, rgba(255,255,255,0.55), ${primary}66, transparent)`, mixBlendMode: 'screen' }}
+              />
+            </div>
             <span
-              className="pointer-events-none absolute -bottom-[26px] right-[18px] font-editorial italic text-[112px] leading-none"
+              className="mg-script pointer-events-none absolute -bottom-[26px] right-[18px] font-editorial italic text-[112px] leading-none"
               style={{
                 color: primary,
                 textShadow: `0 8px 28px rgba(0,0,0,0.96), 0 0 24px ${primary}66`,
-                transform: 'rotate(-6deg)'
+                transform: 'rotate(-6deg)',
+                ...d(1.9, 0)
               }}
             >
               Arena
@@ -1675,7 +1693,7 @@ export function BrandSplashScene({ state }) {
           </div>
 
           {/* Clean Spaced 3-Pillar Strip (Ref 1 Signature) */}
-          <div className="mt-10 flex items-center gap-7 font-mono text-[14px] font-bold uppercase tracking-[0.34em] text-white/80">
+          <div className="mg-up mt-10 flex items-center gap-7 font-mono text-[14px] font-bold uppercase tracking-[0.34em] text-white/80" style={d(1.9, 0.15)}>
             <span>MOBILE LEGENDS</span>
             <span style={{ color: accent }}>·</span>
             <span>{tournamentName}</span>
@@ -1684,7 +1702,7 @@ export function BrandSplashScene({ state }) {
           </div>
 
           {/* 5 MLBB LANE ROLE ICONS MOTION STRIP (EXACT MLBB ELEMENT + REF 2 BOTTOM ICONS) */}
-          <div className="mt-7 flex items-center gap-5 px-7 py-3 bg-black/65 border border-white/12">
+          <div className="mg-pop mt-7 flex items-center gap-5 px-7 py-3 bg-black/65 border border-white/12" style={d(2.1, 0.1)}>
             {DEFAULT_PLAYER_ROLES.map((roleId, i) => (
               <div key={roleId} className="flex items-center gap-2.5">
                 <RoleIcon
@@ -1703,20 +1721,20 @@ export function BrandSplashScene({ state }) {
           </div>
 
           {/* Subtitle & Official Portal Pill (Ref 1 Bottom Pill Signature) */}
-          <div className="mt-6 font-mono text-[13px] font-semibold uppercase tracking-[0.26em] text-white/60 max-w-[780px]">
+          <div className="mg-up mt-6 font-mono text-[13px] font-semibold uppercase tracking-[0.26em] text-white/60 max-w-[780px]" style={d(2.3, 0.05)}>
             {schoolSubtitle}
           </div>
 
           <div
-            className="mt-5 px-8 py-2.5 rounded-full bg-black/80 border font-mono text-[15px] font-black uppercase tracking-[0.22em] text-white"
-            style={{ borderColor: `${primary}88`, boxShadow: `0 0 28px ${primary}28` }}
+            className="mg-pop mt-5 px-8 py-2.5 rounded-full bg-black/80 border font-mono text-[15px] font-black uppercase tracking-[0.22em] text-white"
+            style={{ borderColor: `${primary}88`, boxShadow: `0 0 28px ${primary}28`, ...d(2.5, 0) }}
           >
             ESPORT.SMKKG2.SCH.ID
           </div>
         </div>
 
         {/* Bottom Left & Right Corner Micro Tags (Ref 1 Bottom Corners) */}
-        <div className="w-full flex items-end justify-between font-mono text-[12px] font-bold uppercase tracking-[0.24em] text-white/55">
+        <div className="mg-up w-full flex items-end justify-between font-mono text-[12px] font-bold uppercase tracking-[0.24em] text-white/55" style={d(2.6, 0.3)}>
           <div>
             <div>KG2 CLASH</div>
             <div style={{ color: primary }}>INTERNAL LEAGUE</div>
@@ -1729,7 +1747,7 @@ export function BrandSplashScene({ state }) {
       </div>
 
       {/* ==================== BOTTOM ANIMATED CHEVRON MARQUEE BAR (REF 2 SIGNATURE) ==================== */}
-      <div className="relative z-30 h-[48px] w-full bg-black/85 border-t border-white/10 flex items-center overflow-hidden">
+      <div className="mg-bottom relative z-30 h-[48px] w-full bg-black/85 border-t border-white/10 flex items-center overflow-hidden" style={d(0.3, 0.4)}>
         <div
           className={`flex items-center gap-6 whitespace-nowrap font-mono text-[15px] font-black uppercase tracking-[0.28em] ${
             isAnimated ? 'animate-broadcast-ticker' : ''
