@@ -1501,7 +1501,7 @@ export function BrandSplashScene({ state }) {
   const [phase, setPhase] = useState('in');
   useEffect(() => {
     if (!isAnimated) return undefined;
-    const t = setTimeout(() => setPhase((p) => (p === 'in' ? 'out' : 'in')), phase === 'in' ? 13000 : 1700);
+    const t = setTimeout(() => setPhase((p) => (p === 'in' ? 'out' : 'in')), phase === 'in' ? 9000 : 1600);
     return () => clearTimeout(t);
   }, [phase, isAnimated]);
   const d = (inSec, outSec = 0) => ({ '--d': `${inSec}s`, '--o': `${outSec}s` });
@@ -1560,6 +1560,29 @@ export function BrandSplashScene({ state }) {
         }}
       />
 
+      {/* CONTINUOUS AMBIENT MOTION: ROTATING RINGS, RISING PARTICLES, SLIDING LIGHT LINES */}
+      {isAnimated && (
+        <div className="pointer-events-none absolute inset-0 z-[3] overflow-hidden">
+          <div className="mg-ring" style={{ width: 980, height: 980, border: `2px dashed ${primary}40` }} />
+          <div className="mg-ring mg-ring-rev" style={{ width: 760, height: 760, border: `1px solid ${accent}38`, borderTopColor: accent, borderBottomColor: 'transparent' }} />
+          <div className="mg-ring" style={{ width: 1240, height: 1240, border: `1px dotted ${primary}2e`, animationDuration: '70s' }} />
+          {SHOWCASE_EMBERS.concat(SHOWCASE_EMBERS.map((e, i) => ({ ...e, left: `${(parseFloat(e.left) + 5 + i * 2) % 98}%`, delay: `${parseFloat(e.delay) + 3}s`, size: e.size - 2 }))).map((e, i) => (
+            <span
+              key={i}
+              className="mg-rise absolute"
+              style={{ left: e.left, bottom: e.bottom, width: e.size, height: e.size, backgroundColor: i % 2 ? accent : primary, boxShadow: `0 0 12px ${i % 2 ? accent : primary}`, animationDelay: e.delay, animationDuration: e.dur }}
+            />
+          ))}
+          <div className="absolute left-0 top-[132px] h-[2px] w-[22%] overflow-hidden"><div className="mg-slide h-full w-full" style={{ background: `linear-gradient(90deg, transparent, ${primary}, transparent)` }} /></div>
+          <div className="absolute right-0 bottom-[132px] h-[2px] w-[22%] overflow-hidden"><div className="mg-slide-rev h-full w-full" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} /></div>
+          <div className="absolute left-0 right-0 bottom-[70px] overflow-hidden opacity-[0.09]">
+            <div className="mg-marquee-rev flex whitespace-nowrap font-display font-black uppercase text-[120px] leading-none" style={{ width: '200%', color: 'transparent', WebkitTextStroke: '2px #ffffff' }}>
+              {Array.from({ length: 8 }, () => mainTitle).join('  ·  ')}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ARCHITECTURAL MOTION GRAPHIC WIREFRAME BOXES & CROSSHAIR NODES (REF 2 SIGNATURE) */}
       <div className="pointer-events-none absolute inset-0 z-[4]">
         {/* Floating Offset Wireframe Rectangles */}
@@ -1567,8 +1590,9 @@ export function BrandSplashScene({ state }) {
           className="mg-pop absolute left-[310px] top-[205px] w-[310px] h-[290px] border"
           style={{ borderColor: `${primary}66`, ...d(0.35, 0.1) }}
         >
-          <span className="absolute -top-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
-          <span className="absolute -top-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
+          <span className="mg-box-breath absolute inset-[10px] border" style={{ borderColor: `${primary}55` }} />
+          <span className="absolute -top-[4px] -left-[4px] w-2 h-2 mg-pulse" style={{ backgroundColor: primary }} />
+          <span className="absolute -top-[4px] -right-[4px] w-2 h-2 mg-pulse" style={{ backgroundColor: accent, animationDelay: '0.6s' }} />
           <span className="absolute -bottom-[4px] -left-[4px] w-2 h-2" style={{ backgroundColor: accent }} />
           <span className="absolute -bottom-[4px] -right-[4px] w-2 h-2" style={{ backgroundColor: primary }} />
         </div>
@@ -1581,12 +1605,12 @@ export function BrandSplashScene({ state }) {
         </div>
 
         {/* Precision Edge Crosshairs (+) */}
-        <span className="absolute left-[64px] top-1/2 -translate-y-1/2 font-mono text-[26px] font-light text-white/55">+</span>
-        <span className="absolute right-[64px] top-1/2 -translate-y-1/2 font-mono text-[26px] font-light text-white/55">+</span>
-        <span className="absolute left-[220px] top-[210px] font-mono text-[18px] text-white/35">+</span>
-        <span className="absolute right-[220px] top-[210px] font-mono text-[18px] text-white/35">+</span>
-        <span className="absolute left-[220px] bottom-[210px] font-mono text-[18px] text-white/35">+</span>
-        <span className="absolute right-[220px] bottom-[210px] font-mono text-[18px] text-white/35">+</span>
+        <span className="mg-blink absolute left-[64px] top-1/2 -translate-y-1/2 font-mono text-[26px] font-light text-white/55" style={{ animationDelay: '0.4s' }}>+</span>
+        <span className="mg-blink absolute right-[64px] top-1/2 -translate-y-1/2 font-mono text-[26px] font-light text-white/55" style={{ animationDelay: '1.1s' }}>+</span>
+        <span className="mg-blink absolute left-[220px] top-[210px] font-mono text-[18px] text-white/35" style={{ animationDelay: '0.3s' }}>+</span>
+        <span className="mg-blink absolute right-[220px] top-[210px] font-mono text-[18px] text-white/35" style={{ animationDelay: '1.0s' }}>+</span>
+        <span className="mg-blink absolute left-[220px] bottom-[210px] font-mono text-[18px] text-white/35" style={{ animationDelay: '0.4s' }}>+</span>
+        <span className="mg-blink absolute right-[220px] bottom-[210px] font-mono text-[18px] text-white/35" style={{ animationDelay: '1.1s' }}>+</span>
 
         {/* Scanning Horizontal Light Pulse */}
         {isAnimated && (
@@ -1656,14 +1680,14 @@ export function BrandSplashScene({ state }) {
           {/* Top-Left & Top-Right Date/Season Flanking Row (Ref 2 Signature) */}
           <div className="mg-up w-[1060px] flex items-center justify-between font-mono text-[20px] font-black uppercase tracking-[0.26em] mb-1" style={d(0.9, 0.25)}>
             <span style={{ color: primary }}>{yearStr}</span>
-            <span className="text-white/90 tracking-[0.38em] text-[22px] font-semibold">
+            <span className="mg-track text-white/90 tracking-[0.38em] text-[22px] font-semibold">
               NEXT LEVEL ESPORTS
             </span>
             <span style={{ color: accent }}>{leftTag}</span>
           </div>
 
           {/* Giant Crisp White Bold Display + Overlapping Editorial Script Accent (Ref 1 Signature!) */}
-          <div className="relative inline-flex items-center justify-center">
+          <div className="mg-float relative inline-flex items-center justify-center">
             <h1
               className="mg-title font-display text-[248px] font-black uppercase tracking-[-0.01em] leading-[0.82] text-white"
               style={{
@@ -1674,6 +1698,10 @@ export function BrandSplashScene({ state }) {
               {mainTitle}
             </h1>
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div
+                className="mg-sweep absolute top-0 bottom-0 w-[200px] opacity-0"
+                style={{ background: `linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)`, mixBlendMode: 'screen', animationDelay: '2s' }}
+              />
               <div
                 className="mg-streak absolute top-0 bottom-0 w-[220px] opacity-0"
                 style={{ background: `linear-gradient(90deg, transparent, ${primary}66, rgba(255,255,255,0.55), ${primary}66, transparent)`, mixBlendMode: 'screen' }}
@@ -1707,8 +1735,8 @@ export function BrandSplashScene({ state }) {
               <div key={roleId} className="flex items-center gap-2.5">
                 <RoleIcon
                   role={roleId}
-                  className="w-6 h-6"
-                  style={{ color: i % 2 === 0 ? primary : accent }}
+                  className="mg-pulse w-6 h-6"
+                  style={{ color: i % 2 === 0 ? primary : accent, animationDelay: `${i * 0.45}s` }}
                 />
                 <span className="font-mono text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/75">
                   {getRoleMeta(roleId).short}
@@ -1726,7 +1754,7 @@ export function BrandSplashScene({ state }) {
           </div>
 
           <div
-            className="mg-pop mt-5 px-8 py-2.5 rounded-full bg-black/80 border font-mono text-[15px] font-black uppercase tracking-[0.22em] text-white"
+            className="mg-pop mg-glow mt-5 px-8 py-2.5 rounded-full bg-black/80 border font-mono text-[15px] font-black uppercase tracking-[0.22em] text-white"
             style={{ borderColor: `${primary}88`, boxShadow: `0 0 28px ${primary}28`, ...d(2.5, 0) }}
           >
             ESPORT.SMKKG2.SCH.ID
