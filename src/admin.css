@@ -407,3 +407,17 @@
   :is(.text-\[\#25c471\], .text-\[\#4be392\], .text-emerald-300, .text-emerald-400, .text-teal-300, .text-teal-400) { color: #166544 !important; }
   :is(.text-violet-300, .text-violet-400, .text-purple-300, .text-purple-400) { color: #5b3ca6 !important; }
 }
+
+/* Camera sender (/cam/:slot): same calm sentence-case type as the admin panel. */
+@scope (.admin-sender) to (.obs-preview-frame) {
+  .font-mono, .uppercase {
+    font-family: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .font-black { font-weight: 600; }
+  :is(.bg-\[\#080a09\], .bg-\[\#0b0e0c\], .bg-\[\#0b100e\], .bg-\[\#0f1311\], .bg-\[\#111416\]) {
+    background-color: var(--admin-surface);
+  }
+  .tracking-\[0\.14em\], .tracking-\[0\.18em\] { letter-spacing: normal; }
+}

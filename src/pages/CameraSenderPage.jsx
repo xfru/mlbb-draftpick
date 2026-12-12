@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import AdminLoginGate from '../components/AdminLoginGate.jsx';
+import ThemeButton from '../components/ThemeButton.jsx';
 import OverlayCanvas from '../components/OverlayCanvas.jsx';
 import {
   CAMERA_SLOTS,
@@ -114,6 +115,20 @@ function CameraSenderContent() {
   const [showOverlayMonitor, setShowOverlayMonitor] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
   );
+  const [adminTheme, setAdminTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem('kg2_admin_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+  const toggleAdminTheme = () => {
+    setAdminTheme((cur) => {
+      const next = cur === 'dark' ? 'light' : 'dark';
+      try { window.localStorage.setItem('kg2_admin_theme', next); } catch { /* ignore */ }
+      return next;
+    });
+  };
   const [swapMainStage, setSwapMainStage] = useState(false); // false: Camera Big Left + OBS Right | true: OBS Big Left + Camera Right
   const [rightTab, setRightTab] = useState('monitor'); // 'monitor' | 'audio' | 'camera'
   const [gameplayAudioOn, setGameplayAudioOn] = useState(false);
@@ -930,19 +945,10 @@ function CameraSenderContent() {
   }, []);
 
   return (
-    <div className="relative min-h-screen lg:h-screen bg-[#0b0d0e] text-[#f1f3f5] flex flex-col p-2 sm:p-3 lg:overflow-hidden">
-      {/* Subtle Ambient Emerald + Gold Top Glow */}
-      <div
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full opacity-15 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(37,196,113,0.35) 0%, rgba(212,182,117,0.16) 52%, transparent 75%)'
-        }}
-      />
-
-      <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col bg-[#111416] border border-white/[0.08] rounded-2xl shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden">
+    <div data-theme={adminTheme} className="admin-studio-ui admin-sender relative min-h-screen lg:h-screen admin-bg-canvas text-[#f1f3f5] flex flex-col p-2 sm:p-3 lg:overflow-hidden">
+      <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col admin-bg-surface border border-white/[0.08] rounded-xl overflow-hidden">
         {/* Compact Top Broadcast Bar */}
-        <div className="shrink-0 px-4 py-2 bg-[#0b0e0c] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+        <div className="admin-pane-header shrink-0 px-4 py-2 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src="/brand/kg2-esports-logo.png"
@@ -988,6 +994,7 @@ function CameraSenderContent() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <ThemeButton theme={adminTheme} onToggle={toggleAdminTheme} />
             {/* Quick Slot Switcher */}
             <select
               value={safeSlot}
@@ -1001,7 +1008,7 @@ function CameraSenderContent() {
                   ? 'Buka kunci terlebih dahulu untuk pindah slot kamera'
                   : 'Pindah cepat ke slot kamera lain'
               }
-              className="bg-[#080a09] border border-white/15 disabled:opacity-40 px-2 py-1 font-mono text-[10.5px] text-white/85 focus:outline-none"
+              className="border border-white/15 disabled:opacity-40 px-2 py-1 font-mono text-[10.5px] text-white/85 focus:outline-none"
             >
               {CAMERA_SLOTS.map((s) => (
                 <option key={s.id} value={s.id} className="bg-[#0f1311]">
@@ -1034,7 +1041,7 @@ function CameraSenderContent() {
         <div
           className={`shrink-0 px-4 py-1.5 border-b flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] font-black uppercase tracking-[0.14em] transition-colors ${streaming && isOnAirInObs
             ? 'bg-rose-600/25 border-rose-500/70 text-rose-100'
-            : 'bg-[#0b100e] border-white/[0.07] text-white/60'
+            : 'admin-pane-header border-white/[0.07] text-white/60'
             }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -1123,7 +1130,7 @@ function CameraSenderContent() {
           <div className="lg:col-span-8 flex flex-col min-h-0 gap-2.5">
             {/* Pro Broadcast Camera Viewfinder — fills all remaining vertical height on Desktop! */}
             <div
-              className={`relative w-full aspect-video lg:aspect-auto lg:flex-1 lg:min-h-0 bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-all ${swapMainStage && showOverlayMonitor
+              className={`obs-preview-frame relative w-full aspect-video lg:aspect-auto lg:flex-1 lg:min-h-0 bg-[#040605] overflow-hidden border-2 flex items-center justify-center transition-all ${swapMainStage && showOverlayMonitor
                 ? 'border-[#25c471]/70'
                 : streaming && isOnAirInObs
                   ? 'border-rose-500 shadow-[0_0_28px_rgba(244,63,94,0.35)]'
@@ -1279,7 +1286,7 @@ function CameraSenderContent() {
                       ? 'Buka kunci terlebih dahulu untuk mengganti kamera'
                       : 'Pilih perangkat kamera'
                   }
-                  className="sm:col-span-5 bg-[#080a09] border border-white/15 disabled:opacity-45 disabled:cursor-not-allowed px-3 py-2 text-xs text-white focus:outline-none focus:border-[#25c471]"
+                  className="sm:col-span-5 border border-white/15 disabled:opacity-45 disabled:cursor-not-allowed px-3 py-2 text-xs text-white focus:outline-none focus:border-[#25c471]"
                 >
                   {devices.map((d, i) => (
                     <option key={d.deviceId || `cam-${i}`} value={d.deviceId} className="bg-[#0f1311]">
@@ -1322,7 +1329,7 @@ function CameraSenderContent() {
                         startCamera(selectedDeviceId, { autoLock: false });
                       }
                     }}
-                    className="flex-1 min-w-[140px] bg-[#080a09] border border-white/15 disabled:opacity-45 px-3 py-2 text-xs text-white focus:outline-none focus:border-[#25c471]"
+                    className="flex-1 min-w-[140px] border border-white/15 disabled:opacity-45 px-3 py-2 text-xs text-white focus:outline-none focus:border-[#25c471]"
                   >
                     {audioDevices.map((d, i) => (
                       <option
@@ -1515,7 +1522,7 @@ function CameraSenderContent() {
                       title="Bisukan mic seketika saat batuk / jeda (Shortcut keyboard: M)"
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase border transition ${instantMuted
                         ? 'bg-rose-500 text-white border-rose-400'
-                        : 'bg-[#0f1311] hover:bg-white/[0.08] border-white/15 text-white/80'
+                        : 'hover:bg-white/[0.08] border-white/15 text-white/80'
                         }`}
                     >
                       {instantMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-[#4be392]" />}
@@ -1529,7 +1536,7 @@ function CameraSenderContent() {
                       title="Dengarkan hasil suara DSP Anda sendiri di headset (jangan aktifkan di speaker agar tidak feedback)"
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[10.5px] font-bold uppercase border transition ${selfMonitor
                         ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#f0dca4]'
-                        : 'bg-[#0f1311] hover:bg-white/[0.08] border-white/15 text-white/65'
+                        : 'hover:bg-white/[0.08] border-white/15 text-white/65'
                         }`}
                     >
                       <Headphones className="w-3.5 h-3.5" />
@@ -1656,7 +1663,7 @@ function CameraSenderContent() {
                 <select
                   value={partnerSlot}
                   onChange={(e) => setPartnerSlot(e.target.value)}
-                  className="bg-[#0f1311] border border-white/15 px-2.5 py-1 font-mono text-[10.5px] text-white/85 focus:outline-none"
+                  className="border border-white/15 px-2.5 py-1 font-mono text-[10.5px] text-white/85 focus:outline-none"
                   title="Pilih kamera partner yang ingin didengar/dilihat"
                 >
                   {CAMERA_SLOTS.filter((s) => s.id !== safeSlot).map((s) => (
@@ -1715,7 +1722,7 @@ function CameraSenderContent() {
                       }}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10.5px] font-bold uppercase border transition ${intercomAudioOn
                         ? 'bg-[#25c471]/25 border-[#25c471]/60 text-[#4be392]'
-                        : 'bg-[#0f1311] hover:bg-white/[0.08] border-white/15 text-white/75'
+                        : 'hover:bg-white/[0.08] border-white/15 text-white/75'
                         }`}
                     >
                       {intercomAudioOn ? (
@@ -1883,7 +1890,7 @@ function CameraSenderContent() {
                     }
                   }}
                   title="Resolusi & FPS kamera (buka kunci untuk mengubah saat live)"
-                  className="ml-auto bg-[#0f1311] border border-white/15 disabled:opacity-45 px-2.5 py-1.5 font-mono text-[11px] text-white/85 focus:outline-none"
+                  className="ml-auto border border-white/15 disabled:opacity-45 px-2.5 py-1.5 font-mono text-[11px] text-white/85 focus:outline-none"
                 >
                   {Object.entries(QUALITY_PRESETS).map(([k, v]) => (
                     <option key={k} value={k} className="bg-[#0f1311]">
@@ -1941,7 +1948,7 @@ function CameraSenderContent() {
                             saturate: p.saturate
                           })
                         }
-                        className="px-2.5 py-1 bg-[#0f1311] hover:bg-white/[0.08] border border-white/12 font-mono text-[10px] text-white/80"
+                        className="px-2.5 py-1 hover:bg-white/[0.08] border border-white/12 font-mono text-[10px] text-white/80"
                       >
                         {p.label}
                       </button>
