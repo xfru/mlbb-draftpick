@@ -75,26 +75,17 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
   const onlineCount = CAMERA_SLOTS.filter((s) => Boolean(camStatus?.[s.id])).length;
 
   return (
-    <div className="admin-bg-surface border border-white/[0.08] p-4 space-y-3.5">
-      {/* Compact vMix Multiview Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
-        <div className="flex items-center gap-2.5">
-          <Video className="w-4 h-4 text-[#25c471]" />
-          <span className="font-mono text-xs font-black uppercase tracking-wider text-white">
-            INPUT KAMERA MULTIVIEW
-          </span>
-          <span className="px-2 py-0.5 bg-[#12a859]/20 border border-[#25c471]/45 font-mono text-[10px] font-bold text-[#4be392]">
-            {onlineCount}/{CAMERA_SLOTS.length} ONLINE
-          </span>
-        </div>
-
-        <span className="font-mono text-[10px] text-white/45">
-          Buka di HP/Laptop via tombol Kamera atau Salin Link HTTPS
+    <div className="admin-card border border-white/[0.08] p-3 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+          <Video className="w-3.5 h-3.5 text-[#25c471]" />
+          Input Kamera
+          <span className="text-white/45 font-normal">· {onlineCount}/{CAMERA_SLOTS.length} online</span>
         </span>
+        <span className="text-[10.5px] text-white/45">Buka di HP/Laptop lewat Buka Cam atau salin link HTTPS</span>
       </div>
 
-      {/* 4-Column vMix / OBS Camera Input Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="divide-y divide-white/[0.07] border border-white/[0.08] rounded-lg overflow-hidden">
         {CAMERA_SLOTS.map((slot, idx) => {
           const cfg = getCameraSlotConfig(broadcast, slot.id);
           const status = camStatus?.[slot.id];
@@ -105,143 +96,91 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
           const isCopied = copiedSlot === slot.id;
 
           return (
-            <div
-              key={slot.id}
-              className={`admin-bg-canvas border flex flex-col justify-between transition ${
-                isOnline ? 'border-[#25c471]/60' : 'border-white/[0.08]'
-              }`}
-            >
-              {/* Tile Top Tally Header */}
-              <div
-                className={`px-3 py-2 border-b flex items-center justify-between gap-2 ${
-                  isOnline
-                    ? 'bg-[#12a859]/15 border-[#25c471]/35'
-                    : 'bg-white/[0.02] border-white/[0.07]'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[9.5px] font-black text-white/45">
-                      CAM 0{idx + 1}
-                    </span>
-                    {isLocked && (
-                      <Lock className="w-2.5 h-2.5 text-[#d4b675]" title="Kamera terkunci" />
-                    )}
-                  </div>
-                  <div className="text-xs font-bold text-white truncate">
-                    {slot.shortLabel || slot.label}
-                  </div>
-                </div>
-
+            <div key={slot.id} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2.5 py-1.5">
+              <div className="flex items-center gap-2 w-[128px] shrink-0 min-w-0">
                 <span
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 font-mono text-[9px] font-black uppercase shrink-0 ${
-                    isOnline
-                      ? 'bg-[#25c471] text-[#060807]'
-                      : 'bg-white/[0.06] text-white/40'
-                  }`}
-                >
-                  {isOnline && <Radio className="w-2.5 h-2.5 animate-pulse" />}
-                  {isOnline ? 'LIVE' : 'OFF'}
+                  className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-sky-400' : 'border border-dashed border-orange-400'}`}
+                  title={isOnline ? 'Terhubung' : 'Belum terhubung'}
+                />
+                <span className="text-[11.5px] font-medium text-white truncate">
+                  {slot.shortLabel || slot.label}
                 </span>
+                {isLocked && <Lock className="w-2.5 h-2.5 text-[#d4b675] shrink-0" title="Kamera terkunci" />}
               </div>
 
-              {/* Tile Body: Source Mode + Action */}
-              <div className="p-3 space-y-2.5">
-                {/* Compact Source Mode Pill */}
-                <div className="grid grid-cols-3 gap-1 bg-black/50 p-0.5 border border-white/[0.07]">
-                  {SOURCE_MODES.map((m) => {
-                    const active = cfg.mode === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => updateSlot(slot.id, { mode: m.id })}
-                        className={`py-1 font-mono text-[10px] font-bold uppercase transition ${
-                          active
-                            ? 'bg-white/[0.14] text-white'
-                            : 'text-white/45 hover:text-white'
-                        }`}
-                      >
-                        {m.label}
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="admin-steps inline-flex gap-0.5 p-0.5 rounded-md border border-white/[0.1] shrink-0">
+                {SOURCE_MODES.map((m) => {
+                  const active = cfg.mode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => updateSlot(slot.id, { mode: m.id })}
+                      className={`px-2 py-0.5 rounded text-[10.5px] ${active ? 'bg-white/[0.14] text-white font-medium' : 'text-white/55 hover:text-white'}`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-                {/* Source-Specific Action */}
+              <div className="flex-1 min-w-[120px] flex items-center gap-1.5">
                 {cfg.mode === 'webrtc' ? (
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <>
                     <a
                       href={getDirectCamHref(slot.id)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center justify-center gap-1 py-1.5 px-2 bg-[#d4b675]/15 hover:bg-[#d4b675]/28 border border-[#d4b675]/45 text-[#f0dca4] text-[11px] font-bold transition"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/[0.14] text-[10.5px] text-white/85 hover:bg-white/[0.08]"
                     >
-                      Buka Cam
-                      <ExternalLink className="w-3 h-3" />
+                      Buka <ExternalLink className="w-2.5 h-2.5" />
                     </a>
                     <button
                       type="button"
                       onClick={() => copyLanUrl(slot.id)}
-                      className={`inline-flex items-center justify-center gap-1 py-1.5 px-2 border text-[11px] font-bold transition ${
-                        isCopied
-                          ? 'bg-[#25c471] border-[#25c471] text-[#060807]'
-                          : 'bg-white/[0.05] hover:bg-white/[0.12] border-white/15 text-white/80'
-                      }`}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/[0.14] text-[10.5px] text-white/85 hover:bg-white/[0.08]"
                     >
-                      {isCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      {isCopied ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
                       {isCopied ? 'Tersalin' : 'Link HP'}
                     </button>
-                  </div>
+                  </>
                 ) : cfg.mode === 'url' ? (
                   <input
                     type="text"
                     value={cfg.url || ''}
                     onChange={(e) => updateSlot(slot.id, { url: e.target.value })}
                     placeholder="https://vdo.ninja/..."
-                    className="f-input w-full px-2.5 py-1.5 text-[11px] font-mono"
+                    className="w-full min-w-0 px-2 py-1 text-[11px]"
                   />
                 ) : (
-                  <div className="py-1.5 px-2.5 bg-white/[0.03] border border-white/[0.07] font-mono text-[10px] text-white/45 text-center">
-                    Area transparan (isi lewat OBS)
-                  </div>
-                )}
-
-                {/* Mini Channel Audio Strip (WebRTC) */}
-                {cfg.mode === 'webrtc' && (
-                  <div className="flex items-center gap-2 pt-2 border-t border-white/[0.07]">
-                    <button
-                      type="button"
-                      onClick={() => updateSlot(slot.id, { audioEnabled: !audioOn })}
-                      className={`px-2 py-1 inline-flex items-center gap-1 font-mono text-[10px] font-bold border shrink-0 transition ${
-                        audioOn
-                          ? 'bg-[#12a859]/20 border-[#25c471]/55 text-[#4be392]'
-                          : 'bg-black/45 border-white/10 text-white/45 hover:text-white'
-                      }`}
-                    >
-                      {audioOn ? (
-                        <Volume2 className="w-3 h-3" />
-                      ) : (
-                        <VolumeX className="w-3 h-3" />
-                      )}
-                      {audioOn ? 'MIC' : 'OFF'}
-                    </button>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={volPct}
-                      onChange={(e) =>
-                        updateSlot(slot.id, { volume: Number(e.target.value) / 100 })
-                      }
-                      className="flex-1 min-w-0 accent-[#25c471] cursor-pointer"
-                    />
-                    <span className="font-mono text-[10px] text-white/55 w-7 text-right tabular-nums">
-                      {volPct}%
-                    </span>
-                  </div>
+                  <span className="text-[10.5px] text-white/45">Area transparan, isi lewat OBS</span>
                 )}
               </div>
+
+              {cfg.mode === 'webrtc' && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    aria-pressed={audioOn}
+                    title={audioOn ? 'Matikan audio kamera' : 'Nyalakan audio kamera'}
+                    onClick={() => updateSlot(slot.id, { audioEnabled: !audioOn })}
+                    className={`p-1 rounded-md border ${audioOn ? 'border-sky-400/60 text-sky-300 bg-sky-400/10' : 'border-white/[0.14] text-white/50 hover:text-white'}`}
+                  >
+                    {audioOn ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={volPct}
+                    aria-label={`Volume ${slot.shortLabel || slot.label}`}
+                    onChange={(e) => updateSlot(slot.id, { volume: Number(e.target.value) / 100 })}
+                    className="w-16 cursor-pointer"
+                  />
+                  <span className="text-[10px] text-white/50 w-7 text-right tabular-nums">{volPct}%</span>
+                </div>
+              )}
             </div>
           );
         })}
