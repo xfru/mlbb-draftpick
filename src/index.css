@@ -1884,3 +1884,42 @@ html.obs-transparent body {
 .mg-box-breath { animation: mgBoxBreath 4s ease-in-out infinite; }
 
 [data-phase='in'] .mg-pop.mg-glow { animation: mgPopIn 0.75s cubic-bezier(0.34, 1.4, 0.64, 1) var(--d, 0s) both, mgGlow 2.8s ease-in-out calc(var(--d, 0s) + 0.8s) infinite; }
+
+/* ===== Generic motion-graphic polish for every stream key (scene-agnostic) ===== */
+@keyframes mgAutoIn { from { opacity: 0; filter: blur(6px); } }
+@keyframes mgAutoUp { from { opacity: 0; translate: 0 56px; scale: 0.94; filter: blur(8px); } }
+@keyframes mgAutoLeft { from { opacity: 0; translate: -90px 0; filter: blur(8px); } }
+@keyframes mgAutoRight { from { opacity: 0; translate: 90px 0; filter: blur(8px); } }
+@keyframes mgAutoPop { from { opacity: 0; scale: 0.7; filter: blur(8px); } }
+@keyframes mgReplayA { from { opacity: 0.35; translate: 0 18px; scale: 0.985; } }
+@keyframes mgReplayB { from { opacity: 0.35; translate: 0 18px; scale: 0.985; } }
+@keyframes mgAutoSway { 0%, 100% { rotate: -1.4deg; } 50% { rotate: 1.4deg; } }
+@keyframes mgAutoSweep { 0% { transform: translateX(-60%) skewX(-18deg); opacity: 0; } 8% { opacity: 1; } 22% { transform: translateX(520%) skewX(-18deg); opacity: 0; } 100% { transform: translateX(520%) skewX(-18deg); opacity: 0; } }
+
+:where(.mg-auto > div > *) { animation: mgAutoIn 0.7s ease-out backwards; }
+:where(.mg-auto > div > * > *) { animation: mgAutoUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+:where(.mg-auto > div > * > *:nth-child(3n + 2)) { animation-name: mgAutoLeft; }
+:where(.mg-auto > div > * > *:nth-child(3n)) { animation-name: mgAutoRight; }
+:where(.mg-auto > div > * > *:nth-child(4n + 1):not(:first-child)) { animation-name: mgAutoPop; }
+:where(.mg-auto > div > * > *:nth-child(1)) { animation-delay: 0.15s; }
+:where(.mg-auto > div > * > *:nth-child(2)) { animation-delay: 0.25s; }
+:where(.mg-auto > div > * > *:nth-child(3)) { animation-delay: 0.35s; }
+:where(.mg-auto > div > * > *:nth-child(4)) { animation-delay: 0.45s; }
+:where(.mg-auto > div > * > *:nth-child(5)) { animation-delay: 0.55s; }
+:where(.mg-auto > div > * > *:nth-child(6)) { animation-delay: 0.65s; }
+:where(.mg-auto > div > * > *:nth-child(7)) { animation-delay: 0.75s; }
+:where(.mg-auto > div > * > *:nth-child(8)) { animation-delay: 0.85s; }
+:where(.mg-auto > div > * > *:nth-child(n + 9)) { animation-delay: 0.95s; }
+:where(.mg-auto > div > *:nth-child(2)) { animation-delay: 0.08s; }
+:where(.mg-auto > div > *:nth-child(3)) { animation-delay: 0.16s; }
+:where(.mg-auto > div > *:nth-child(4)) { animation-delay: 0.24s; }
+:where(.mg-auto > div > *:nth-child(n + 5)) { animation-delay: 0.32s; }
+:where(.mg-auto img.object-contain) { animation: mgAutoPop 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) 0.3s backwards, mgAutoSway 7s ease-in-out 1.2s infinite; }
+.mg-auto[data-mg-scene='brand-splash'] > div > *,
+:where(.mg-auto[data-mg-scene='brand-splash'] > div > * > *) { animation: none; }
+:where(.mg-auto[data-mg-tick='1'] > div > *) { animation-name: mgReplayA; animation-duration: 0.9s; }
+:where(.mg-auto[data-mg-tick='2'] > div > *) { animation-name: mgReplayB; animation-duration: 0.9s; }
+:where(.mg-auto[data-mg-tick='1'] > div > * > *) { animation-name: mgReplayA; animation-duration: 0.9s; }
+:where(.mg-auto[data-mg-tick='2'] > div > * > *) { animation-name: mgReplayB; animation-duration: 0.9s; }
+.mg-ambient-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 18%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent); mix-blend-mode: screen; animation: mgAutoSweep 9s ease-in-out 2s infinite; }
+@media (prefers-reduced-motion: reduce) { .mg-auto *, .mg-ambient-shine { animation: none !important; } }

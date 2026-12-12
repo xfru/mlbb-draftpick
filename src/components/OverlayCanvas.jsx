@@ -82,6 +82,61 @@ function getLightningCardClip(idx) {
   return `polygon(${[...rightPts, ...leftPts].join(', ')})`;
 }
 
+// Scenes that fill the whole frame (not transparent over gameplay/camera) get extra ambient particles.
+const MG_AMBIENT_SCENES = new Set([
+  'opening', 'vs', 'victory', 'mvp', 'tech-pause', 'brb', 'closing', 'gf-countdown', 'gf-faceoff',
+  'gf-roster-blue', 'gf-roster-red', 'gf-champion', 'standings', 'bracket', 'draw', 'schedule',
+  'next-match', 'ff-soon', 'champion'
+]);
+const MG_PARTICLES = Array.from({ length: 16 }, (_, i) => ({
+  left: `${(i * 37 + 6) % 96}%`,
+  bottom: `${(i * 13) % 22}%`,
+  size: 4 + (i % 4) * 2,
+  delay: `${(i * 0.9) % 7}s`,
+  dur: `${5.5 + (i % 5) * 0.8}s`
+}));
+
+// Wraps every stream key: staggered entrance + periodic soft replay + ambient particles/shine.
+function MotionShell({ scene, enabled, accent, gold, children }) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!enabled || scene === 'brand-splash') return undefined;
+    const t = setInterval(() => setTick((n) => (n === 1 ? 2 : 1)), 14000);
+    return () => clearInterval(t);
+  }, [enabled, scene]);
+  const ambient = enabled && MG_AMBIENT_SCENES.has(scene);
+  return (
+    <div
+      className={`absolute inset-0 animate-scene-enter ${enabled ? 'mg-auto' : ''}`}
+      data-mg-scene={scene}
+      data-mg-tick={enabled ? tick : undefined}
+    >
+      {children}
+      {ambient && (
+        <div className="pointer-events-none absolute inset-0 z-[70] overflow-hidden opacity-60" aria-hidden="true">
+          <div className="mg-ambient-shine" />
+          {MG_PARTICLES.map((p, i) => (
+            <span
+              key={i}
+              className="mg-rise absolute"
+              style={{
+                left: p.left,
+                bottom: p.bottom,
+                width: p.size,
+                height: p.size,
+                backgroundColor: i % 2 ? gold : accent,
+                boxShadow: `0 0 10px ${i % 2 ? gold : accent}`,
+                animationDelay: p.delay,
+                animationDuration: p.dur
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function OverlayCanvas({
   state,
   heroMap,
@@ -2339,7 +2394,7 @@ export default function OverlayCanvas({
         )}
 
         {/* Render Active Broadcast Scene with Smooth GPU Entrance */}
-        <div key={displayedScene} className="absolute inset-0 animate-scene-enter">
+        <MotionShell key={displayedScene} scene={displayedScene} enabled={isAnimated} accent="#25c471" gold={goldHex}>
           {displayedScene === 'opening' && (
             <OpeningScene state={state} now={now} previewBackdrop={previewBackdrop} />
           )}
@@ -2432,7 +2487,7 @@ export default function OverlayCanvas({
               }
             />
           )}
-        </div>
+        </MotionShell>
 
         {displayedScene === 'draft' && (
           <>
