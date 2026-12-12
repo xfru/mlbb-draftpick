@@ -243,15 +243,86 @@
   color: var(--admin-muted) !important;
 }
 
-.admin-studio-ui :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select):not(.obs-preview-frame *),
-.admin-login-shell :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select) {
-  background-color: var(--admin-surface);
-  color: var(--admin-text);
-  border-color: var(--admin-border);
+/* Unified form controls: inputs, textareas, and custom-chevron select dropdowns. */
+.admin-studio-ui :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']), textarea, select):not(.obs-preview-frame *),
+.admin-login-shell :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']), textarea, select) {
+  background-color: var(--admin-surface) !important;
+  color: var(--admin-text) !important;
+  border: 1px solid var(--admin-border) !important;
   border-radius: 8px !important;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
+
+.admin-studio-ui :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']), textarea, select):hover:not(:disabled):not(.obs-preview-frame *),
+.admin-login-shell :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']), textarea, select):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--admin-text) 28%, transparent) !important;
+}
+
+.admin-studio-ui :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']), textarea, select):focus:not(.obs-preview-frame *),
+.admin-login-shell :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='color']), textarea, select):focus {
+  outline: none !important;
+  border-color: var(--admin-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-accent) 18%, transparent) !important;
+}
+
+.admin-studio-ui select:not([multiple]):not(.obs-preview-frame *),
+.admin-login-shell select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2rem !important;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 14px 14px;
+}
+
+.admin-studio-ui[data-theme='light'] select:not([multiple]):not(.obs-preview-frame *),
+.admin-login-shell[data-theme='light'] select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.admin-studio-ui :is(select option, select optgroup):not(.obs-preview-frame *),
+.admin-login-shell :is(select option, select optgroup) {
+  background-color: var(--admin-surface) !important;
+  color: var(--admin-text) !important;
+}
+
+.admin-studio-ui :is(input[type='checkbox'], input[type='radio'], input[type='range']):not(.obs-preview-frame *),
+.admin-login-shell :is(input[type='checkbox'], input[type='radio'], input[type='range']) {
+  accent-color: var(--admin-accent);
+}
+
 .admin-studio-ui :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select):not(.obs-preview-frame *)::placeholder,
 .admin-login-shell :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select)::placeholder { color: var(--admin-muted); opacity: 0.75; }
+
+/* Unified tactile buttons & popovers across all admin and studio views. */
+.admin-studio-ui button:not(.obs-preview-frame *):not(:disabled) {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease, transform 100ms ease;
+}
+
+.admin-studio-ui[data-theme='light'] button:is([class*='bg-white/']):not(.obs-preview-frame *):not(:disabled) {
+  background-color: var(--admin-surface) !important;
+  border-color: var(--admin-border) !important;
+  color: var(--admin-text) !important;
+}
+
+.admin-studio-ui[data-theme='light'] button:is([class*='bg-white/']):hover:not(.obs-preview-frame *):not(:disabled) {
+  background-color: var(--admin-hover) !important;
+}
+
+.admin-studio-ui[data-theme='light'] :is(button, a):is([class*='hover:bg-white/']):hover:not(.obs-preview-frame *):not(:disabled) {
+  background-color: var(--admin-hover) !important;
+}
+
+.admin-studio-ui .admin-popover {
+  background-color: var(--admin-surface) !important;
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34) !important;
+}
+.admin-studio-ui[data-theme='light'] .admin-popover {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+}
 
 .admin-studio-ui :is(button, a, input, textarea, select):focus-visible:not(.obs-preview-frame *),
 .admin-login-shell :is(button, a, input, textarea, select):focus-visible {
@@ -259,6 +330,7 @@
   outline-offset: 2px;
 }
 
+.admin-studio-ui :is([class~='rounded'], [class~='rounded-sm'], [class~='rounded-[2px]'], [class~='rounded-[4px]']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: 6px !important; }
 .admin-studio-ui :is([class~='rounded-md'], [class~='rounded-lg']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: 8px !important; }
 .admin-studio-ui :is([class~='rounded-xl'], [class~='rounded-[12px]'], [class~='rounded-[14px]'], [class~='rounded-[18px]']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: 12px !important; }
 .admin-studio-ui [class~='rounded-full']:not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: 999px !important; }

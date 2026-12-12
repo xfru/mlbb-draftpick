@@ -280,7 +280,7 @@ export default function TournamentTab({
           return (
             <div
               key={g.id}
-              className="bg-[#121215] border border-white/[0.07] rounded-2xl p-4 space-y-4"
+              className="admin-bg-surface border border-white/[0.07] rounded-2xl p-4 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
                 <h3 className="font-bold text-amber-300 text-sm uppercase tracking-wider">
@@ -485,7 +485,7 @@ export default function TournamentTab({
       )}
 
       {/* Sub-Navigation Flow Bar */}
-      <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
             ...(!hideSetupTab
@@ -553,7 +553,7 @@ export default function TournamentTab({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Custom Flow Settings */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-5 space-y-4">
+            <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-5 space-y-4">
               <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
                 <Settings2 className="w-4 h-4 text-amber-400" />
                 Pengaturan Alur Turnamen (Bisa Custom)
@@ -676,7 +676,7 @@ export default function TournamentTab({
           </div>
 
           {/* Participants Editor */}
-          <div className="lg:col-span-7 bg-[#121215] border border-white/[0.07] rounded-2xl p-5 space-y-4">
+          <div className="lg:col-span-7 admin-bg-surface border border-white/[0.07] rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-bold text-white text-sm uppercase tracking-wider">
                 Daftar Tim Peserta ({participants.length} Tim)
@@ -776,7 +776,7 @@ export default function TournamentTab({
       {/* ================= SUBTAB 2: UNDIAN GRUP ================= */}
       {subTab === 'draw' && (
         <div className="space-y-5">
-          <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="font-bold text-white text-sm uppercase tracking-wider">
                 Pengundian & Pembagian {config.groupCount} Grup ({participants.length} Tim)
@@ -804,7 +804,7 @@ export default function TournamentTab({
               {groups.map((g) => (
                 <div
                   key={g.id}
-                  className="bg-[#121215] border border-white/[0.07] rounded-2xl p-4 space-y-2.5"
+                  className="admin-bg-surface border border-white/[0.07] rounded-2xl p-4 space-y-2.5"
                 >
                   <div className="flex items-center justify-between border-b border-white/[0.07] pb-2">
                     <span className="font-bold text-amber-300 text-xs uppercase tracking-wider">
@@ -866,7 +866,7 @@ export default function TournamentTab({
       {/* ================= SUBTAB 4: RUNNER-UP QUALIFICATION ================= */}
       {subTab === 'qual' && (
         <div className="space-y-5">
-          <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="font-bold text-white text-sm uppercase tracking-wider">
                 Runner-Up Qualification ({config.qualGroupCount} Grup)
@@ -898,7 +898,7 @@ export default function TournamentTab({
       {/* ================= SUBTAB 5: PLAYOFF BRACKET (UPPER / LOWER / GRAND FINAL) ================= */}
       {subTab === 'playoff' && (
         <div className="space-y-5">
-          <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="font-bold text-white text-sm uppercase tracking-wider">
                 Playoff Bracket ({config.playoffSize} Tim —{' '}
@@ -969,7 +969,7 @@ export default function TournamentTab({
                       {items.map((m) => (
                         <div
                           key={m.id}
-                          className={`bg-[#121215] border rounded-2xl p-3.5 space-y-2.5 ${
+                          className={`admin-bg-surface border rounded-2xl p-3.5 space-y-2.5 ${
                             m.bracket === 'final'
                               ? 'border-amber-400/70'
                               : m.completed

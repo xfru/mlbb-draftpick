@@ -102,7 +102,7 @@ export default function StreamDeckTab({
   return (
     <div className="max-w-[1460px] mx-auto space-y-5 pb-10">
       {/* Top Flow Guide Banner */}
-      <div className="bg-[#121215] border border-white/[0.07] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="admin-bg-surface border border-white/[0.07] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="px-2 py-0.5 rounded-md bg-[#d6bd7c]/15 text-[#d6bd7c] font-bold text-[10px] uppercase tracking-wider">
             ALUR SIARAN
@@ -131,7 +131,7 @@ export default function StreamDeckTab({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* LEFT: STREAM DECK PADS */}
         <div className="xl:col-span-7 space-y-4">
-          <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-4 space-y-3.5">
+          <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-4 space-y-3.5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
@@ -254,7 +254,7 @@ export default function StreamDeckTab({
           {/* Quick Camera + SFX Soundboard Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Live Camera Status & 1-Click Connect */}
-            <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+            <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-300">
                   Kamera Live Tim
@@ -301,7 +301,7 @@ export default function StreamDeckTab({
             </div>
 
             {/* Quick MLBB SFX Pads */}
-            <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+            <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-300">
                   Soundboard MLBB Cepat
@@ -342,7 +342,7 @@ export default function StreamDeckTab({
 
         {/* RIGHT: LIVE PROGRAM MONITOR & QUICK MATCH SCORE */}
         <div className="xl:col-span-5 space-y-4">
-          <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+          <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-300 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
@@ -358,7 +358,7 @@ export default function StreamDeckTab({
                     className="bg-black/50 border border-white/[0.1] text-[#d6bd7c] text-[10.5px] font-semibold rounded-lg px-2 py-0.5"
                   >
                     {OVERLAY_TEMPLATES.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-[#121215] text-white">
+                      <option key={t.id} value={t.id} className="admin-bg-surface">
                         {t.name}
                       </option>
                     ))}
@@ -375,7 +375,7 @@ export default function StreamDeckTab({
                     className="bg-black/50 border border-white/[0.1] text-[#d6bd7c] text-[10.5px] font-semibold rounded-lg px-2 py-0.5"
                   >
                     {HEADER_STYLES.map((h) => (
-                      <option key={h.id} value={h.id} className="bg-[#121215] text-white">
+                      <option key={h.id} value={h.id} className="admin-bg-surface">
                         {h.name}
                       </option>
                     ))}

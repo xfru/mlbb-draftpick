@@ -441,7 +441,7 @@ export default function AdminPage() {
                       className="fixed inset-0 z-40"
                       onClick={() => setShowLinks(false)}
                     />
-                    <div className="absolute right-0 top-11 z-50 w-80 admin-bg-surface border border-white/[0.12] rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] p-3.5 space-y-2">
+                    <div className="admin-popover absolute right-0 top-11 z-50 w-80 admin-bg-surface border border-white/[0.12] rounded-xl p-3.5 space-y-2">
                       <div className="text-[10.5px] font-medium uppercase tracking-wider text-white/45 px-1">
                         Tautan Siaran &amp; Publik
                       </div>

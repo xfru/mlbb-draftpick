@@ -135,7 +135,7 @@ export default function SetupModeView({
       )}
 
       {/* Clean 4-Step Linear Progress Header */}
-      <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5 flex-1">
           {SETUP_STEPS.map((s, idx) => {
             const Icon = s.icon;
@@ -198,7 +198,7 @@ export default function SetupModeView({
 
       {/* ================= STEP 1: INFO & ALUR TURNAMEN ================= */}
       {step === 1 && (
-        <div className="max-w-3xl mx-auto bg-[#121215] border border-white/[0.07] rounded-2xl p-6 space-y-6">
+        <div className="max-w-3xl mx-auto admin-bg-surface border border-white/[0.07] rounded-2xl p-6 space-y-6">
           <div>
             <h2 className="text-base font-bold text-white">
               Langkah 1 — Info & Alur Turnamen
@@ -237,7 +237,7 @@ export default function SetupModeView({
                   className="w-full bg-black/40 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white"
                 >
                   {[2, 4, 6, 8].map((n) => (
-                    <option key={n} value={n} className="bg-[#121215]">
+                    <option key={n} value={n} className="admin-bg-surface">
                       {n} Grup {n === 6 ? '(Default KG2)' : ''}
                     </option>
                   ))}
@@ -253,10 +253,10 @@ export default function SetupModeView({
                   onChange={(e) => updateConfig({ playoffFormat: e.target.value })}
                   className="w-full bg-black/40 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white"
                 >
-                  <option value="double" className="bg-[#121215]">
+                  <option value="double" className="admin-bg-surface">
                     Double Elimination (Upper & Lower Bracket)
                   </option>
-                  <option value="single" className="bg-[#121215]">
+                  <option value="single" className="admin-bg-surface">
                     Single Elimination (Gugur Langsung)
                   </option>
                 </select>
@@ -271,8 +271,8 @@ export default function SetupModeView({
                   onChange={(e) => updateConfig({ playoffSize: Number(e.target.value) })}
                   className="w-full bg-black/40 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white"
                 >
-                  <option value={8} className="bg-[#121215]">8 Tim (Default KG2)</option>
-                  <option value={4} className="bg-[#121215]">4 Tim</option>
+                  <option value={8} className="admin-bg-surface">8 Tim (Default KG2)</option>
+                  <option value={4} className="admin-bg-surface">4 Tim</option>
                 </select>
               </div>
 
@@ -293,7 +293,7 @@ export default function SetupModeView({
                       className="bg-black/40 border border-white/[0.08] rounded-xl px-2 py-2.5 text-xs text-[#d6bd7c] font-bold"
                     >
                       {[1, 3, 5, 7].map((n) => (
-                        <option key={n} value={n} className="bg-[#121215] text-white">
+                        <option key={n} value={n} className="admin-bg-surface">
                           {bo.label}: BO{n}
                         </option>
                       ))}
@@ -350,7 +350,7 @@ export default function SetupModeView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: Quick Add & Bulk Import */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-5 space-y-4">
+            <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-5 space-y-4">
               <div>
                 <h2 className="text-sm font-bold text-white">
                   Database Tim Tunggal ({participants.length} Tim)
@@ -411,7 +411,7 @@ export default function SetupModeView({
           </div>
 
           {/* Right: Unified Team + Expandable 5-Player Roster List */}
-          <div className="lg:col-span-8 bg-[#121215] border border-white/[0.07] rounded-2xl p-5 space-y-3">
+          <div className="lg:col-span-8 admin-bg-surface border border-white/[0.07] rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-stone-300">
                 Klik "Roster" pada tim untuk edit 5 nama pemain & role
@@ -551,7 +551,7 @@ export default function SetupModeView({
                                 className="bg-black/50 border border-white/[0.07] rounded-lg px-2 py-1 text-[11px] font-semibold text-[#d6bd7c]"
                               >
                                 {LANE_ROLES.map((lr) => (
-                                  <option key={lr.id} value={lr.id} className="bg-[#121215] text-white">
+                                  <option key={lr.id} value={lr.id} className="admin-bg-surface">
                                     {lr.short}
                                   </option>
                                 ))}
@@ -582,7 +582,7 @@ export default function SetupModeView({
       {/* ================= STEP 4: TAMPILAN OBS, SFX & HERO ================= */}
       {step === 4 && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-1.5 bg-[#121215] border border-white/[0.07] p-1 rounded-xl w-fit">
+          <div className="flex flex-wrap items-center gap-1.5 admin-bg-surface border border-white/[0.07] p-1 rounded-xl w-fit">
             {[
               { id: 'theme', label: 'Template Draft, Warna & Logo', icon: Palette },
               { id: 'sfx', label: 'Header In-Game, Kamera & SFX', icon: Volume2 },

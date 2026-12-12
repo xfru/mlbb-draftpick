@@ -112,7 +112,7 @@ export default function TeamMatchTab({ state, savedTeams, emit }) {
   const renderTeamEditor = (side, form, setForm, accentHex) => {
     const isBlue = side === 'blue';
     return (
-      <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-5 flex flex-col gap-4">
+      <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
           <div className="flex items-center gap-2.5">
             <span
@@ -280,7 +280,7 @@ export default function TeamMatchTab({ state, savedTeams, emit }) {
                     className="bg-black/40 border border-white/[0.07] rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-semibold focus:outline-none focus:border-amber-400 cursor-pointer"
                   >
                     {LANE_ROLES.map((r) => (
-                      <option key={r.id} value={r.id} className="bg-slate-900 text-white">
+                      <option key={r.id} value={r.id} className="admin-bg-surface">
                         {r.label}
                       </option>
                     ))}
@@ -327,7 +327,7 @@ export default function TeamMatchTab({ state, savedTeams, emit }) {
       )}
 
       {/* Info Turnamen & Format Series */}
-      <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-5">
+      <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             <Trophy className="w-4 h-4 text-amber-400" />
@@ -416,7 +416,7 @@ export default function TeamMatchTab({ state, savedTeams, emit }) {
       </div>
 
       {/* Saved Team Presets List */}
-      <div className="bg-[#121215] border border-white/[0.07] rounded-2xl p-5">
+      <div className="admin-bg-surface border border-white/[0.07] rounded-2xl p-5">
         <div className="flex items-center gap-2 mb-3">
           <Users className="w-4 h-4 text-blue-400" />
           <h3 className="font-bold text-white text-sm uppercase tracking-wider">
