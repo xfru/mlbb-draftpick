@@ -14,6 +14,7 @@ import { useDraft } from '../context/DraftContext.jsx';
 import DraftConsolePanel from '../components/DraftConsolePanel.jsx';
 import InGameStatsPanel from '../components/InGameStatsPanel.jsx';
 import AdminLoginGate from '../components/AdminLoginGate.jsx';
+import ThemeButton from '../components/ThemeButton.jsx';
 
 const SCENE_LABELS = {
   'brand-splash': 'K0 · KG2 Showcase',
@@ -49,18 +50,34 @@ const SCENE_LABELS = {
 };
 
 export default function DraftOnlyPage() {
+  const [adminTheme, setAdminTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem('kg2_admin_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+  const toggleTheme = () => {
+    setAdminTheme((cur) => {
+      const next = cur === 'dark' ? 'light' : 'dark';
+      try { window.localStorage.setItem('kg2_admin_theme', next); } catch { /* ignore */ }
+      return next;
+    });
+  };
   return (
     <AdminLoginGate
+      theme={adminTheme}
+      onToggleTheme={toggleTheme}
       title="Draft"
       accentTitle="Operator"
       subtitle="Konsol Operator Ke-2 (Draft Pick, Skor & Statistik In-Game). Masukkan PIN Admin untuk melanjutkan."
     >
-      <DraftOnlyContent />
+      <DraftOnlyContent adminTheme={adminTheme} onToggleTheme={toggleTheme} />
     </AdminLoginGate>
   );
 }
 
-function DraftOnlyContent() {
+function DraftOnlyContent({ adminTheme = 'dark', onToggleTheme }) {
   const { connected, state, tournament, heroes, heroMap, clockOffset, emit } = useDraft();
   const [activeTab, setActiveTab] = useState('draft'); // 'draft' | 'ingame' | 'matches'
   const [matchFilter, setMatchFilter] = useState('upcoming'); // 'upcoming' | 'all'
@@ -143,8 +160,8 @@ function DraftOnlyContent() {
 
   if (!state) {
     return (
-      <div className="min-h-screen bg-[#080a09] text-white/45 flex items-center justify-center font-mono text-xs uppercase tracking-widest">
-        MENGHUBUNGKAN KE SERVER DRAFT PICK...
+      <div data-theme={adminTheme} className="admin-studio-ui min-h-screen admin-bg-canvas text-white/60 flex items-center justify-center text-sm">
+        Menghubungkan ke server Draft Pick...
       </div>
     );
   }
@@ -206,12 +223,13 @@ function DraftOnlyContent() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#080a09] text-[#f3f3f1] flex flex-col overflow-x-hidden">
+    <div data-theme={adminTheme} className="admin-studio-ui relative min-h-screen admin-bg-canvas text-[#f3f3f1] flex flex-col overflow-x-hidden">
       {/* Sticky Multi-Operator Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#080a09]/95 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-6 py-3">
+      <header className="admin-header sticky top-0 z-30 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-6 py-3">
         <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3">
           {/* Left: Identity + OBS Live Scene Indicator */}
           <div className="flex flex-wrap items-center gap-3">
+            <ThemeButton theme={adminTheme} onToggle={onToggleTheme} />
             <div className="flex items-baseline gap-1 pr-3 border-r border-white/10">
               <span className="text-[17px] font-semibold tracking-[-0.03em] text-white">KG2</span>
               <span className="font-editorial italic text-[19px] text-[#c8ab6a]">esports</span>

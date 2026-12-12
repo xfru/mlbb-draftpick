@@ -367,7 +367,7 @@ export default function BroadcastTab({
  className={`p-3 rounded-[12px] border text-left transition ${
  active
  ? 'bg-white/15 border-[#d4b675]/50 text-[#080a09] shadow'
- : 'admin-bg-canvas hover:bg-[#0f1311] border-white/[0.09] text-white/70'
+ : 'admin-bg-canvas hover:admin-bg-surface border-white/[0.09] text-white/70'
  }`}
  >
  <div className="text-xs font-bold flex items-center justify-between">
@@ -647,7 +647,7 @@ export default function BroadcastTab({
  className={`p-2.5 rounded-[12px] border text-left transition ${
  selected
  ? 'bg-white/15 border-[#d4b675]/50 text-[#080a09]'
- : 'admin-bg-canvas hover:bg-[#0f1311] border-white/[0.09] text-white/70'
+ : 'admin-bg-canvas hover:admin-bg-surface border-white/[0.09] text-white/70'
  }`}
  >
  <div className="text-xs font-bold">{hs.name}</div>

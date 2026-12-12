@@ -82,6 +82,11 @@
   color: var(--admin-muted);
   border-color: var(--admin-border);
 }
+.admin-studio-ui[data-theme='light'] .admin-tournament-crest {
+  background: #1e232b;
+  color: #e6e8ec;
+  border-color: rgba(15, 23, 42, 0.16);
+}
 
 .admin-studio-ui .admin-primary-button,
 .admin-login-shell .admin-primary-button {
@@ -140,8 +145,82 @@
   font-style: normal;
 }
 
-/* Legacy Tailwind text and border utilities in operator panels. */
-:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class~='text-white'], [class~='text-[#f1f3f5]'], [class~='text-[#f3f3f1]']):not(.obs-preview-frame):not(.obs-preview-frame *) {
+/* Legacy Tailwind text, surface, and border utilities in operator panels (never touching .obs-preview-frame). */
+:is(.admin-studio-ui, .admin-login-shell) :is(
+  [class~='bg-[#0b0d0e]'],
+  [class~='bg-[#0b0d0e]/90'],
+  [class~='bg-[#07090b]'],
+  [class~='bg-[#050708]'],
+  [class~='bg-[#0e1311]']
+):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: var(--admin-canvas) !important;
+}
+
+:is(.admin-studio-ui, .admin-login-shell) :is(
+  [class~='bg-[#111416]'],
+  [class~='bg-[#111416]/95'],
+  [class~='bg-[#0f1311]'],
+  [class~='bg-[#121215]'],
+  [class~='bg-[#14181b]'],
+  [class~='bg-[#161b1f]'],
+  [class~='bg-[#110d07]']
+):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: var(--admin-surface) !important;
+}
+
+:is(.admin-studio-ui, .admin-login-shell) :is(
+  [class~='bg-black/25'],
+  [class~='bg-black/30'],
+  [class~='bg-black/35'],
+  [class~='bg-black/40'],
+  [class~='bg-black/45'],
+  [class~='bg-black/50']
+):not(.fixed):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: var(--admin-raised) !important;
+}
+
+:is(.admin-studio-ui, .admin-login-shell) :is(
+  [class~='bg-[#10261b]'],
+  [class~='bg-[#151d18]'],
+  [class~='bg-[#0e2017]'],
+  [class~='bg-[#122019]'],
+  [class~='bg-[#13221a]'],
+  [class~='bg-[#10291c]']
+):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: color-mix(in srgb, #25c471 12%, var(--admin-surface)) !important;
+}
+
+:is(.admin-studio-ui, .admin-login-shell) :is(
+  [class~='bg-[#241e10]'],
+  [class~='bg-[#251f0e]'],
+  [class~='bg-[#1b170c]'],
+  [class~='bg-[#231d0f]']
+):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: color-mix(in srgb, #facc15 13%, var(--admin-surface)) !important;
+}
+
+:is(.admin-studio-ui, .admin-login-shell) :is(
+  [class~='bg-[#0c2231]'],
+  [class~='bg-[#232e42]']
+):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: color-mix(in srgb, #38bdf8 13%, var(--admin-surface)) !important;
+}
+
+:is(.admin-studio-ui, .admin-login-shell) :is(
+  [class~='bg-[#1b120c]'],
+  [class~='bg-[#261910]']
+):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: color-mix(in srgb, #f97316 11%, var(--admin-surface)) !important;
+}
+
+:is(.admin-studio-ui, .admin-login-shell) :is(
+  [class~='bg-[#180f12]'],
+  [class~='bg-[#221318]']
+):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: color-mix(in srgb, #f43f5e 11%, var(--admin-surface)) !important;
+}
+
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class~='text-white'], [class~='text-[#f1f3f5]'], [class~='text-[#f3f3f1]']):not(.obs-preview-frame):not(.obs-preview-frame *):not([class~='bg-sky-500']):not([class~='bg-sky-600']):not([class~='bg-blue-600']):not([class~='bg-emerald-600']):not([class~='bg-rose-500']):not([class~='bg-rose-600']):not([class~='bg-orange-500']):not([class~='bg-red-600']) {
   color: var(--admin-text) !important;
 }
 :is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class^='text-white/'], [class*=' text-white/']):not(.obs-preview-frame):not(.obs-preview-frame *) {
@@ -153,7 +232,7 @@
 :is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class^='bg-white/'], [class*=' bg-white/']):not(.obs-preview-frame):not(.obs-preview-frame *) {
   background-color: var(--admin-subtle) !important;
 }
-:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class^='bg-black/'], [class*=' bg-black/']):not(.obs-preview-frame):not(.obs-preview-frame *) {
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class^='bg-black/'], [class*=' bg-black/']):not(.fixed):not(.obs-preview-frame):not(.obs-preview-frame *) {
   background-color: var(--admin-raised) !important;
 }
 :is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] [class~='bg-white']:not(.obs-preview-frame):not(.obs-preview-frame *) {
@@ -239,9 +318,9 @@
     color: var(--admin-text) !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .16);
   }
-  .f-eyebrow, button.font-mono, label.font-mono {
+  .f-eyebrow, button.font-mono, label.font-mono, h1.uppercase, h2.uppercase, h3.uppercase, h4.uppercase {
     font-family: inherit;
-    letter-spacing: normal;
+    letter-spacing: -0.01em;
     text-transform: none;
   }
   .studio-controls { scrollbar-gutter: stable; }
@@ -249,9 +328,10 @@
 }
 
 @scope (.admin-studio-ui[data-theme="light"]) to (.obs-preview-frame) {
-  :is(.text-sky-200, .text-sky-300, .text-sky-400) { color: #176286; }
-  :is(.text-amber-300, .text-amber-400, .text-\[\#d4b675\], .text-\[\#f0dca4\]) { color: #775700; }
-  :is(.text-orange-300, .text-orange-400) { color: #a3450b; }
-  :is(.text-rose-200, .text-rose-300, .text-rose-400) { color: #aa3151; }
-  :is(.text-\[\#25c471\], .text-\[\#4be392\]) { color: #21694f; }
+  :is(.text-sky-200, .text-sky-300, .text-sky-400, .text-cyan-300, .text-cyan-400, .text-blue-300, .text-blue-400) { color: #0c5c85 !important; }
+  :is(.text-amber-200, .text-amber-300, .text-amber-400, .text-yellow-300, .text-yellow-400, .text-\[\#facc15\], .text-\[\#d4b675\], .text-\[\#f0dca4\]) { color: #7c5200 !important; }
+  :is(.text-orange-200, .text-orange-300, .text-orange-400) { color: #9a3412 !important; }
+  :is(.text-rose-200, .text-rose-300, .text-rose-400, .text-red-300, .text-red-400) { color: #9f1239 !important; }
+  :is(.text-\[\#25c471\], .text-\[\#4be392\], .text-emerald-300, .text-emerald-400, .text-teal-300, .text-teal-400) { color: #166544 !important; }
+  :is(.text-violet-300, .text-violet-400, .text-purple-300, .text-purple-400) { color: #5b3ca6 !important; }
 }

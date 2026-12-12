@@ -226,10 +226,10 @@ export default function MultiviewStudio({
     <div
       className={`${
         isStandalone ? 'h-screen w-screen' : 'fixed inset-0 z-[70]'
-      } admin-multiview bg-[#07090b] text-white flex flex-col overflow-hidden select-none`}
+      } admin-multiview admin-bg-canvas text-white flex flex-col overflow-hidden select-none`}
     >
       {/* Compact OBS Multiview Toolbar */}
-      <div className="shrink-0 h-10 px-3 bg-[#111416] border-b border-white/[0.08] flex items-center justify-between gap-2">
+      <div className="shrink-0 h-10 px-3 admin-bg-surface border-b border-white/[0.08] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
             <LayoutGrid className="w-3.5 h-3.5 text-[#4be392]" />
@@ -241,7 +241,7 @@ export default function MultiviewStudio({
           </span>
 
           {/* Quick Presets */}
-          <div className="hidden md:inline-flex items-center gap-1 bg-[#0b0d0e] border border-white/[0.08] rounded-md p-0.5 text-[10.5px]">
+          <div className="hidden md:inline-flex items-center gap-1 admin-bg-canvas border border-white/[0.08] rounded-md p-0.5 text-[10.5px]">
             <button
               type="button"
               onClick={() => setSlots(PRESETS.cameras)}
@@ -396,7 +396,7 @@ export default function MultiviewStudio({
               onDoubleClick={() => {
                 if (!editMode) triggerTake(opt, true);
               }}
-              className={`relative bg-[#050708] border-2 ${borderClass} overflow-hidden flex items-center justify-center cursor-pointer group transition-colors`}
+              className={`relative admin-bg-canvas border-2 ${borderClass} overflow-hidden flex items-center justify-center cursor-pointer group transition-colors`}
               title={
                 editMode
                   ? 'Pilih sumber untuk slot ini'
@@ -475,12 +475,12 @@ export default function MultiviewStudio({
                   <select
                     value={slotVal}
                     onChange={(e) => updateSlot(idx, e.target.value)}
-                    className="w-full bg-[#111416]/95 border border-[#d4b675]/60 rounded-md px-2 py-1 text-[11px] font-medium text-white focus:outline-none shadow-lg"
+                    className="w-full admin-bg-surface border border-[#d4b675]/60 rounded-md px-2 py-1 text-[11px] font-medium text-white focus:outline-none shadow-lg"
                   >
                     {['Kamera Live', 'Scene Kamera', 'Scene Lainnya', 'Kosong'].map((grp) => (
-                      <optgroup key={grp} label={grp} className="bg-[#111416]">
+                      <optgroup key={grp} label={grp} className="admin-bg-surface">
                         {MULTIVIEW_OPTIONS.filter((o) => o.group === grp).map((o) => (
-                          <option key={o.id} value={o.id} className="bg-[#111416] text-white">
+                          <option key={o.id} value={o.id} className="admin-bg-surface text-white">
                             {o.label}
                           </option>
                         ))}

@@ -88,7 +88,7 @@ export default function BattleRoyaleManager({
   return (
     <div className="space-y-6">
       {/* Header & Scoring Rule Legend */}
-      <div className="print-break-avoid bg-[#0e1311] border border-white/[0.1] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="print-break-avoid admin-bg-canvas border border-white/[0.1] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400 inline-flex items-center gap-1.5">
             <Flame className="w-3.5 h-3.5" />

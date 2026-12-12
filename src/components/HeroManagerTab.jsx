@@ -123,7 +123,7 @@ export default function HeroManagerTab({ heroes }) {
  {/* Form Tambah Hero Baru */}
  <form
  onSubmit={handleAddHero}
- className="lg:col-span-5 bg-[#121215] border border-white/[0.09] rounded-[18px] p-5 space-y-4 h-fit"
+ className="lg:col-span-5 admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-4 h-fit"
  >
  <div className="flex items-center justify-between border-b border-white/[0.09] pb-3">
  <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
@@ -231,7 +231,7 @@ export default function HeroManagerTab({ heroes }) {
  </form>
 
  {/* Daftar Hero Lokal */}
- <div className="lg:col-span-7 bg-[#121215] border border-white/[0.09] rounded-[18px] p-5 flex flex-col gap-4">
+ <div className="lg:col-span-7 admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 flex flex-col gap-4">
  <div className="flex flex-wrap items-center justify-between gap-3">
  <div>
  <h3 className="font-bold text-white text-sm uppercase tracking-wider">

@@ -317,7 +317,7 @@ export default function GameplayShareControl({ onToast }) {
       {showPicker && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setShowPicker(false)} />
-          <div className="absolute right-0 mt-2 w-80 bg-[#14181b] border border-white/[0.1] rounded-xl shadow-2xl p-3.5 z-50 space-y-3">
+          <div className="absolute right-0 mt-2 w-80 admin-bg-surface border border-white/[0.1] rounded-xl shadow-2xl p-3.5 z-50 space-y-3">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-[#4be392] flex items-center gap-1.5">

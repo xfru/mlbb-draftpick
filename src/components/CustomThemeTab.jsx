@@ -172,7 +172,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  </div>
 
  {/* 5 Template Layout Picker */}
- <div className="bg-[#121215] border border-white/[0.09] rounded-[18px] p-5 space-y-3.5">
+ <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-3.5">
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2">
  <LayoutTemplate className="w-4 h-4 text-[#f3f3f1]" />
@@ -209,7 +209,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  className={`w-full rounded-[12px] p-3.5 text-left border transition flex items-start justify-between gap-3 ${
  isSelected
  ? 'bg-white/12 border-[#d4b675]/50 shadow-amber-500/10'
- : 'admin-bg-canvas hover:bg-[#0f1311] border-white/[0.09] hover:border-white/[0.09]'
+ : 'admin-bg-canvas hover:admin-bg-surface border-white/[0.09] hover:border-white/[0.09]'
  }`}
  >
  <div className="space-y-1 min-w-0">
@@ -248,7 +248,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  </div>
 
  {/* Preset Tone Warna KG2 */}
- <div className="bg-[#121215] border border-white/[0.09] rounded-[18px] p-5 space-y-3">
+ <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-3">
  <div className="flex items-center gap-2">
  <Sparkles className="w-4 h-4 text-[#f3f3f1]" />
  <h3 className="font-bold text-white text-sm uppercase tracking-wider">
@@ -261,7 +261,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  key={p.name}
  type="button"
  onClick={() => updateTheme(p)}
- className="admin-bg-canvas hover:bg-[#0f1311] border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between gap-2 text-left transition"
+ className="admin-bg-canvas hover:admin-bg-surface border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between gap-2 text-left transition"
  >
  <span className="text-xs font-medium text-[#f3f3f1] truncate">
  {p.name}
@@ -294,7 +294,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  </div>
 
  {/* Custom Colors & Opacity */}
- <div className="bg-[#121215] border border-white/[0.09] rounded-[18px] p-5 space-y-3">
+ <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-3">
  <div className="flex items-center gap-2 mb-1">
  <Palette className="w-4 h-4 text-[#f3f3f1]" />
  <h3 className="font-bold text-white text-sm uppercase tracking-wider">
@@ -344,7 +344,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  </div>
 
  {/* Logo Turnamen, Aksen & Visual Toggles */}
- <div className="bg-[#121215] border border-white/[0.09] rounded-[18px] p-5 space-y-3">
+ <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-3">
  <div className="flex items-center gap-2 mb-1">
  <Eye className="w-4 h-4 text-[#25c471]" />
  <h3 className="font-bold text-white text-sm uppercase tracking-wider">
@@ -380,7 +380,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3.5 flex items-center justify-between gap-4"
  >
  <div className="flex items-center gap-3 min-w-0">
- <div className="w-14 h-12 rounded-[12px] bg-[#110d07] border border-[#d4b675]/50 flex items-center justify-center overflow-hidden shrink-0">
+ <div className="w-14 h-12 rounded-[12px] admin-bg-surface border border-[#d4b675]/50 flex items-center justify-center overflow-hidden shrink-0">
  <img
  src={currentUrl}
  alt={asset.title}
@@ -467,7 +467,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
 
  {/* Right Sticky Live Preview */}
  <div className="lg:col-span-6">
- <div className="lg:sticky lg:top-20 bg-[#121215] border border-white/[0.09] rounded-[18px] p-4 space-y-3">
+ <div className="lg:sticky lg:top-20 admin-bg-surface border border-white/[0.09] rounded-[18px] p-4 space-y-3">
  <div className="flex items-center justify-between">
  <span className="text-xs font-bold uppercase tracking-wider text-white/70">
  Live Preview OBS —{' '}
