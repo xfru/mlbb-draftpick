@@ -438,3 +438,13 @@
 .admin-studio-ui :is(.admin-nav, .admin-steps, .admin-settings-tabs) button { border-radius: var(--r-sm) !important; }
 .admin-login-shell :is(input, select, textarea, button) { border-radius: var(--r-md) !important; }
 .admin-login-shell .admin-login-card { border-radius: var(--r-lg) !important; }
+
+/* Root cause of mixed radius: index.css forces `* { border-radius: 0 !important }` for the broadcast look.
+   Operator UI re-enables one consistent default for every element; classed radii above still win. */
+:where(.admin-studio-ui, .admin-login-shell) :where(*:not(.obs-preview-frame *):not(.obs-preview-frame)) { border-radius: var(--r-md) !important; }
+.admin-studio-ui :where(input[type='checkbox'], input[type='radio']):not(.obs-preview-frame *) { border-radius: 4px !important; }
+.admin-studio-ui :where(input[type='radio']):not(.obs-preview-frame *) { border-radius: 999px !important; }
+.admin-studio-ui :where(svg, svg *, path, hr, tr, td, th, option, optgroup):not(.obs-preview-frame *) { border-radius: 0 !important; }
+.admin-studio-ui :where(table):not(.obs-preview-frame *) { border-radius: var(--r-md) !important; }
+.admin-studio-ui :where(body, html) { border-radius: 0 !important; }
+.admin-studio-ui, .admin-login-shell { border-radius: 0 !important; }
