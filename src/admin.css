@@ -421,3 +421,20 @@
   }
   .tracking-\[0\.14em\], .tracking-\[0\.18em\] { letter-spacing: normal; }
 }
+
+/* ===== Unified radius scale: 6px chips, 8px controls, 12px cards (pills stay round). ===== */
+.admin-studio-ui, .admin-login-shell { --r-sm: 6px; --r-md: 8px; --r-lg: 12px; }
+
+.admin-studio-ui :is([class~='rounded'], [class~='rounded-sm'], [class~='rounded-[1px]'], [class~='rounded-[2px]'], [class~='rounded-[4px]']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: var(--r-sm) !important; }
+.admin-studio-ui :is([class~='rounded-md'], [class~='rounded-lg'], [class~='rounded-[7px]'], [class~='rounded-[8px]'], [class~='rounded-[10px]']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: var(--r-md) !important; }
+.admin-studio-ui :is([class~='rounded-xl'], [class~='rounded-2xl'], [class~='rounded-3xl'], [class~='rounded-[12px]'], [class~='rounded-[14px]'], [class~='rounded-[16px]'], [class~='rounded-[18px]'], [class~='rounded-[20px]']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: var(--r-lg) !important; }
+.admin-studio-ui [class~='rounded-t-xl']:not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: var(--r-lg) var(--r-lg) 0 0 !important; }
+
+/* Square leftovers: any bordered or filled control without an explicit radius gets the control radius. */
+.admin-studio-ui :is(button, a, label, summary):not([class*='rounded']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: var(--r-md); }
+.admin-studio-ui :is(div, span, section, aside, header):is([class~='border'], [class~='border-2']):not([class*='rounded']):not(.obs-preview-frame):not(.obs-preview-frame *):not(.fixed):not(.inset-0) { border-radius: var(--r-md); }
+.admin-studio-ui :is(.admin-pane, .admin-card, .admin-popover, .confirm-sheet):not(.obs-preview-frame *) { border-radius: var(--r-lg) !important; }
+.admin-studio-ui :is(.admin-nav, .admin-steps, .admin-settings-tabs) { border-radius: var(--r-md) !important; }
+.admin-studio-ui :is(.admin-nav, .admin-steps, .admin-settings-tabs) button { border-radius: var(--r-sm) !important; }
+.admin-login-shell :is(input, select, textarea, button) { border-radius: var(--r-md) !important; }
+.admin-login-shell .admin-login-card { border-radius: var(--r-lg) !important; }
