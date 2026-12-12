@@ -104,12 +104,12 @@ export default function BattleRoyaleManager({
             <select
               value={preset}
               onChange={(e) => onSavePatch({ brPreset: e.target.value })}
-              className="bg-[#080a09] border border-white/15 text-amber-300 font-mono text-xs px-3 py-1.5 focus:outline-none"
+              className="admin-bg-canvas border border-white/15 text-amber-300 font-mono text-xs px-3 py-1.5 focus:outline-none"
             >
-              <option value="ff" className="bg-[#0f1311]">
+              <option value="ff" className="admin-bg-surface">
                 Free Fire (FFWS: 12-9-8-7...)
               </option>
-              <option value="pubgm" className="bg-[#0f1311]">
+              <option value="pubgm" className="admin-bg-surface">
                 PUBG Mobile (PMGC: 10-6-5-4...)
               </option>
             </select>
@@ -118,7 +118,7 @@ export default function BattleRoyaleManager({
       </div>
 
       {/* Overall Leaderboard Table */}
-      <div className="print-break-avoid bg-[#0f1311] border border-white/[0.09] overflow-hidden">
+      <div className="print-break-avoid admin-bg-surface border border-white/[0.09] overflow-hidden">
         <div className="px-5 py-3.5 bg-white/[0.03] border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Trophy className="w-4 h-4 text-[#d4b675]" />
@@ -202,7 +202,7 @@ export default function BattleRoyaleManager({
       </div>
 
       {/* Per-Match Score Input (Admin) or Match Breakdown (Public) */}
-      <div className="no-print bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+      <div className="no-print admin-bg-surface border border-white/[0.09] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
           <div className="flex flex-wrap items-center gap-1.5">
             {brRounds.map((r, idx) => (
@@ -240,7 +240,7 @@ export default function BattleRoyaleManager({
                   value={activeRound.map || ''}
                   onChange={(e) => updateRoundMeta(safeRoundIdx, { map: e.target.value.toUpperCase() })}
                   placeholder="MAP"
-                  className="w-28 px-2 py-1 bg-[#080a09] border border-white/15 text-white font-mono text-[11px] uppercase"
+                  className="w-28 px-2 py-1 admin-bg-canvas border border-white/15 text-white font-mono text-[11px] uppercase"
                 />
               </label>
               <button
@@ -286,7 +286,7 @@ export default function BattleRoyaleManager({
               return (
                 <div
                   key={team.id}
-                  className={`px-3.5 py-2.5 bg-[#080a09] border flex items-center justify-between gap-3 ${
+                  className={`px-3.5 py-2.5 admin-bg-canvas border flex items-center justify-between gap-3 ${
                     Number(entry.rank) === 1
                       ? 'border-amber-400/55 bg-amber-500/[0.08]'
                       : 'border-white/[0.08]'
@@ -331,7 +331,7 @@ export default function BattleRoyaleManager({
                             })
                           }
                           title="Placement Rank (1 = Booyah/WWCD, 0 = belum main)"
-                          className="w-12 px-1.5 py-1 bg-[#0f1311] border border-white/15 text-amber-300 text-center font-bold"
+                          className="w-12 px-1.5 py-1 admin-bg-surface border border-white/15 text-amber-300 text-center font-bold"
                         />
                       </label>
                       <label className="inline-flex items-center gap-1 text-white/50">
@@ -346,7 +346,7 @@ export default function BattleRoyaleManager({
                             })
                           }
                           title="Total Kill Match ini"
-                          className="w-12 px-1.5 py-1 bg-[#0f1311] border border-white/15 text-sky-300 text-center font-bold"
+                          className="w-12 px-1.5 py-1 admin-bg-surface border border-white/15 text-sky-300 text-center font-bold"
                         />
                       </label>
                       <span className="w-14 text-right font-bold text-[#4be392] tabular-nums">

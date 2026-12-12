@@ -226,7 +226,7 @@ export default function MultiviewStudio({
     <div
       className={`${
         isStandalone ? 'h-screen w-screen' : 'fixed inset-0 z-[70]'
-      } bg-[#07090b] text-white flex flex-col overflow-hidden select-none`}
+      } admin-multiview bg-[#07090b] text-white flex flex-col overflow-hidden select-none`}
     >
       {/* Compact OBS Multiview Toolbar */}
       <div className="shrink-0 h-10 px-3 bg-[#111416] border-b border-white/[0.08] flex items-center justify-between gap-2">

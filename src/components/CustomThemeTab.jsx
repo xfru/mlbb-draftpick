@@ -61,7 +61,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  };
 
  const renderColorInput = (label, key, desc) => (
- <div className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3.5 flex items-center justify-between gap-3">
+ <div className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3.5 flex items-center justify-between gap-3">
  <div>
  <div className="text-xs font-semibold text-white">{label}</div>
  <div className="text-[11px] text-white/45">{desc}</div>
@@ -86,7 +86,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  <button
  type="button"
  onClick={() => updateTheme({ [key]: !active })}
- className="w-full bg-[#080a09] border border-white/[0.09] hover:border-white/[0.09] rounded-[12px] p-3.5 flex items-center justify-between gap-4 text-left transition"
+ className="w-full admin-bg-canvas border border-white/[0.09] hover:border-white/[0.09] rounded-[12px] p-3.5 flex items-center justify-between gap-4 text-left transition"
  >
  <div>
  <div className="text-xs font-semibold text-white">{label}</div>
@@ -112,7 +112,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  {/* Left Controls */}
  <div className="lg:col-span-6 space-y-5">
  {/* 1-Packet Unified MLBB Theme Pack Picker (Applies to ALL 15 Stream Deck Keys!) */}
- <div className="bg-[#0f1311] border border-[#d4b675]/35 rounded-[18px] p-5 space-y-3.5">
+ <div className="admin-bg-surface border border-[#d4b675]/35 rounded-[18px] p-5 space-y-3.5">
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2">
  <Sparkles className="w-4 h-4 text-[#d4b675]" />
@@ -139,7 +139,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  className={`w-full text-left p-3.5 rounded-[14px] border transition-all flex items-start justify-between gap-3 ${
  isSel
  ? 'bg-[#13221a] border-[#25c471] text-white'
- : 'bg-[#080a09] hover:bg-white/[0.04] border-white/[0.09] text-white/80'
+ : 'admin-bg-canvas hover:bg-white/[0.04] border-white/[0.09] text-white/80'
  }`}
  >
  <div className="space-y-1 min-w-0">
@@ -209,7 +209,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  className={`w-full rounded-[12px] p-3.5 text-left border transition flex items-start justify-between gap-3 ${
  isSelected
  ? 'bg-white/12 border-[#d4b675]/50 shadow-amber-500/10'
- : 'bg-[#080a09] hover:bg-[#0f1311] border-white/[0.09] hover:border-white/[0.09]'
+ : 'admin-bg-canvas hover:bg-[#0f1311] border-white/[0.09] hover:border-white/[0.09]'
  }`}
  >
  <div className="space-y-1 min-w-0">
@@ -261,7 +261,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  key={p.name}
  type="button"
  onClick={() => updateTheme(p)}
- className="bg-[#080a09] hover:bg-[#0f1311] border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between gap-2 text-left transition"
+ className="admin-bg-canvas hover:bg-[#0f1311] border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between gap-2 text-left transition"
  >
  <span className="text-xs font-medium text-[#f3f3f1] truncate">
  {p.name}
@@ -323,7 +323,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  'Blok header, garis kartu, dan indikator giliran tim kanan'
  )}
 
- <div className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3.5 space-y-2">
+ <div className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3.5 space-y-2">
  <div className="flex items-center justify-between">
  <span className="text-xs font-semibold text-white">
  Tingkat Ketebalan / Opacity Bar
@@ -377,7 +377,7 @@ export default function CustomThemeTab({ state, heroMap, clockOffset, emit }) {
  return (
  <div
  key={asset.key}
- className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3.5 flex items-center justify-between gap-4"
+ className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3.5 flex items-center justify-between gap-4"
  >
  <div className="flex items-center gap-3 min-w-0">
  <div className="w-14 h-12 rounded-[12px] bg-[#110d07] border border-[#d4b675]/50 flex items-center justify-center overflow-hidden shrink-0">

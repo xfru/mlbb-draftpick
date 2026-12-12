@@ -315,7 +315,7 @@ export default function BroadcastTab({
  {/* Left Controls */}
  <div className={hideRightPreview ? 'space-y-4' : 'lg:col-span-6 space-y-4'}>
  {/* Clean 3-Section Minimalist Sub-Nav */}
- <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] p-1 rounded-[12px]">
+ <div className="flex items-center gap-1 admin-bg-surface border border-white/[0.09] p-1 rounded-[12px]">
  {[
  { id: 'scenes', label: 'Scene & Opening' },
  { id: 'ingame', label: 'Header, Kamera & OCR' },
@@ -338,7 +338,7 @@ export default function BroadcastTab({
 
  {/* 1. Broadcast Scene Switcher & Stinger Transition */}
  {panelView === 'scenes' && (
- <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-3.5">
+ <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-3.5">
  <div className="flex items-center justify-between gap-2">
  <div className="flex items-center gap-2">
  <Tv className="w-4 h-4 text-[#f3f3f1]" />
@@ -367,7 +367,7 @@ export default function BroadcastTab({
  className={`p-3 rounded-[12px] border text-left transition ${
  active
  ? 'bg-white/15 border-[#d4b675]/50 text-[#080a09] shadow'
- : 'bg-[#080a09] hover:bg-[#0f1311] border-white/[0.09] text-white/70'
+ : 'admin-bg-canvas hover:bg-[#0f1311] border-white/[0.09] text-white/70'
  }`}
  >
  <div className="text-xs font-bold flex items-center justify-between">
@@ -389,7 +389,7 @@ export default function BroadcastTab({
  autoStinger: !(broadcast.autoStinger !== false)
  })
  }
- className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between text-left"
+ className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3 flex items-center justify-between text-left"
  >
  <div>
  <div className="text-xs font-semibold text-white">
@@ -416,7 +416,7 @@ export default function BroadcastTab({
 
  {/* 2. Sound Effects (SFX) Control */}
  {panelView === 'sfx' && (
- <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-3.5">
+ <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-3.5">
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2">
  {sfxEnabled ? (
@@ -436,14 +436,14 @@ export default function BroadcastTab({
  className={`px-3 py-1 rounded-[12px] text-xs font-bold border transition ${
  sfxEnabled
  ? 'bg-white/15 border-[#25c471]/60 text-[#25c471]'
- : 'bg-[#080a09] border-[#d4b675]/70 text-[#d4b675]'
+ : 'admin-bg-canvas border-[#d4b675]/70 text-[#d4b675]'
  }`}
  >
  {sfxEnabled ? 'SFX AKTIF' : 'SFX MUTE'}
  </button>
  </div>
 
- <div className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3 space-y-2">
+ <div className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3 space-y-2">
  <div className="flex items-center justify-between text-xs">
  <span className="text-white/70 font-medium">Volume SFX di OBS</span>
  <span className="font-mono text-[#f3f3f1] font-bold">
@@ -481,7 +481,7 @@ export default function BroadcastTab({
  return (
  <div
  key={s.id}
- className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-1.5 flex items-center justify-between gap-1"
+ className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-1.5 flex items-center justify-between gap-1"
  >
  <button
  type="button"
@@ -543,7 +543,7 @@ export default function BroadcastTab({
 
  {/* 3. Opening Frame Settings */}
  {panelView === 'scenes' && (
- <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-3">
+ <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-3">
  <div className="flex items-center gap-2">
  <Clock className="w-4 h-4 text-[#f3f3f1]" />
  <h3 className="font-bold text-white text-sm uppercase tracking-wider">
@@ -560,7 +560,7 @@ export default function BroadcastTab({
  value={openingTitle}
  onChange={(e) => setOpeningTitle(e.target.value)}
  onBlur={() => emit('broadcast:update', { openingTitle })}
- className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#d4b675]/50"
+ className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#d4b675]/50"
  />
  </div>
  <div>
@@ -572,7 +572,7 @@ export default function BroadcastTab({
  value={openingSubtitle}
  onChange={(e) => setOpeningSubtitle(e.target.value)}
  onBlur={() => emit('broadcast:update', { openingSubtitle })}
- className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#d4b675]/50"
+ className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#d4b675]/50"
  />
  </div>
  </div>
@@ -587,7 +587,7 @@ export default function BroadcastTab({
  openingCountdownEndsAt: Date.now() + m * 60 * 1000
  })
  }
- className="px-2.5 py-1 rounded-[12px] bg-[#080a09] hover:bg-white/[0.06] border border-white/[0.09] text-xs font-semibold text-[#f3f3f1]"
+ className="px-2.5 py-1 rounded-[12px] admin-bg-canvas hover:bg-white/[0.06] border border-white/[0.09] text-xs font-semibold text-[#f3f3f1]"
  >
  Mulai {m} Menit
  </button>
@@ -597,7 +597,7 @@ export default function BroadcastTab({
  onClick={() =>
  emit('broadcast:update', { openingCountdownEndsAt: null })
  }
- className="px-2.5 py-1 rounded-[12px] bg-[#080a09] hover:bg-white/[0.06] border border-white/[0.09] text-xs text-white/45"
+ className="px-2.5 py-1 rounded-[12px] admin-bg-canvas hover:bg-white/[0.06] border border-white/[0.09] text-xs text-white/45"
  >
  Matikan Timer
  </button>
@@ -607,7 +607,7 @@ export default function BroadcastTab({
 
  {/* 4. In-Game Header HUD + Auto-OCR Deteksi Otomatis */}
  {panelView === 'ingame' && (
- <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">
+ <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-4">
  <div className="flex items-center justify-between">
  <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
  <ScanEye className="w-4 h-4 text-sky-400" />
@@ -647,7 +647,7 @@ export default function BroadcastTab({
  className={`p-2.5 rounded-[12px] border text-left transition ${
  selected
  ? 'bg-white/15 border-[#d4b675]/50 text-[#080a09]'
- : 'bg-[#080a09] hover:bg-[#0f1311] border-white/[0.09] text-white/70'
+ : 'admin-bg-canvas hover:bg-[#0f1311] border-white/[0.09] text-white/70'
  }`}
  >
  <div className="text-xs font-bold">{hs.name}</div>
@@ -666,7 +666,7 @@ export default function BroadcastTab({
  className={`p-3 rounded-[12px] border text-left transition ${
  (ingame.mode || 'frame') === 'frame'
  ? 'bg-white/15 border-[#d4b675]/50 text-[#080a09]'
- : 'bg-[#080a09] border-white/[0.09] text-white/45'
+ : 'admin-bg-canvas border-white/[0.09] text-white/45'
  }`}
  >
  <div className="text-xs font-bold">Mode Bingkai Transparan</div>
@@ -680,7 +680,7 @@ export default function BroadcastTab({
  className={`p-3 rounded-[12px] border text-left transition ${
  ingame.mode === 'custom'
  ? 'bg-white/15 border-[#d4b675]/50 text-[#080a09]'
- : 'bg-[#080a09] border-white/[0.09] text-white/45'
+ : 'admin-bg-canvas border-white/[0.09] text-white/45'
  }`}
  >
  <div className="text-xs font-bold">Mode Custom + Auto-OCR</div>
@@ -691,7 +691,7 @@ export default function BroadcastTab({
  </div>
 
  {/* Auto-OCR Screen Capture Control */}
- <div className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3.5 space-y-3">
+ <div className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3.5 space-y-3">
  <div className="flex flex-wrap items-center justify-between gap-2">
  <div>
  <div className="text-xs font-bold text-white">
@@ -801,7 +801,7 @@ export default function BroadcastTab({
  ].map(({ side, label, color }) => (
  <div
  key={side}
- className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3 space-y-2"
+ className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3 space-y-2"
  >
  <div className={`text-xs font-bold uppercase truncate ${color}`}>
  {label}
@@ -821,7 +821,7 @@ export default function BroadcastTab({
  <button
  type="button"
  onClick={() => stepStat(row.key, -1)}
- className="p-1 bg-[#0f1311] rounded hover:bg-white/[0.06]"
+ className="p-1 admin-bg-surface rounded hover:bg-white/[0.06]"
  >
  <Minus className="w-3 h-3" />
  </button>
@@ -831,7 +831,7 @@ export default function BroadcastTab({
  <button
  type="button"
  onClick={() => stepStat(row.key, 1)}
- className="p-1 bg-[#0f1311] rounded hover:bg-white/[0.06]"
+ className="p-1 admin-bg-surface rounded hover:bg-white/[0.06]"
  >
  <Plus className="w-3 h-3" />
  </button>
@@ -846,7 +846,7 @@ export default function BroadcastTab({
  onChange={(e) =>
  updateIngame({ [`${side}Gold`]: e.target.value })
  }
- className="w-20 bg-[#0f1311] border border-white/[0.09] rounded px-2 py-0.5 text-right text-xs text-[#f3f3f1] font-bold"
+ className="w-20 admin-bg-surface border border-white/[0.09] rounded px-2 py-0.5 text-right text-xs text-[#f3f3f1] font-bold"
  />
  </div>
  </div>
@@ -864,7 +864,7 @@ export default function BroadcastTab({
  value={ingame.gameTime || '00:00'}
  onChange={(e) => updateIngame({ gameTime: e.target.value })}
  placeholder="00:43"
- className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#d4b675]/50"
+ className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#d4b675]/50"
  />
  </div>
  <div className="sm:col-span-2">
@@ -876,13 +876,13 @@ export default function BroadcastTab({
  value={ingame.casters || ''}
  onChange={(e) => updateIngame({ casters: e.target.value })}
  placeholder="Contoh: CASTER A | CASTER B"
- className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#d4b675]/50"
+ className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#d4b675]/50"
  />
  </div>
  </div>
 
  {/* Bottom-Left & Bottom-Right Synchronized Team Camera Controls */}
- <div className="bg-[#080a09] border border-white/[0.09] rounded-[12px] p-3.5 space-y-3">
+ <div className="admin-bg-canvas border border-white/[0.09] rounded-[12px] p-3.5 space-y-3">
  <div className="flex items-center justify-between gap-2">
  <div>
  <div className="text-xs font-bold text-white flex items-center gap-1.5">
@@ -913,7 +913,7 @@ export default function BroadcastTab({
  {ingame.showCameras !== false && (
  <div className="space-y-3 pt-1">
  {/* Layout Toggle for Scene 6: Full Kamera (Tanpa Game) */}
- <div className="flex items-center justify-between gap-2 bg-[#0f1311] border border-white/[0.09] rounded-[12px] px-3 py-2">
+ <div className="flex items-center justify-between gap-2 admin-bg-surface border border-white/[0.09] rounded-[12px] px-3 py-2">
  <span className="text-[11px] font-semibold text-white/70">
  Layout Scene "Full Kamera":
  </span>
@@ -931,7 +931,7 @@ export default function BroadcastTab({
  className={`px-2 py-1 rounded text-[10px] font-bold transition ${
  (broadcast.fullCamLayout || 'dual') === opt.id
  ? 'bg-white text-slate-950'
- : 'bg-[#080a09] text-white/45 hover:text-white'
+ : 'admin-bg-canvas text-white/45 hover:text-white'
  }`}
  >
  {opt.label}
@@ -959,7 +959,7 @@ export default function BroadcastTab({
  return (
  <div
  key={cam.slot}
- className="bg-[#0f1311] border border-white/[0.09] rounded-[12px] p-3 space-y-2"
+ className="admin-bg-surface border border-white/[0.09] rounded-[12px] p-3 space-y-2"
  >
  <div className="flex items-center justify-between gap-1">
  <span className={`text-[11px] font-bold truncate ${cam.color}`}>
@@ -998,7 +998,7 @@ export default function BroadcastTab({
  updateIngame({ [cam.urlKey]: e.target.value })
  }
  placeholder="Atau tempel URL VDO.Ninja / IP Cam..."
- className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-2.5 py-1 text-[11px] text-[#f3f3f1] focus:outline-none focus:border-[#d4b675]/50"
+ className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-2.5 py-1 text-[11px] text-[#f3f3f1] focus:outline-none focus:border-[#d4b675]/50"
  />
  </div>
  );
@@ -1014,7 +1014,7 @@ export default function BroadcastTab({
  {/* Right Sticky Live Broadcast Preview */}
  {!hideRightPreview && (
  <div className="lg:col-span-6">
- <div className="lg:sticky lg:top-20 bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-4 space-y-3">
+ <div className="lg:sticky lg:top-20 admin-bg-surface border border-white/[0.09] rounded-[18px] p-4 space-y-3">
  <div className="flex items-center justify-between">
  <span className="text-xs font-bold uppercase tracking-wider text-white/70">
  Live Broadcast Preview OBS —{' '}

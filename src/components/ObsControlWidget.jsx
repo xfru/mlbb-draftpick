@@ -199,7 +199,7 @@ export default function ObsControlWidget({ onToast }) {
 
       {/* Popover Deck */}
       {open && (
-        <div className="absolute right-0 top-full mt-2 z-50 w-[340px] bg-[#0c100e] border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-4 space-y-3.5">
+        <div className="absolute right-0 top-full mt-2 z-50 w-[340px] admin-bg-surface border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-4 space-y-3.5">
           <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
             <div className="flex items-center gap-2 font-mono text-[11px] font-black uppercase tracking-wider text-white">
               <Activity className="w-4 h-4 text-[#4be392]" />
@@ -225,7 +225,7 @@ export default function ObsControlWidget({ onToast }) {
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder="ws://127.0.0.1:4455"
-                  className="w-full bg-[#080a09] border border-white/15 px-2.5 py-1.5 font-mono text-xs text-white"
+                  className="w-full admin-bg-canvas border border-white/15 px-2.5 py-1.5 font-mono text-xs text-white"
                 />
               </div>
               <div className="space-y-1">
@@ -237,7 +237,7 @@ export default function ObsControlWidget({ onToast }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Kosongkan jika auth dimatikan di OBS"
-                  className="w-full bg-[#080a09] border border-white/15 px-2.5 py-1.5 font-mono text-xs text-white"
+                  className="w-full admin-bg-canvas border border-white/15 px-2.5 py-1.5 font-mono text-xs text-white"
                 />
               </div>
               {errMsg && (
@@ -260,15 +260,15 @@ export default function ObsControlWidget({ onToast }) {
             <div className="space-y-3">
               {/* Telemetry Strip */}
               <div className="grid grid-cols-3 gap-1.5 font-mono text-center">
-                <div className="p-2 bg-[#080a09] border border-white/10">
+                <div className="p-2 admin-bg-canvas border border-white/10">
                   <div className="text-[9px] text-white/45">FPS</div>
                   <div className="text-sm font-black text-[#4be392]">{stats.fps}</div>
                 </div>
-                <div className="p-2 bg-[#080a09] border border-white/10">
+                <div className="p-2 admin-bg-canvas border border-white/10">
                   <div className="text-[9px] text-white/45">CPU</div>
                   <div className="text-sm font-black text-white">{stats.cpu}%</div>
                 </div>
-                <div className="p-2 bg-[#080a09] border border-white/10">
+                <div className="p-2 admin-bg-canvas border border-white/10">
                   <div className="text-[9px] text-white/45">DROP</div>
                   <div
                     className={`text-sm font-black ${
@@ -337,7 +337,7 @@ export default function ObsControlWidget({ onToast }) {
                         className={`px-2 py-1 font-mono text-[10px] border transition ${
                           currentScene === sc
                             ? 'bg-[#25c471]/20 border-[#25c471]/60 text-[#4be392] font-bold'
-                            : 'bg-[#080a09] border-white/12 text-white/65 hover:text-white'
+                            : 'admin-bg-canvas border-white/12 text-white/65 hover:text-white'
                         }`}
                       >
                         {sc}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import ThemeButton from './ThemeButton.jsx';
 import { Link } from 'react-router-dom';
 import { Lock, ArrowRight, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
@@ -9,6 +10,8 @@ export default function AdminLoginGate({
   title = 'Admin',
   accentTitle = 'Control',
   subtitle = 'Masukkan PIN Admin untuk mengelola kompetisi, Draft Pick, Kamera & Stream Deck OBS.',
+  theme,
+  onToggleTheme,
   children
 }) {
   const { authenticateSocket } = useDraft() || {};
@@ -98,7 +101,7 @@ export default function AdminLoginGate({
 
   if (status === 'checking') {
     return (
-      <div className="min-h-screen bg-[#080a09] text-white/50 flex items-center justify-center font-mono text-xs uppercase tracking-widest">
+      <div data-theme={theme} className={`${theme ? 'admin-login-shell ' : ''}min-h-screen admin-bg-canvas text-white/50 flex items-center justify-center font-mono text-xs uppercase tracking-widest`}>
         MEMERIKSA AKSES ADMIN...
       </div>
     );
@@ -109,21 +112,23 @@ export default function AdminLoginGate({
   }
 
   return (
-    <div className="relative min-h-screen bg-[#0b0d0e] text-[#f1f3f5] flex items-center justify-center p-6 overflow-hidden">
+    <div data-theme={theme} className={`${theme ? 'admin-login-shell ' : ''}relative min-h-screen admin-bg-canvas text-[#f1f3f5] flex items-center justify-center p-6 overflow-hidden`}>
       <div
         className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[640px] h-[300px] rounded-full opacity-20 blur-3xl"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(37,196,113,0.3) 0%, rgba(212,182,117,0.14) 55%, transparent 75%)'
+            theme
+              ? 'radial-gradient(ellipse at center, rgba(148,163,184,0.16) 0%, transparent 75%)'
+              : 'radial-gradient(ellipse at center, rgba(37,196,113,0.3) 0%, rgba(212,182,117,0.14) 55%, transparent 75%)'
         }}
       />
 
-      <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[#111416] border border-white/[0.09] shadow-[0_24px_80px_rgba(0,0,0,0.65)] p-7 space-y-6">
+      <div className={`${theme ? 'admin-login-card ' : ''}relative z-10 w-full max-w-sm rounded-2xl admin-bg-surface border border-white/[0.09] shadow-[0_24px_80px_rgba(0,0,0,0.65)] p-7 space-y-6`}>
         <div className="text-center space-y-2.5">
-          <div className="inline-flex items-baseline gap-1">
+          {!theme && <div className="inline-flex items-baseline gap-1">
             <span className="text-lg font-semibold tracking-[-0.03em] text-white">KG2</span>
             <span className="font-editorial italic text-xl text-[#d4b675]">esports</span>
-          </div>
+          </div>}
 
           <div>
             <h1 className="text-xl font-medium tracking-[-0.02em] text-white">
@@ -152,6 +157,7 @@ export default function AdminLoginGate({
               />
               <button
                 type="button"
+                aria-label={showPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
                 onClick={() => setShowPin((v) => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 hover:text-white"
               >
@@ -164,7 +170,7 @@ export default function AdminLoginGate({
           <button
             type="submit"
             disabled={submitting || !pin.trim()}
-            className="f-btn-light w-full py-2.5 text-xs disabled:opacity-40 flex items-center justify-center gap-2"
+            className={`${theme ? 'admin-primary-button ' : 'f-btn-light '}w-full py-2.5 text-xs disabled:opacity-40 flex items-center justify-center gap-2`}
           >
             {submitting ? 'Memverifikasi...' : 'Masuk Studio Admin'}
             <ArrowRight className="w-3.5 h-3.5" />
@@ -172,7 +178,7 @@ export default function AdminLoginGate({
         </form>
 
         <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between text-[11px] text-white/45">
-          <span>Single Admin Gate</span>
+          {onToggleTheme ? <ThemeButton theme={theme} onToggle={onToggleTheme} /> : <span>Single Admin Gate</span>}
           <Link
             to="/"
             className="inline-flex items-center gap-1 text-[#d4b675] hover:text-white transition-colors"

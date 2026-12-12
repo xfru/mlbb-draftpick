@@ -168,7 +168,7 @@ export default function TournamentWizardView({
   ];
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       {/* Header + Stepper */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.09]">
         <div className="flex items-center gap-3">
@@ -181,15 +181,15 @@ export default function TournamentWizardView({
             <ArrowLeft className="w-3.5 h-3.5" />
           </button>
           <div>
-            <div className="f-eyebrow">TOURNAMENT SETUP</div>
-            <h1 className="text-xl font-normal tracking-[-0.02em] text-[#f3f3f1]">
+            <div className="f-eyebrow">PENGATURAN TURNAMEN</div>
+            <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f3f3f1]">
               {tournament.name}
             </h1>
           </div>
         </div>
 
         {/* Minimalist 3-Step Pill Bar */}
-        <div className="flex items-center gap-1 p-1 rounded-full border border-white/15 bg-white/[0.03]">
+        <div className="admin-steps flex items-center gap-1 p-1 rounded-lg border border-white/15 bg-white/[0.03] max-w-full overflow-x-auto">
           {steps.map((s) => {
             const active = step === s.id;
             const done = step > s.id;
@@ -197,10 +197,11 @@ export default function TournamentWizardView({
               <button
                 key={s.id}
                 type="button"
+                aria-current={active ? 'step' : undefined}
                 onClick={() => goStep(s.id)}
-                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md text-xs whitespace-nowrap transition-colors ${
                   active
-                    ? 'bg-white text-[#080a09] font-medium'
+                    ? 'bg-white/[0.12] text-white font-semibold'
                     : done
                       ? 'text-[#4be392] hover:bg-white/[0.06]'
                       : 'text-white/55 hover:text-white'
@@ -219,7 +220,7 @@ export default function TournamentWizardView({
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Identitas Turnamen */}
-            <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-6 space-y-5">
+            <div className="admin-card admin-bg-surface border border-white/[0.09] rounded-[18px] p-6 space-y-5">
               <div className="f-eyebrow">IDENTITAS & PRIVASI</div>
 
               <div className="space-y-1.5">
@@ -237,8 +238,8 @@ export default function TournamentWizardView({
 
               <div className="space-y-1.5">
                 <label className="text-xs text-white/70">Link Publik Turnamen</label>
-                <div className="flex items-center rounded-[12px] bg-[#080a09] border border-white/[0.09] overflow-hidden">
-                  <span className="px-3 py-2 font-mono text-xs text-white/45 bg-[#0c100e] border-r border-white/[0.09]">
+                <div className="flex items-center rounded-[12px] admin-bg-canvas border border-white/[0.09] overflow-hidden">
+                  <span className="px-3 py-2 font-mono text-xs text-white/45 admin-bg-surface border-r border-white/[0.09]">
                     /t/
                   </span>
                   <input
@@ -263,7 +264,7 @@ export default function TournamentWizardView({
 
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/[0.09]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-[12px] bg-[#080a09] border border-white/[0.09] flex items-center justify-center p-1.5">
+                  <div className="w-10 h-10 rounded-[12px] admin-bg-canvas border border-white/[0.09] flex items-center justify-center p-1.5">
                     {tournament.logo ? (
                       <img src={tournament.logo} alt="" className="w-full h-full object-contain" />
                     ) : (
@@ -288,7 +289,7 @@ export default function TournamentWizardView({
                       visibility: tournament.visibility === 'public' ? 'private' : 'public'
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#080a09] border border-white/[0.09] hover:border-[#d4b675]/50 font-mono text-[11px] uppercase tracking-[0.06em]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] admin-bg-canvas border border-white/[0.09] hover:border-[#d4b675]/50 font-mono text-[11px] uppercase tracking-[0.06em]"
                   style={{
                     color: tournament.visibility === 'public' ? '#25c471' : '#8a8380'
                   }}
@@ -307,7 +308,7 @@ export default function TournamentWizardView({
             </div>
 
             {/* Format Turnamen (Custom Penuh) */}
-            <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-6 space-y-5">
+            <div className="admin-card admin-bg-surface border border-white/[0.09] rounded-[18px] p-6 space-y-5">
               <div className="f-eyebrow">FORMAT TURNAMEN (CUSTOM PENUH)</div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -336,7 +337,7 @@ export default function TournamentWizardView({
                 </div>
               </div>
 
-              <div className="p-4 rounded-[12px] bg-[#080a09] border border-white/[0.09] space-y-3.5">
+              <div className="p-4 rounded-[12px] admin-bg-canvas border border-white/[0.09] space-y-3.5">
                 <label className="flex items-center justify-between cursor-pointer">
                   <div>
                     <div className="text-xs text-[#f3f3f1]">Gunakan Babak Grup (Group Stage)</div>
@@ -504,7 +505,7 @@ export default function TournamentWizardView({
           <ExcelSyncBar compact={true} />
 
           {showBulk && (
-            <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-4 space-y-3">
+            <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-4 space-y-3">
               <div className="text-xs text-white/70">
                 1 baris = 1 tim. Opsional tambah roster dengan tanda{' '}
                 <code className="text-[#f3f3f1]">|</code> (contoh:{' '}
@@ -539,7 +540,7 @@ export default function TournamentWizardView({
           )}
 
           {/* Team List */}
-          <div className="border border-white/[0.09] rounded-[18px] divide-y divide-white/[0.07] bg-[#0f1311] max-h-[540px] overflow-y-auto">
+          <div className="border border-white/[0.09] rounded-[18px] divide-y divide-white/[0.07] admin-bg-surface max-h-[540px] overflow-y-auto">
             {participants.map((team, idx) => {
               const isOpen = expandedTeamId === team.id;
               return (
@@ -549,7 +550,7 @@ export default function TournamentWizardView({
                       {String(idx + 1).padStart(2, '0')}
                     </span>
 
-                    <label className="w-8 h-8 rounded-[12px] bg-[#080a09] border border-white/[0.09] flex items-center justify-center cursor-pointer overflow-hidden shrink-0">
+                    <label className="w-8 h-8 rounded-[12px] admin-bg-canvas border border-white/[0.09] flex items-center justify-center cursor-pointer overflow-hidden shrink-0">
                       {team.logo ? (
                         <img src={team.logo} alt="" className="w-full h-full object-contain p-0.5" />
                       ) : (
@@ -611,11 +612,11 @@ export default function TournamentWizardView({
                   </div>
 
                   {isOpen && (
-                    <div className="px-4 py-3 bg-[#080a09] border-t border-white/[0.09] grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <div className="px-4 py-3 admin-bg-canvas border-t border-white/[0.09] grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                       {Array.from({ length: 5 }, (_, pi) => {
                         const pPhoto = Array.isArray(team.playerPhotos) ? team.playerPhotos[pi] || '' : '';
                         return (
-                          <div key={pi} className="space-y-1.5 bg-[#0e1210] border border-white/[0.07] rounded-lg p-2">
+                          <div key={pi} className="space-y-1.5 admin-bg-surface border border-white/[0.07] rounded-lg p-2">
                             <div className="relative aspect-[3/4] w-full rounded-md bg-black/60 border border-white/[0.08] overflow-hidden flex items-center justify-center">
                               {pPhoto ? (
                                 <>

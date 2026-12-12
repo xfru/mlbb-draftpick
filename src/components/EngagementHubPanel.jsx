@@ -226,7 +226,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
       {/* ==================== COL 1 (4 COLS): YOUTUBE LIVE CHAT & PRO MODERATION ==================== */}
-      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-2.5">
+      <div className="xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-[#4be392]" />
@@ -265,7 +265,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             value={ytUrl}
             onChange={(e) => setYtUrl(e.target.value)}
             placeholder="Tempel Link / Video ID YouTube Live..."
-            className="flex-1 bg-[#080a09] border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#25c471]"
+            className="flex-1 admin-bg-canvas border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#25c471]"
           />
           {isYtConnected ? (
             <button
@@ -290,12 +290,12 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
         </div>
 
         {/* Style + Position + Scale + Auto-Hide */}
-        <div className="bg-[#080a09] border border-white/[0.07] p-2.5 space-y-2 font-mono text-[10px]">
+        <div className="admin-bg-canvas border border-white/[0.07] p-2.5 space-y-2 font-mono text-[10px]">
           <div className="grid grid-cols-3 gap-1.5">
             <select
               value={comment.style || 'card'}
               onChange={(e) => updateCommentCfg({ style: e.target.value })}
-              className="bg-[#0f1311] border border-white/15 px-1.5 py-1 text-white/85"
+              className="admin-bg-surface border border-white/15 px-1.5 py-1 text-white/85"
               title="Gaya tampilan komentar di OBS"
             >
               <option value="card">Gaya: Card Pro</option>
@@ -305,7 +305,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             <select
               value={comment.position || 'bottom-center'}
               onChange={(e) => updateCommentCfg({ position: e.target.value })}
-              className="bg-[#0f1311] border border-white/15 px-1.5 py-1 text-white/85"
+              className="admin-bg-surface border border-white/15 px-1.5 py-1 text-white/85"
             >
               <option value="bottom-center">Tengah Bawah</option>
               <option value="bottom-left">Kiri Bawah</option>
@@ -320,7 +320,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 max={60}
                 value={comment.durationSec ?? 10}
                 onChange={(e) => updateCommentCfg({ durationSec: Number(e.target.value) || 0 })}
-                className="w-10 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
+                className="w-10 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
               />
               <span>dtk</span>
             </label>
@@ -359,7 +359,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
               value={comment.blacklist || ''}
               onChange={(e) => updateCommentCfg({ blacklist: e.target.value })}
               placeholder="Kata dilarang (pisah koma, misal: judol, slot, kasar)"
-              className="w-full bg-[#0f1311] border border-amber-400/35 px-2 py-1 text-[10.5px] text-amber-200"
+              className="w-full admin-bg-surface border border-amber-400/35 px-2 py-1 text-[10.5px] text-amber-200"
             />
           )}
         </div>
@@ -373,7 +373,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
               value={chatSearch}
               onChange={(e) => setChatSearch(e.target.value)}
               placeholder="Cari chat / username..."
-              className="w-full bg-[#080a09] border border-white/12 pl-6 pr-2 py-1 text-[11px] text-white"
+              className="w-full admin-bg-canvas border border-white/12 pl-6 pr-2 py-1 text-[11px] text-white"
             />
           </div>
           <button
@@ -382,7 +382,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             className={`px-2 py-1 font-mono text-[10px] border ${
               onlyQuestions
                 ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#f0dca4] font-bold'
-                : 'bg-[#080a09] border-white/12 text-white/55'
+                : 'admin-bg-canvas border-white/12 text-white/55'
             }`}
             title="Hanya tampilkan chat berisi tanda tanya (?)"
           >
@@ -394,7 +394,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             className={`px-2 py-1 font-mono text-[10px] border inline-flex items-center gap-1 ${
               pauseFeed
                 ? 'bg-amber-500/20 border-amber-400/55 text-amber-300 font-bold'
-                : 'bg-[#080a09] border-white/12 text-white/60'
+                : 'admin-bg-canvas border-white/12 text-white/60'
             }`}
             title="Pause daftar chat biar tidak lari saat mau klik Pin OBS"
           >
@@ -404,7 +404,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
         </div>
 
         {/* Live Chat Feed */}
-        <div className="flex-1 min-h-[210px] max-h-[265px] overflow-y-auto space-y-1.5 bg-[#080a09] border border-white/[0.08] p-2">
+        <div className="flex-1 min-h-[210px] max-h-[265px] overflow-y-auto space-y-1.5 admin-bg-canvas border border-white/[0.08] p-2">
           {filteredFeed.length === 0 ? (
             <div className="h-full flex items-center justify-center text-center font-mono text-[10.5px] text-white/35 px-4">
               {ytChatFeed.length === 0
@@ -420,7 +420,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                   className={`p-2 border flex items-start justify-between gap-2 ${
                     isPinned
                       ? 'bg-[#12a859]/15 border-[#25c471]/60'
-                      : 'bg-[#0f1311] border-white/[0.06]'
+                      : 'admin-bg-surface border-white/[0.06]'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
@@ -462,14 +462,14 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             value={simAuthor}
             onChange={(e) => setSimAuthor(e.target.value)}
             placeholder="Nama"
-            className="w-20 bg-[#080a09] border border-white/12 px-2 py-1 text-[10.5px] text-white/85"
+            className="w-20 admin-bg-canvas border border-white/12 px-2 py-1 text-[10.5px] text-white/85"
           />
           <input
             type="text"
             value={simText}
             onChange={(e) => setSimText(e.target.value)}
             placeholder="Tes komentar / #1 / #2..."
-            className="flex-1 bg-[#080a09] border border-white/12 px-2 py-1 text-[10.5px] text-white"
+            className="flex-1 admin-bg-canvas border border-white/12 px-2 py-1 text-[10.5px] text-white"
           />
           <button
             type="submit"
@@ -482,7 +482,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
       </div>
 
       {/* ==================== COL 2 (4 COLS): FLEXIBLE 2–4 OPTION AUTO-VOTING ==================== */}
-      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-2.5">
+      <div className="xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <BarChart2 className="w-4 h-4 text-[#d4b675]" />
@@ -512,21 +512,21 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
           <button
             type="button"
             onClick={() => applyVotePreset('winner')}
-            className="px-2 py-1 bg-[#080a09] hover:bg-white/[0.08] border border-white/12 text-white/80"
+            className="px-2 py-1 admin-bg-canvas hover:bg-white/[0.08] border border-white/12 text-white/80"
           >
             Siapa Menang (2)
           </button>
           <button
             type="button"
             onClick={() => applyVotePreset('mvp')}
-            className="px-2 py-1 bg-[#080a09] hover:bg-white/[0.08] border border-white/12 text-white/80"
+            className="px-2 py-1 admin-bg-canvas hover:bg-white/[0.08] border border-white/12 text-white/80"
           >
             MVP Match (4)
           </button>
           <button
             type="button"
             onClick={() => applyVotePreset('score')}
-            className="px-2 py-1 bg-[#080a09] hover:bg-white/[0.08] border border-white/12 text-white/80"
+            className="px-2 py-1 admin-bg-canvas hover:bg-white/[0.08] border border-white/12 text-white/80"
           >
             Tebak Skor BO3 (4)
           </button>
@@ -538,11 +538,11 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
           value={vote.question || ''}
           onChange={(e) => updateVote({ question: e.target.value })}
           placeholder="Pertanyaan Voting..."
-          className="w-full bg-[#080a09] border border-white/15 px-2.5 py-1.5 text-xs font-semibold text-white"
+          className="w-full admin-bg-canvas border border-white/15 px-2.5 py-1.5 text-xs font-semibold text-white"
         />
 
         {/* Dynamic 2–4 Vote Options with Live Bar + +1 Test Button */}
-        <div className="space-y-1.5 bg-[#080a09] border border-white/[0.08] p-2.5">
+        <div className="space-y-1.5 admin-bg-canvas border border-white/[0.08] p-2.5">
           {voteOptions.map((o, idx) => {
             const pct = totalVotes > 0 ? Math.round(((Number(o.votes) || 0) / totalVotes) * 100) : 0;
             const autoPlaceholder =
@@ -558,7 +558,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                     type="text"
                     value={o.key || `#${idx + 1}`}
                     onChange={(e) => handleUpdateVoteOption(idx, { key: e.target.value })}
-                    className="w-12 bg-[#0f1311] border border-white/15 px-1.5 py-1 font-mono text-[10.5px] font-bold text-center"
+                    className="w-12 admin-bg-surface border border-white/15 px-1.5 py-1 font-mono text-[10.5px] font-bold text-center"
                     style={{ color: o.color || VOTE_COLORS[idx % 4] }}
                   />
                   <input
@@ -566,7 +566,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                     value={o.label || ''}
                     onChange={(e) => handleUpdateVoteOption(idx, { label: e.target.value })}
                     placeholder={autoPlaceholder}
-                    className="flex-1 bg-[#0f1311] border border-white/12 px-2 py-1 text-[11px] text-white"
+                    className="flex-1 admin-bg-surface border border-white/12 px-2 py-1 text-[11px] text-white"
                   />
                   <span className="font-mono text-[10px] text-white/70 tabular-nums w-14 text-right">
                     {pct}% ({o.votes || 0})
@@ -634,12 +634,12 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
         </div>
 
         {/* Vote Layout, Position, Scale, Auto-Hide */}
-        <div className="bg-[#080a09] border border-white/[0.07] p-2.5 space-y-2 font-mono text-[10px]">
+        <div className="admin-bg-canvas border border-white/[0.07] p-2.5 space-y-2 font-mono text-[10px]">
           <div className="grid grid-cols-3 gap-1.5">
             <select
               value={vote.style || 'split'}
               onChange={(e) => updateVote({ style: e.target.value })}
-              className="bg-[#0f1311] border border-white/15 px-1.5 py-1 text-white/85"
+              className="admin-bg-surface border border-white/15 px-1.5 py-1 text-white/85"
             >
               <option value="split">Gaya: Split MPL</option>
               <option value="bars">Gaya: Bar Vertikal</option>
@@ -647,7 +647,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             <select
               value={vote.position || 'top-right'}
               onChange={(e) => updateVote({ position: e.target.value })}
-              className="bg-[#0f1311] border border-white/15 px-1.5 py-1 text-white/85"
+              className="admin-bg-surface border border-white/15 px-1.5 py-1 text-white/85"
             >
               <option value="top-right">Kanan Atas</option>
               <option value="bottom-right">Kanan Bawah</option>
@@ -662,7 +662,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 max={180}
                 value={vote.durationSec ?? 0}
                 onChange={(e) => updateVote({ durationSec: Number(e.target.value) || 0 })}
-                className="w-10 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
+                className="w-10 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
               />
               <span>dtk</span>
             </label>
@@ -684,7 +684,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
       </div>
 
       {/* ==================== COL 3 (4 COLS): FLEXIBLE SPONSOR & AD POPUPS ==================== */}
-      <div className="xl:col-span-4 bg-[#0f1311] border border-white/[0.09] p-4 flex flex-col gap-2.5">
+      <div className="xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <Megaphone className="w-4 h-4 text-[#d4b675]" />
@@ -714,12 +714,12 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
         </div>
 
         {/* Sponsor Global Settings: Position, Duration, Scale, Auto-Rotate */}
-        <div className="bg-[#080a09] border border-white/[0.08] p-2.5 space-y-2 font-mono text-[10px]">
+        <div className="admin-bg-canvas border border-white/[0.08] p-2.5 space-y-2 font-mono text-[10px]">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <select
               value={sponsor.position || 'bottom-left'}
               onChange={(e) => updateSponsor({ position: e.target.value })}
-              className="bg-[#0f1311] border border-white/15 px-2 py-1 text-white/85"
+              className="admin-bg-surface border border-white/15 px-2 py-1 text-white/85"
             >
               <option value="bottom-left">Kiri Bawah</option>
               <option value="bottom-right">Kanan Bawah</option>
@@ -735,7 +735,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 max={60}
                 value={sponsor.durationSec ?? 12}
                 onChange={(e) => updateSponsor({ durationSec: Number(e.target.value) || 12 })}
-                className="w-10 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
+                className="w-10 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
               />
               <span>dtk</span>
             </label>
@@ -760,7 +760,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 value={sponsor.rotateIntervalMin ?? 3}
                 onChange={(e) => updateSponsor({ rotateIntervalMin: Number(e.target.value) || 3 })}
                 title="Interval auto-rotate (menit)"
-                className="w-10 bg-[#0f1311] border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
+                className="w-10 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
               />
             )}
           </div>
@@ -790,14 +790,14 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 className={`p-2.5 border space-y-2 ${
                   isLive
                     ? 'bg-[#d4b675]/12 border-[#d4b675]/60'
-                    : 'bg-[#080a09] border-white/[0.08]'
+                    : 'admin-bg-canvas border-white/[0.08]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <select
                     value={it.layout || 'card'}
                     onChange={(e) => handleEditSponsorItem(it.id, { layout: e.target.value })}
-                    className="bg-[#0f1311] border border-white/12 px-1.5 py-1 font-mono text-[9.5px] text-white/80"
+                    className="admin-bg-surface border border-white/12 px-1.5 py-1 font-mono text-[9.5px] text-white/80"
                     title="Pilih bentuk iklan di OBS"
                   >
                     <option value="card">Card Logo+Teks</option>
@@ -850,14 +850,14 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                       value={it.title || ''}
                       onChange={(e) => handleEditSponsorItem(it.id, { title: e.target.value })}
                       placeholder="Judul Sponsor / Iklan"
-                      className="w-full bg-[#0f1311] border border-white/10 px-2 py-1 text-xs font-semibold text-white"
+                      className="w-full admin-bg-surface border border-white/10 px-2 py-1 text-xs font-semibold text-white"
                     />
                     <input
                       type="text"
                       value={it.subtitle || ''}
                       onChange={(e) => handleEditSponsorItem(it.id, { subtitle: e.target.value })}
                       placeholder="Subjudul / Promo"
-                      className="w-full bg-[#0f1311] border border-white/10 px-2 py-0.5 text-[11px] text-white/75"
+                      className="w-full admin-bg-surface border border-white/10 px-2 py-0.5 text-[11px] text-white/75"
                     />
                   </div>
                 </div>
@@ -868,14 +868,14 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                     value={it.badge || ''}
                     onChange={(e) => handleEditSponsorItem(it.id, { badge: e.target.value })}
                     placeholder="BADGE (SPONSOR)"
-                    className="bg-[#0f1311] border border-white/10 px-2 py-0.5 font-mono text-[10px] text-[#d4b675] uppercase"
+                    className="admin-bg-surface border border-white/10 px-2 py-0.5 font-mono text-[10px] text-[#d4b675] uppercase"
                   />
                   <input
                     type="text"
                     value={it.cta || ''}
                     onChange={(e) => handleEditSponsorItem(it.id, { cta: e.target.value })}
                     placeholder="CTA / IG (@inkscod.garment)"
-                    className="bg-[#0f1311] border border-white/10 px-2 py-0.5 font-mono text-[10px] text-[#4be392]"
+                    className="admin-bg-surface border border-white/10 px-2 py-0.5 font-mono text-[10px] text-[#4be392]"
                   />
                 </div>
               </div>

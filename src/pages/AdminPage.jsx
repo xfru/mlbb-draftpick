@@ -10,6 +10,8 @@ import {
   Globe
 } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
+import { ConfirmProvider } from '../components/ConfirmDialog.jsx';
+import ThemeButton from '../components/ThemeButton.jsx';
 import AdminLoginGate from '../components/AdminLoginGate.jsx';
 import TournamentHubView from '../components/TournamentHubView.jsx';
 import TournamentWizardView from '../components/TournamentWizardView.jsx';
@@ -52,6 +54,24 @@ export default function AdminPage() {
   const [networkInfo, setNetworkInfo] = useState({ port: 3000, httpsPort: 3443, ips: [] });
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isViewportFullscreen, setIsViewportFullscreen] = useState(false);
+  const [adminTheme, setAdminTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem('kg2_admin_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+  const toggleAdminTheme = useCallback(() => {
+    setAdminTheme((current) => current === 'dark' ? 'light' : 'dark');
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('kg2_admin_theme', adminTheme);
+    } catch {
+      // The theme still works when browser storage is unavailable.
+    }
+  }, [adminTheme]);
 
   const isAutoFsEnabled = () => {
     try {
@@ -300,30 +320,27 @@ export default function AdminPage() {
 
   return (
     <AdminLoginGate
+      theme={adminTheme}
+      onToggleTheme={toggleAdminTheme}
+      title="KG2"
+      accentTitle="Studio"
+      subtitle="Masuk untuk mengelola turnamen, kamera, audio, dan siaran."
       onAuthenticated={({ enabled }) => {
         setAuthEnabled(enabled);
         setIsAdminReady(true);
       }}
     >
       {!state ? (
-        <div className="min-h-screen bg-[#0b0d0e] text-white/45 flex items-center justify-center font-mono text-xs uppercase tracking-widest">
-          MENGHUBUNGKAN KE KG2 STUDIO...
+        <div data-theme={adminTheme} className="admin-login-shell min-h-screen flex items-center justify-center text-sm">
+          Menghubungkan ke KG2 Studio...
         </div>
       ) : (
-        <div className="admin-studio-ui relative min-h-screen w-full bg-[#0b0d0e] text-[#f1f3f5] flex flex-col overflow-x-clip">
-          {/* Ultra-Subtle Top Studio Light */}
-          <div
-            className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 w-[820px] h-[300px] rounded-full opacity-15 blur-3xl"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(37,196,113,0.3) 0%, rgba(212,182,117,0.12) 55%, transparent 75%)'
-            }}
-          />
+        <div data-theme={adminTheme} className="admin-studio-ui relative min-h-screen w-full admin-bg-canvas text-[#f1f3f5] flex flex-col overflow-x-clip">
 
-          {/* Minimalist Horizontal Top Navigation Bar (auto-hides in Stream Deck Fullscreen) */}
+          {/* Operator navigation; it stays usable at narrow laptop and phone widths. */}
           {!isStudioFullscreen && (
-          <header className="sticky top-0 z-40 h-14 bg-[#0b0d0e]/90 backdrop-blur-xl border-b border-white/[0.07] px-4 sm:px-6">
-            <div className="max-w-[1520px] h-full mx-auto flex items-center justify-between gap-4">
+          <header className="admin-header sticky top-0 z-40 bg-[#0b0d0e]/90 backdrop-blur-xl border-b border-white/[0.07] px-4 sm:px-6">
+            <div className="max-w-[1520px] min-h-14 mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
               {/* Left: Clean Brand + Live Sync Dot */}
               <div className="flex items-center gap-3">
                 <button
@@ -331,64 +348,62 @@ export default function AdminPage() {
                   onClick={() => setView('hub')}
                   className="flex items-baseline gap-1 text-left"
                 >
-                  <span className="text-[17px] font-semibold tracking-[-0.03em] text-white">
-                    KG2
-                  </span>
-                  <span className="font-editorial italic text-[19px] text-[#d4b675]">
-                    esports
-                  </span>
+                  <span className="text-[16px] font-semibold tracking-[-0.03em] text-white">KG2 Studio</span>
                 </button>
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10.5px] font-medium text-white/60">
+                <span className="admin-caption hidden md:inline-flex items-center gap-1.5">
                   <span
                     className="w-1.5 h-1.5 rounded-full"
-                    style={{ backgroundColor: connected ? '#25c471' : '#d4b675' }}
+                    style={{ backgroundColor: connected ? '#38bdf8' : '#f97316' }}
                   />
-                  {connected ? 'Studio Live' : 'Reconnecting'}
+                  {connected ? 'Terhubung' : 'Menghubungkan...'}
                 </span>
               </div>
 
               {/* Center: 3-Step Linear Navigation */}
-              <nav className="flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs">
+              <nav aria-label="Navigasi admin" className="admin-nav order-3 w-full sm:order-none sm:w-auto flex items-center gap-1 p-1 rounded-lg bg-white/[0.03] border border-white/[0.08] text-xs overflow-x-auto">
                 <button
                   type="button"
                   onClick={() => setView('hub')}
-                  className={`px-3.5 py-1 rounded-full transition-all ${
+                  aria-current={isTournamentSection ? 'page' : undefined}
+                  className={`whitespace-nowrap flex-1 sm:flex-none px-3.5 py-1.5 rounded-md transition-all ${
                     isTournamentSection
                       ? 'bg-white/[0.1] text-white font-medium shadow-sm'
                       : 'text-white/55 hover:text-white'
                   }`}
                 >
-                  1. Turnamen
+                  Turnamen
                 </button>
 
                 <button
                   type="button"
                   onClick={openStreamDeckView}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full transition-all ${
+                  aria-current={view === 'stream' ? 'page' : undefined}
+                  className={`whitespace-nowrap flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md transition-all ${
                     view === 'stream'
-                      ? 'bg-[#25c471]/20 text-[#4be392] font-medium border border-[#25c471]/35'
+                      ? 'bg-white/[0.1] text-white font-medium border border-white/[0.14]'
                       : 'text-white/55 hover:text-white'
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
-                  2. Live Studio
+                  Live Studio
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setView('settings')}
-                  className={`px-3.5 py-1 rounded-full transition-all ${
+                  aria-current={view === 'settings' ? 'page' : undefined}
+                  className={`whitespace-nowrap flex-1 sm:flex-none px-3.5 py-1.5 rounded-md transition-all ${
                     view === 'settings'
                       ? 'bg-white/[0.1] text-white font-medium shadow-sm'
                       : 'text-white/55 hover:text-white'
                   }`}
                 >
-                  3. Pengaturan
+                  Pengaturan
                 </button>
               </nav>
 
               {/* Right: Unified Perangkat & Link Menu */}
               <div className="flex items-center gap-2 relative">
+                <ThemeButton theme={adminTheme} onToggle={toggleAdminTheme} />
                 <Link
                   to="/"
                   target="_blank"
@@ -400,6 +415,8 @@ export default function AdminPage() {
 
                 <button
                   type="button"
+                  aria-label="Perangkat dan link"
+                  aria-expanded={showLinks}
                   onClick={() => setShowLinks((v) => !v)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs text-white/80 transition-colors"
                 >
@@ -424,7 +441,7 @@ export default function AdminPage() {
                       className="fixed inset-0 z-40"
                       onClick={() => setShowLinks(false)}
                     />
-                    <div className="absolute right-0 top-11 z-50 w-80 bg-[#111416] border border-white/[0.12] rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] p-3.5 space-y-2">
+                    <div className="absolute right-0 top-11 z-50 w-80 admin-bg-surface border border-white/[0.12] rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] p-3.5 space-y-2">
                       <div className="text-[10.5px] font-medium uppercase tracking-wider text-white/45 px-1">
                         Tautan Siaran &amp; Publik
                       </div>
@@ -523,6 +540,7 @@ export default function AdminPage() {
           )}
 
           {/* Main Workspace */}
+          <ConfirmProvider>
           <main className="relative z-10 flex-1">
             {view === 'hub' && (
               <TournamentHubView
@@ -585,6 +603,8 @@ export default function AdminPage() {
                   </div>
                 )}
                 <LiveModeView
+                  adminTheme={adminTheme}
+                  onToggleAdminTheme={toggleAdminTheme}
                   state={state}
                   tournament={tournament}
                   heroes={heroes}
@@ -611,6 +631,7 @@ export default function AdminPage() {
               </div>
             )}
           </main>
+          </ConfirmProvider>
         </div>
       )}
     </AdminLoginGate>

@@ -121,7 +121,7 @@ export default function LandingSettingsTab() {
   return (
     <form onSubmit={handleSave} className="space-y-6">
       {/* Sticky Action Bar */}
-      <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="f-eyebrow">LANDING PAGE CMS</div>
           <p className="text-xs text-white/55 mt-0.5">
@@ -161,7 +161,7 @@ export default function LandingSettingsTab() {
 
       {/* 1. Brand, Hero & Section Visibility */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-[#0f1311] border border-white/[0.08] rounded-[18px] p-6 space-y-4">
+        <div className="lg:col-span-7 admin-bg-surface border border-white/[0.08] rounded-[18px] p-6 space-y-4">
           <div className="f-eyebrow">BRAND &amp; HERO UTAMA</div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -245,7 +245,7 @@ export default function LandingSettingsTab() {
         </div>
 
         {/* Section Visibility Toggles */}
-        <div className="lg:col-span-5 bg-[#0f1311] border border-white/[0.08] rounded-[18px] p-6 space-y-4">
+        <div className="lg:col-span-5 admin-bg-surface border border-white/[0.08] rounded-[18px] p-6 space-y-4">
           <div className="f-eyebrow flex items-center gap-1.5">
             <Eye className="w-3.5 h-3.5" />
             TAMPILKAN / SEMBUNYIKAN SEKSI
@@ -302,7 +302,7 @@ export default function LandingSettingsTab() {
       </div>
 
       {/* 2. Competition Info Cards (KIC, KIL, KSL) */}
-      <div className="bg-[#0f1311] border border-white/[0.08] rounded-[18px] p-6 space-y-4">
+      <div className="admin-bg-surface border border-white/[0.08] rounded-[18px] p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="f-eyebrow">KARTU PENJELASAN KOMPETISI (KIC · KIL · KSL)</div>
@@ -441,7 +441,7 @@ export default function LandingSettingsTab() {
 
       {/* 3. Sponsor / Partner & Footer Settings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-[#0f1311] border border-white/[0.08] rounded-[18px] p-6 space-y-3.5">
+        <div className="admin-bg-surface border border-white/[0.08] rounded-[18px] p-6 space-y-3.5">
           <div className="f-eyebrow">SEKSI SPONSOR &amp; KOMUNITAS</div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
@@ -510,7 +510,7 @@ export default function LandingSettingsTab() {
           </div>
         </div>
 
-        <div className="bg-[#0f1311] border border-white/[0.08] rounded-[18px] p-6 space-y-3.5">
+        <div className="admin-bg-surface border border-white/[0.08] rounded-[18px] p-6 space-y-3.5">
           <div className="f-eyebrow">FOOTER &amp; SOSIAL MEDIA</div>
           <div className="space-y-1">
             <label className="text-[11px] text-white/60">Deskripsi Footer</label>

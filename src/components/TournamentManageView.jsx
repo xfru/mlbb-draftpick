@@ -253,7 +253,7 @@ export default function TournamentManageView({
   const renderGroupSection = (list, isQual = false) => {
     if (!list || list.length === 0) {
       return (
-        <div className="border border-white/[0.09] rounded-[18px] py-16 text-center space-y-4 bg-[#0c100e]">
+        <div className="border border-white/[0.09] rounded-[18px] py-16 text-center space-y-4 admin-bg-surface">
           <p className="font-mono text-xs uppercase text-white/45">
             {isQual ? 'KUALIFIKASI RUNNER-UP BELUM DIBUAT.' : 'GRUP BELUM DIUNDI.'}
           </p>
@@ -293,7 +293,7 @@ export default function TournamentManageView({
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0f1311] border border-white/[0.1]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 admin-bg-surface border border-white/[0.1]">
               <span className="font-mono text-[10px] uppercase tracking-wider text-white/55">
                 Format {isQual ? 'Runner-Up Qual' : 'Group Stage'}:
               </span>
@@ -345,9 +345,9 @@ export default function TournamentManageView({
             return (
               <div
                 key={g.id}
-                className="bg-[#111416] border border-white/[0.08] rounded-xl overflow-hidden flex flex-col"
+                className="admin-bg-surface border border-white/[0.08] rounded-xl overflow-hidden flex flex-col"
               >
-                <div className="px-4 py-2.5 bg-[#0d1012] border-b border-white/[0.08] flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em]">
+                <div className="px-4 py-2.5 admin-bg-surface border-b border-white/[0.08] flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em]">
                   <span className="text-[#f3f3f1]">{g.name}</span>
                   <span className="text-white/45">
                     {(g.matches || []).filter((m) => m.completed).length}/
@@ -436,10 +436,10 @@ export default function TournamentManageView({
                         key={m.id}
                         className={`px-3 py-2.5 rounded-[10px] border space-y-2 transition-colors ${
                           onStream
-                            ? 'bg-[#080a09] border-[#d4b675]'
+                            ? 'admin-bg-canvas border-[#d4b675]'
                             : m.completed
-                              ? 'bg-[#0c100e] border-white/[0.09]'
-                              : 'bg-[#080a09] border-white/[0.09]'
+                              ? 'admin-bg-surface border-white/[0.09]'
+                              : 'admin-bg-canvas border-white/[0.09]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -448,7 +448,7 @@ export default function TournamentManageView({
                               {b?.shortName || b?.name || 'TBD'}
                             </span>
 
-                            <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] px-1 py-0.5">
+                            <div className="flex items-center gap-1 admin-bg-surface border border-white/[0.09] px-1 py-0.5">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -478,7 +478,7 @@ export default function TournamentManageView({
 
                             <span className="font-mono text-[10px] text-white/45">:</span>
 
-                            <div className="flex items-center gap-1 bg-[#0f1311] border border-white/[0.09] px-1 py-0.5">
+                            <div className="flex items-center gap-1 admin-bg-surface border border-white/[0.09] px-1 py-0.5">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -526,7 +526,7 @@ export default function TournamentManageView({
                               className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg font-mono text-[10px] border transition-colors ${
                                 (m.blueKills || m.redKills || m.durationStr || m.scheduleTime || m.isWo)
                                   ? 'bg-[#d4b675]/10 border-[#d4b675]/35 text-[#d4b675] hover:bg-[#d4b675]/20'
-                                  : 'bg-[#111416] border-white/[0.09] text-white/55 hover:text-white'
+                                  : 'admin-bg-surface border-white/[0.09] text-white/55 hover:text-white'
                               }`}
                               title="Edit Detail Match (Kill, Durasi, Jam, WO)"
                             >
@@ -541,7 +541,7 @@ export default function TournamentManageView({
                                   completed: !m.completed
                                 })
                               }
-                              className="p-1.5 rounded-lg border border-white/[0.09] bg-[#111416] transition-colors"
+                              className="p-1.5 rounded-lg border border-white/[0.09] admin-bg-surface transition-colors"
                               style={{ color: m.completed ? '#25c471' : '#8a8380' }}
                               title={m.completed ? 'Tandai Belum Selesai' : 'Tandai Selesai'}
                             >
@@ -561,7 +561,7 @@ export default function TournamentManageView({
                               }
                               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10px] uppercase tracking-[0.06em] border transition-colors ${
                                 onStream
-                                  ? 'bg-[#0b0d0e] border-[#d4b675] text-[#d4b675]'
+                                  ? 'admin-bg-canvas border-[#d4b675] text-[#d4b675]'
                                   : 'bg-white hover:bg-[#d4b675] border-white text-[#0b0d0e] font-semibold'
                               }`}
                             >
@@ -610,14 +610,14 @@ export default function TournamentManageView({
   };
 
   return (
-    <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       {/* Top Bar */}
-      <div className="bg-[#111416] border border-white/[0.08] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="admin-card admin-bg-surface border border-white/[0.08] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onBackToHub}
-            className="p-2 rounded-lg bg-[#0b0d0e] hover:bg-white/[0.08] border border-white/[0.08] text-white/70 hover:text-white transition"
+            className="p-2 rounded-lg admin-bg-canvas hover:bg-white/[0.08] border border-white/[0.08] text-white/70 hover:text-white transition"
             title="Kembali ke Semua Turnamen"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -627,16 +627,16 @@ export default function TournamentManageView({
             <img
               src={tournament.logo}
               alt=""
-              className="w-9 h-9 object-contain rounded-lg bg-[#0b0d0e] p-1 border border-white/[0.08]"
+              className="w-9 h-9 object-contain rounded-lg admin-bg-canvas p-1 border border-white/[0.08]"
             />
           )}
 
           <div>
-            <h1 className="text-lg font-medium tracking-[-0.02em] text-white leading-tight">
+            <h1 className="text-xl font-semibold tracking-[-0.02em] text-white leading-tight">
               {tournament.name}
             </h1>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-white/45 mt-0.5">
-              <span>{tournament.participants?.length || 0} TIM</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/45 mt-0.5">
+              <span>{tournament.participants?.length || 0} tim</span>
               <span>·</span>
               <span className="text-white/70">/t/{tournament.slug}</span>
             </div>
@@ -652,7 +652,7 @@ export default function TournamentManageView({
                 visibility: tournament.visibility === 'public' ? 'private' : 'public'
               })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b0d0e] border border-white/[0.08] hover:border-white/20 font-mono text-[11px] uppercase tracking-[0.06em] transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg admin-bg-canvas border border-white/[0.08] hover:border-white/20 text-xs font-medium transition"
             style={{
               color: tournament.visibility === 'public' ? '#25c471' : '#8a8380'
             }}
@@ -737,7 +737,7 @@ export default function TournamentManageView({
       {/* Unified 4-Step Linear Tournament Pipeline */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         {tournament.format === 'battle-royale' ? (
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-white/[0.08] bg-[#111416]">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-white/[0.08] admin-bg-surface">
             {[
               { id: 'setup', step: '1', label: 'Setup & Tim' },
               { id: 'br', step: '2', label: 'Klasemen Battle Royale' }
@@ -763,7 +763,7 @@ export default function TournamentManageView({
             })}
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-white/[0.08] bg-[#111416]">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl border border-white/[0.08] admin-bg-surface">
             {[
               { id: 'setup', step: '1', label: 'Setup & Tim', show: true },
               { id: 'draw', step: '2', label: 'Undian', show: true },
@@ -855,7 +855,7 @@ export default function TournamentManageView({
       {tab === 'bracket' && tournament.format !== 'battle-royale' && (
         <div className="space-y-8">
           {playoffMatches.length === 0 ? (
-            <div className="border border-white/[0.09] rounded-[18px] py-16 text-center space-y-4 bg-[#0c100e]">
+            <div className="border border-white/[0.09] rounded-[18px] py-16 text-center space-y-4 admin-bg-surface">
               <div className="font-mono text-xs uppercase text-white/45">
                 PLAYOFF BRACKET BELUM DIBUAT.
               </div>
@@ -891,7 +891,7 @@ export default function TournamentManageView({
                       return (
                         <div
                           key={m.id}
-                          className={`bg-[#0f1311] border rounded-[18px] overflow-hidden ${
+                          className={`admin-bg-surface border rounded-[18px] overflow-hidden ${
                             onStream
                               ? 'border-[#d4b675]'
                               : m.bracket === 'final'
@@ -899,7 +899,7 @@ export default function TournamentManageView({
                                 : 'border-white/[0.09]'
                           }`}
                         >
-                          <div className="px-3.5 py-2 bg-[#0c100e] border-b border-white/[0.09] flex items-center justify-between gap-2">
+                          <div className="px-3.5 py-2 admin-bg-surface border-b border-white/[0.09] flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
                               <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/80 truncate">
                                 {m.label}
@@ -912,10 +912,10 @@ export default function TournamentManageView({
                                 title="Atur Best Of khusus match bracket ini"
                                 className="px-1.5 py-0.5 bg-[#12a859]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[10px] font-bold uppercase focus:outline-none cursor-pointer"
                               >
-                                <option value={1} className="bg-[#0c100e] text-white">BO 1</option>
-                                <option value={3} className="bg-[#0c100e] text-white">BO 3</option>
-                                <option value={5} className="bg-[#0c100e] text-white">BO 5</option>
-                                <option value={7} className="bg-[#0c100e] text-white">BO 7</option>
+                                <option value={1} className="admin-bg-surface text-white">BO 1</option>
+                                <option value={3} className="admin-bg-surface text-white">BO 3</option>
+                                <option value={5} className="admin-bg-surface text-white">BO 5</option>
+                                <option value={7} className="admin-bg-surface text-white">BO 7</option>
                               </select>
                             </div>
                             <div className="flex items-center gap-1.5">
@@ -924,7 +924,7 @@ export default function TournamentManageView({
                                 onClick={() =>
                                   updatePlayoffMatch(m.id, { completed: !m.completed })
                                 }
-                                className="px-2 py-0.5 rounded-[8px] font-mono text-[10px] uppercase border border-white/[0.09] bg-[#080a09]"
+                                className="px-2 py-0.5 rounded-[8px] font-mono text-[10px] uppercase border border-white/[0.09] admin-bg-canvas"
                                 style={{ color: m.completed ? '#25c471' : '#8a8380' }}
                               >
                                 {m.completed ? 'SELESAI' : 'TANDAI'}
@@ -942,7 +942,7 @@ export default function TournamentManageView({
                                 }
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[8px] font-mono text-[10px] uppercase border disabled:opacity-30 ${
                                   onStream
-                                    ? 'bg-[#080a09] border-[#d4b675] text-[#d4b675]'
+                                    ? 'admin-bg-canvas border-[#d4b675] text-[#d4b675]'
                                     : 'bg-white border-white text-[#080a09] font-medium'
                                 }`}
                               >
@@ -959,7 +959,7 @@ export default function TournamentManageView({
                             ].map((row) => (
                               <div
                                 key={row.side}
-                                className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[12px] bg-[#080a09] border border-white/[0.09]"
+                                className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[12px] admin-bg-canvas border border-white/[0.09]"
                               >
                                 <div className="flex items-center gap-2 min-w-0">
                                   {row.team?.logo && (
@@ -1038,7 +1038,7 @@ export default function TournamentManageView({
                                     label: `${m.round} · ${m.label}`
                                   })
                                 }
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0b0d0e] hover:bg-white/[0.08] border border-white/[0.09] text-white/70 hover:text-white transition shrink-0"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg admin-bg-canvas hover:bg-white/[0.08] border border-white/[0.09] text-white/70 hover:text-white transition shrink-0"
                               >
                                 <Sliders className="w-3 h-3" />
                                 Detail
@@ -1077,7 +1077,7 @@ export default function TournamentManageView({
 
         return (
           <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-            <div className="w-full max-w-md bg-[#111416] border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div className="w-full max-w-md admin-bg-surface border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
               <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-wider text-[#d4b675]">
@@ -1108,7 +1108,7 @@ export default function TournamentManageView({
                     onChange={(e) =>
                       patchMatch({ blueKills: Math.max(0, Number(e.target.value) || 0) })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-[#0b0d0e] border border-white/[0.1] text-sm font-mono font-bold text-sky-300 text-center"
+                    className="w-full px-3 py-2 rounded-lg admin-bg-canvas border border-white/[0.1] text-sm font-mono font-bold text-sky-300 text-center"
                   />
                 </label>
 
@@ -1123,7 +1123,7 @@ export default function TournamentManageView({
                     onChange={(e) =>
                       patchMatch({ redKills: Math.max(0, Number(e.target.value) || 0) })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-[#0b0d0e] border border-white/[0.1] text-sm font-mono font-bold text-rose-300 text-center"
+                    className="w-full px-3 py-2 rounded-lg admin-bg-canvas border border-white/[0.1] text-sm font-mono font-bold text-rose-300 text-center"
                   />
                 </label>
 
@@ -1141,7 +1141,7 @@ export default function TournamentManageView({
                       })
                     }
                     placeholder="14:30"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0b0d0e] border border-white/[0.1] text-sm font-mono text-white text-center"
+                    className="w-full px-3 py-2 rounded-lg admin-bg-canvas border border-white/[0.1] text-sm font-mono text-white text-center"
                   />
                 </label>
 
@@ -1154,12 +1154,12 @@ export default function TournamentManageView({
                     value={matchObj.scheduleTime || ''}
                     onChange={(e) => patchMatch({ scheduleTime: e.target.value })}
                     placeholder="09:00"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0b0d0e] border border-white/[0.1] text-sm font-mono text-white text-center"
+                    className="w-full px-3 py-2 rounded-lg admin-bg-canvas border border-white/[0.1] text-sm font-mono text-white text-center"
                   />
                 </label>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[#0b0d0e] border border-white/[0.08]">
+              <div className="flex items-center justify-between p-3 rounded-xl admin-bg-canvas border border-white/[0.08]">
                 <div>
                   <div className="text-xs font-medium text-white">Walk Out (WO)</div>
                   <div className="text-[10.5px] text-white/45">

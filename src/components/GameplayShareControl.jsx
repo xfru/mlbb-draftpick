@@ -332,13 +332,13 @@ export default function GameplayShareControl({ onToast }) {
                 <select
                   value={selectedDeviceId}
                   onChange={(e) => setSelectedDeviceId(e.target.value)}
-                  className="flex-1 min-w-0 bg-[#0b0d0e] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:outline-none"
+                  className="flex-1 min-w-0 admin-bg-canvas border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-[11px] text-white focus:outline-none"
                 >
                   {videoDevices.length === 0 ? (
                     <option value="">Belum ada perangkat video</option>
                   ) : (
                     videoDevices.map((d, i) => (
-                      <option key={d.deviceId || i} value={d.deviceId} className="bg-[#111416]">
+                      <option key={d.deviceId || i} value={d.deviceId} className="admin-bg-surface">
                         {d.label || `Video Device ${i + 1}`}
                       </option>
                     ))

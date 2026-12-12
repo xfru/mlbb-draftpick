@@ -295,7 +295,7 @@ export default function StageRouletteDrawPanel({
   return (
     <div className="space-y-5">
       {/* Mode Switcher + OBS Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0c100e] border border-white/[0.1] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 admin-bg-surface border border-white/[0.1] p-4">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -347,7 +347,7 @@ export default function StageRouletteDrawPanel({
 
       {/* Penjelasan Pembagian Pot 1 vs Pot 2 (Khusus Mode Playoff) */}
       {mode === 'playoff' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-[#0c100e] border border-white/[0.1] p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 admin-bg-surface border border-white/[0.1] p-4">
           <div className="p-3 bg-black/40 border border-[#25c471]/35 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#4be392]">
@@ -426,7 +426,7 @@ export default function StageRouletteDrawPanel({
 
       {/* Roulette Stage */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-5 bg-[#0f1311] border border-white/[0.1] p-6 flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-5 admin-bg-surface border border-white/[0.1] p-6 flex flex-col justify-between space-y-5">
           <div>
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#25c471]">
               TARGET SLOT BERIKUTNYA
@@ -507,7 +507,7 @@ export default function StageRouletteDrawPanel({
         </div>
 
         {/* Live Result Preview */}
-        <div className="lg:col-span-7 bg-[#0f1311] border border-white/[0.1] p-5 space-y-4">
+        <div className="lg:col-span-7 admin-bg-surface border border-white/[0.1] p-5 space-y-4">
           {mode === 'runnerup' ? (
             <>
               <div className="font-mono text-[11px] uppercase tracking-wider text-white/60">

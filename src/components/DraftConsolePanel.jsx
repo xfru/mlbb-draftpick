@@ -163,7 +163,7 @@ export default function DraftConsolePanel({
     const sideAccent = isBlue ? state.theme.blueColor || '#38bdf8' : state.theme.redColor || '#fb7185';
 
     return (
-      <div className="bg-[#0f1311] border border-white/[0.09] p-3.5 flex flex-col gap-3">
+      <div className="admin-bg-surface border border-white/[0.09] p-3.5 flex flex-col gap-3">
         {/* Team Header */}
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2 min-w-0">
@@ -204,7 +204,7 @@ export default function DraftConsolePanel({
                   onClick={() =>
                     emit('draft:selectSlot', { side, type: 'ban', index: idx })
                   }
-                  className={`group relative aspect-square overflow-hidden cursor-pointer flex items-center justify-center border transition bg-[#080a09] ${
+                  className={`group relative aspect-square overflow-hidden cursor-pointer flex items-center justify-center border transition admin-bg-canvas ${
                     isTarget ? 'border-2' : 'border-white/[0.1] hover:border-white/30'
                   }`}
                   style={
@@ -276,8 +276,8 @@ export default function DraftConsolePanel({
                     : isSwapCandidate
                       ? 'bg-[#12a859]/10 border-dashed border-[#25c471]/70 cursor-pointer'
                       : isTarget
-                        ? 'bg-[#121a16] border-2'
-                        : 'bg-[#080a09] border-white/[0.08] hover:border-white/20'
+                        ? 'admin-bg-raised border-2'
+                        : 'admin-bg-canvas border-white/[0.08] hover:border-white/20'
                 }`}
                 style={
                   isTarget && !isSwapOrigin && !isSwapCandidate
@@ -293,7 +293,7 @@ export default function DraftConsolePanel({
                     e.stopPropagation();
                     emit('draft:selectSlot', { side, type: 'pick', index: idx });
                   }}
-                  className="group relative w-10 h-10 bg-[#141816] border border-white/10 overflow-hidden shrink-0 cursor-pointer flex items-center justify-center"
+                  className="group relative w-10 h-10 admin-bg-raised border border-white/10 overflow-hidden shrink-0 cursor-pointer flex items-center justify-center"
                 >
                   {hero ? (
                     <>
@@ -458,7 +458,7 @@ export default function DraftConsolePanel({
       )}
 
       {/* Top Draft Command Bar */}
-      <div className="bg-[#0f1311] border border-white/[0.09] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="admin-bg-surface border border-white/[0.09] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Active Turn Pill */}
           <div
@@ -524,7 +524,7 @@ export default function DraftConsolePanel({
 
         {/* Quick Controls */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex items-center bg-[#080a09] border border-white/10 p-0.5 text-[11px]">
+          <div className="flex items-center admin-bg-canvas border border-white/10 p-0.5 text-[11px]">
             <button
               type="button"
               onClick={() => emit('draft:setConfig', { selectionMode: 'instant' })}
@@ -551,7 +551,7 @@ export default function DraftConsolePanel({
             </button>
           </div>
 
-          <div className="flex items-center bg-[#080a09] border border-white/10 p-0.5 text-[11px] font-mono">
+          <div className="flex items-center admin-bg-canvas border border-white/10 p-0.5 text-[11px] font-mono">
             {[5, 3].map((b) => (
               <button
                 key={b}
@@ -568,7 +568,7 @@ export default function DraftConsolePanel({
             ))}
           </div>
 
-          <div className="flex items-center gap-1 bg-[#080a09] border border-white/10 px-2.5 py-1 text-[11px]">
+          <div className="flex items-center gap-1 admin-bg-canvas border border-white/10 px-2.5 py-1 text-[11px]">
             <button
               type="button"
               onClick={() => emit('timer:action', { enabled: !timer?.enabled })}
@@ -634,7 +634,7 @@ export default function DraftConsolePanel({
       </div>
 
       {/* ROW 2: FULL-WIDTH FAST HERO PICKER */}
-      <div className="bg-[#0f1311] border border-white/[0.09] p-4 space-y-3">
+      <div className="admin-bg-surface border border-white/[0.09] p-4 space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-white/45 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -655,7 +655,7 @@ export default function DraftConsolePanel({
                 }
               }}
               placeholder='Ketik nama hero lalu tekan Enter (shortcut "/")...'
-              className="w-full bg-[#080a09] border border-white/15 pl-9 pr-8 py-2 text-xs text-white focus:outline-none focus:border-[#25c471]"
+              className="w-full admin-bg-canvas border border-white/15 pl-9 pr-8 py-2 text-xs text-white focus:outline-none focus:border-[#25c471]"
             />
             {search && (
               <button
@@ -677,7 +677,7 @@ export default function DraftConsolePanel({
                 className={`px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition border ${
                   roleFilter === role
                     ? 'bg-[#25c471] border-[#25c471] text-[#070a08] font-bold'
-                    : 'bg-[#080a09] border-white/10 text-white/60 hover:text-white'
+                    : 'admin-bg-canvas border-white/10 text-white/60 hover:text-white'
                 }`}
               >
                 {role}
@@ -705,15 +705,15 @@ export default function DraftConsolePanel({
                 }}
                 className={`group relative p-1.5 flex flex-col items-center gap-1 border transition text-center ${
                   isUsed
-                    ? 'bg-[#080a09] border-transparent opacity-25 cursor-not-allowed'
+                    ? 'admin-bg-canvas border-transparent opacity-25 cursor-not-allowed'
                     : isPreviewed
                       ? 'bg-[#d4b675]/25 border-[#d4b675]'
                       : !activeTarget
-                        ? 'bg-[#080a09] border-white/[0.08] opacity-50 cursor-not-allowed'
-                        : 'bg-[#080a09] border-white/[0.08] hover:border-[#25c471] hover:bg-[#122019] cursor-pointer'
+                        ? 'admin-bg-canvas border-white/[0.08] opacity-50 cursor-not-allowed'
+                        : 'admin-bg-canvas border-white/[0.08] hover:border-[#25c471] hover:bg-[#122019] cursor-pointer'
                 }`}
               >
-                <div className="relative w-12 h-12 overflow-hidden bg-[#060907]">
+                <div className="relative w-12 h-12 overflow-hidden admin-bg-canvas">
                   <img
                     src={hero.icon}
                     alt={hero.name}

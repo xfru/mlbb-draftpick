@@ -60,28 +60,29 @@ export function ConfirmProvider({ children }) {
 
       {dialog && (
         <div
-          className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm select-none"
+          className="confirm-backdrop fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm select-none"
           onClick={() => closeWith(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md bg-[#0d1210] border border-white/15 rounded-[18px] p-6 space-y-5 shadow-2xl"
+            role="dialog" aria-modal="true" aria-label={dialog.title}
+            className="confirm-sheet relative w-full max-w-md bg-[#0d1210] border border-white/15 rounded-[18px] p-6 space-y-5 shadow-2xl"
           >
             {/* Tactical Corner Reticles */}
             <span
-              className="pointer-events-none absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2"
+              className="confirm-reticle pointer-events-none absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2"
               style={{ borderColor: accentHex }}
             />
             <span
-              className="pointer-events-none absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2"
+              className="confirm-reticle pointer-events-none absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2"
               style={{ borderColor: accentHex }}
             />
             <span
-              className="pointer-events-none absolute bottom-2.5 left-2.5 w-3 h-3 border-b-2 border-l-2"
+              className="confirm-reticle pointer-events-none absolute bottom-2.5 left-2.5 w-3 h-3 border-b-2 border-l-2"
               style={{ borderColor: accentHex }}
             />
             <span
-              className="pointer-events-none absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2"
+              className="confirm-reticle pointer-events-none absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2"
               style={{ borderColor: accentHex }}
             />
 

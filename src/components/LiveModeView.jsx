@@ -48,6 +48,7 @@ import {
   Headphones,
   Eye
 } from 'lucide-react';
+import ThemeButton from './ThemeButton.jsx';
 import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
 import InGameStatsPanel from './InGameStatsPanel.jsx';
@@ -373,7 +374,7 @@ function SceneVerticalAudioBar({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="hidden sm:flex flex-col w-[92px] lg:w-[104px] shrink-0 bg-[#0b0d0e] border border-white/[0.08] rounded-md p-1.5 justify-between gap-1.5 select-none"
+      className="hidden sm:flex flex-col w-[92px] lg:w-[104px] shrink-0 admin-bg-canvas border border-white/[0.08] rounded-md p-1.5 justify-between gap-1.5 select-none"
       title={`Audio terhubung di scene ${pad?.label || ''}`}
     >
       <div className="flex flex-col gap-1 border-b border-white/[0.07] pb-1">
@@ -415,7 +416,7 @@ function SceneVerticalAudioBar({
               {/* Vertical Segmented OBS VU Bar */}
               <div
                 title={ch.fullLabel}
-                className="flex-1 w-2.5 bg-[#050706] border border-white/[0.08] rounded-[2px] p-[1px] flex flex-col-reverse gap-[1.5px]"
+                className="flex-1 w-2.5 admin-bg-canvas border border-white/[0.08] rounded-[2px] p-[1px] flex flex-col-reverse gap-[1.5px]"
               >
                 {Array.from({ length: V_SEGMENTS }, (_, i) => {
                   const segPct = (i + 1) / V_SEGMENTS;
@@ -500,7 +501,9 @@ export default function LiveModeView({
   onEnterFullscreen,
   onExitFullscreen,
   onToggleFullscreen,
-  onBackToManage
+  onBackToManage,
+  adminTheme = 'dark',
+  onToggleAdminTheme
 }) {
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [modalTab, setModalTab] = useState('schedule'); // 'schedule' | 'quick'
@@ -1216,7 +1219,7 @@ export default function LiveModeView({
             ? 'bg-[#10261b] border-[#25c471] text-white shadow-[0_0_18px_rgba(37,196,113,0.16)]'
             : queued
               ? 'bg-[#241e10] border-[#d4b675] text-white shadow-[0_0_18px_rgba(212,182,117,0.16)]'
-              : 'bg-[#0e1310] hover:bg-[#151d18] border-white/[0.08] hover:border-white/25 text-white/85'
+              : 'admin-bg-surface hover:bg-[#151d18] border-white/[0.08] hover:border-white/25 text-white/85'
         }`}
       >
         {/* Top Hardware LED Bar */}
@@ -1286,6 +1289,7 @@ export default function LiveModeView({
 
   return (
     <div
+      data-cb-mode={cbSafe ? 'safe' : 'classic'}
       className={`w-full mx-auto flex flex-col transition-all ${
         isStudioFullscreen
           ? 'xl:h-screen xl:overflow-hidden px-3 sm:px-4 py-2.5 gap-2.5'
@@ -1314,7 +1318,7 @@ export default function LiveModeView({
       )}
 
       {/* ================= ZONE 1: SLIM OBS TOP MATCH BAR ================= */}
-      <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-lg px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="admin-pane shrink-0 admin-bg-surface border border-white/[0.08] rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -1326,7 +1330,7 @@ export default function LiveModeView({
           </button>
 
           {/* Compact Scoreboard */}
-          <div className="flex flex-wrap items-center gap-2 bg-[#0b0d0e] border border-white/[0.08] rounded-md px-2.5 py-1">
+          <div className="flex flex-wrap items-center gap-2 admin-bg-canvas border border-white/[0.08] rounded-md px-2.5 py-1">
             <span className="text-[11.5px] font-semibold text-[#60a5fa] uppercase truncate max-w-[140px]">
               {state.teams.blue.name}
             </span>
@@ -1392,7 +1396,7 @@ export default function LiveModeView({
               className="bg-white/[0.05] border border-white/[0.1] rounded text-[#d4b675] font-mono text-[10.5px] font-semibold px-1.5 py-0.5 focus:outline-none"
             >
               {[1, 3, 5, 7].map((bo) => (
-                <option key={bo} value={bo} className="bg-[#111416] text-white">
+                <option key={bo} value={bo} className="admin-bg-surface text-white">
                   BO{bo}
                 </option>
               ))}
@@ -1432,7 +1436,7 @@ export default function LiveModeView({
       </div>
 
       {/* ================= 5-STEP LIVE MATCH FLOW BAR ================= */}
-      <div className="shrink-0 bg-[#0d1012] border border-white/[0.07] rounded-lg px-2.5 py-1 flex flex-wrap items-center justify-between gap-2">
+      <div className="admin-pane shrink-0 admin-bg-surface border border-white/[0.07] rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1">
           <span className="font-mono text-[9.5px] uppercase tracking-wider text-white/35 mr-1">
             Alur Match:
@@ -1488,7 +1492,7 @@ export default function LiveModeView({
       </div>
 
       {showHotkeys && (
-        <div className="bg-[#111416] border border-white/[0.08] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-white/75">
+        <div className="admin-bg-surface border border-white/[0.08] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-white/75">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
             <span>
               <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white mr-1">Space</kbd>
@@ -1570,24 +1574,24 @@ export default function LiveModeView({
         };
 
         return (
-          <div className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+          <div className="admin-pane shrink-0 admin-bg-surface border border-white/[0.08] rounded-xl p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
             {/* LEFT (5 COLS): PREVIEW MONITOR (PURE OBS STUDIO MODE) */}
             <div
               onClick={() => setMonitorMode('pvw1')}
-              className="lg:col-span-5 flex flex-col gap-1.5 cursor-pointer"
+              className="admin-monitor admin-monitor-preview lg:col-span-5 flex flex-col gap-1.5 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-xs font-semibold text-white/90 truncate">
                     Preview:{' '}
-                    <span className="text-[#d4b675]">
+                    <span className="admin-preview-label">
                       {pvwPad?.key} · {pvwPad?.label}
                     </span>
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {renderCamPill(pvwCam)}
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#d4b675]/15 border border-[#d4b675]/35 text-[#d4b675] font-mono text-[9px] font-bold uppercase">
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#facc15]/15 border border-[#facc15]/40 text-[#facc15] font-mono text-[9px] font-bold uppercase">
                     PVW
                   </span>
                 </div>
@@ -1617,8 +1621,8 @@ export default function LiveModeView({
                 <div
                   className={`obs-preview-frame flex-1 min-w-0 aspect-video overflow-hidden rounded-md border bg-black transition-colors ${
                     isEditingPvw
-                      ? 'border-[#d4b675]/80 shadow-[0_0_20px_rgba(212,182,117,0.12)]'
-                      : 'border-white/[0.12] hover:border-[#d4b675]/50'
+                      ? 'border-[#facc15]/80 shadow-[0_0_20px_rgba(250,204,21,0.12)]'
+                      : 'border-white/[0.12] hover:border-[#facc15]/50'
                   }`}
                 >
                   <OverlayCanvas
@@ -1654,7 +1658,7 @@ export default function LiveModeView({
               <button
                 type="button"
                 onClick={() => executeTake(pvwPad, false)}
-                className="w-full py-1.5 px-3 rounded-md bg-[#1a2230] hover:bg-[#232e42] border border-sky-400/20 text-white text-xs font-medium transition"
+                className="admin-secondary-button w-full py-1.5 px-3 rounded-md admin-bg-raised border text-xs font-medium transition"
                 title="Pindah instan tanpa Stinger (Shift + Enter)"
               >
                 Cut
@@ -1663,7 +1667,7 @@ export default function LiveModeView({
               <button
                 type="button"
                 onClick={() => emit('broadcast:triggerStinger')}
-                className="w-full py-1.5 px-3 rounded-md bg-[#1a2230] hover:bg-[#232e42] border border-sky-400/20 text-white text-xs font-medium transition"
+                className="admin-secondary-button w-full py-1.5 px-3 rounded-md admin-bg-raised border text-xs font-medium transition"
                 title="Mainkan efek Stinger Wipe (Shortcut: S)"
               >
                 Stinger Wipe
@@ -1691,12 +1695,12 @@ export default function LiveModeView({
                 />
                 <div className="flex items-center justify-between text-[9.5px] font-mono text-white/40">
                   <span>T-Bar</span>
-                  <div className="inline-flex bg-[#0b0d0e] border border-white/[0.08] rounded p-0.5 text-[9px]">
+                  <div className="inline-flex admin-bg-canvas border border-white/[0.08] rounded p-0.5 text-[9px]">
                     <button
                       type="button"
                       onClick={() => setDirectLive(false)}
                       className={`px-1.5 py-0.5 rounded transition ${
-                        !directLive ? 'bg-[#d4b675] text-[#0b0d0e] font-bold' : 'text-white/50'
+                        !directLive ? 'bg-[#facc15] text-[#0b0d0e] font-bold' : 'text-white/50'
                       }`}
                     >
                       PVW
@@ -1705,7 +1709,7 @@ export default function LiveModeView({
                       type="button"
                       onClick={() => setDirectLive(true)}
                       className={`px-1.5 py-0.5 rounded transition ${
-                        directLive ? 'bg-[#25c471] text-[#0b0d0e] font-bold' : 'text-white/50'
+                        directLive ? 'bg-sky-400 text-[#0b0d0e] font-bold' : 'text-white/50'
                       }`}
                     >
                       LIVE
@@ -1718,21 +1722,21 @@ export default function LiveModeView({
             {/* RIGHT (5 COLS): PROGRAM MONITOR (LIVE) */}
             <div
               onClick={() => setMonitorMode('pgm')}
-              className="lg:col-span-5 flex flex-col gap-1.5 cursor-pointer"
+              className="admin-monitor admin-monitor-program lg:col-span-5 flex flex-col gap-1.5 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-xs font-semibold text-white/90 truncate">
                     Program:{' '}
-                    <span className="text-[#4be392]">
+                    <span className="text-sky-400">
                       {livePad?.key} · {livePad?.label || activeScene}
                     </span>
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {renderCamPill(pgmCam)}
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[9px] font-bold uppercase">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#25c471] animate-pulse" />
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/40 text-sky-400 font-mono text-[9px] font-bold uppercase">
+                    <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
                     ON AIR
                   </span>
                 </div>
@@ -1742,8 +1746,8 @@ export default function LiveModeView({
                 <div
                   className={`obs-preview-frame flex-1 min-w-0 aspect-video overflow-hidden rounded-md border bg-black transition-colors ${
                     monitorMode === 'pgm'
-                      ? 'border-[#25c471]/80 shadow-[0_0_20px_rgba(37,196,113,0.12)]'
-                      : 'border-[#25c471]/40 hover:border-[#25c471]/70'
+                      ? 'border-sky-400/80 shadow-[0_0_20px_rgba(56,189,248,0.12)]'
+                      : 'border-sky-400/40 hover:border-sky-400/70'
                   }`}
                 >
                   <OverlayCanvas
@@ -1785,9 +1789,9 @@ export default function LiveModeView({
         {/* DOCK 1 (5 COLS): 2 STACKED BOXES — TOP: SCENES (STREAM KEYS) | BOTTOM: AUDIO MIXER */}
         <div className="xl:col-span-5 flex flex-col gap-2.5 xl:min-h-0">
           {/* BOX 1 (TOP): SCENES / STREAM KEYS */}
-          <div className="xl:flex-1 xl:min-h-0 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col overflow-hidden">
-            <div className="shrink-0 px-3 py-1.5 bg-[#0d1012] border-b border-white/[0.07] flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-white/85">Scenes (Stream Keys)</span>
+          <div className="admin-pane xl:flex-1 xl:min-h-0 admin-bg-surface border border-white/[0.08] rounded-xl flex flex-col overflow-hidden">
+            <div className="admin-pane-header shrink-0 px-3 py-2 border-b border-white/[0.07] flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-white/85">Stream Keys</span>
               <span className="font-mono text-[9.5px] text-white/40">
                 {onlineCameraCount}/{CAMERA_SLOTS.length} Cam Online
               </span>
@@ -1800,12 +1804,13 @@ export default function LiveModeView({
                 const isSelected = selectedGroup === group.id;
                 const groupPads = DECK_PADS.filter((p) => p.group === group.id);
                 const hasLive = groupPads.some(isPadLive);
-                const hasPvw = groupPads.some((p) => p.id === pvw1PadId || p.id === pvw2PadId);
+                const hasPvw = groupPads.some((p) => p.id === queuedPadId);
 
                 return (
                   <button
                     key={group.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedGroup(group.id)}
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition ${
                       isSelected
@@ -1813,18 +1818,12 @@ export default function LiveModeView({
                         : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
                     }`}
                   >
-                    <span
-                      className="font-mono text-[9px] font-bold"
-                      style={{ color: group.accent }}
-                    >
-                      {group.step}
-                    </span>
                     <span>{group.shortLabel}</span>
                     {hasLive && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" title="Scene LIVE" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-sky-400" title="Scene LIVE" />
                     )}
                     {!hasLive && hasPvw && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#d4b675]" title="Ada di Preview" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#facc15]" title="Ada di Preview" />
                     )}
                   </button>
                 );
@@ -1834,7 +1833,7 @@ export default function LiveModeView({
                 onClick={() => setSelectedGroup('all')}
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition ${
                   selectedGroup === 'all'
-                    ? 'bg-[#25c471]/15 text-[#4be392] border-[#25c471]/35'
+                    ? 'bg-white/[0.1] text-white border-white/[0.14]'
                     : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
                 }`}
               >
@@ -1859,8 +1858,7 @@ export default function LiveModeView({
                   >
                     {!isSingle && (
                       <div
-                        className="font-mono text-[9.5px] font-bold uppercase tracking-wider"
-                        style={{ color: group.accent }}
+                        className="text-[10px] font-semibold tracking-wide text-white/65"
                       >
                         {group.step} · {group.shortLabel} ({groupPads.length})
                       </div>
@@ -1884,7 +1882,7 @@ export default function LiveModeView({
                       {groupPads.map((pad) => {
                         const Icon = pad.icon;
                         const live = isPadLive(pad);
-                        const inPvw1 = pvw1PadId === pad.id;
+                        const inPreview = queuedPadId === pad.id;
                         const camHealth = getPadCamHealth(pad);
                         const hasBacksound = Boolean(
                           sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
@@ -1904,20 +1902,21 @@ export default function LiveModeView({
                                 setMonitorMode('pvw1');
                               }
                             }}
-                            className={`relative ${
+                            data-status={live ? 'live' : inPreview ? 'preview' : camHealth?.status === 'off' ? 'offline' : 'idle'}
+                            className={`stream-key-pad relative ${
                               isSingle ? 'h-full p-2' : 'h-[60px] p-1.5'
                             } rounded-lg transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
                               live
                                 ? cbSafe
                                   ? 'border-2 bg-[#0c2231] border-sky-400 text-white shadow-[0_0_14px_rgba(56,189,248,0.22)]'
                                   : 'border-2 bg-[#10291c] border-[#25c471] text-white shadow-[0_0_12px_rgba(37,196,113,0.18)]'
-                                : inPvw1
+                                : inPreview
                                   ? 'border-2 bg-[#251f0e] border-[#facc15] text-white shadow-[0_0_12px_rgba(250,204,21,0.18)]'
                                   : camHealth?.status === 'off'
                                     ? cbSafe
                                       ? 'border border-dashed bg-[#1b120c] hover:bg-[#261910] border-orange-400/65 hover:border-orange-300 text-white/95'
                                       : 'border border-dashed bg-[#180f12] hover:bg-[#221318] border-rose-500/55 hover:border-rose-400 text-white/95'
-                                    : 'border bg-[#0b0d0e] hover:bg-[#161b1f] border-white/[0.11] hover:border-white/[0.26] text-white/95'
+                                    : 'border admin-bg-canvas hover:bg-[#161b1f] border-white/[0.11] hover:border-white/[0.26] text-white/95'
                             }`}
                           >
                             {/* Top Row: Key Code + Status Pill */}
@@ -1942,7 +1941,7 @@ export default function LiveModeView({
                                       }`}
                                     >
                                       <VideoOff className="w-3 h-3" />
-                                      <span>OFF</span>
+                                      <span>OFFLINE</span>
                                     </span>
                                   ) : camHealth.status === 'partial' ? (
                                     <span
@@ -1966,14 +1965,14 @@ export default function LiveModeView({
                                 )}
                                 {live && (
                                   <span
-                                    className={`px-1 py-[1px] rounded font-mono text-[7px] font-black uppercase leading-none ${
+                                    className={`px-1 py-[1px] rounded text-[9px] font-semibold uppercase leading-none ${
                                       cbSafe ? 'bg-sky-400 text-[#060807]' : 'bg-[#25c471] text-[#060807]'
                                     }`}
                                   >
                                     LIVE
                                   </span>
                                 )}
-                                {!live && inPvw1 && (
+                                {!live && inPreview && (
                                   <span className="px-1 py-[1px] rounded bg-[#facc15] text-[#060807] font-mono text-[7px] font-black uppercase leading-none">
                                     PVW
                                   </span>
@@ -1986,9 +1985,7 @@ export default function LiveModeView({
                               className={`shrink-0 ${
                                 isLarge ? 'w-5 h-5' : isMedium ? 'w-4 h-4' : 'w-3.5 h-3.5'
                               }`}
-                              style={{
-                                color: live ? '#4be392' : inPvw1 ? '#d4b675' : pad.accent
-                              }}
+                              aria-hidden="true"
                             />
 
                             {/* Bottom Label (auto scales!) */}
@@ -2013,9 +2010,9 @@ export default function LiveModeView({
           {/* BOX 2 (BOTTOM): DEDICATED COMPACT AUDIO MIXER (HUGS CONTENT SO STREAM KEYS GET MAXIMUM SPACE!) */}
           <div
             ref={audioMixerRef}
-            className="shrink-0 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col overflow-hidden"
+            className="admin-pane shrink-0 admin-bg-surface border border-white/[0.08] rounded-xl flex flex-col overflow-hidden"
           >
-            <div className="shrink-0 px-2.5 py-1 bg-[#0d1012] border-b border-white/[0.07] flex items-center justify-between gap-2">
+            <div className="admin-pane-header shrink-0 px-2.5 py-1.5 border-b border-white/[0.07] flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-white/85">
                 <Music className="w-3 h-3 text-[#4be392]" />
                 Audio Mixer
@@ -2046,11 +2043,11 @@ export default function LiveModeView({
         </div>
 
         {/* DOCK 2 (5 COLS): ACTIVE PANEL (PENGATURAN KEY, KAMERA, CHAT & IKLAN — NO DUPLICATE AUDIO TAB!) */}
-        <div className="xl:col-span-5 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col min-w-0 xl:min-h-0 overflow-hidden">
+        <div className="admin-pane xl:col-span-5 admin-bg-surface border border-white/[0.08] rounded-xl flex flex-col min-w-0 xl:min-h-0 overflow-hidden">
           <div
             role="tablist"
             aria-label="Pengaturan Stream Key"
-            className="shrink-0 flex flex-wrap items-center gap-1 bg-[#0d1012] border-b border-white/[0.07] px-2 py-1.5"
+            className="admin-pane-header shrink-0 flex flex-wrap items-center gap-1 border-b border-white/[0.07] px-2 py-2"
           >
             <button
               type="button"
@@ -2128,7 +2125,7 @@ export default function LiveModeView({
                   emit('broadcast:update', { stingerTemplates: next });
                 };
                 return (
-                  <div className="bg-[#0f1311] border border-white/[0.08] p-4 space-y-3">
+                  <div className="admin-bg-surface border border-white/[0.08] p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-[#d4b675]" />
@@ -2140,10 +2137,10 @@ export default function LiveModeView({
                         <select
                           value={state.theme.packId || 'kg2-mythic-emerald'}
                           onChange={(e) => applyThemePack(e.target.value)}
-                          className="bg-[#080a09] border border-white/15 text-[#d4b675] text-[11px] font-semibold px-2.5 py-1 focus:outline-none"
+                          className="admin-bg-canvas border border-white/15 text-[#d4b675] text-[11px] font-semibold px-2.5 py-1 focus:outline-none"
                         >
                           {MLBB_THEME_PACKS.map((p) => (
-                            <option key={p.id} value={p.id} className="bg-[#0f1311] text-white">
+                            <option key={p.id} value={p.id} className="admin-bg-surface text-white">
                               Tema: {p.name}
                             </option>
                           ))}
@@ -2257,7 +2254,7 @@ export default function LiveModeView({
 
               {/* ================= 100% ISOLATED CONTEXT-AWARE KEY CONTROLS ================= */}
               {controlScene === 'audience' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="f-eyebrow">LIVE VENUE · CROWD CAM CONTROLS</div>
@@ -2317,7 +2314,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'victory' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="f-eyebrow">MATCH VICTORY CONTROLS</div>
@@ -2373,7 +2370,7 @@ export default function LiveModeView({
         const pIdx = Number(broadcast.mvp?.playerIndex) || 0;
 
         return (
-          <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+          <div className="admin-bg-surface border border-white/[0.09] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="f-eyebrow">MVP OF THE MATCH (1-KLIK PEMAIN)</div>
@@ -2474,9 +2471,9 @@ export default function LiveModeView({
                   onChange={(e) => emit('broadcast:update', { mvp: { heroId: e.target.value } })}
                   className="f-input w-full px-3 py-2 text-xs"
                 >
-                  <option value="" className="bg-[#0f1311]">Otomatis dari Draft</option>
+                  <option value="" className="admin-bg-surface">Otomatis dari Draft</option>
                   {heroes.map((h) => (
-                    <option key={h.id} value={h.id} className="bg-[#0f1311]">
+                    <option key={h.id} value={h.id} className="admin-bg-surface">
                       {h.name}
                     </option>
                   ))}
@@ -2527,7 +2524,7 @@ export default function LiveModeView({
       })()}
 
       {controlScene === 'tech-pause' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="f-eyebrow">TECHNICAL PAUSE CONTROLS</div>
@@ -2582,7 +2579,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'brb' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="f-eyebrow">BREAK / BE RIGHT BACK CONTROLS</div>
@@ -2721,7 +2718,7 @@ export default function LiveModeView({
         };
 
         return (
-          <div className="bg-[#0f1311] border border-white/[0.08] p-3.5 space-y-3.5 rounded-xl">
+          <div className="admin-bg-surface border border-white/[0.08] p-3.5 space-y-3.5 rounded-xl">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="f-eyebrow">PAKET GRAND FINAL · FOTO ROSTER PEMAIN (AUTO-SINKRON DATA TURNAMEN)</div>
@@ -2866,7 +2863,7 @@ export default function LiveModeView({
                           key={idx}
                           className="bg-black/45 border border-white/10 p-2 flex flex-col gap-2"
                         >
-                          <div className="w-full h-24 bg-[#080c0a] border border-white/[0.07] overflow-hidden flex items-center justify-center">
+                          <div className="w-full h-24 admin-bg-canvas border border-white/[0.07] overflow-hidden flex items-center justify-center">
                             {url ? (
                               <img
                                 src={url}
@@ -2922,7 +2919,7 @@ export default function LiveModeView({
         const ff = state.broadcast?.ffSoon || {};
         const setFf = (patch) => emit('broadcast:update', { ffSoon: { ...ff, ...patch } });
         return (
-          <div className="bg-[#0f1311] border border-white/[0.08] p-5 space-y-4">
+          <div className="admin-bg-surface border border-white/[0.08] p-5 space-y-4">
             <div>
               <div className="f-eyebrow">TEASER NEXT TOURNAMENT · FREE FIRE COMING SOON (K0B)</div>
               <p className="text-[11px] text-white/45 mt-1">
@@ -2996,7 +2993,7 @@ export default function LiveModeView({
       })()}
 
       {controlScene === 'brand-splash' && (
-        <div className="bg-[#0f1311] border border-white/[0.08] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.08] p-5 space-y-4">
           <div>
             <div className="f-eyebrow">KG2 ESPORTS 4-PANEL SHOWCASE</div>
             <h3 className="text-sm font-medium text-white mt-0.5">
@@ -3042,7 +3039,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'closing' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 space-y-4">
           <div>
             <div className="f-eyebrow">CLOSING / SIGN-OFF CONTROLS</div>
             <h3 className="text-sm font-medium text-white mt-0.5">
@@ -3083,7 +3080,7 @@ export default function LiveModeView({
 
       {controlScene === 'draft' && (
         <div className="space-y-4">
-          <div className="bg-[#0f1311] border border-white/[0.08] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="admin-bg-surface border border-white/[0.08] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-white/80">
               <Camera className="w-3.5 h-3.5 text-[#d4b675]" />
               <span className="font-semibold">Kamera Background Draft Pick</span>
@@ -3093,11 +3090,11 @@ export default function LiveModeView({
               <select
                 value={state.theme.template || 'kg2-grid'}
                 onChange={(e) => emit('theme:update', { template: e.target.value })}
-                className="bg-[#080a09] border border-white/15 text-[#d4b675] text-xs font-semibold px-3 py-1.5 focus:outline-none"
+                className="admin-bg-canvas border border-white/15 text-[#d4b675] text-xs font-semibold px-3 py-1.5 focus:outline-none"
                 title="Template Layout Draft Pick"
               >
                 {OVERLAY_TEMPLATES.map((t) => (
-                  <option key={t.id} value={t.id} className="bg-[#0f1311] text-white">
+                  <option key={t.id} value={t.id} className="admin-bg-surface text-white">
                     Template: {t.name}
                   </option>
                 ))}
@@ -3106,18 +3103,18 @@ export default function LiveModeView({
               <select
                 value={broadcast.draftBgCamSlot || 'none'}
                 onChange={(e) => emit('broadcast:update', { draftBgCamSlot: e.target.value })}
-                className="bg-[#080a09] border border-white/15 text-white text-xs font-semibold px-3 py-1.5 focus:outline-none focus:border-[#25c471]"
+                className="admin-bg-canvas border border-white/15 text-white text-xs font-semibold px-3 py-1.5 focus:outline-none focus:border-[#25c471]"
                 aria-label="Pilih kamera latar Draft Pick"
               >
-                <option value="none" className="bg-[#0f1311]">Transparan OBS (Default)</option>
-                <option value="blue" className="bg-[#0f1311]">{camStatus?.blue ? '● ' : '○ '}Cam Blue ({state.teams.blue.name})</option>
-                <option value="red" className="bg-[#0f1311]">{camStatus?.red ? '● ' : '○ '}Cam Red ({state.teams.red.name})</option>
-                <option value="dual-teams" className="bg-[#0f1311]">{camStatus?.blue || camStatus?.red ? '● ' : '○ '}Dual Tim (Blue + Red)</option>
-                <option value="draftCam" className="bg-[#0f1311]">{camStatus?.draftCam ? '● ' : '○ '}Cam Draft Khusus</option>
-                <option value="casterFull" className="bg-[#0f1311]">{camStatus?.casterFull ? '● ' : '○ '}Caster Full</option>
-                <option value="caster1" className="bg-[#0f1311]">{camStatus?.caster1 ? '● ' : '○ '}Caster 1</option>
-                <option value="caster2" className="bg-[#0f1311]">{camStatus?.caster2 ? '● ' : '○ '}Caster 2</option>
-                <option value="audience" className="bg-[#0f1311]">{camStatus?.audience ? '● ' : '○ '}Kamera Penonton</option>
+                <option value="none" className="admin-bg-surface">Transparan OBS (Default)</option>
+                <option value="blue" className="admin-bg-surface">{camStatus?.blue ? '● ' : '○ '}Cam Blue ({state.teams.blue.name})</option>
+                <option value="red" className="admin-bg-surface">{camStatus?.red ? '● ' : '○ '}Cam Red ({state.teams.red.name})</option>
+                <option value="dual-teams" className="admin-bg-surface">{camStatus?.blue || camStatus?.red ? '● ' : '○ '}Dual Tim (Blue + Red)</option>
+                <option value="draftCam" className="admin-bg-surface">{camStatus?.draftCam ? '● ' : '○ '}Cam Draft Khusus</option>
+                <option value="casterFull" className="admin-bg-surface">{camStatus?.casterFull ? '● ' : '○ '}Caster Full</option>
+                <option value="caster1" className="admin-bg-surface">{camStatus?.caster1 ? '● ' : '○ '}Caster 1</option>
+                <option value="caster2" className="admin-bg-surface">{camStatus?.caster2 ? '● ' : '○ '}Caster 2</option>
+                <option value="audience" className="admin-bg-surface">{camStatus?.audience ? '● ' : '○ '}Kamera Penonton</option>
               </select>
 
               {broadcast.draftBgCamSlot &&
@@ -3147,7 +3144,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'lineup' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="f-eyebrow">POST-DRAFT FINAL LINEUP SHOWCASE</div>
@@ -3226,7 +3223,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'vs' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-white">
               Match VS (Tim &amp; Roster)
@@ -3258,7 +3255,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'opening' && controlPad?.id === 'opening-livenow' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-white">
               LIVE NOW! (Heroic Splash)
@@ -3279,7 +3276,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'opening' && controlPad?.id === 'opening-reticle' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 space-y-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-white">
               Pengaturan Opening Split (K1)
@@ -3314,7 +3311,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'opening' && controlPad?.id === 'opening-countdown' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 space-y-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-white">
               Pengaturan Countdown &amp; Video Profil (K2)
@@ -3325,7 +3322,7 @@ export default function LiveModeView({
           </div>
           <div className="space-y-4 pt-2 border-t border-white/[0.08]">
               {/* Dedicated Countdown Timer Settings & Play/Pause/Reset Controller */}
-              <div className="bg-[#080b09] border border-white/[0.09] p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="admin-bg-canvas border border-white/[0.09] p-4 flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
                     <Clock className="w-3.5 h-3.5 text-[#38bdf8]" />
@@ -3481,7 +3478,7 @@ export default function LiveModeView({
               </div>
 
               {/* Video Profil Sekolah / YouTube Auto-Loop Player for Countdown Screen */}
-              <div className="bg-[#080b09] border border-white/[0.09] p-4 space-y-2.5">
+              <div className="admin-bg-canvas border border-white/[0.09] p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
                     <Video className="w-3.5 h-3.5 text-[#d4b675]" />
@@ -3580,7 +3577,7 @@ export default function LiveModeView({
           emit('broadcast:update', { nextMatch: { ...nm, ...patch } });
         const participants = tournament?.participants || [];
         return (
-          <div className="bg-[#0f1311] border border-white/[0.09] p-5 space-y-4">
+          <div className="admin-bg-surface border border-white/[0.09] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-white">
@@ -3613,7 +3610,7 @@ export default function LiveModeView({
             </div>
 
             {/* Active Resolved Summary */}
-            <div className="px-4 py-3 bg-[#080a09] border border-white/[0.09] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-3 admin-bg-canvas border border-white/[0.09] flex flex-wrap items-center justify-between gap-3">
               <div className="text-xs text-white/80">
                 <span className="font-mono text-[10px] uppercase text-[#4be392] mr-2">
                   TAMPIL DI OBS:
@@ -3843,7 +3840,7 @@ export default function LiveModeView({
       })()}
 
       {controlScene === 'schedule' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-4">
+        <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="f-eyebrow">MATCH SCHEDULE OVERLAY</div>
@@ -3900,7 +3897,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'champion' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="f-eyebrow">GRAND VICTORY · CHAMPION OVERLAY</div>
             <h3 className="text-sm font-medium text-white mt-0.5">
@@ -3930,7 +3927,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'fullcam' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-3">
+        <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-3">
           <div className="f-eyebrow">UI CASTER DESK · NAMA &amp; ROLE CASTER</div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="space-y-1">
@@ -3979,7 +3976,7 @@ export default function LiveModeView({
       )}
 
       {controlScene === 'break-score' && (
-        <div className="bg-[#0f1311] border border-white/[0.09] rounded-[18px] p-5 space-y-5">
+        <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="f-eyebrow">INTERMISSION SERIES SCORE (BO3 / BO5)</div>
@@ -4030,19 +4027,19 @@ export default function LiveModeView({
                 onChange={(e) =>
                   emit('broadcast:update', { breakScore: { bgCamSlot: e.target.value } })
                 }
-                className="bg-[#080a09] border border-white/15 text-white text-xs font-semibold px-3 py-1.5 focus:outline-none focus:border-[#25c471]"
+                className="admin-bg-canvas border border-white/15 text-white text-xs font-semibold px-3 py-1.5 focus:outline-none focus:border-[#25c471]"
                 aria-label="Pilih kamera latar Jeda Skor"
               >
-                <option value="none" className="bg-[#0f1311]">Transparan OBS (Default)</option>
-                <option value="breakCam" className="bg-[#0f1311]">{camStatus?.breakCam ? '● ' : '○ '}Cam Jeda / Stage</option>
-                <option value="casterFull" className="bg-[#0f1311]">{camStatus?.casterFull ? '● ' : '○ '}Caster Full</option>
-                <option value="dual-casters" className="bg-[#0f1311]">{camStatus?.caster1 || camStatus?.caster2 ? '● ' : '○ '}Dual Caster 1+2</option>
-                <option value="caster1" className="bg-[#0f1311]">{camStatus?.caster1 ? '● ' : '○ '}Caster 1</option>
-                <option value="caster2" className="bg-[#0f1311]">{camStatus?.caster2 ? '● ' : '○ '}Caster 2</option>
-                <option value="audience" className="bg-[#0f1311]">{camStatus?.audience ? '● ' : '○ '}Kamera Penonton</option>
-                <option value="blue" className="bg-[#0f1311]">{camStatus?.blue ? '● ' : '○ '}Cam Blue ({state.teams.blue.name})</option>
-                <option value="red" className="bg-[#0f1311]">{camStatus?.red ? '● ' : '○ '}Cam Red ({state.teams.red.name})</option>
-                <option value="dual-teams" className="bg-[#0f1311]">{camStatus?.blue || camStatus?.red ? '● ' : '○ '}Dual Tim (Blue + Red)</option>
+                <option value="none" className="admin-bg-surface">Transparan OBS (Default)</option>
+                <option value="breakCam" className="admin-bg-surface">{camStatus?.breakCam ? '● ' : '○ '}Cam Jeda / Stage</option>
+                <option value="casterFull" className="admin-bg-surface">{camStatus?.casterFull ? '● ' : '○ '}Caster Full</option>
+                <option value="dual-casters" className="admin-bg-surface">{camStatus?.caster1 || camStatus?.caster2 ? '● ' : '○ '}Dual Caster 1+2</option>
+                <option value="caster1" className="admin-bg-surface">{camStatus?.caster1 ? '● ' : '○ '}Caster 1</option>
+                <option value="caster2" className="admin-bg-surface">{camStatus?.caster2 ? '● ' : '○ '}Caster 2</option>
+                <option value="audience" className="admin-bg-surface">{camStatus?.audience ? '● ' : '○ '}Kamera Penonton</option>
+                <option value="blue" className="admin-bg-surface">{camStatus?.blue ? '● ' : '○ '}Cam Blue ({state.teams.blue.name})</option>
+                <option value="red" className="admin-bg-surface">{camStatus?.red ? '● ' : '○ '}Cam Red ({state.teams.red.name})</option>
+                <option value="dual-teams" className="admin-bg-surface">{camStatus?.blue || camStatus?.red ? '● ' : '○ '}Dual Tim (Blue + Red)</option>
               </select>
 
               {broadcast.breakScore?.bgCamSlot &&
@@ -4149,7 +4146,7 @@ export default function LiveModeView({
       {(controlScene === 'standings' ||
         controlScene === 'bracket' ||
         controlScene === 'hidden') && (
-        <div className="bg-[#0f1311] border border-white/[0.09] p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="admin-bg-surface border border-white/[0.09] p-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">
               {controlScene === 'standings'
@@ -4183,13 +4180,15 @@ export default function LiveModeView({
         </div>
 
         {/* DOCK 3 (2 COLS): EXACT OBS STUDIO RIGHT-HAND CONTROLS DOCK */}
-        <div className="xl:col-span-2 bg-[#111416] border border-white/[0.08] rounded-xl flex flex-col xl:min-h-0">
-          <div className="shrink-0 px-3 py-1.5 bg-[#0d1012] border-b border-white/[0.07] rounded-t-xl flex items-center justify-between">
+        <div className="admin-pane xl:col-span-2 admin-bg-surface border border-white/[0.08] rounded-xl flex flex-col xl:min-h-0">
+          <div className="admin-pane-header shrink-0 px-3 py-2 border-b border-white/[0.07] rounded-t-xl flex items-center justify-between">
             <span className="text-[11px] font-semibold text-white/85">Controls</span>
-            <span className="font-mono text-[9px] text-[#4be392] uppercase">Studio</span>
           </div>
 
-          <div className="p-2 flex flex-col gap-1.5 xl:flex-1">
+          <div className="studio-controls p-2 flex flex-col gap-1.5 xl:min-h-0 xl:overflow-y-auto xl:flex-1">
+            {isStudioFullscreen && onToggleAdminTheme && (
+              <ThemeButton theme={adminTheme} onToggle={onToggleAdminTheme} />
+            )}
             <div className="w-full [&>*]:w-full [&_button]:w-full [&_button]:justify-center">
               <ObsControlWidget onToast={showToast} />
             </div>
@@ -4202,7 +4201,7 @@ export default function LiveModeView({
               <button
                 type="button"
                 onClick={handleCommitMatchResult}
-                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#d4b675] hover:bg-[#e5cf94] text-[#0b0d0e] text-xs font-semibold px-3 py-2 rounded-md transition"
+                className="admin-primary-button w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-md transition"
                 title="Otomatis simpan skor ini ke Klasemen Grup / Playoff Bracket"
               >
                 <Check className="w-3.5 h-3.5" />
@@ -4213,7 +4212,7 @@ export default function LiveModeView({
             <button
               type="button"
               onClick={() => setShowMultiview(true)}
-              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#1a2230] hover:bg-[#232e42] border border-[#25c471]/35 text-[#4be392] text-xs font-semibold px-3 py-2 rounded-md transition"
+              className="admin-secondary-button w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-md transition"
               title="Buka tampilan OBS Multiview (Preview + Program + 8 Slot Kamera & Scene yang bisa dipilih)"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -4234,7 +4233,7 @@ export default function LiveModeView({
               className={`w-full inline-flex items-center justify-center gap-1.5 border text-xs font-medium px-3 py-2 rounded-md transition ${
                 monitorAudioSource !== 'off'
                   ? 'bg-[#d4b675] border-[#d4b675] text-[#0b0d0e] font-bold'
-                  : 'bg-[#1a2230] hover:bg-[#232e42] border-sky-400/20 text-white'
+                  : 'admin-bg-raised hover:bg-[#232e42] border-sky-400/20 text-white'
               }`}
               title="Dengarkan suara asli (Backsound + Mic Kamera) langsung di headset PC Admin"
             >
@@ -4251,7 +4250,7 @@ export default function LiveModeView({
             <button
               type="button"
               onClick={handleNextGame}
-              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#1a2230] hover:bg-[#232e42] border border-sky-400/20 text-white text-xs font-medium px-3 py-2 rounded-md transition"
+              className="admin-secondary-button w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-md transition"
               title="Tukar Side & Reset Draft untuk lanjut Game berikutnya"
             >
               <RotateCcw className="w-3.5 h-3.5 text-sky-300" />
@@ -4276,7 +4275,7 @@ export default function LiveModeView({
                 className={`w-full inline-flex items-center justify-center gap-1.5 border text-xs font-medium px-3 py-2 rounded-md transition ${
                   isStudioFullscreen
                     ? 'bg-[#25c471]/20 border-[#25c471]/45 text-[#4be392]'
-                    : 'bg-[#1a2230] hover:bg-[#232e42] border-sky-400/20 text-white'
+                    : 'admin-bg-raised hover:bg-[#232e42] border-sky-400/20 text-white'
                 }`}
                 title="Toggle Fullscreen Studio (Alt + F)"
               >
@@ -4413,7 +4412,7 @@ export default function LiveModeView({
       {/* ================= MODAL: PILIHAN CEPAT PASCA-MATCH (SETELAH SIMPAN SKOR) ================= */}
       {showPostMatchModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#111416] border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-md admin-bg-surface border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
               <div>
                 <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#4be392]">
@@ -4497,7 +4496,7 @@ export default function LiveModeView({
       {/* ================= MODAL: PILIH MATCH DARI JADWAL / QUICK MATCH ================= */}
       {showMatchModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-xl bg-[#111416] border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-xl admin-bg-surface border border-white/[0.1] rounded-2xl p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
               <div className="flex items-center gap-1.5">
                 <button
@@ -4540,7 +4539,7 @@ export default function LiveModeView({
                     </strong>
                   </span>
                   {allTournamentMatches.length > 0 && (
-                    <div className="inline-flex bg-[#0b0d0e] border border-white/[0.08] rounded-lg p-0.5 font-mono text-[10px]">
+                    <div className="inline-flex admin-bg-canvas border border-white/[0.08] rounded-lg p-0.5 font-mono text-[10px]">
                       <button
                         type="button"
                         onClick={() => setShowCompletedMatches(false)}
@@ -4569,7 +4568,7 @@ export default function LiveModeView({
 
                 {scheduleMatches.length === 0 && allTournamentMatches.length > 0 && (
                   <div className="px-3 py-2 rounded-lg bg-[#d4b675]/10 border border-[#d4b675]/30 text-[11px] text-[#e5cf94]">
-                    Semua match pada babak saat ini sudah selesai. Menampilkan seluruh match agar tetap bisa diputar ulang, atau undi babak berikutnya (Runner-Up Qual / Playoff) di tab <b>1. Turnamen</b>.
+                    Semua match pada babak saat ini sudah selesai. Menampilkan seluruh match agar tetap bisa diputar ulang, atau undi babak berikutnya (Runner-Up Qual / Playoff) di tab <b>Turnamen</b>.
                   </div>
                 )}
 
@@ -4578,7 +4577,7 @@ export default function LiveModeView({
                     <p className="text-xs text-white/45 text-center py-8 leading-relaxed">
                       Belum ada jadwal match di turnamen <b>{tournament?.name || 'aktif'}</b>.
                       <br />
-                      Silakan undi grup/bracket di <b>1. Turnamen → Tahap 2 Undian</b>, atau gunakan tab <b>Quick Match Bebas</b>.
+                      Silakan undi grup/bracket di <b>Turnamen → Tahap 2 Undian</b>, atau gunakan tab <b>Quick Match Bebas</b>.
                     </p>
                   ) : (
                     displayedModalMatches.map((item) => {
@@ -4587,7 +4586,7 @@ export default function LiveModeView({
                       return (
                         <div
                           key={item.id}
-                          className="bg-[#0b0d0e] border border-white/[0.09] rounded-xl p-3 flex items-center justify-between gap-3"
+                          className="admin-bg-canvas border border-white/[0.09] rounded-xl p-3 flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 text-[10px] font-mono font-bold text-white/60 uppercase">
@@ -4629,7 +4628,7 @@ export default function LiveModeView({
                       value={quickBlue}
                       onChange={(e) => setQuickBlue(e.target.value)}
                       placeholder="Contoh: ONIC ESPORTS"
-                      className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
+                      className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
                     />
                   </div>
                   <div>
@@ -4641,7 +4640,7 @@ export default function LiveModeView({
                       value={quickRed}
                       onChange={(e) => setQuickRed(e.target.value)}
                       placeholder="Contoh: RRQ HOSHI"
-                      className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
+                      className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
                     />
                   </div>
                 </div>
@@ -4654,7 +4653,7 @@ export default function LiveModeView({
                       type="text"
                       value={quickLabel}
                       onChange={(e) => setQuickLabel(e.target.value)}
-                      className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
+                      className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-white"
                     />
                   </div>
                   <div>
@@ -4664,10 +4663,10 @@ export default function LiveModeView({
                     <select
                       value={quickBo}
                       onChange={(e) => setQuickBo(Number(e.target.value))}
-                      className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-[#f3f3f1] font-bold"
+                      className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-2 text-xs text-[#f3f3f1] font-bold"
                     >
                       {[1, 3, 5, 7].map((n) => (
-                        <option key={n} value={n} className="bg-[#0f1311] text-white">
+                        <option key={n} value={n} className="admin-bg-surface text-white">
                           BO{n}
                         </option>
                       ))}

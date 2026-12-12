@@ -142,7 +142,7 @@ export default function HeroManagerTab({ heroes }) {
  value={name}
  onChange={(e) => setName(e.target.value)}
  placeholder="Masukkan nama hero..."
- className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
+ className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
  />
  </div>
 
@@ -161,7 +161,7 @@ export default function HeroManagerTab({ heroes }) {
  className={`px-2.5 py-1 rounded-[12px] text-xs font-medium border transition ${
  active
  ? 'bg-blue-600/25 border-blue-500 text-blue-300'
- : 'bg-[#080a09] border-white/[0.09] text-white/45 hover:text-white'
+ : 'admin-bg-canvas border-white/[0.09] text-white/45 hover:text-white'
  }`}
  >
  {r}
@@ -172,7 +172,7 @@ export default function HeroManagerTab({ heroes }) {
  </div>
 
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
- <label className="cursor-pointer bg-[#080a09] border border-dashed border-white/[0.09] hover:border-blue-500 rounded-[12px] p-3 flex flex-col items-center justify-center text-center gap-1.5">
+ <label className="cursor-pointer admin-bg-canvas border border-dashed border-white/[0.09] hover:border-blue-500 rounded-[12px] p-3 flex flex-col items-center justify-center text-center gap-1.5">
  <Upload className="w-4 h-4 text-white/45" />
  <span className="text-xs font-semibold text-[#f3f3f1]">
  Icon Kotak (1:1)
@@ -188,7 +188,7 @@ export default function HeroManagerTab({ heroes }) {
  />
  </label>
 
- <label className="cursor-pointer bg-[#080a09] border border-dashed border-white/[0.09] hover:border-blue-500 rounded-[12px] p-3 flex flex-col items-center justify-center text-center gap-1.5">
+ <label className="cursor-pointer admin-bg-canvas border border-dashed border-white/[0.09] hover:border-blue-500 rounded-[12px] p-3 flex flex-col items-center justify-center text-center gap-1.5">
  <Upload className="w-4 h-4 text-white/45" />
  <span className="text-xs font-semibold text-[#f3f3f1]">
  Portrait Vertikal
@@ -248,7 +248,7 @@ export default function HeroManagerTab({ heroes }) {
  value={search}
  onChange={(e) => setSearch(e.target.value)}
  placeholder="Cari hero..."
- className="w-full bg-[#080a09] border border-white/[0.09] rounded-[12px] pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+ className="w-full admin-bg-canvas border border-white/[0.09] rounded-[12px] pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
  />
  </div>
  </div>
@@ -257,7 +257,7 @@ export default function HeroManagerTab({ heroes }) {
  {filtered.map((hero) => (
  <div
  key={hero.id}
- className="group relative bg-[#080a09] border border-white/[0.09] rounded-[12px] p-2 flex flex-col items-center gap-1.5"
+ className="group relative admin-bg-canvas border border-white/[0.09] rounded-[12px] p-2 flex flex-col items-center gap-1.5"
  >
  <img
  src={hero.icon}

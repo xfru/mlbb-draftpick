@@ -43,7 +43,7 @@ function VuMeterBar({ active, volume = 50, pulseSeed = 0, compact = false }) {
 
   return (
     <div className={compact ? '' : 'space-y-1'}>
-      <div className={`flex items-center gap-[2px] ${compact ? 'h-2 p-[1px]' : 'h-3.5 p-[2px]'} bg-[#050706] border border-white/[0.08] rounded-[2px]`}>
+      <div className={`flex items-center gap-[2px] ${compact ? 'h-2 p-[1px]' : 'h-3.5 p-[2px]'} admin-bg-canvas border border-white/[0.08] rounded-[2px]`}>
         {Array.from({ length: SEGMENTS }, (_, i) => {
           const isLit = i < litCount;
           const pct = (i + 1) / SEGMENTS;
@@ -192,7 +192,7 @@ export default function SceneBacksoundControl({
   };
 
   return (
-    <div className={compact ? 'space-y-2' : 'bg-[#0f1311] border border-white/[0.09] p-4 space-y-4'}>
+    <div className={compact ? 'space-y-2' : 'admin-bg-surface border border-white/[0.09] p-4 space-y-4'}>
       {monitorHere && <PersistentCameraAudio state={state} onlyWhenVisible={false} />}
 
       {/* Mixer Header (hidden in compact dock mode since parent dock already shows title) */}
@@ -228,7 +228,7 @@ export default function SceneBacksoundControl({
       {/* 3-Channel OBS / vMix Audio Mixer Strips */}
       <div className={`grid grid-cols-1 lg:grid-cols-3 ${compact ? 'gap-2' : 'gap-3.5'}`}>
         {/* ================= CHANNEL 1: BGM BACKSOUND STREAM KEY ================= */}
-        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
+        <div className={`admin-bg-canvas border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               {ytId ? (
@@ -334,7 +334,7 @@ export default function SceneBacksoundControl({
         </div>
 
         {/* ================= CHANNEL 2: SFX STINGER & DRAFT ================= */}
-        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
+        <div className={`admin-bg-canvas border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <Sparkles className={`${compact ? 'w-3 h-3' : 'w-4 h-4'} text-[#d4b675] shrink-0`} />
@@ -418,7 +418,7 @@ export default function SceneBacksoundControl({
         </div>
 
         {/* ================= CHANNEL 3: MIC KAMERA LIVE ================= */}
-        <div className={`bg-[#080b09] border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
+        <div className={`admin-bg-canvas border border-white/[0.08] rounded-lg flex flex-col justify-between ${compact ? 'p-1.5 gap-1.5' : 'p-3.5 gap-3'}`}>
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <Mic className={`${compact ? 'w-3 h-3' : 'w-4 h-4'} text-sky-400 shrink-0`} />

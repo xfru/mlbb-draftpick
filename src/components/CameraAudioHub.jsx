@@ -75,7 +75,7 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
   const onlineCount = CAMERA_SLOTS.filter((s) => Boolean(camStatus?.[s.id])).length;
 
   return (
-    <div className="bg-[#0f1311] border border-white/[0.08] p-4 space-y-3.5">
+    <div className="admin-bg-surface border border-white/[0.08] p-4 space-y-3.5">
       {/* Compact vMix Multiview Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
         <div className="flex items-center gap-2.5">
@@ -107,7 +107,7 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
           return (
             <div
               key={slot.id}
-              className={`bg-[#080b09] border flex flex-col justify-between transition ${
+              className={`admin-bg-canvas border flex flex-col justify-between transition ${
                 isOnline ? 'border-[#25c471]/60' : 'border-white/[0.08]'
               }`}
             >

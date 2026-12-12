@@ -1,0 +1,257 @@
+/* Operator UI. Scene components and /overlay retain the broadcast palette. */
+.admin-bg-canvas { background-color: #0b0d0e; }
+.admin-bg-surface { background-color: #111416; }
+.admin-bg-raised { background-color: #1a2230; }
+
+.admin-studio-ui,
+.admin-login-shell {
+  color-scheme: dark;
+  --admin-canvas: #191a1d;
+  --admin-surface: #232428;
+  --admin-raised: #2d2e33;
+  --admin-hover: #343943;
+  --admin-text: #e6e8ec;
+  --admin-muted: #aeb6c2;
+  --admin-border: rgba(230, 232, 236, 0.12);
+  --admin-subtle: rgba(230, 232, 236, 0.055);
+  --admin-accent: #7ba9dc;
+  --admin-idle: #252a32;
+  color: var(--admin-text);
+  background-color: var(--admin-canvas);
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+.admin-studio-ui[data-theme='light'],
+.admin-login-shell[data-theme='light'] {
+  color-scheme: light;
+  --admin-canvas: #f5f5f7;
+  --admin-surface: #ffffff;
+  --admin-raised: #e9edf2;
+  --admin-hover: #dde3eb;
+  --admin-text: #111827;
+  --admin-muted: #475569;
+  --admin-border: rgba(15, 23, 42, 0.14);
+  --admin-subtle: rgba(15, 23, 42, 0.055);
+  --admin-accent: #2563a6;
+  --admin-idle: #f1f3f6;
+}
+
+.admin-studio-ui .admin-bg-canvas,
+.admin-login-shell .admin-bg-canvas { background-color: var(--admin-canvas); }
+.admin-studio-ui .admin-bg-surface,
+.admin-login-shell .admin-bg-surface { background-color: var(--admin-surface); }
+.admin-studio-ui .admin-bg-raised,
+.admin-login-shell .admin-bg-raised { background-color: var(--admin-raised); }
+
+.admin-studio-ui .admin-header {
+  background: color-mix(in srgb, var(--admin-canvas) 92%, transparent);
+  border-color: var(--admin-border);
+  box-shadow: 0 1px 0 var(--admin-subtle);
+}
+
+.admin-studio-ui .admin-nav,
+.admin-studio-ui .admin-settings-tabs,
+.admin-studio-ui .admin-steps {
+  background: var(--admin-subtle);
+  border-color: var(--admin-border);
+}
+
+.admin-studio-ui .admin-pane,
+.admin-studio-ui .admin-card,
+.admin-login-shell .admin-login-card {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.045);
+}
+
+.admin-studio-ui .admin-pane-header {
+  background: var(--admin-subtle);
+  border-color: var(--admin-border);
+  color: var(--admin-text);
+}
+
+.admin-studio-ui .admin-preview-label { color: #facc15; }
+.admin-studio-ui[data-theme='light'] .admin-preview-label { color: #9a7000; }
+.admin-studio-ui[data-theme='light'] .admin-monitor-program .text-sky-400:not(.obs-preview-frame *) { color: #146b9c; }
+.admin-studio-ui[data-theme='light'] .admin-monitor-preview .text-\[\#facc15\]:not(.obs-preview-frame *) { color: #8a6500; }
+
+.admin-studio-ui .admin-tournament-crest {
+  background: var(--admin-raised);
+  color: var(--admin-muted);
+  border-color: var(--admin-border);
+}
+
+.admin-studio-ui .admin-primary-button,
+.admin-login-shell .admin-primary-button {
+  background: var(--admin-text);
+  color: var(--admin-canvas);
+  border: 1px solid var(--admin-text);
+  border-radius: 8px !important;
+  font-weight: 600;
+}
+
+.admin-studio-ui .admin-primary-button:hover,
+.admin-login-shell .admin-primary-button:hover { opacity: 0.88; }
+
+.admin-studio-ui .admin-secondary-button {
+  background: var(--admin-raised);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
+  border-radius: 8px !important;
+}
+.admin-studio-ui .admin-secondary-button:hover { background: var(--admin-hover); }
+
+:is(.admin-studio-ui, .admin-login-shell) .admin-theme-toggle {
+  background: var(--admin-raised);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
+  border-radius: 8px !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+:is(.admin-studio-ui, .admin-login-shell) .admin-theme-toggle:hover { background: var(--admin-hover); }
+
+.admin-studio-ui :is(.f-surface, .f-panel, .f-input, .f-btn-dark):not(.obs-preview-frame *) {
+  background-color: var(--admin-surface);
+  border-color: var(--admin-border);
+  color: var(--admin-text);
+}
+.admin-studio-ui .f-btn-light:not(.obs-preview-frame *) {
+  background-color: var(--admin-text);
+  border-color: var(--admin-text);
+  color: var(--admin-canvas);
+}
+
+.admin-studio-ui :is(.f-eyebrow, .admin-section-label):not(.obs-preview-frame *) {
+  color: var(--admin-muted) !important;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.admin-studio-ui .font-editorial:not(.obs-preview-frame *) {
+  color: var(--admin-text) !important;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
+}
+.admin-login-shell .font-editorial {
+  color: var(--admin-text) !important;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
+}
+
+/* Legacy Tailwind text and border utilities in operator panels. */
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class~='text-white'], [class~='text-[#f1f3f5]'], [class~='text-[#f3f3f1]']):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  color: var(--admin-text) !important;
+}
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class^='text-white/'], [class*=' text-white/']):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  color: var(--admin-muted) !important;
+}
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class^='border-white'], [class*=' border-white']):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  border-color: var(--admin-border) !important;
+}
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class^='bg-white/'], [class*=' bg-white/']):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: var(--admin-subtle) !important;
+}
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class^='bg-black/'], [class*=' bg-black/']):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: var(--admin-raised) !important;
+}
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] [class~='bg-white']:not(.obs-preview-frame):not(.obs-preview-frame *) {
+  background-color: var(--admin-text) !important;
+  color: #ffffff !important;
+}
+:is(.admin-studio-ui, .admin-login-shell)[data-theme='light'] :is([class~='text-[#c4c7c5]'], [class~='text-[#a9b2ac]']):not(.obs-preview-frame):not(.obs-preview-frame *) {
+  color: var(--admin-muted) !important;
+}
+
+.admin-studio-ui :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select):not(.obs-preview-frame *),
+.admin-login-shell :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select) {
+  background-color: var(--admin-surface);
+  color: var(--admin-text);
+  border-color: var(--admin-border);
+  border-radius: 8px !important;
+}
+.admin-studio-ui :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select):not(.obs-preview-frame *)::placeholder,
+.admin-login-shell :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), textarea, select)::placeholder { color: var(--admin-muted); opacity: 0.75; }
+
+.admin-studio-ui :is(button, a, input, textarea, select):focus-visible:not(.obs-preview-frame *),
+.admin-login-shell :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+}
+
+.admin-studio-ui :is([class~='rounded-md'], [class~='rounded-lg']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: 8px !important; }
+.admin-studio-ui :is([class~='rounded-xl'], [class~='rounded-[12px]'], [class~='rounded-[14px]'], [class~='rounded-[18px]']):not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: 12px !important; }
+.admin-studio-ui [class~='rounded-full']:not(.obs-preview-frame):not(.obs-preview-frame *) { border-radius: 999px !important; }
+
+.admin-studio-ui .stream-key-pad[data-status='idle'] {
+  background: var(--admin-idle) !important;
+  color: var(--admin-text) !important;
+  border-color: var(--admin-border) !important;
+  box-shadow: none !important;
+}
+.admin-studio-ui .stream-key-pad[data-status='idle']:hover { background: var(--admin-hover) !important; }
+.admin-studio-ui [data-cb-mode='safe'] .stream-key-pad[data-status='live'] {
+  background: color-mix(in srgb, #38bdf8 13%, var(--admin-surface)) !important;
+  border-color: #38bdf8 !important;
+  color: var(--admin-text) !important;
+}
+.admin-studio-ui [data-cb-mode='safe'] .stream-key-pad[data-status='preview'] {
+  background: color-mix(in srgb, #facc15 14%, var(--admin-surface)) !important;
+  border-color: #d5a300 !important;
+  color: var(--admin-text) !important;
+}
+.admin-studio-ui [data-cb-mode='safe'] .stream-key-pad[data-status='offline'] {
+  background: color-mix(in srgb, #f97316 10%, var(--admin-surface)) !important;
+  border: 1px dashed #f97316 !important;
+  color: var(--admin-text) !important;
+}
+
+.admin-studio-ui ::-webkit-scrollbar { width: 6px; height: 6px; }
+.admin-studio-ui ::-webkit-scrollbar-track { background: transparent; }
+.admin-studio-ui ::-webkit-scrollbar-thumb { background: var(--admin-border); border-radius: 999px; }
+
+.admin-studio-ui .obs-preview-frame {
+  color: #f3f3f1;
+  color-scheme: normal;
+}
+
+/* Operator chrome ends at the scene canvas, including previews inside settings. */
+@scope (.admin-studio-ui) to (.obs-preview-frame) {
+  .admin-caption { font-size: 12px; color: var(--admin-muted); }
+  .admin-pane, .admin-card { box-shadow: none; }
+  .admin-pane-header { background: transparent; }
+  .admin-pane-header > span:first-child { font-size: 12px; font-weight: 600; }
+  .admin-pane .admin-bg-surface.border:not(.admin-pane) {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .admin-multiview, .confirm-sheet { background-color: var(--admin-surface); color: var(--admin-text); }
+  .confirm-sheet { border-radius: 14px !important; }
+  .confirm-reticle { display: none; }
+  .confirm-backdrop { background: rgba(0, 0, 0, .45) !important; }
+  .admin-nav button, .admin-steps button, .admin-settings-tabs button {
+    color: var(--admin-muted);
+    border: 0;
+  }
+  :is(.admin-nav, .admin-steps, .admin-settings-tabs) button:is([aria-current], [aria-pressed="true"]) {
+    background-color: var(--admin-surface) !important;
+    color: var(--admin-text) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .16);
+  }
+  .f-eyebrow, button.font-mono, label.font-mono {
+    font-family: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .studio-controls { scrollbar-gutter: stable; }
+  .studio-controls > button { flex-shrink: 0; }
+}
+
+@scope (.admin-studio-ui[data-theme="light"]) to (.obs-preview-frame) {
+  :is(.text-sky-200, .text-sky-300, .text-sky-400) { color: #176286; }
+  :is(.text-amber-300, .text-amber-400, .text-\[\#d4b675\], .text-\[\#f0dca4\]) { color: #775700; }
+  :is(.text-orange-300, .text-orange-400) { color: #a3450b; }
+  :is(.text-rose-200, .text-rose-300, .text-rose-400) { color: #aa3151; }
+  :is(.text-\[\#25c471\], .text-\[\#4be392\]) { color: #21694f; }
+}

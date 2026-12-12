@@ -2290,7 +2290,7 @@ export default function OverlayCanvas({
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full overflow-hidden select-none flex items-center justify-center"
+      className="obs-preview-frame relative w-full h-full overflow-hidden select-none flex items-center justify-center"
       style={{
         background: previewBackdrop
           ? 'radial-gradient(circle at 50% 35%, #241c10 0%, #0b0804 76%)'

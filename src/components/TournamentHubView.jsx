@@ -16,12 +16,7 @@ import {
 import { useDraft } from '../context/DraftContext.jsx';
 import { useConfirm } from './ConfirmDialog.jsx';
 
-const STATUS_META = {
-  setup: { label: 'Setup', color: 'rgba(255,255,255,0.6)' },
-  draw: { label: 'Undian Grup', color: '#d4b675' },
-  live: { label: 'Berlangsung', color: '#4be392' },
-  completed: { label: 'Selesai', color: '#c8ab6a' }
-};
+const statusLabels = { setup: 'Setup', draw: 'Undian grup', live: 'Berlangsung', completed: 'Selesai' };
 
 export default function TournamentHubView({
   onCreateNew,
@@ -70,30 +65,18 @@ export default function TournamentHubView({
   };
 
   return (
-    <div className="max-w-[1220px] mx-auto px-5 sm:px-8 py-8 space-y-8">
+    <div className="admin-hub max-w-[1220px] mx-auto px-5 sm:px-8 py-6 sm:py-8 space-y-6">
       {/* Minimalist Studio Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-white/[0.08]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-white/[0.1] bg-white/[0.03] text-[10.5px] font-medium text-white/75">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
-            Admin Workspace
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-white">
-            Manage{' '}
-            <span className="font-editorial italic text-[#d4b675]">
-              Competitions
-            </span>
-          </h1>
-          <p className="text-xs text-white/50">
-            Buat turnamen baru, atur visibilitas Public/Private, kelola skor bagan, atau kirim match ke Live Studio OBS.
-          </p>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-white">Turnamen</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onCreateNew}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-white/90 text-[#0b0d0e] text-xs font-semibold transition"
+            className="admin-primary-button inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition"
           >
             <Plus className="w-3.5 h-3.5" />
             Buat Turnamen Baru
@@ -110,7 +93,7 @@ export default function TournamentHubView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari kompetisi atau slug..."
-            className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#111416] border border-white/[0.09] text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#d4b675]/60"
+            className="w-full pl-9 pr-4 py-2.5 rounded-lg admin-bg-surface border border-white/[0.09] text-sm text-white placeholder:text-white/35 focus:outline-none"
           />
         </div>
 
@@ -118,91 +101,74 @@ export default function TournamentHubView({
           href="/"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs text-white/55 hover:text-[#d4b675] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-white/55 hover:text-white transition-colors"
         >
-          <Globe className="w-3.5 h-3.5 text-[#25c471]" />
-          Lihat Landing Page Publik
+          <Globe className="w-3.5 h-3.5" />
+          Halaman publik
           <ExternalLink className="w-3 h-3" />
         </a>
       </div>
 
       {/* Competition Cards Grid */}
       {filtered.length === 0 ? (
-        <div className="border border-white/[0.08] rounded-xl py-16 text-center space-y-4 bg-[#111416]">
+        <div className="admin-card border border-white/[0.08] rounded-xl py-16 text-center space-y-4 admin-bg-surface">
           <Trophy className="w-7 h-7 text-[#d4b675] mx-auto" />
           <div className="text-sm text-white">Belum ada turnamen ditemukan</div>
           <button
             type="button"
             onClick={onCreateNew}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-white/90 text-[#0b0d0e] text-xs font-semibold transition"
+            className="admin-primary-button inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition"
           >
             <Plus className="w-3.5 h-3.5" />
             Buat Turnamen Pertama
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((t, idx) => {
-            const st = STATUS_META[t.status] || STATUS_META.setup;
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {filtered.map((t) => {
+            const status = statusLabels[t.status] || statusLabels.setup;
             const isPublic = t.visibility === 'public';
             const isActive = t.id === activeTournamentId;
-            const crestBg =
-              idx % 3 === 0 ? '#c8ab6a' : idx % 3 === 1 ? '#12a859' : '#f4f2ec';
 
             return (
               <div
                 key={t.id}
                 onClick={() => onOpenTournament(t)}
-                className={`group cursor-pointer rounded-xl p-5 flex flex-col justify-between gap-4 border transition-all bg-[#111416] ${
+                className={`admin-card admin-tournament-card group cursor-pointer rounded-xl p-5 flex flex-col justify-between gap-4 border transition-all admin-bg-surface ${
                   isActive
-                    ? 'border-[#25c471]/45 shadow-[0_0_24px_rgba(37,196,113,0.08)]'
-                    : 'border-white/[0.08] hover:border-white/[0.16]'
+                    ? 'border-sky-400/45'
+                    : 'border-white/[0.08] hover:border-white/[0.22]'
                 }`}
               >
                 <div className="space-y-4">
-                  {/* Top Row: S1 Crest + Status Pills */}
+                  {/* Tournament logo and status */}
                   <div className="flex items-start justify-between gap-2">
                     <div
-                      className="relative w-12 h-12 rounded-[12px] flex items-center justify-center p-2 shrink-0 border border-white/15"
-                      style={{ backgroundColor: crestBg }}
+                      className="admin-tournament-crest relative w-11 h-11 rounded-lg flex items-center justify-center p-2 shrink-0 border border-white/15"
                     >
-                      <span
-                        className="absolute top-1 right-1.5 text-[8px] font-bold leading-none"
-                        style={{ color: crestBg === '#f4f2ec' ? '#9e8043' : '#ffffff' }}
-                      >
-                        S1
-                      </span>
                       <img
                         src={t.logo || '/brand/kg2-emblem.png'}
                         alt=""
-                        className="w-7 h-7 object-contain translate-y-0.5"
-                        style={
-                          crestBg === '#f4f2ec'
-                            ? { filter: 'sepia(1) saturate(2) brightness(0.75)' }
-                            : undefined
-                        }
+                        className="w-7 h-7 object-contain"
                       />
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap justify-end">
                       {t.isOnStream && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#12a859]/20 border border-[#25c471]/40 text-[10px] font-medium text-[#4be392]">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-400/10 border border-sky-400/40 text-[10px] font-medium text-sky-400">
                           <Radio className="w-2.5 h-2.5" />
                           LIVE
                         </span>
                       )}
-                      <span
-                        className="px-2.5 py-0.5 rounded-full bg-black/35 border border-white/10 text-[10.5px]"
-                        style={{ color: st.color }}
-                      >
-                        {st.label}
+                      <span className="admin-caption">
+                        {status}
                       </span>
                     </div>
                   </div>
 
                   {/* Title & Slug */}
                   <div>
-                    <h3 className="text-base font-medium tracking-[-0.015em] text-white group-hover:text-[#d4b675] transition-colors line-clamp-1">
+                    <h3 className="text-base font-semibold tracking-[-0.015em] text-white transition-colors line-clamp-1">
                       {t.name}
                     </h3>
                     <div className="font-mono text-[11px] text-white/45 truncate mt-0.5">
@@ -212,14 +178,14 @@ export default function TournamentHubView({
 
                   {/* Metric Pills */}
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-black/35 border border-white/[0.08] text-[10.5px] text-white/75">
+                    <span className="text-[11px] text-white/65">
                       <strong className="text-white font-medium">{t.teamCount}</strong> Tim
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-black/35 border border-white/[0.08] text-[10.5px] text-white/75">
+                    <span className="text-[11px] text-white/65">
                       {t.enableGroupStage ? `${t.groupCount} Grup` : 'Knockout'}
                     </span>
                     {t.totalMatches > 0 && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-black/35 border border-white/[0.08] text-[10.5px] text-white/75">
+                      <span className="text-[11px] text-white/65">
                         {t.completedMatches}/{t.totalMatches} Match
                       </span>
                     )}
@@ -234,7 +200,7 @@ export default function TournamentHubView({
                       onClick={(e) => toggleVisibility(e, t)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] border transition-colors ${
                         isPublic
-                          ? 'bg-[#12a859]/15 border-[#25c471]/40 text-[#4be392]'
+                        ? 'bg-white/[0.08] border-white/20 text-white/80'
                           : 'bg-white/[0.04] border-white/15 text-white/55 hover:text-white'
                       }`}
                     >
@@ -283,7 +249,7 @@ export default function TournamentHubView({
                       e.stopPropagation();
                       onOpenTournament(t);
                     }}
-                    className="w-full py-2 rounded-lg bg-white/[0.05] group-hover:bg-white border border-white/[0.1] text-xs font-medium text-white group-hover:text-[#0b0d0e] flex items-center justify-center gap-1.5 transition-colors"
+                    className="w-full py-2 rounded-lg bg-white/[0.05] group-hover:bg-white/[0.1] border border-white/[0.1] text-xs font-medium text-white flex items-center justify-center gap-1.5 transition-colors"
                   >
                     {t.status === 'setup' || t.status === 'draw'
                       ? 'Lanjutkan Setup & Undian'

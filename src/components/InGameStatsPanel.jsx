@@ -277,15 +277,15 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
       <video ref={videoRef} muted playsInline className="hidden" />
 
       {/* Compact 1-Row Toolbar: Header Style + Auto-OCR + Clock + Reset */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 bg-[#0b0d0e] border border-white/[0.08] rounded-lg px-2 py-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 admin-bg-canvas border border-white/[0.08] rounded-lg px-2 py-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <select
             value={ingame.headerStyle || 'm7-lightning'}
             onChange={(e) => updateIngame({ headerStyle: e.target.value, mode: 'custom' })}
-            className="bg-[#111416] border border-white/[0.12] rounded-md text-white text-[11px] font-medium px-2 py-1 focus:outline-none"
+            className="admin-bg-surface border border-white/[0.12] rounded-md text-white text-[11px] font-medium px-2 py-1 focus:outline-none"
           >
             {HEADER_STYLES.map((h) => (
-              <option key={h.id} value={h.id} className="bg-[#111416] text-white">
+              <option key={h.id} value={h.id} className="admin-bg-surface text-white">
                 {h.name}
               </option>
             ))}
@@ -295,18 +295,18 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
             <select
               value={ingame.casterCamSlot || 'caster1'}
               onChange={(e) => updateIngame({ casterCamSlot: e.target.value })}
-              className="bg-[#111416] border border-[#d4b675]/45 rounded-md text-[#d4b675] text-[11px] font-medium px-2 py-1 focus:outline-none"
+              className="admin-bg-surface border border-[#d4b675]/45 rounded-md text-[#d4b675] text-[11px] font-medium px-2 py-1 focus:outline-none"
             >
-              <option value="caster1" className="bg-[#111416] text-white">
+              <option value="caster1" className="admin-bg-surface text-white">
                 Cam: Caster 1
               </option>
-              <option value="caster2" className="bg-[#111416] text-white">
+              <option value="caster2" className="admin-bg-surface text-white">
                 Cam: Caster 2
               </option>
-              <option value="dual" className="bg-[#111416] text-white">
+              <option value="dual" className="admin-bg-surface text-white">
                 Cam: 2 Caster
               </option>
-              <option value="casterFull" className="bg-[#111416] text-white">
+              <option value="casterFull" className="admin-bg-surface text-white">
                 Cam: Caster Full
               </option>
             </select>
@@ -342,7 +342,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
             value={ingame.gameTime || '00:00'}
             onChange={(e) => updateIngame({ gameTime: e.target.value })}
             placeholder="00:00"
-            className="bg-[#111416] border border-white/[0.12] rounded-md w-16 px-1.5 py-1 text-center font-mono text-[11px] font-bold text-white focus:outline-none"
+            className="admin-bg-surface border border-white/[0.12] rounded-md w-16 px-1.5 py-1 text-center font-mono text-[11px] font-bold text-white focus:outline-none"
           />
           <button
             type="button"
@@ -396,7 +396,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
           return (
             <div
               key={row.label}
-              className="grid grid-cols-11 items-center gap-1.5 px-2 py-1 rounded-lg bg-[#0b0d0e] border border-white/[0.07]"
+              className="grid grid-cols-11 items-center gap-1.5 px-2 py-1 rounded-lg admin-bg-canvas border border-white/[0.07]"
             >
               {/* Blue Counter */}
               <div className="col-span-4 flex items-center gap-1">
@@ -416,7 +416,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
                       [row.blueKey]: row.isText ? e.target.value : Number(e.target.value) || 0
                     })
                   }
-                  className="bg-[#111416] border border-white/[0.1] rounded w-14 px-1 py-0.5 text-center font-mono text-[11px] font-bold text-sky-300 tabular-nums focus:outline-none"
+                  className="admin-bg-surface border border-white/[0.1] rounded w-14 px-1 py-0.5 text-center font-mono text-[11px] font-bold text-sky-300 tabular-nums focus:outline-none"
                 />
                 <button
                   type="button"
@@ -451,7 +451,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
                       [row.redKey]: row.isText ? e.target.value : Number(e.target.value) || 0
                     })
                   }
-                  className="bg-[#111416] border border-white/[0.1] rounded w-14 px-1 py-0.5 text-center font-mono text-[11px] font-bold text-rose-300 tabular-nums focus:outline-none"
+                  className="admin-bg-surface border border-white/[0.1] rounded w-14 px-1 py-0.5 text-center font-mono text-[11px] font-bold text-rose-300 tabular-nums focus:outline-none"
                 />
                 <button
                   type="button"
