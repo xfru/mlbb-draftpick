@@ -224,9 +224,9 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
   };
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+    <div className="@container grid grid-cols-1 @4xl:grid-cols-12 gap-3">
       {/* ==================== COL 1 (4 COLS): YOUTUBE LIVE CHAT & PRO MODERATION ==================== */}
-      <div className="xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
+      <div className="@4xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-[#4be392]" />
@@ -265,7 +265,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
             value={ytUrl}
             onChange={(e) => setYtUrl(e.target.value)}
             placeholder="Tempel Link / Video ID YouTube Live..."
-            className="flex-1 admin-bg-canvas border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#25c471]"
+            className="flex-1 min-w-0 admin-bg-canvas border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#25c471]"
           />
           {isYtConnected ? (
             <button
@@ -291,7 +291,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
 
         {/* Style + Position + Scale + Auto-Hide */}
         <div className="admin-bg-canvas border border-white/[0.07] p-2.5 space-y-2 font-mono text-[10px]">
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
             <select
               value={comment.style || 'card'}
               onChange={(e) => updateCommentCfg({ style: e.target.value })}
@@ -312,7 +312,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
               <option value="bottom-right">Kanan Bawah</option>
               <option value="top-right">Kanan Atas</option>
             </select>
-            <label className="inline-flex items-center justify-end gap-1 text-white/60">
+            <label className="col-span-2 inline-flex items-center justify-between gap-1 text-white/60">
               <span>Hide</span>
               <input
                 type="number"
@@ -320,7 +320,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 max={60}
                 value={comment.durationSec ?? 10}
                 onChange={(e) => updateCommentCfg({ durationSec: Number(e.target.value) || 0 })}
-                className="w-10 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
+                className="w-14 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
               />
               <span>dtk</span>
             </label>
@@ -482,7 +482,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
       </div>
 
       {/* ==================== COL 2 (4 COLS): FLEXIBLE 2–4 OPTION AUTO-VOTING ==================== */}
-      <div className="xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
+      <div className="@4xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <BarChart2 className="w-4 h-4 text-[#d4b675]" />
@@ -566,7 +566,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                     value={o.label || ''}
                     onChange={(e) => handleUpdateVoteOption(idx, { label: e.target.value })}
                     placeholder={autoPlaceholder}
-                    className="flex-1 admin-bg-surface border border-white/12 px-2 py-1 text-[11px] text-white"
+                    className="flex-1 min-w-0 admin-bg-surface border border-white/12 px-2 py-1 text-[11px] text-white"
                   />
                   <span className="font-mono text-[10px] text-white/70 tabular-nums w-14 text-right">
                     {pct}% ({o.votes || 0})
@@ -589,7 +589,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                     </button>
                   )}
                 </div>
-                <div className="h-1.5 w-full bg-black overflow-hidden">
+                <div className="h-1.5 w-full admin-bg-raised overflow-hidden rounded-full">
                   <div
                     className="h-full transition-[width] duration-300"
                     style={{ width: `${pct}%`, backgroundColor: o.color || VOTE_COLORS[idx % 4] }}
@@ -635,7 +635,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
 
         {/* Vote Layout, Position, Scale, Auto-Hide */}
         <div className="admin-bg-canvas border border-white/[0.07] p-2.5 space-y-2 font-mono text-[10px]">
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
             <select
               value={vote.style || 'split'}
               onChange={(e) => updateVote({ style: e.target.value })}
@@ -654,7 +654,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
               <option value="bottom-left">Kiri Bawah</option>
               <option value="bottom-center">Tengah Bawah</option>
             </select>
-            <label className="inline-flex items-center justify-end gap-1 text-white/60">
+            <label className="col-span-2 inline-flex items-center justify-between gap-1 text-white/60">
               <span>Hide</span>
               <input
                 type="number"
@@ -662,7 +662,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 max={180}
                 value={vote.durationSec ?? 0}
                 onChange={(e) => updateVote({ durationSec: Number(e.target.value) || 0 })}
-                className="w-10 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
+                className="w-14 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
               />
               <span>dtk</span>
             </label>
@@ -684,7 +684,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
       </div>
 
       {/* ==================== COL 3 (4 COLS): FLEXIBLE SPONSOR & AD POPUPS ==================== */}
-      <div className="xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
+      <div className="@4xl:col-span-4 admin-bg-surface border border-white/[0.09] p-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <Megaphone className="w-4 h-4 text-[#d4b675]" />
@@ -735,7 +735,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 max={60}
                 value={sponsor.durationSec ?? 12}
                 onChange={(e) => updateSponsor({ durationSec: Number(e.target.value) || 12 })}
-                className="w-10 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
+                className="w-14 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#4be392]"
               />
               <span>dtk</span>
             </label>
@@ -760,7 +760,7 @@ export default function EngagementHubPanel({ state, emit, onToast }) {
                 value={sponsor.rotateIntervalMin ?? 3}
                 onChange={(e) => updateSponsor({ rotateIntervalMin: Number(e.target.value) || 3 })}
                 title="Interval auto-rotate (menit)"
-                className="w-10 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
+                className="w-14 admin-bg-surface border border-white/15 px-1 py-0.5 text-center text-[#d4b675]"
               />
             )}
           </div>
