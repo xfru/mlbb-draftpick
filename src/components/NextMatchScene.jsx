@@ -189,7 +189,7 @@ export function resolveNextMatchData(state, tournament) {
     };
   }
 
-  const queue = upcoming.filter((u) => u.uid !== primary.uid && !u.isCurrent).slice(0, 3);
+  const queue = upcoming.filter((u) => u.uid !== primary.uid && !u.isCurrent).slice(0, 2);
   return { primary, queue, upcoming, mode, cfg };
 }
 
@@ -421,63 +421,42 @@ export default function NextMatchScene({ state, tournament, now }) {
 
         {/* ================= RIGHT COLUMN (7 COLS): FEATURED NEXT MATCH + UPCOMING QUEUE ================= */}
         <div className="col-span-7 flex flex-col justify-center gap-[20px]">
-          {/* FEATURED PRIMARY NEXT MATCH CARD (HEROIC SCHEDULE CARD) */}
+          {/* FEATURED PRIMARY NEXT MATCH CARD — BIG TWO-PANEL FACE-OFF */}
           <div
-            className={`relative overflow-hidden px-9 py-8 animate-vs-right shadow-2xl ${
+            className={`relative overflow-hidden px-9 pt-7 pb-8 animate-vs-right shadow-2xl ${
               isAnimated ? 'animate-mlbb-glow' : ''
             }`}
             style={{
-              background:
-                'linear-gradient(100deg, rgba(13, 19, 16, 0.96) 0%, #0a1f16ee 58%, #102a1fdd 100%)',
+              background: 'linear-gradient(100deg, rgba(10, 15, 13, 0.97) 0%, #0a1f16f2 58%, #0e271cee 100%)',
               border: `2px solid ${primaryHex}`
             }}
           >
             {isAnimated && (
               <div
-                className="pointer-events-none absolute inset-y-0 w-[160px] z-20 animate-card-sheen"
-                style={{
-                  background: `linear-gradient(90deg, transparent, ${primaryHex}44, transparent)`
-                }}
+                className="pointer-events-none absolute inset-y-0 w-[200px] z-20 animate-card-sheen"
+                style={{ background: `linear-gradient(90deg, transparent, ${primaryHex}44, transparent)` }}
               />
             )}
 
-            {/* Subtle Animated 4K Hero Art on Far Right */}
-            <img
-              src="/heroes/splash/117-fredrinn.jpg"
-              alt=""
-              className={`pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[440px] h-auto object-cover opacity-[0.22] ${
-                isAnimated ? 'animate-hero-float' : ''
-              }`}
-              style={{ filter: 'contrast(1.1) saturate(1.05)' }}
-            />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(8,12,10,0.9) 0%, rgba(8,12,10,0.52) 65%, rgba(8,12,10,0.22) 100%)'
-              }}
-            />
-
-            {/* Top Micro Row: Match Tag + Status */}
+            {/* Top Row: Match Tag + Status */}
             <div className="relative z-10 flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <span
-                  className="font-mono text-[14px] font-black uppercase tracking-[0.18em]"
-                  style={{ color: primaryHex }}
-                >
-                  01
+              <div className="flex items-center gap-4">
+                <Calendar className="w-6 h-6 text-white/70" />
+                <span className="font-display text-[28px] font-black uppercase tracking-[0.08em] text-white">
+                  {nextMatch.stage}
                 </span>
-                <Calendar className="w-4 h-4 text-white/55" />
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.18em] text-white/80">
-                  {nextMatch.stage} · BO{nextMatch.bestOf}
+                <span
+                  className="px-3 py-1 font-display text-[20px] font-black uppercase tracking-[0.1em]"
+                  style={{ color: goldHex, border: `2px solid ${goldHex}` }}
+                >
+                  BO{nextMatch.bestOf}
                 </span>
               </div>
-
               <span
-                className="inline-flex items-center gap-2 px-4 py-1 font-mono text-[12px] font-black uppercase tracking-[0.16em] text-[#070a09]"
+                className="inline-flex items-center gap-2.5 px-5 py-2 font-display text-[22px] font-black uppercase tracking-[0.1em] text-[#070a09]"
                 style={{ backgroundColor: primaryHex }}
               >
-                <span className="w-2 h-2 bg-[#070a09] animate-pulse" />
+                <span className="w-2.5 h-2.5 bg-[#070a09] animate-pulse" />
                 {timerRunning
                   ? `MULAI ${clockStr}`
                   : nextMatch.time
@@ -486,97 +465,77 @@ export default function NextMatchScene({ state, tournament, now }) {
               </span>
             </div>
 
-            {/* Main Face-Off Row: Blue Team | VS Box | Red Team */}
-            <div className="relative z-10 flex items-center justify-between gap-6 py-3">
-              {/* Blue Team */}
-              <div className="flex items-center gap-5 min-w-0 flex-1">
-                <div className="w-[82px] h-[82px] bg-black/55 border border-white/15 p-2 flex items-center justify-center shrink-0">
-                  <img
-                    src={nextMatch.blueLogo || esportsLogo}
-                    alt={nextMatch.blueName}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <div className="min-w-0">
+            {/* Two big team panels with VS badge between */}
+            <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-stretch gap-0">
+              {[
+                { side: 'BLUE SIDE', hex: blueHex, name: nextMatch.blueName, logo: nextMatch.blueLogo, players: nextMatch.bluePlayers, align: 'left' },
+                null,
+                { side: 'RED SIDE', hex: redHex, name: nextMatch.redName, logo: nextMatch.redLogo, players: nextMatch.redPlayers, align: 'right' }
+              ].map((team, idx) =>
+                team === null ? (
+                  <div key="vs" className="relative z-20 flex items-center justify-center -mx-7">
+                    <div
+                      className="w-[112px] h-[112px] rotate-45 flex items-center justify-center"
+                      style={{ backgroundColor: '#070a09', border: `3px solid ${goldHex}`, boxShadow: `0 0 36px ${goldHex}66` }}
+                    >
+                      <span
+                        className="-rotate-45 font-display text-[46px] font-black leading-none"
+                        style={{ color: goldHex }}
+                      >
+                        VS
+                      </span>
+                    </div>
+                  </div>
+                ) : (
                   <div
-                    className="font-mono text-[11px] font-extrabold uppercase tracking-[0.22em]"
-                    style={{ color: blueHex }}
+                    key={team.side}
+                    className={`relative px-9 py-6 flex flex-col gap-4 min-w-0 ${team.align === 'right' ? 'items-end text-right' : 'items-start'}`}
+                    style={{
+                      background: `linear-gradient(${team.align === 'right' ? '270deg' : '90deg'}, ${team.hex}2e 0%, rgba(0,0,0,0.35) 100%)`,
+                      borderTop: `4px solid ${team.hex}`
+                    }}
                   >
-                    BLUE SIDE
+                    <div className={`flex items-center gap-5 w-full ${team.align === 'right' ? 'flex-row-reverse' : ''}`}>
+                      <div className="w-[116px] h-[116px] bg-black/60 border-2 p-3 flex items-center justify-center shrink-0" style={{ borderColor: `${team.hex}99` }}>
+                        <img src={team.logo || esportsLogo} alt={team.name} className="w-full h-full object-contain" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-display text-[20px] font-black uppercase tracking-[0.16em]" style={{ color: team.hex }}>
+                          {team.side}
+                        </div>
+                        <div
+                          className="font-display font-black uppercase text-white leading-[0.95] mt-1 break-words"
+                          style={{
+                            fontSize: String(team.name || '').length > 14 ? '42px' : '56px',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            textShadow: '0 4px 18px rgba(0,0,0,0.8)'
+                          }}
+                        >
+                          {team.name}
+                        </div>
+                      </div>
+                    </div>
+                    {team.players?.length > 0 && (
+                      <div className={`grid grid-cols-1 gap-1.5 w-full ${team.align === 'right' ? 'justify-items-end' : ''}`}>
+                        {team.players.slice(0, 5).map((p, i) => (
+                          <div
+                            key={i}
+                            className={`flex items-center gap-3 w-full px-3 py-1 bg-black/45 ${team.align === 'right' ? 'flex-row-reverse' : ''}`}
+                            style={{ borderLeft: team.align === 'right' ? undefined : `3px solid ${team.hex}`, borderRight: team.align === 'right' ? `3px solid ${team.hex}` : undefined }}
+                          >
+                            <span className="font-display text-[18px] font-black" style={{ color: team.hex }}>{i + 1}</span>
+                            <span className="font-display text-[22px] font-extrabold uppercase tracking-[0.04em] text-white truncate">{p}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="font-display text-[50px] font-black uppercase tracking-[0.03em] text-white leading-[0.94] truncate mt-1">
-                    {nextMatch.blueName}
-                  </div>
-                </div>
-              </div>
-
-              {/* Center VS Box */}
-              <div
-                className="px-6 py-3.5 flex flex-col items-center justify-center shrink-0 min-w-[126px]"
-                style={{
-                  backgroundColor: `${primaryHex}1c`,
-                  border: `1.5px solid ${primaryHex}`
-                }}
-              >
-                <span
-                  className="font-display text-[44px] font-black uppercase tracking-[0.08em] leading-none"
-                  style={{ color: goldHex }}
-                >
-                  VS
-                </span>
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white/75 mt-1">
-                  BO{nextMatch.bestOf}
-                </span>
-              </div>
-
-              {/* Red Team */}
-              <div className="flex items-center justify-end gap-5 min-w-0 flex-1 text-right">
-                <div className="min-w-0">
-                  <div
-                    className="font-mono text-[11px] font-extrabold uppercase tracking-[0.22em]"
-                    style={{ color: redHex }}
-                  >
-                    RED SIDE
-                  </div>
-                  <div className="font-display text-[50px] font-black uppercase tracking-[0.03em] text-white leading-[0.94] truncate mt-1">
-                    {nextMatch.redName}
-                  </div>
-                </div>
-                <div className="w-[82px] h-[82px] bg-black/55 border border-white/15 p-2 flex items-center justify-center shrink-0">
-                  <img
-                    src={nextMatch.redLogo || esportsLogo}
-                    alt={nextMatch.redName}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              </div>
+                )
+              )}
             </div>
-
-            {/* Optional Roster Preview Strip */}
-            {(nextMatch.bluePlayers?.length > 0 || nextMatch.redPlayers?.length > 0) && (
-              <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-6">
-                <div className="flex flex-wrap gap-1.5 flex-1">
-                  {(nextMatch.bluePlayers || []).slice(0, 5).map((p, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-0.5 bg-black/50 border border-white/10 font-mono text-[10.5px] font-bold uppercase tracking-wider text-white/75"
-                    >
-                      {p}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex flex-wrap justify-end gap-1.5 flex-1">
-                  {(nextMatch.redPlayers || []).slice(0, 5).map((p, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-0.5 bg-black/50 border border-white/10 font-mono text-[10.5px] font-bold uppercase tracking-wider text-white/75"
-                    >
-                      {p}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* UPCOMING QUEUE CARDS (EXACT MATCHSCHEDULE STRIP STYLE) */}
