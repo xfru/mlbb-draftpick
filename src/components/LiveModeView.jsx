@@ -45,7 +45,8 @@ import {
   Maximize2,
   Minimize2,
   ArrowLeft,
-  Headphones
+  Headphones,
+  Eye
 } from 'lucide-react';
 import OverlayCanvas from './OverlayCanvas.jsx';
 import DraftConsolePanel from './DraftConsolePanel.jsx';
@@ -194,7 +195,8 @@ function SceneVerticalAudioBar({
   emit,
   onOpenAudioTab,
   isMonitoring = false,
-  onToggleMonitor
+  onToggleMonitor,
+  cbSafe = true
 }) {
   const { socket } = useDraft();
   const [bgmTick, setBgmTick] = useState(0);
@@ -418,15 +420,29 @@ function SceneVerticalAudioBar({
                 {Array.from({ length: V_SEGMENTS }, (_, i) => {
                   const segPct = (i + 1) / V_SEGMENTS;
                   const isLit = i < litCount;
-                  const segColor =
-                    segPct > 0.85 ? '#f43f5e' : segPct > 0.64 ? '#facc15' : '#25c471';
+                  const segColor = cbSafe
+                    ? segPct > 0.85
+                      ? '#f97316' // Vivid Orange peak (Okabe-Ito safe)
+                      : segPct > 0.64
+                        ? '#facc15' // Bright Yellow mid
+                        : '#38bdf8' // Sky Blue nominal
+                    : segPct > 0.85
+                      ? '#f43f5e'
+                      : segPct > 0.64
+                        ? '#facc15'
+                        : '#25c471';
                   return (
                     <span
                       key={i}
                       className="w-full flex-1 rounded-[1px] transition-opacity duration-75"
                       style={{
-                        backgroundColor: !ch.online && ch.id !== 'bgm' ? '#f43f5e' : segColor,
-                        opacity: isLit ? 1 : !ch.online && ch.id !== 'bgm' ? 0.16 : 0.1
+                        backgroundColor:
+                          !ch.online && ch.id !== 'bgm'
+                            ? cbSafe
+                              ? '#f97316'
+                              : '#f43f5e'
+                            : segColor,
+                        opacity: isLit ? 1 : !ch.online && ch.id !== 'bgm' ? 0.2 : 0.12
                       }}
                     />
                   );
@@ -569,9 +585,24 @@ export default function LiveModeView({
       return true;
     }
   });
+  const [cbSafe, setCbSafe] = useState(() => {
+    try {
+      return window.localStorage.getItem('kg2_cb_safe_ui') !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const userDismissedFsRef = useRef(false);
   const prevFsRef = useRef(isStudioFullscreen);
   const confirm = useConfirm();
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('kg2_cb_safe_ui', cbSafe ? 'true' : 'false');
+    } catch {
+      // ignore
+    }
+  }, [cbSafe]);
 
   useEffect(() => {
     try {
@@ -1369,9 +1400,9 @@ export default function LiveModeView({
           </div>
         </div>
 
-        {/* Live Camera Status Strip right in the top bar (Hijau = Connect, Merah = Tidak Konek) */}
+        {/* Live Camera Status Strip right in the top bar (Colorblind-Safe: Blue ✓ vs Orange ✕ + Dashed Border) */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="hidden lg:inline font-mono text-[9.5px] uppercase text-white/40 mr-0.5">
+          <span className="hidden lg:inline font-mono text-[9.5px] uppercase text-white/55 mr-0.5">
             Cam:
           </span>
           {CAMERA_SLOTS.map((slot) => {
@@ -1382,17 +1413,17 @@ export default function LiveModeView({
                 type="button"
                 onClick={() => setDockTab('cameras')}
                 title={`${slot.label}: ${isOnline ? 'TERHUBUNG' : 'TIDAK TERHUBUNG'} — klik untuk buka tab Kamera`}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-medium border transition ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[9.5px] font-semibold border transition ${
                   isOnline
-                    ? 'bg-[#25c471]/12 border-[#25c471]/35 text-[#4be392]'
-                    : 'bg-rose-500/12 border-rose-500/40 text-rose-300 hover:bg-rose-500/20'
+                    ? cbSafe
+                      ? 'bg-sky-500/15 border-sky-400/55 text-sky-200'
+                      : 'bg-[#25c471]/15 border-[#25c471]/45 text-[#4be392]'
+                    : cbSafe
+                      ? 'bg-orange-500/12 border-orange-400/55 border-dashed text-orange-200 hover:bg-orange-500/20'
+                      : 'bg-rose-500/12 border-rose-500/45 border-dashed text-rose-200 hover:bg-rose-500/20'
                 }`}
               >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isOnline ? 'bg-[#25c471]' : 'bg-rose-500'
-                  }`}
-                />
+                <span className="font-bold leading-none">{isOnline ? '✓' : '✕'}</span>
                 <span>{slot.shortLabel}</span>
               </button>
             );
@@ -1501,9 +1532,13 @@ export default function LiveModeView({
             return (
               <span
                 title={health.title}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#25c471]/15 border border-[#25c471]/40 text-[#4be392] font-mono text-[9.5px] font-bold shrink-0"
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border font-mono text-[9.5px] font-bold shrink-0 ${
+                  cbSafe
+                    ? 'bg-sky-500/15 border-sky-400/50 text-sky-200'
+                    : 'bg-[#25c471]/15 border-[#25c471]/40 text-[#4be392]'
+                }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#25c471]" />
+                <Video className="w-2.5 h-2.5" />
                 {health.label}
               </span>
             );
@@ -1512,9 +1547,9 @@ export default function LiveModeView({
             return (
               <span
                 title={health.title}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-300 font-mono text-[9.5px] font-bold shrink-0"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/55 text-amber-200 font-mono text-[9.5px] font-bold shrink-0"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                <Video className="w-2.5 h-2.5" />
                 {health.label}
               </span>
             );
@@ -1522,9 +1557,13 @@ export default function LiveModeView({
           return (
             <span
               title={health.title}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/55 text-rose-300 font-mono text-[9.5px] font-bold shrink-0"
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-dashed font-mono text-[9.5px] font-bold shrink-0 ${
+                cbSafe
+                  ? 'bg-orange-500/20 border-orange-400/65 text-orange-200'
+                  : 'bg-rose-500/20 border-rose-500/55 text-rose-200'
+              }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              <VideoOff className="w-2.5 h-2.5" />
               {health.label}
             </span>
           );
@@ -1563,6 +1602,7 @@ export default function LiveModeView({
                   emit={emit}
                   onOpenAudioTab={() => audioMixerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
                   isMonitoring={monitorAudioSource === 'pvw'}
+                  cbSafe={cbSafe}
                   onToggleMonitor={() => {
                     const next = monitorAudioSource === 'pvw' ? 'off' : 'pvw';
                     setMonitorAudioSource(next);
@@ -1597,10 +1637,14 @@ export default function LiveModeView({
               <button
                 type="button"
                 onClick={() => executeTake(pvwPad, true)}
-                className="w-full py-2 px-3 rounded-md bg-[#25c471] hover:bg-[#34d982] text-[#060807] text-xs font-bold tracking-wide transition shadow-sm"
+                className={`w-full py-2 px-3 rounded-md text-[#060807] text-xs font-extrabold tracking-wide transition shadow-sm ${
+                  cbSafe
+                    ? 'bg-sky-400 hover:bg-sky-300'
+                    : 'bg-[#25c471] hover:bg-[#34d982]'
+                }`}
                 title="Pindahkan Preview ke Program dengan Stinger (Space / Enter)"
               >
-                Transition
+                Transition →
               </button>
 
               <div className="text-[10.5px] font-medium text-white/45 text-center pt-1">
@@ -1719,6 +1763,7 @@ export default function LiveModeView({
                   emit={emit}
                   onOpenAudioTab={() => audioMixerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
                   isMonitoring={monitorAudioSource === 'pgm'}
+                  cbSafe={cbSafe}
                   onToggleMonitor={() => {
                     const next = monitorAudioSource === 'pgm' ? 'off' : 'pgm';
                     setMonitorAudioSource(next);
@@ -1861,20 +1906,24 @@ export default function LiveModeView({
                             }}
                             className={`relative ${
                               isSingle ? 'h-full p-2' : 'h-[60px] p-1.5'
-                            } rounded-lg border transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
+                            } rounded-lg transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
                               live
-                                ? 'bg-[#10291c] border-[#25c471] text-white shadow-[0_0_12px_rgba(37,196,113,0.18)]'
+                                ? cbSafe
+                                  ? 'border-2 bg-[#0c2231] border-sky-400 text-white shadow-[0_0_14px_rgba(56,189,248,0.22)]'
+                                  : 'border-2 bg-[#10291c] border-[#25c471] text-white shadow-[0_0_12px_rgba(37,196,113,0.18)]'
                                 : inPvw1
-                                  ? 'bg-[#241e11] border-[#d4b675] text-white shadow-[0_0_10px_rgba(212,182,117,0.16)]'
+                                  ? 'border-2 bg-[#251f0e] border-[#facc15] text-white shadow-[0_0_12px_rgba(250,204,21,0.18)]'
                                   : camHealth?.status === 'off'
-                                    ? 'bg-[#180f12] hover:bg-[#221318] border-rose-500/45 hover:border-rose-400/75 text-white/90'
-                                    : 'bg-[#0b0d0e] hover:bg-[#161b1f] border-white/[0.09] hover:border-white/[0.22] text-white/90'
+                                    ? cbSafe
+                                      ? 'border border-dashed bg-[#1b120c] hover:bg-[#261910] border-orange-400/65 hover:border-orange-300 text-white/95'
+                                      : 'border border-dashed bg-[#180f12] hover:bg-[#221318] border-rose-500/55 hover:border-rose-400 text-white/95'
+                                    : 'border bg-[#0b0d0e] hover:bg-[#161b1f] border-white/[0.11] hover:border-white/[0.26] text-white/95'
                             }`}
                           >
                             {/* Top Row: Key Code + Status Pill */}
                             <div className="w-full flex items-center justify-between gap-0.5">
                               <span
-                                className={`font-mono font-bold text-white/45 leading-none ${
+                                className={`font-mono font-bold text-white/65 leading-none ${
                                   isLarge ? 'text-[9.5px]' : 'text-[8px]'
                                 }`}
                               >
@@ -1882,15 +1931,18 @@ export default function LiveModeView({
                               </span>
                               <span className="inline-flex items-center gap-1 shrink-0">
                                 {hasBacksound && (
-                                  <Music className="w-2.5 h-2.5 text-[#4be392]" />
+                                  <Music className={`w-2.5 h-2.5 ${cbSafe ? 'text-sky-300' : 'text-[#4be392]'}`} />
                                 )}
                                 {camHealth && (
                                   camHealth.status === 'off' ? (
                                     <span
                                       title={camHealth.title}
-                                      className="inline-flex items-center gap-0.5 text-rose-400"
+                                      className={`inline-flex items-center gap-0.5 font-mono text-[7.5px] font-bold ${
+                                        cbSafe ? 'text-orange-300' : 'text-rose-400'
+                                      }`}
                                     >
                                       <VideoOff className="w-3 h-3" />
+                                      <span>OFF</span>
                                     </span>
                                   ) : camHealth.status === 'partial' ? (
                                     <span
@@ -1903,19 +1955,26 @@ export default function LiveModeView({
                                   ) : (
                                     <span
                                       title={camHealth.title}
-                                      className="inline-flex items-center text-[#4be392]"
+                                      className={`inline-flex items-center gap-0.5 font-mono text-[7.5px] font-bold ${
+                                        cbSafe ? 'text-sky-300' : 'text-[#4be392]'
+                                      }`}
                                     >
                                       <Video className="w-3 h-3" />
+                                      <span>ON</span>
                                     </span>
                                   )
                                 )}
                                 {live && (
-                                  <span className="px-1 py-[1px] rounded bg-[#25c471] text-[#060807] font-mono text-[7px] font-black uppercase leading-none">
+                                  <span
+                                    className={`px-1 py-[1px] rounded font-mono text-[7px] font-black uppercase leading-none ${
+                                      cbSafe ? 'bg-sky-400 text-[#060807]' : 'bg-[#25c471] text-[#060807]'
+                                    }`}
+                                  >
                                     LIVE
                                   </span>
                                 )}
                                 {!live && inPvw1 && (
-                                  <span className="px-1 py-[1px] rounded bg-[#d4b675] text-[#060807] font-mono text-[7px] font-black uppercase leading-none">
+                                  <span className="px-1 py-[1px] rounded bg-[#facc15] text-[#060807] font-mono text-[7px] font-black uppercase leading-none">
                                     PVW
                                   </span>
                                 )}
@@ -4234,6 +4293,28 @@ export default function LiveModeView({
                 )}
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !cbSafe;
+                setCbSafe(next);
+                showToast(
+                  next
+                    ? 'Mode Warna Ramah Buta Warna (Biru / Kuning / Oranye) AKTIF'
+                    : 'Mode Warna Klasik (Hijau / Merah) AKTIF'
+                );
+              }}
+              className={`w-full inline-flex items-center justify-center gap-1.5 border text-[11px] font-medium px-2.5 py-1.5 rounded-md transition ${
+                cbSafe
+                  ? 'bg-sky-500/15 border-sky-400/45 text-sky-200 hover:bg-sky-500/25'
+                  : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.09] text-white/75'
+              }`}
+              title="Ganti skema warna UI Stream Deck (Ramah Buta Warna vs Klasik)"
+            >
+              <Eye className="w-3.5 h-3.5 shrink-0" />
+              <span>{cbSafe ? 'Warna: Ramah Buta Warna' : 'Warna: Klasik'}</span>
+            </button>
 
             <div className="grid grid-cols-2 gap-1.5">
               <button
