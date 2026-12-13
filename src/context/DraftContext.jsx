@@ -15,6 +15,7 @@ export function DraftProvider({ children }) {
   const [activeTournamentId, setActiveTournamentId] = useState(null);
   const [publicTournamentsList, setPublicTournamentsList] = useState([]);
   const [liveSessions, setLiveSessions] = useState([]);
+  const [broadcastProfileStatus, setBroadcastProfileStatus] = useState(null);
   const [landingConfig, setLandingConfig] = useState(null);
   const [clockOffset, setClockOffset] = useState(0);
   const [camStatus, setCamStatus] = useState({ blue: false, red: false });
@@ -78,6 +79,9 @@ export function DraftProvider({ children }) {
     });
     s.on('live:sessions', (list) => {
       if (Array.isArray(list)) setLiveSessions(list);
+    });
+    s.on('broadcast-profile:status', (status) => {
+      if (status && (!tournamentId || status.tournamentId === tournamentId)) setBroadcastProfileStatus(status);
     });
 
     s.on('landing:update', (cfg) => {
@@ -168,6 +172,7 @@ export function DraftProvider({ children }) {
         activeTournamentId,
         publicTournamentsList,
         liveSessions,
+        broadcastProfileStatus,
         landingConfig,
         clockOffset,
         camStatus,

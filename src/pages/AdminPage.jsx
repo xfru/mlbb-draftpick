@@ -22,6 +22,7 @@ import LiveModeView from '../components/LiveModeView.jsx';
 import CameraQrCode from '../components/CameraQrCode.jsx';
 import { adminFetch, clearAdminToken } from '../utils/adminAuth.js';
 import { CAMERA_SLOTS } from '../constants/cameras.js';
+import { cameraSessionQuery, SHARED_CAMERA_SLOTS } from '../utils/cameraLinks.js';
 
 export default function AdminPage() {
   const {
@@ -513,7 +514,8 @@ export default function AdminPage() {
                         <div className="grid grid-cols-2 gap-1.5">
                           {CAMERA_SLOTS.map((slot) => {
                             const online = Boolean(camStatus?.[slot.id]);
-                            const camUrl = `${httpsLanOrigin || lanOrigin}/cam/${slot.id}${liveQuery}`;
+                            const camUrl = `${httpsLanOrigin || lanOrigin}/cam/${slot.id}${cameraSessionQuery(slot.id)}`;
+                            const needsMatch = !SHARED_CAMERA_SLOTS.has(slot.id) && !liveParams.get('matchId');
                             return (
                               <div
                                 key={slot.id}
@@ -528,6 +530,7 @@ export default function AdminPage() {
                                   <span className="truncate">{slot.shortLabel}</span>
                                 </span>
                                 <div className="flex items-center gap-1 shrink-0">
+                                  {needsMatch ? <span className="text-[9px] text-white/40">Pilih match</span> : <>
                                   <button
                                     type="button"
                                     onClick={() => copyText(camUrl, `cam-${slot.id}`)}
@@ -541,7 +544,7 @@ export default function AdminPage() {
                                     )}
                                   </button>
                                   <a
-                                    href={`/cam/${slot.id}${liveQuery}`}
+                                    href={`/cam/${slot.id}${cameraSessionQuery(slot.id)}`}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="p-1 rounded bg-white/[0.05] hover:bg-white/[0.12] text-white/75"
@@ -557,6 +560,7 @@ export default function AdminPage() {
                                   >
                                     <QrCode className="w-2.5 h-2.5" />
                                   </button>
+                                  </>}
                                 </div>
                               </div>
                             );

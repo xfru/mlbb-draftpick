@@ -11,6 +11,7 @@ npm-debug.log*
 # Security-sensitive runtime files (NEVER commit)
 data/admin-auth.json
 data/admin-sessions.json
+data/broadcast-profiles.json
 data/certs/
 
 # Large user-uploaded broadcast videos

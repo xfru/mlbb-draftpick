@@ -43,6 +43,7 @@ const HEROES_JSON = path.join(DATA_DIR, 'heroes.json');
 const TEAMS_JSON = path.join(DATA_DIR, 'teams.json');
 const STATE_JSON = path.join(DATA_DIR, 'state.json');
 const LIVE_SESSIONS_DIR = path.join(DATA_DIR, 'live-sessions');
+const BROADCAST_PROFILES_JSON = path.join(DATA_DIR, 'broadcast-profiles.json');
 const TOURNAMENT_JSON = path.join(DATA_DIR, 'tournament.json');
 const TOURNAMENTS_JSON = path.join(DATA_DIR, 'tournaments.json');
 const ADMIN_AUTH_JSON = path.join(DATA_DIR, 'admin-auth.json');
@@ -670,6 +671,64 @@ let tournamentsStore = (() => {
   return store;
 })();
 
+let broadcastProfiles = loadJson(BROADCAST_PROFILES_JSON, {});
+if (!broadcastProfiles || typeof broadcastProfiles !== 'object' || Array.isArray(broadcastProfiles)) {
+  broadcastProfiles = {};
+}
+
+const PROFILE_BROADCAST_KEYS = [
+  'autoStinger', 'openingTitle', 'openingSubtitle', 'openingStyle',
+  'openingCountdownMinutes', 'countdownVideoUrl', 'countdownVideoMuted',
+  'countdownTagline', 'countdownLocation', 'sfxEnabled', 'sfxVolume',
+  'sfxCustomUrls', 'fullCamLayout', 'caster1Role', 'caster2Role',
+  'lineup', 'audienceOverlay', 'techPause', 'brb', 'ffSoon', 'sceneAudio',
+  'closing', 'brandSplash', 'cameras', 'stingerTemplates', 'stingerMode',
+  'cameraTransition', 'draftSfxEnabled', 'stingerSfxEnabled'
+];
+
+function snapshotBroadcastProfile(source) {
+  const broadcast = source.broadcast || DEFAULT_BROADCAST;
+  const picked = {};
+  for (const key of PROFILE_BROADCAST_KEYS) {
+    if (broadcast[key] !== undefined) picked[key] = structuredClone(broadcast[key]);
+  }
+  picked.schedule = { ...broadcast.schedule, page: 0 };
+  picked.breakScore = { ...broadcast.breakScore, matchNumberLabel: '' };
+  picked.victory = { subtitle: broadcast.victory?.subtitle || DEFAULT_BROADCAST.victory.subtitle, winnerSide: 'auto' };
+  picked.grandFinal = { ...broadcast.grandFinal, bluePhotos: ['', '', '', '', ''], redPhotos: ['', '', '', '', ''] };
+  picked.ingame = {
+    mode: broadcast.ingame?.mode || DEFAULT_BROADCAST.ingame.mode,
+    headerStyle: broadcast.ingame?.headerStyle || DEFAULT_BROADCAST.ingame.headerStyle,
+    casters: broadcast.ingame?.casters || '',
+    showCameras: broadcast.ingame?.showCameras !== false,
+    leftCamUrl: broadcast.ingame?.leftCamUrl || '',
+    rightCamUrl: broadcast.ingame?.rightCamUrl || ''
+  };
+  const popups = broadcast.popups || DEFAULT_BROADCAST.popups;
+  picked.popups = {
+    comment: { ...popups.comment, visible: false, id: '', author: '', avatar: '', text: '', shownAt: 0 },
+    vote: { ...popups.vote, visible: false, shownAt: 0, opt1Votes: 0, opt2Votes: 0,
+      options: (popups.vote?.options || []).map((option) => ({ ...option, votes: 0 })) },
+    sponsor: { ...popups.sponsor, visible: false, shownAt: 0 }
+  };
+  return { version: 1, savedAt: Date.now(), theme: structuredClone(source.theme || DEFAULT_THEME), broadcast: structuredClone(picked) };
+}
+
+function applyBroadcastProfile(target, profile) {
+  if (!profile?.broadcast || !profile?.theme) return target;
+  const copied = structuredClone(profile.broadcast);
+  target.theme = { ...target.theme, ...structuredClone(profile.theme) };
+  target.broadcast = {
+    ...target.broadcast,
+    ...copied,
+    activeScene: target.broadcast.activeScene,
+    transitionTrigger: null,
+    openingCountdownEndsAt: null,
+    ingame: { ...target.broadcast.ingame, ...(copied.ingame || {}) }
+  };
+  return target;
+}
+
 function getActiveTournament() {
   const found = tournamentsStore.list.find((t) => t.id === tournamentsStore.activeTournamentId);
   if (found) return found;
@@ -779,6 +838,7 @@ let legacyState = (() => {
 })();
 
 const liveContext = new AsyncLocalStorage();
+const cameraContext = new AsyncLocalStorage();
 const liveSessions = new Map();
 let legacyHistory = [];
 const activeLive = () => liveContext.getStore();
@@ -828,6 +888,7 @@ function getLiveSession(tournamentId, matchId) {
   const blue = (tournament.participants || []).find((team) => team.id === match.blueId);
   const red = (tournament.participants || []).find((team) => team.id === match.redId);
   const initial = createInitialState();
+  if (!saved) applyBroadcastProfile(initial, broadcastProfiles[tournamentId]);
   initial.match = { ...initial.match, tournamentName: tournament.name, tournamentLogo: tournament.logo || initial.match.tournamentLogo,
     bestOf, matchLabel,
     activeMatchRef: { tournamentId, matchId, source, groupId, blueId: match.blueId, redId: match.redId } };
@@ -861,27 +922,59 @@ function broadcastLivePresence() {
   });
 }
 const CAMERA_SLOTS = ['blue', 'red', 'caster1', 'caster2', 'casterFull', 'audience', 'breakCam', 'draftCam', 'gameplay'];
+const SHARED_CAMERA_SLOTS = new Set(['caster1', 'caster2', 'casterFull', 'audience', 'breakCam', 'draftCam']);
 const makeCameraRuntime = () => ({
   senders: Object.fromEntries(CAMERA_SLOTS.map((s) => [s, null])),
   locks: Object.fromEntries(CAMERA_SLOTS.map((s) => [s, false])),
   watchers: Object.fromEntries(CAMERA_SLOTS.map((s) => [s, new Set()]))
 });
 const legacyCameraRuntime = makeCameraRuntime();
-const currentCameraRuntime = () => {
+const tournamentCameraRuntimes = new Map();
+const cameraTournamentId = () => activeLive()?.state.match?.activeMatchRef?.tournamentId || cameraContext.getStore() || null;
+const currentCameraRuntime = (slot) => {
+  const tournamentId = cameraTournamentId();
+  if (SHARED_CAMERA_SLOTS.has(slot) && tournamentId) {
+    if (!tournamentCameraRuntimes.has(tournamentId)) tournamentCameraRuntimes.set(tournamentId, makeCameraRuntime());
+    return tournamentCameraRuntimes.get(tournamentId);
+  }
   const session = activeLive();
   if (!session) return legacyCameraRuntime;
   return session.cameraRuntime ||= makeCameraRuntime();
 };
 const cameraSenders = new Proxy({}, {
-  get: (_, slot) => currentCameraRuntime().senders[slot],
-  set: (_, slot, value) => { currentCameraRuntime().senders[slot] = value; return true; }
+  get: (_, slot) => currentCameraRuntime(slot).senders[slot],
+  set: (_, slot, value) => { currentCameraRuntime(slot).senders[slot] = value; return true; }
 });
 const cameraLocks = new Proxy({}, {
-  get: (_, slot) => currentCameraRuntime().locks[slot],
-  set: (_, slot, value) => { currentCameraRuntime().locks[slot] = value; return true; },
-  ownKeys: () => Reflect.ownKeys(currentCameraRuntime().locks),
-  getOwnPropertyDescriptor: (_, slot) => Object.getOwnPropertyDescriptor(currentCameraRuntime().locks, slot)
+  get: (_, slot) => currentCameraRuntime(slot).locks[slot],
+  set: (_, slot, value) => { currentCameraRuntime(slot).locks[slot] = value; return true; },
+  ownKeys: () => CAMERA_SLOTS,
+  getOwnPropertyDescriptor: (_, slot) => Object.getOwnPropertyDescriptor(currentCameraRuntime(slot).locks, slot)
 });
+
+function cameraPeersShareScope(slot, first, second) {
+  if (SHARED_CAMERA_SLOTS.has(slot) && first.data.selectedTournamentId) {
+    return first.data.selectedTournamentId === second?.data.selectedTournamentId;
+  }
+  return first.data.liveRoom === second?.data.liveRoom;
+}
+
+function emitCameraStatus(slot, socket, senderChanged = true) {
+  const tournamentId = socket.data.selectedTournamentId;
+  if (SHARED_CAMERA_SLOTS.has(slot) && tournamentId) {
+    const room = `cameras:tournament:${tournamentId}`;
+    for (const id of io.sockets.adapter.rooms.get(room) || []) {
+      const peer = io.sockets.sockets.get(id);
+      if (!peer) continue;
+      peer.emit('cam:status', liveContext.run(peer.data.liveSession, () =>
+        cameraContext.run(peer.data.selectedTournamentId, buildCamStatus)));
+    }
+    if (senderChanged && cameraSenders[slot]) io.to(room).emit('cam:sender-available', { slot, senderId: cameraSenders[slot] });
+  } else {
+    io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
+    if (senderChanged && cameraSenders[slot]) io.to(socket.data.liveRoom).emit('cam:sender-available', { slot, senderId: cameraSenders[slot] });
+  }
+}
 
 function buildCamStatus() {
   const status = { locks: { ...cameraLocks } };
@@ -1239,6 +1332,7 @@ app.get('/api/backup/download', requireAdmin, (req, res) => {
     exportedAt: new Date().toISOString(),
     app: 'KG2 Esports Multi-Game Hub & MLBB Broadcast Studio',
     tournaments: tournamentsStore,
+    broadcastProfiles,
     state,
     teams: savedTeams,
     landing: landingConfig,
@@ -1265,6 +1359,18 @@ app.post('/api/backup/restore', requireAdmin, (req, res) => {
       if (active) saveJson(TOURNAMENT_JSON, active);
       io.emit('tournaments:list', tournamentsStore.list.map(buildTournamentSummary));
       io.emit('tournament:update', active);
+    }
+    if (body.broadcastProfiles && typeof body.broadcastProfiles === 'object' && !Array.isArray(body.broadcastProfiles)) {
+      broadcastProfiles = body.broadcastProfiles;
+      saveJson(BROADCAST_PROFILES_JSON, broadcastProfiles);
+      for (const socket of io.sockets.sockets.values()) {
+        if (!isSocketAdmin(socket)) continue;
+        const tournamentId = socket.data.selectedTournamentId || tournamentsStore.activeTournamentId;
+        socket.emit('broadcast-profile:status', {
+          tournamentId,
+          savedAt: broadcastProfiles[tournamentId]?.savedAt || null
+        });
+      }
     }
     if (body.state && typeof body.state === 'object') {
       legacyState = { ...legacyState, ...body.state };
@@ -1968,6 +2074,12 @@ const ytPoller = {
 
 // Socket.io Real-time Events
 io.on('connection', (socket) => {
+  const requestedTournamentId = String(socket.handshake.query?.tournamentId || '');
+  if (requestedTournamentId && !tournamentsStore.list.some((item) => item.id === requestedTournamentId)) {
+    socket.emit('live:error', { message: 'Turnamen tidak ditemukan.' });
+    socket.disconnect(true);
+    return;
+  }
   const requestedLiveSession = Boolean(socket.handshake.query?.matchId);
   const liveSession = getLiveSession(
     String(socket.handshake.query?.tournamentId || ''),
@@ -1980,14 +2092,15 @@ io.on('connection', (socket) => {
   }
   socket.join(liveSession?.room || 'live:legacy');
   socket.data.liveRoom = liveSession?.room || 'live:legacy';
-  const requestedTournamentId = String(socket.handshake.query?.tournamentId || '');
   socket.data.selectedTournamentId = tournamentsStore.list.some((item) => item.id === requestedTournamentId)
     ? requestedTournamentId
     : null;
+  socket.data.liveSession = liveSession;
+  if (socket.data.selectedTournamentId) socket.join(`cameras:tournament:${socket.data.selectedTournamentId}`);
   if (liveSession) broadcastLivePresence();
   const registerHandler = socket.on.bind(socket);
   socket.on = (event, handler) => registerHandler(event, (...args) =>
-    liveContext.run(liveSession, () => handler(...args)));
+    liveContext.run(liveSession, () => cameraContext.run(socket.data.selectedTournamentId, () => handler(...args))));
   const handshakeToken = String(socket.handshake?.auth?.token || '').trim();
   const initialAdmin = isValidAdminToken(handshakeToken);
   socket.data.adminToken = initialAdmin ? handshakeToken : '';
@@ -2004,6 +2117,11 @@ io.on('connection', (socket) => {
     socket.emit('yt:status', yt.status);
     socket.emit('yt:chatFeed', yt.feed);
     socket.emit('live:sessions', connectedLiveSessions());
+    const profileTournamentId = socket.data.selectedTournamentId || tournamentsStore.activeTournamentId;
+    socket.emit('broadcast-profile:status', {
+      tournamentId: profileTournamentId,
+      savedAt: broadcastProfiles[profileTournamentId]?.savedAt || null
+    });
   };
 
   // Default-deny middleware: block all admin/mutating socket events unless authenticated
@@ -2406,6 +2524,35 @@ io.on('connection', (socket) => {
     persistAndBroadcast(io);
   });
 
+  socket.on('broadcast-profile:save', (_, ack) => {
+    const tournamentId = activeLive()?.state.match?.activeMatchRef?.tournamentId;
+    if (!tournamentId || !tournamentsStore.list.some((item) => item.id === tournamentId)) {
+      ack?.({ ok: false, error: 'Buka Live Studio dari match turnamen terlebih dahulu.' });
+      return;
+    }
+    broadcastProfiles[tournamentId] = snapshotBroadcastProfile(currentState());
+    saveJson(BROADCAST_PROFILES_JSON, broadcastProfiles);
+    const status = { tournamentId, savedAt: broadcastProfiles[tournamentId].savedAt };
+    io.to('admins').emit('broadcast-profile:status', status);
+    ack?.({ ok: true, ...status });
+  });
+
+  socket.on('broadcast-profile:apply', (_, ack) => {
+    const session = activeLive();
+    const tournamentId = session?.state.match?.activeMatchRef?.tournamentId;
+    const profile = tournamentId && broadcastProfiles[tournamentId];
+    if (!session || !profile) {
+      ack?.({ ok: false, error: 'Profil turnamen belum disimpan.' });
+      return;
+    }
+    Object.values(currentPopupRuntime().timers).forEach((timer) => { if (timer) clearTimeout(timer); });
+    currentPopupRuntime().timers = { comment: null, vote: null, sponsor: null };
+    applyBroadcastProfile(session.state, profile);
+    syncSponsorAutoRotate();
+    persistAndBroadcast(io);
+    ack?.({ ok: true });
+  });
+
   // Broadcast Scene Switcher, Stinger Transition, SFX & In-Game HUD Events
   const VALID_STINGER_TEMPLATES = [
     'dual-gate',
@@ -2803,7 +2950,9 @@ io.on('connection', (socket) => {
       if (typeof ack === 'function') ack({ ok: false });
       return;
     }
+    if (socket.data.selectedTournamentId) socket.leave(`cameras:tournament:${socket.data.selectedTournamentId}`);
     socket.data.selectedTournamentId = found.id;
+    socket.join(`cameras:tournament:${found.id}`);
     socket.emit('tournament:update', found);
     socket.emit('tournaments:list', {
       activeTournamentId: found.id,
@@ -2838,6 +2987,11 @@ io.on('connection', (socket) => {
 
   socket.on('tournaments:delete', ({ id } = {}, ack) => {
     tournamentsStore.list = tournamentsStore.list.filter((t) => t.id !== id);
+    if (broadcastProfiles[id]) {
+      delete broadcastProfiles[id];
+      saveJson(BROADCAST_PROFILES_JSON, broadcastProfiles);
+      io.to('admins').emit('broadcast-profile:status', { tournamentId: id, savedAt: null });
+    }
     if (tournamentsStore.list.length === 0) {
       const fresh = normalizeTournament({
         name: 'TURNAMEN BARU',
@@ -2900,11 +3054,16 @@ io.on('connection', (socket) => {
   });
 
   // Real-time WebRTC Camera Signaling (slots: 'blue' | 'red')
-  socket.emit('cam:status', liveContext.run(liveSession, buildCamStatus));
+  socket.emit('cam:status', liveContext.run(liveSession, () =>
+    cameraContext.run(socket.data.selectedTournamentId, buildCamStatus)));
 
   socket.on('cam:register-sender', ({ slot, locked = true } = {}, ack) => {
     if (!CAMERA_SLOTS.includes(slot)) {
       ack?.({ ok: false, error: 'Slot kamera tidak valid.' });
+      return;
+    }
+    if (socket.data.selectedTournamentId && !liveSession && !SHARED_CAMERA_SLOTS.has(slot)) {
+      ack?.({ ok: false, error: 'Kamera tim dan gameplay memerlukan link match tertentu.' });
       return;
     }
     const existingId = cameraSenders[slot];
@@ -2919,8 +3078,7 @@ io.on('connection', (socket) => {
     }
     cameraSenders[slot] = socket.id;
     cameraLocks[slot] = Boolean(locked);
-    io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
-    io.to(socket.data.liveRoom).emit('cam:sender-available', { slot, senderId: socket.id });
+    emitCameraStatus(slot, socket);
     ack?.({ ok: true, locked: cameraLocks[slot] });
   });
 
@@ -2931,7 +3089,7 @@ io.on('connection', (socket) => {
       return;
     }
     cameraLocks[slot] = Boolean(locked);
-    io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
+    emitCameraStatus(slot, socket, false);
     ack?.({ ok: true, locked: cameraLocks[slot] });
   });
 
@@ -2940,13 +3098,13 @@ io.on('connection', (socket) => {
     if (cameraSenders[slot] === socket.id) {
       cameraSenders[slot] = null;
       cameraLocks[slot] = false;
-      io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
+      emitCameraStatus(slot, socket);
     }
   });
 
   socket.on('cam:watch', ({ slot } = {}) => {
     if (!CAMERA_SLOTS.includes(slot)) return;
-    currentCameraRuntime().watchers[slot].add(socket.id);
+    currentCameraRuntime(slot).watchers[slot].add(socket.id);
     const senderId = cameraSenders[slot];
     if (senderId && senderId !== socket.id) {
       io.to(senderId).emit('cam:watcher-joined', { slot, watcherId: socket.id });
@@ -2956,13 +3114,13 @@ io.on('connection', (socket) => {
   socket.on('cam:offer', ({ to, slot, sdp } = {}) => {
     if (!CAMERA_SLOTS.includes(slot) || cameraSenders[slot] !== socket.id || !to || !sdp) return;
     const watcher = io.sockets.sockets.get(to);
-    if (watcher?.data.liveRoom !== socket.data.liveRoom || !currentCameraRuntime().watchers[slot].has(to)) return;
+    if (!cameraPeersShareScope(slot, socket, watcher) || !currentCameraRuntime(slot).watchers[slot].has(to)) return;
     io.to(to).emit('cam:offer', { from: socket.id, slot, sdp });
   });
 
   socket.on('cam:answer', ({ to, slot, sdp } = {}) => {
     if (!CAMERA_SLOTS.includes(slot)) return;
-    if (to && cameraSenders[slot] === to && currentCameraRuntime().watchers[slot].has(socket.id)) {
+    if (to && cameraSenders[slot] === to && currentCameraRuntime(slot).watchers[slot].has(socket.id)) {
       io.to(to).emit('cam:answer', { from: socket.id, slot, sdp });
     }
   });
@@ -2970,27 +3128,23 @@ io.on('connection', (socket) => {
   socket.on('cam:ice', ({ to, slot, candidate } = {}) => {
     if (!CAMERA_SLOTS.includes(slot) || !to) return;
     const peer = io.sockets.sockets.get(to);
-    if (peer?.data.liveRoom !== socket.data.liveRoom) return;
-    const senderToWatcher = cameraSenders[slot] === socket.id && currentCameraRuntime().watchers[slot].has(to);
-    const watcherToSender = cameraSenders[slot] === to && currentCameraRuntime().watchers[slot].has(socket.id);
+    if (!cameraPeersShareScope(slot, socket, peer)) return;
+    const senderToWatcher = cameraSenders[slot] === socket.id && currentCameraRuntime(slot).watchers[slot].has(to);
+    const watcherToSender = cameraSenders[slot] === to && currentCameraRuntime(slot).watchers[slot].has(socket.id);
     if (senderToWatcher || watcherToSender) {
       io.to(to).emit('cam:ice', { from: socket.id, slot, candidate });
     }
   });
 
   socket.on('disconnect', () => {
-    let changed = false;
-    CAMERA_SLOTS.forEach((slot) => currentCameraRuntime().watchers[slot].delete(socket.id));
+    CAMERA_SLOTS.forEach((slot) => currentCameraRuntime(slot).watchers[slot].delete(socket.id));
     CAMERA_SLOTS.forEach((slot) => {
       if (cameraSenders[slot] === socket.id) {
         cameraSenders[slot] = null;
         cameraLocks[slot] = false;
-        changed = true;
+        emitCameraStatus(slot, socket);
       }
     });
-    if (changed) {
-      io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
-    }
     if (liveSession) broadcastLivePresence();
   });
 });

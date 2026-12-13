@@ -41,6 +41,7 @@ import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { subscribeCameraStream, setLocalPublishedStream } from '../utils/webrtcPool.js';
 import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/webrtcQuality.js';
 import { AUDIO_PRESETS, createBroadcastAudioChain } from '../utils/audioProcessor.js';
+import { SHARED_CAMERA_SLOTS } from '../utils/cameraLinks.js';
 import { adminFetch } from '../utils/adminAuth.js';
 
 const DEFAULT_PARTNER_MAP = {
@@ -110,6 +111,8 @@ function CameraSenderContent() {
   const { slot = 'blue' } = useParams();
   const navigate = useNavigate();
   const safeSlot = CAMERA_SLOT_MAP[slot] ? slot : 'blue';
+  const tournamentOnly = new URLSearchParams(window.location.search).has('tournamentId') &&
+    !new URLSearchParams(window.location.search).has('matchId');
   const slotMeta = CAMERA_SLOT_MAP[safeSlot];
   const { socket, state, heroMap, clockOffset, camStatus, connected, authenticateSocket, emit } = useDraft();
   const [httpsPort, setHttpsPort] = useState(3443);
@@ -119,9 +122,7 @@ function CameraSenderContent() {
       .catch(() => {});
   }, []);
 
-  const [showOverlayMonitor, setShowOverlayMonitor] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
-  );
+  const [showOverlayMonitor, setShowOverlayMonitor] = useState(() => !tournamentOnly && window.innerWidth >= 1024);
   const [adminTheme, setAdminTheme] = useState(() => {
     try {
       return window.localStorage.getItem('kg2_admin_theme') === 'light' ? 'light' : 'dark';
@@ -1016,7 +1017,7 @@ function CameraSenderContent() {
               }
               className="border border-white/15 disabled:opacity-40 px-2 py-1 font-mono text-[10.5px] text-white/85 focus:outline-none"
             >
-              {CAMERA_SLOTS.map((s) => (
+              {CAMERA_SLOTS.filter((s) => !tournamentOnly || SHARED_CAMERA_SLOTS.has(s.id)).map((s) => (
                 <option key={s.id} value={s.id} className="bg-[#0f1311]">
                   {s.label}
                 </option>
@@ -1072,7 +1073,7 @@ function CameraSenderContent() {
                 MIC MUTED
               </span>
             )}
-            <button
+            {!tournamentOnly && <button
               type="button"
               onClick={() => {
                 setShowOverlayMonitor((v) => {
@@ -1089,7 +1090,7 @@ function CameraSenderContent() {
             >
               <Tv className="w-3 h-3" />
               {showOverlayMonitor ? 'Tutup Monitor OBS' : 'Monitor OBS'}
-            </button>
+            </button>}
             {showOverlayMonitor && camStatus?.gameplay && (
               <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-sky-500/15 border border-sky-400/45">
                 <button

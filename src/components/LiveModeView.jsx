@@ -74,6 +74,7 @@ import { useConfirm } from './ConfirmDialog.jsx';
 import { adminFetch } from '../utils/adminAuth.js';
 import { useDraft } from '../context/DraftContext.jsx';
 import { subscribeCameraStream } from '../utils/webrtcPool.js';
+import { cameraSessionQuery } from '../utils/cameraLinks.js';
 
 // 5 Logical Broadcast Phase Groups for the 20 Stream Deck Keys
 const DECK_GROUPS = [
@@ -199,6 +200,7 @@ function SceneVerticalAudioBar({
   onToggleMonitor,
   cbSafe = true
 }) {
+  const { broadcastProfileStatus } = useDraft();
   const { socket } = useDraft();
   const [bgmTick, setBgmTick] = useState(0);
   const [realLevels, setRealLevels] = useState({});
@@ -662,6 +664,21 @@ export default function LiveModeView({
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 2600);
+  };
+  const saveTournamentProfile = () => {
+    emit('broadcast-profile:save', {}, (result) =>
+      showToast(result?.ok ? 'Profil siaran turnamen disimpan untuk match berikutnya.' : result?.error || 'Gagal menyimpan profil.'));
+  };
+  const applyTournamentProfile = async () => {
+    const ok = await confirm({
+      title: 'Terapkan profil siaran turnamen?',
+      message: 'Tema, audio, tata letak, dan konfigurasi kamera match ini akan berubah. Skor, draft, dan scene yang sedang tayang tetap sama.',
+      confirmText: 'Terapkan Profil',
+      variant: 'save'
+    });
+    if (!ok) return;
+    emit('broadcast-profile:apply', {}, (result) =>
+      showToast(result?.ok ? 'Profil turnamen diterapkan.' : result?.error || 'Gagal menerapkan profil.'));
   };
 
   // Apply 1 Full MLBB Theme Pack across ALL 20 Stream Deck Keys!
@@ -2104,6 +2121,23 @@ export default function LiveModeView({
 
           <div className="p-2.5 xl:flex-1 xl:min-h-0 xl:overflow-y-auto space-y-3">
 
+          {state.match?.activeMatchRef?.source !== 'quick' && state.match?.activeMatchRef?.tournamentId && (
+            <div className="admin-card border border-white/[0.1] rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-semibold text-white">Profil Siaran Turnamen</div>
+                <div className="text-[11px] text-white/55">
+                  {broadcastProfileStatus?.tournamentId === state.match.activeMatchRef.tournamentId && broadcastProfileStatus.savedAt
+                    ? `Disimpan ${new Date(broadcastProfileStatus.savedAt).toLocaleString('id-ID')}`
+                    : 'Belum ada profil tersimpan'}
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button type="button" onClick={saveTournamentProfile} className="px-2.5 py-1.5 rounded-md border border-sky-400/40 text-sky-200 text-[11px] hover:bg-sky-400/10">Simpan Profil</button>
+                <button type="button" onClick={applyTournamentProfile} disabled={!broadcastProfileStatus?.savedAt || broadcastProfileStatus.tournamentId !== state.match.activeMatchRef.tournamentId} className="px-2.5 py-1.5 rounded-md border border-white/20 text-white text-[11px] hover:bg-white/10 disabled:opacity-40">Terapkan Profil</button>
+              </div>
+            </div>
+          )}
+
           {dockTab === 'engagement' ? (
             <EngagementHubPanel state={state} emit={emit} onToast={showToast} />
           ) : dockTab === 'cameras' ? (
@@ -2262,7 +2296,7 @@ export default function LiveModeView({
               </label>
 
               <a
-                href={`/cam/audience${window.location.search.replace(/^\?view=stream&?/, '?')}`}
+                href={`/cam/audience${cameraSessionQuery('audience')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#d4b675]/15 hover:bg-[#d4b675]/25 border border-[#d4b675]/45 text-xs font-semibold text-[#d4b675] transition"
@@ -3101,7 +3135,7 @@ export default function LiveModeView({
                 broadcast.draftBgCamSlot !== 'none' &&
                 broadcast.draftBgCamSlot !== 'dual-teams' && (
                   <a
-                    href={`/cam/${broadcast.draftBgCamSlot}${window.location.search.replace(/^\?view=stream&?/, '?')}`}
+                    href={`/cam/${broadcast.draftBgCamSlot}${cameraSessionQuery(broadcast.draftBgCamSlot)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white"
@@ -4027,7 +4061,7 @@ export default function LiveModeView({
                 broadcast.breakScore.bgCamSlot !== 'dual-teams' &&
                 broadcast.breakScore.bgCamSlot !== 'dual-casters' && (
                   <a
-                    href={`/cam/${broadcast.breakScore.bgCamSlot}${window.location.search.replace(/^\?view=stream&?/, '?')}`}
+                    href={`/cam/${broadcast.breakScore.bgCamSlot}${cameraSessionQuery(broadcast.breakScore.bgCamSlot)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white shrink-0"

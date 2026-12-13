@@ -15,6 +15,7 @@ import {
 import { CAMERA_SLOTS, getCameraSlotConfig } from '../constants/cameras.js';
 import { adminFetch } from '../utils/adminAuth.js';
 import CameraQrCode from './CameraQrCode.jsx';
+import { cameraSessionQuery } from '../utils/cameraLinks.js';
 
 const SOURCE_MODES = [
   { id: 'webrtc', label: 'WebRTC', icon: Video },
@@ -52,17 +53,13 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
     window.location.protocol === 'http:' &&
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1';
-  const liveParams = new URLSearchParams(window.location.search);
-  const liveQuery = liveParams.has('tournamentId') && liveParams.has('matchId')
-    ? `?${new URLSearchParams({ tournamentId: liveParams.get('tournamentId'), matchId: liveParams.get('matchId') })}`
-    : '';
   const getDirectCamHref = (slotId) =>
     isCurrentHttpLan && netInfo.httpsPort
-      ? `https://${window.location.hostname}:${netInfo.httpsPort}/cam/${slotId}${liveQuery}`
-      : `/cam/${slotId}${liveQuery}`;
+      ? `https://${window.location.hostname}:${netInfo.httpsPort}/cam/${slotId}${cameraSessionQuery(slotId)}`
+      : `/cam/${slotId}${cameraSessionQuery(slotId)}`;
 
   const copyLanUrl = (slotId) => {
-    const target = `${cameraLanBase}/cam/${slotId}${liveQuery}`;
+    const target = `${cameraLanBase}/cam/${slotId}${cameraSessionQuery(slotId)}`;
     navigator.clipboard?.writeText(target).catch(() => {});
     setCopiedSlot(slotId);
     setTimeout(() => setCopiedSlot(''), 1800);
@@ -202,7 +199,7 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
       </div>
       <CameraQrCode
         label={qrSlot?.label}
-        url={qrSlot ? `${cameraLanBase}/cam/${qrSlot.id}${liveQuery}` : ''}
+        url={qrSlot ? `${cameraLanBase}/cam/${qrSlot.id}${cameraSessionQuery(qrSlot.id)}` : ''}
         onClose={() => setQrSlot(null)}
       />
     </div>
