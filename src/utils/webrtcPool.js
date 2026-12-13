@@ -75,6 +75,7 @@ function cleanupPeer(entry, clearStream = true) {
   }
   entry.remoteDescReady = false;
   entry.pendingIce = [];
+  entry.senderId = null;
   const oldPc = entry.pc;
   entry.pc = null;
   if (oldPc) {
@@ -127,7 +128,11 @@ async function handleOffer({ from, slot, sdp }) {
   const entry = slotEntries.get(slot);
   if (!entry || entry.subscribers.size === 0 || !from || !sdp) return;
 
+  // ICE can arrive before the offer on a newly opened match. Keep only the
+  // candidates from this sender while replacing a previous peer connection.
+  const earlyIce = entry.pendingIce.filter((item) => item.from === from);
   cleanupPeer(entry, false);
+  entry.pendingIce = earlyIce;
   const pc = new RTCPeerConnection(getRtcConfigSync());
   entry.pc = pc;
   entry.senderId = from;
@@ -197,7 +202,7 @@ async function handleOffer({ from, slot, sdp }) {
     if (entry.pendingIce.length > 0) {
       const queued = entry.pendingIce;
       entry.pendingIce = [];
-      for (const cand of queued) {
+      for (const { candidate: cand } of queued) {
         if (entry.pc !== pc) return;
         try {
           await pc.addIceCandidate(new RTCIceCandidate(cand));
@@ -224,7 +229,7 @@ async function handleIce({ from, slot, candidate }) {
   if (!entry || !candidate) return;
   if (entry.senderId && from && entry.senderId !== from) return;
   if (!entry.pc || !entry.remoteDescReady) {
-    entry.pendingIce.push(candidate);
+    entry.pendingIce.push({ from, candidate });
     return;
   }
   try {

@@ -15,7 +15,7 @@ import {
 import { CAMERA_SLOTS, getCameraSlotConfig } from '../constants/cameras.js';
 import { adminFetch } from '../utils/adminAuth.js';
 import CameraQrCode from './CameraQrCode.jsx';
-import { cameraSessionQuery } from '../utils/cameraLinks.js';
+import { cameraSessionQuery, SHARED_CAMERA_SLOTS } from '../utils/cameraLinks.js';
 
 const SOURCE_MODES = [
   { id: 'webrtc', label: 'WebRTC', icon: Video },
@@ -99,6 +99,7 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
           const audioOn = cfg.mode === 'webrtc' && cfg.audioEnabled === true;
           const volPct = Math.round((cfg.volume ?? 0.85) * 100);
           const isCopied = copiedSlot === slot.id;
+          const needsMatch = !SHARED_CAMERA_SLOTS.has(slot.id) && !new URLSearchParams(window.location.search).get('matchId');
 
           return (
             <div key={slot.id} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2.5 py-1.5">
@@ -131,7 +132,9 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
               </div>
 
               <div className="flex-1 min-w-[120px] flex items-center gap-1.5">
-                {cfg.mode === 'webrtc' ? (
+                {cfg.mode === 'webrtc' && needsMatch ? (
+                  <span className="text-[10.5px] text-white/45">Pilih match untuk link kamera ini</span>
+                ) : cfg.mode === 'webrtc' ? (
                   <>
                     <a
                       href={getDirectCamHref(slot.id)}
