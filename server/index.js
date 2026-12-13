@@ -798,7 +798,7 @@ function findLiveMatch(tournamentId, matchId) {
   for (const [source, groups] of [['group', tournament.groups], ['qual', tournament.qualGroups]]) {
     for (const group of groups || []) {
       const match = (group.matches || []).find((item) => item.id === matchId);
-      if (match) return { tournament, match, source, groupId: group.id };
+      if (match) return { tournament, match, source, groupId: group.id, group };
     }
   }
   const match = (tournament.playoffMatches || []).find((item) => item.id === matchId);
@@ -813,19 +813,30 @@ function getLiveSession(tournamentId, matchId) {
   fs.mkdirSync(LIVE_SESSIONS_DIR, { recursive: true });
   const file = path.join(LIVE_SESSIONS_DIR, `${crypto.createHash('sha256').update(key).digest('hex')}.json`);
   const saved = loadJson(file, null);
-  const { tournament, match, source, groupId } = found;
+  const { tournament, match, source, groupId, group } = found;
+  const groupMatchNumber = group ? (group.matches || []).findIndex((item) => item.id === matchId) + 1 : 0;
+  const bestOf = Number(match.bestOf) || (source === 'group'
+    ? Number(tournament.config?.groupBestOf) || 1
+    : source === 'qual'
+      ? Number(tournament.config?.qualBestOf) || 1
+      : match.bracket === 'final'
+        ? Number(tournament.config?.grandFinalBestOf) || 5
+        : Number(tournament.config?.playoffBestOf) || 3);
+  const matchLabel = group
+    ? `${group.name} · MATCH ${groupMatchNumber}`
+    : `${match.round || 'PLAYOFF'} · ${match.label || match.name || matchId}`;
   const blue = (tournament.participants || []).find((team) => team.id === match.blueId);
   const red = (tournament.participants || []).find((team) => team.id === match.redId);
   const initial = createInitialState();
   initial.match = { ...initial.match, tournamentName: tournament.name, tournamentLogo: tournament.logo || initial.match.tournamentLogo,
-    bestOf: match.bestOf || 3, matchLabel: match.label || match.name || `${source.toUpperCase()} · ${matchId}`,
+    bestOf, matchLabel,
     activeMatchRef: { tournamentId, matchId, source, groupId, blueId: match.blueId, redId: match.redId } };
   for (const [side, team] of [['blue', blue], ['red', red]]) {
     if (team) initial.teams[side] = { ...initial.teams[side], ...team, teamId: team.id,
       score: Number(match[`${side}Score`]) || 0, bans: [null, null, null, null, null], picks: [null, null, null, null, null] };
   }
   const session = { key, file, room: `live:${key}`, history: [], state: saved ? {
-    ...initial, ...saved, match: { ...initial.match, ...(saved.match || {}), activeMatchRef: initial.match.activeMatchRef },
+    ...initial, ...saved, match: { ...initial.match, ...(saved.match || {}), bestOf, activeMatchRef: initial.match.activeMatchRef },
     teams: { blue: { ...initial.teams.blue, ...(saved.teams?.blue || {}) }, red: { ...initial.teams.red, ...(saved.teams?.red || {}) } },
     broadcast: { ...initial.broadcast, ...(saved.broadcast || {}) }
   } : initial };
@@ -1957,7 +1968,7 @@ const ytPoller = {
 
 // Socket.io Real-time Events
 io.on('connection', (socket) => {
-  const requestedLiveSession = Boolean(socket.handshake.query?.tournamentId || socket.handshake.query?.matchId);
+  const requestedLiveSession = Boolean(socket.handshake.query?.matchId);
   const liveSession = getLiveSession(
     String(socket.handshake.query?.tournamentId || ''),
     String(socket.handshake.query?.matchId || '')
@@ -1969,6 +1980,10 @@ io.on('connection', (socket) => {
   }
   socket.join(liveSession?.room || 'live:legacy');
   socket.data.liveRoom = liveSession?.room || 'live:legacy';
+  const requestedTournamentId = String(socket.handshake.query?.tournamentId || '');
+  socket.data.selectedTournamentId = tournamentsStore.list.some((item) => item.id === requestedTournamentId)
+    ? requestedTournamentId
+    : null;
   if (liveSession) broadcastLivePresence();
   const registerHandler = socket.on.bind(socket);
   socket.on = (event, handler) => registerHandler(event, (...args) =>
@@ -1983,7 +1998,7 @@ io.on('connection', (socket) => {
     const yt = liveContext.run(liveSession, currentYtRuntime);
     socket.emit('teams:update', savedTeams);
     socket.emit('tournaments:list', {
-      activeTournamentId: tournamentsStore.activeTournamentId,
+      activeTournamentId: socket.data.selectedTournamentId || tournamentsStore.activeTournamentId,
       list: tournamentsStore.list.map(buildTournamentSummary)
     });
     socket.emit('yt:status', yt.status);
@@ -2030,9 +2045,8 @@ io.on('connection', (socket) => {
   });
   socket.emit('heroes:update', heroes);
   socket.emit('landing:update', landingConfig);
-  socket.emit('tournament:update', liveSession
-    ? tournamentsStore.list.find((item) => item.id === liveSession.state.match.activeMatchRef.tournamentId)
-    : getActiveTournament());
+  socket.emit('tournament:update',
+    tournamentsStore.list.find((item) => item.id === socket.data.selectedTournamentId) || getActiveTournament());
   const initialSummaries = tournamentsStore.list.map(buildTournamentSummary);
   socket.emit(
     'tournaments:publicList',
@@ -2789,11 +2803,12 @@ io.on('connection', (socket) => {
       if (typeof ack === 'function') ack({ ok: false });
       return;
     }
-    tournamentsStore.activeTournamentId = found.id;
-    state.match.tournamentName = found.name;
-    if (found.logo) state.match.tournamentLogo = found.logo;
-    persistAndBroadcast(io);
-    persistAndBroadcastTournaments();
+    socket.data.selectedTournamentId = found.id;
+    socket.emit('tournament:update', found);
+    socket.emit('tournaments:list', {
+      activeTournamentId: found.id,
+      list: tournamentsStore.list.map(buildTournamentSummary)
+    });
     if (typeof ack === 'function') ack({ ok: true, tournament: found });
   });
 
@@ -2817,6 +2832,7 @@ io.on('connection', (socket) => {
     const stateTouched = syncActiveMatchFromTournament(merged);
     if (stateTouched) persistAndBroadcast(io);
     persistAndBroadcastTournaments();
+    io.emit('tournament:update', merged);
     if (typeof ack === 'function') ack({ ok: true, tournament: merged });
   });
 

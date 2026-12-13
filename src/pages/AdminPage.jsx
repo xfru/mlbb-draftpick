@@ -34,6 +34,7 @@ export default function AdminPage() {
     clockOffset,
     camStatus,
     emit,
+    selectTournament,
     logoutSocket
   } = useDraft();
 
@@ -220,6 +221,7 @@ export default function AdminPage() {
       },
       (res) => {
         if (res?.ok) {
+          selectTournament(res.tournament.id);
           try {
             window.localStorage.setItem('kg2_manage_tab', 'setup');
           } catch {}
@@ -230,7 +232,12 @@ export default function AdminPage() {
   };
 
   const handleOpenTournament = (summary) => {
+    selectTournament(summary.id);
     emit('tournaments:select', { id: summary.id });
+    const url = new URL(window.location.href);
+    url.searchParams.set('tournamentId', summary.id);
+    url.searchParams.delete('matchId');
+    window.history.replaceState(null, '', url.toString());
     try {
       const targetTab =
         summary.status === 'setup'
@@ -254,7 +261,7 @@ export default function AdminPage() {
     ? `?${new URLSearchParams({ tournamentId: liveParams.get('tournamentId'), matchId: liveParams.get('matchId') })}`
     : '';
   const returnToTournament = () => {
-    if (liveQuery) window.location.assign('/admin?view=manage');
+    if (liveQuery) window.location.assign(`/admin?view=manage&tournamentId=${encodeURIComponent(liveParams.get('tournamentId'))}`);
     else setView('manage');
   };
   const leaveLiveScope = (targetView) => {

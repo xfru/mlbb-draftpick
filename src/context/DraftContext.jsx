@@ -21,6 +21,7 @@ export function DraftProvider({ children }) {
   const [ytChatFeed, setYtChatFeed] = useState([]);
   const [ytStatus, setYtStatus] = useState({ status: 'idle', message: 'Belum terhubung', videoId: '' });
   const socketRef = useRef(null);
+  const selectedTournamentRef = useRef(new URLSearchParams(window.location.search).get('tournamentId') || null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -28,7 +29,7 @@ export function DraftProvider({ children }) {
     const matchId = params.get('matchId');
     const s = io({
       transports: ['websocket', 'polling'],
-      query: tournamentId && matchId ? { tournamentId, matchId } : {},
+      query: tournamentId ? { tournamentId, ...(matchId ? { matchId } : {}) } : {},
       auth: (cb) => cb({ token: getAdminToken() })
     });
     socketRef.current = s;
@@ -59,13 +60,16 @@ export function DraftProvider({ children }) {
     });
 
     s.on('tournament:update', (data) => {
-      if (data && (!tournamentId || !matchId || data.id === tournamentId)) setTournament(data);
+      if (data && (!selectedTournamentRef.current || data.id === selectedTournamentRef.current)) setTournament(data);
     });
 
     s.on('tournaments:list', (payload) => {
       if (payload && Array.isArray(payload.list)) {
         setTournamentsList(payload.list);
-        setActiveTournamentId(payload.activeTournamentId || null);
+        if (selectedTournamentRef.current && !payload.list.some((item) => item.id === selectedTournamentRef.current)) {
+          selectedTournamentRef.current = null;
+        }
+        setActiveTournamentId(selectedTournamentRef.current || payload.activeTournamentId || null);
       }
     });
 
@@ -145,6 +149,11 @@ export function DraftProvider({ children }) {
     s.emit('auth:logout');
   }, []);
 
+  const selectTournament = useCallback((id) => {
+    selectedTournamentRef.current = id || null;
+    setActiveTournamentId(id || null);
+  }, []);
+
   return (
     <DraftContext.Provider
       value={{
@@ -166,7 +175,8 @@ export function DraftProvider({ children }) {
         ytStatus,
         emit,
         authenticateSocket,
-        logoutSocket
+        logoutSocket,
+        selectTournament
       }}
     >
       {children}
