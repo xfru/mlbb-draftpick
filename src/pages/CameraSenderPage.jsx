@@ -41,6 +41,7 @@ import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { subscribeCameraStream, setLocalPublishedStream } from '../utils/webrtcPool.js';
 import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/webrtcQuality.js';
 import { AUDIO_PRESETS, createBroadcastAudioChain } from '../utils/audioProcessor.js';
+import { adminFetch } from '../utils/adminAuth.js';
 
 const DEFAULT_PARTNER_MAP = {
   caster1: 'caster2',
@@ -111,6 +112,12 @@ function CameraSenderContent() {
   const safeSlot = CAMERA_SLOT_MAP[slot] ? slot : 'blue';
   const slotMeta = CAMERA_SLOT_MAP[safeSlot];
   const { socket, state, heroMap, clockOffset, camStatus, connected, authenticateSocket, emit } = useDraft();
+  const [httpsPort, setHttpsPort] = useState(3443);
+  useEffect(() => {
+    adminFetch('/api/network').then((response) => response.ok ? response.json() : null)
+      .then((network) => { if (network?.httpsPort) setHttpsPort(network.httpsPort); })
+      .catch(() => {});
+  }, []);
 
   const [showOverlayMonitor, setShowOverlayMonitor] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
@@ -440,7 +447,7 @@ function CameraSenderContent() {
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1';
   const httpsSwitchUrl = isInsecureLanHttp
-    ? `https://${window.location.hostname}:3443${window.location.pathname}`
+    ? `https://${window.location.hostname}:${httpsPort}${window.location.pathname}${window.location.search}`
     : '';
 
   useEffect(() => {
@@ -683,11 +690,10 @@ function CameraSenderContent() {
   };
 
   const registerSenderWithServer = (lockState = true) => {
-    if (!socket) return Promise.resolve({ ok: true });
+    if (!socket) return Promise.resolve({ ok: false, error: 'Koneksi server terputus.' });
     return new Promise((resolve) => {
-      socket.emit('cam:register-sender', { slot: safeSlot, locked: lockState }, (res) => {
-        resolve(res || { ok: true });
-      });
+      socket.timeout(5000).emit('cam:register-sender', { slot: safeSlot, locked: lockState }, (error, res) =>
+        resolve(error ? { ok: false, error: 'Server kamera tidak merespons.' } : res || { ok: false }));
     });
   };
 
@@ -1001,7 +1007,7 @@ function CameraSenderContent() {
               disabled={streaming && locked}
               onChange={(e) => {
                 if (streaming) stopCamera(false);
-                navigate(`/cam/${e.target.value}`);
+                navigate(`/cam/${e.target.value}${window.location.search}`);
               }}
               title={
                 streaming && locked
@@ -1253,14 +1259,14 @@ function CameraSenderContent() {
                     Halaman dibuka lewat HTTP LAN — Browser memblokir kamera
                   </div>
                   <p className="text-[11px] text-white/70">
-                    Pindah ke mode <strong>HTTPS (:3443)</strong> agar kamera bisa langsung diakses dari perangkat ini (jika muncul peringatan sertifikat, klik <em>Lanjutan → Lanjutkan</em>).
+                    Pindah ke mode <strong>HTTPS (:{httpsPort})</strong> agar kamera bisa langsung diakses dari perangkat ini (jika muncul peringatan sertifikat, klik <em>Lanjutan → Lanjutkan</em>).
                   </p>
                 </div>
                 <a
                   href={httpsSwitchUrl}
                   className="inline-flex items-center gap-1.5 bg-[#25c471] hover:bg-[#34d982] text-[#060807] font-extrabold text-xs px-4 py-2 shrink-0 transition"
                 >
-                  Pindah ke HTTPS (:3443) →
+                  Pindah ke HTTPS (:{httpsPort}) →
                 </a>
               </div>
             )}

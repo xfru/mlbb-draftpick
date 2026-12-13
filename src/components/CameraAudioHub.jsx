@@ -9,10 +9,12 @@ import {
   EyeOff,
   Copy,
   Check,
-  Radio
+  Radio,
+  QrCode
 } from 'lucide-react';
 import { CAMERA_SLOTS, getCameraSlotConfig } from '../constants/cameras.js';
 import { adminFetch } from '../utils/adminAuth.js';
+import CameraQrCode from './CameraQrCode.jsx';
 
 const SOURCE_MODES = [
   { id: 'webrtc', label: 'WebRTC', icon: Video },
@@ -27,6 +29,7 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
   const broadcast = state?.broadcast || {};
   const [netInfo, setNetInfo] = useState({ ips: [], httpsPort: null });
   const [copiedSlot, setCopiedSlot] = useState('');
+  const [qrSlot, setQrSlot] = useState(null);
 
   useEffect(() => {
     adminFetch('/api/network')
@@ -41,20 +44,25 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
     netInfo.ips?.length > 0 && netInfo.httpsPort
       ? `https://${netInfo.ips[0]}:${netInfo.httpsPort}`
       : '';
+  const cameraLanBase = httpsLanBase || (netInfo.ips?.length > 0
+    ? `http://${netInfo.ips[0]}:${netInfo.port || 3000}`
+    : window.location.origin);
   const isCurrentHttpLan =
     typeof window !== 'undefined' &&
     window.location.protocol === 'http:' &&
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1';
+  const liveParams = new URLSearchParams(window.location.search);
+  const liveQuery = liveParams.has('tournamentId') && liveParams.has('matchId')
+    ? `?${new URLSearchParams({ tournamentId: liveParams.get('tournamentId'), matchId: liveParams.get('matchId') })}`
+    : '';
   const getDirectCamHref = (slotId) =>
     isCurrentHttpLan && netInfo.httpsPort
-      ? `https://${window.location.hostname}:${netInfo.httpsPort}/cam/${slotId}`
-      : `/cam/${slotId}`;
+      ? `https://${window.location.hostname}:${netInfo.httpsPort}/cam/${slotId}${liveQuery}`
+      : `/cam/${slotId}${liveQuery}`;
 
   const copyLanUrl = (slotId) => {
-    const target = httpsLanBase
-      ? `${httpsLanBase}/cam/${slotId}`
-      : `${window.location.origin}/cam/${slotId}`;
+    const target = `${cameraLanBase}/cam/${slotId}${liveQuery}`;
     navigator.clipboard?.writeText(target).catch(() => {});
     setCopiedSlot(slotId);
     setTimeout(() => setCopiedSlot(''), 1800);
@@ -144,6 +152,13 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
                       {isCopied ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
                       {isCopied ? 'Tersalin' : 'Link HP'}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setQrSlot(slot)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/[0.14] text-[10.5px] text-white/85 hover:bg-white/[0.08]"
+                    >
+                      <QrCode className="w-3 h-3" /> QR
+                    </button>
                   </>
                 ) : cfg.mode === 'url' ? (
                   <input
@@ -185,6 +200,11 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
           );
         })}
       </div>
+      <CameraQrCode
+        label={qrSlot?.label}
+        url={qrSlot ? `${cameraLanBase}/cam/${qrSlot.id}${liveQuery}` : ''}
+        onClose={() => setQrSlot(null)}
+      />
     </div>
   );
 }

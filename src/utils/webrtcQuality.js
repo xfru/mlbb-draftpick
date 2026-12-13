@@ -1,8 +1,6 @@
 /**
- * Enforces always-HD (never blurry) + ultra-low latency WebRTC sender parameters.
- * - degradationPreference: 'maintain-resolution' prevents Chrome/OBS from downscaling to blurry video
- * - High maxBitrate (3.5 Mbps for HD cameras, 6 Mbps for 1080p60 MLBB gameplay, 128 kbps for broadcast Opus audio)
- * - scaleResolutionDownBy: 1 + high networkPriority
+ * Keep frame rate stable when two matches and several monitors share the same LAN.
+ * The browser may reduce resolution when bandwidth is tight instead of freezing frames.
  */
 export function applyTrackContentHints(stream, { isGameplay = false } = {}) {
   if (!stream) return;
@@ -22,7 +20,7 @@ export function applyTrackContentHints(stream, { isGameplay = false } = {}) {
 
 export async function applyBroadcastSenderQuality(pc, { isGameplay = false } = {}) {
   if (!pc || typeof pc.getSenders !== 'function') return;
-  const videoMaxBitrate = isGameplay ? 6_000_000 : 3_500_000;
+  const videoMaxBitrate = isGameplay ? 4_000_000 : 2_500_000;
   const audioMaxBitrate = 128_000;
 
   for (const sender of pc.getSenders()) {
@@ -33,9 +31,8 @@ export async function applyBroadcastSenderQuality(pc, { isGameplay = false } = {
         params.encodings = [{}];
       }
       if (sender.track.kind === 'video') {
-        params.degradationPreference = 'maintain-resolution';
+        params.degradationPreference = 'maintain-framerate';
         params.encodings[0].maxBitrate = videoMaxBitrate;
-        params.encodings[0].scaleResolutionDownBy = 1;
         params.encodings[0].priority = 'high';
         params.encodings[0].networkPriority = 'high';
       } else if (sender.track.kind === 'audio') {

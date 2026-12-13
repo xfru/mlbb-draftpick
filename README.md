@@ -49,6 +49,10 @@ Mendukung berbagai cabang game kompetitif (**Mobile Legends**, **Free Fire**, **
 - **Sinkronisasi Excel (`.xlsx`):** Download template, import/export data tim, roster 5 pemain, dan role lane (`EXP`, `Jungle`, `Mid`, `Gold`, `Roam`) secara otomatis.
 
 ### Broadcast Overlay & OBS Studio
+
+Untuk menayangkan beberapa pertandingan sekaligus, buka **Turnamen → Kelola Bagan → pertandingan → Live Studio**. Setiap pertandingan memiliki state draft, skor, scene, popup, dan pengaturan overlay sendiri. Salin URL OBS dari Studio pertandingan tersebut; URL memuat `tournamentId` dan `matchId`, misalnya `/overlay?tournamentId=...&matchId=...`. Gunakan URL berbeda pada tiap OBS. Data sesi disimpan di `data/live-sessions/` dan skor tetap tersinkron ke match pada bagan turnamen.
+
+Kamera dan share gameplay memakai slot terpisah untuk setiap match. Buka menu kamera di Live Studio, lalu gunakan tombol **QR** untuk memindai URL kamera HTTPS dari HP. Saat dua match live bersamaan, tiap operator harus memakai URL kamera/Studio yang memuat ID match masing-masing. Share Screen browser memerlukan HTTPS atau localhost.
 - **15+ Scene Overlay 1080p:** KG2 Showcase, Opening Split, Countdown + Video/YouTube Auto-Loop, LIVE NOW, Match Schedule, Match VS, Draft Pick, Lineup Blue/Red/Full Team, In-Game HUD Header, Break Score, Caster Full/Dual, Kamera Penonton, Technical Pause, BRB, Match Winner, MVP Match, dan Paket Khusus Grand Final (`GF1–GF5`).
 - **5+1 Template Transisi Stinger:** *Dual Gate*, *Diagonal Wipe*, *Vertical Slam*, *Prism Bars*, *Glitch Flash*, plus transisi khusus **Time-Tunnel (Lorong Waktu)** untuk MVP. Mendukung multi-pilihan acak dan transisi otomatis saat ganti kamera.
 - **Aset Hero HD & 4K:** Seluruh 133 hero portrait di-upgrade ke HD (`500×500+`) dan splash art latar utama menggunakan resolusi Full-HD / 4K.

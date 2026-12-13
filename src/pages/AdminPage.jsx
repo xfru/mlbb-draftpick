@@ -7,7 +7,8 @@ import {
   ExternalLink,
   ArrowLeft,
   LogOut,
-  Globe
+  Globe,
+  QrCode
 } from 'lucide-react';
 import { useDraft } from '../context/DraftContext.jsx';
 import { ConfirmProvider } from '../components/ConfirmDialog.jsx';
@@ -18,6 +19,7 @@ import TournamentWizardView from '../components/TournamentWizardView.jsx';
 import TournamentManageView from '../components/TournamentManageView.jsx';
 import GlobalSettingsView from '../components/GlobalSettingsView.jsx';
 import LiveModeView from '../components/LiveModeView.jsx';
+import CameraQrCode from '../components/CameraQrCode.jsx';
 import { adminFetch, clearAdminToken } from '../utils/adminAuth.js';
 import { CAMERA_SLOTS } from '../constants/cameras.js';
 
@@ -28,6 +30,7 @@ export default function AdminPage() {
     heroes,
     heroMap,
     tournament,
+    liveSessions,
     clockOffset,
     camStatus,
     emit,
@@ -39,9 +42,10 @@ export default function AdminPage() {
     try {
       const params = new URLSearchParams(window.location.search);
       const fromUrl = params.get('view');
-      if (fromUrl && VALID_VIEWS.includes(fromUrl)) return fromUrl;
+      if (fromUrl && VALID_VIEWS.includes(fromUrl))
+        return fromUrl === 'stream' && !(params.has('tournamentId') && params.has('matchId')) ? 'manage' : fromUrl;
       const saved = window.localStorage.getItem('kg2_admin_view');
-      if (saved && VALID_VIEWS.includes(saved)) return saved;
+      if (saved && VALID_VIEWS.includes(saved)) return saved === 'stream' ? 'manage' : saved;
     } catch {
       // ignore storage errors
     }
@@ -51,6 +55,7 @@ export default function AdminPage() {
   const [isAdminReady, setIsAdminReady] = useState(false);
   const [showLinks, setShowLinks] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
+  const [qrCamera, setQrCamera] = useState(null);
   const [networkInfo, setNetworkInfo] = useState({ port: 3000, httpsPort: 3443, ips: [] });
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isViewportFullscreen, setIsViewportFullscreen] = useState(false);
@@ -244,6 +249,18 @@ export default function AdminPage() {
     window.location.port === '5173'
       ? `http://localhost:${networkInfo.port || 3000}`
       : window.location.origin;
+  const liveParams = new URLSearchParams(window.location.search);
+  const liveQuery = liveParams.has('tournamentId') && liveParams.has('matchId')
+    ? `?${new URLSearchParams({ tournamentId: liveParams.get('tournamentId'), matchId: liveParams.get('matchId') })}`
+    : '';
+  const returnToTournament = () => {
+    if (liveQuery) window.location.assign('/admin?view=manage');
+    else setView('manage');
+  };
+  const leaveLiveScope = (targetView) => {
+    if (liveQuery) window.location.assign(`/admin?view=${targetView}`);
+    else setView(targetView);
+  };
   const lanOrigin =
     networkInfo.ips?.length > 0
       ? `http://${networkInfo.ips[0]}:${networkInfo.port || 3000}`
@@ -273,26 +290,26 @@ export default function AdminPage() {
     {
       key: 'obs',
       label: 'OBS Browser Source (1920×1080)',
-      url: `${baseOrigin}/overlay`,
-      href: '/overlay'
+      url: `${baseOrigin}/overlay${liveQuery}`,
+      href: `/overlay${liveQuery}`
     },
     {
       key: 'tiktok',
       label: 'TikTok / Shorts Vertical (1080×1920)',
-      url: `${baseOrigin}/overlay-vertical`,
-      href: '/overlay-vertical?preview=1'
+      url: `${baseOrigin}/overlay-vertical${liveQuery}`,
+      href: `/overlay-vertical${liveQuery}${liveQuery ? '&' : '?'}preview=1`
     },
     {
       key: 'draft',
       label: 'Operator Draft Ke-2 (/draft-only)',
-      url: `${baseOrigin}/draft-only`,
-      href: '/draft-only'
+      url: `${baseOrigin}/draft-only${liveQuery}`,
+      href: `/draft-only${liveQuery}`
     },
     {
       key: 'multiview',
       label: 'OBS Multiview Monitor 2 (/multiview)',
-      url: `${baseOrigin}/multiview`,
-      href: '/multiview'
+      url: `${baseOrigin}/multiview${liveQuery}`,
+      href: `/multiview${liveQuery}`
     },
     ...(httpsLanOrigin
       ? [
@@ -345,7 +362,7 @@ export default function AdminPage() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setView('hub')}
+                  onClick={() => leaveLiveScope('hub')}
                   className="flex items-baseline gap-1 text-left"
                 >
                   <span className="text-[16px] font-semibold tracking-[-0.03em] text-white">KG2 Studio</span>
@@ -363,7 +380,7 @@ export default function AdminPage() {
               <nav aria-label="Navigasi admin" className="admin-nav order-3 w-full sm:order-none sm:w-auto flex items-center gap-1 p-1 rounded-lg bg-white/[0.03] border border-white/[0.08] text-xs overflow-x-auto">
                 <button
                   type="button"
-                  onClick={() => setView('hub')}
+                  onClick={() => leaveLiveScope('hub')}
                   aria-current={isTournamentSection ? 'page' : undefined}
                   className={`whitespace-nowrap flex-1 sm:flex-none px-3.5 py-1.5 rounded-md transition-all ${
                     isTournamentSection
@@ -376,7 +393,7 @@ export default function AdminPage() {
 
                 <button
                   type="button"
-                  onClick={openStreamDeckView}
+                  onClick={() => liveQuery ? openStreamDeckView() : setView('manage')}
                   aria-current={view === 'stream' ? 'page' : undefined}
                   className={`whitespace-nowrap flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md transition-all ${
                     view === 'stream'
@@ -384,12 +401,12 @@ export default function AdminPage() {
                       : 'text-white/55 hover:text-white'
                   }`}
                 >
-                  Live Studio
+                  {liveQuery ? 'Live Studio' : 'Pilih Match untuk Studio'}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setView('settings')}
+                  onClick={() => leaveLiveScope('settings')}
                   aria-current={view === 'settings' ? 'page' : undefined}
                   className={`whitespace-nowrap flex-1 sm:flex-none px-3.5 py-1.5 rounded-md transition-all ${
                     view === 'settings'
@@ -489,7 +506,7 @@ export default function AdminPage() {
                         <div className="grid grid-cols-2 gap-1.5">
                           {CAMERA_SLOTS.map((slot) => {
                             const online = Boolean(camStatus?.[slot.id]);
-                            const camUrl = `${httpsLanOrigin || baseOrigin}/cam/${slot.id}`;
+                            const camUrl = `${httpsLanOrigin || lanOrigin}/cam/${slot.id}${liveQuery}`;
                             return (
                               <div
                                 key={slot.id}
@@ -517,7 +534,7 @@ export default function AdminPage() {
                                     )}
                                   </button>
                                   <a
-                                    href={`/cam/${slot.id}`}
+                                    href={`/cam/${slot.id}${liveQuery}`}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="p-1 rounded bg-white/[0.05] hover:bg-white/[0.12] text-white/75"
@@ -525,6 +542,14 @@ export default function AdminPage() {
                                   >
                                     <ExternalLink className="w-2.5 h-2.5" />
                                   </a>
+                                  <button
+                                    type="button"
+                                    onClick={() => setQrCamera({ label: slot.label, url: camUrl })}
+                                    className="p-1 rounded bg-white/[0.05] hover:bg-white/[0.12] text-white/75"
+                                    title={`QR kamera ${slot.label}`}
+                                  >
+                                    <QrCode className="w-2.5 h-2.5" />
+                                  </button>
                                 </div>
                               </div>
                             );
@@ -538,6 +563,8 @@ export default function AdminPage() {
             </div>
           </header>
           )}
+
+          <CameraQrCode label={qrCamera?.label} url={qrCamera?.url} onClose={() => setQrCamera(null)} />
 
           {/* Main Workspace */}
           <ConfirmProvider>
@@ -565,6 +592,7 @@ export default function AdminPage() {
               <TournamentManageView
                 tournament={tournament}
                 state={state}
+                liveSessions={liveSessions}
                 emit={emit}
                 onBackToHub={() => setView('hub')}
                 onOpenWizard={(targetStep) => {
@@ -594,7 +622,7 @@ export default function AdminPage() {
                   <div className="w-full px-4 sm:px-6 pt-3.5 flex items-center justify-between">
                     <button
                       type="button"
-                      onClick={() => setView('manage')}
+                      onClick={returnToTournament}
                       className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-xs text-white/75 hover:text-white transition-colors"
                     >
                       <ArrowLeft className="w-3.5 h-3.5 text-[#d4b675]" />
@@ -620,7 +648,7 @@ export default function AdminPage() {
                     tournament
                       ? () => {
                           exitStreamFullscreen();
-                          setView('manage');
+                          returnToTournament();
                         }
                       : () => {
                           exitStreamFullscreen();

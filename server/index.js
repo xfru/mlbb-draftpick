@@ -21,6 +21,7 @@ import {
   slugify
 } from '../shared/tournamentEngine.js';
 import crypto from 'crypto';
+import { AsyncLocalStorage } from 'async_hooks';
 import {
   buildExcelWorkbookBuffer,
   parseExcelBuffer,
@@ -41,6 +42,7 @@ const HEROES_CUSTOM_DIR = path.join(HEROES_DIR, 'custom');
 const HEROES_JSON = path.join(DATA_DIR, 'heroes.json');
 const TEAMS_JSON = path.join(DATA_DIR, 'teams.json');
 const STATE_JSON = path.join(DATA_DIR, 'state.json');
+const LIVE_SESSIONS_DIR = path.join(DATA_DIR, 'live-sessions');
 const TOURNAMENT_JSON = path.join(DATA_DIR, 'tournament.json');
 const TOURNAMENTS_JSON = path.join(DATA_DIR, 'tournaments.json');
 const ADMIN_AUTH_JSON = path.join(DATA_DIR, 'admin-auth.json');
@@ -690,10 +692,15 @@ function buildTournamentSummary(t) {
   const playoffMatches = (t.playoffMatches || []).length;
   const playoffDone = (t.playoffMatches || []).filter((m) => m.completed).length;
   const activeRef = state?.match?.activeMatchRef;
-  const isOnStream =
+  const liveSession = typeof liveSessions !== 'undefined'
+    ? [...liveSessions.values()].find((item) =>
+      item.state.match?.activeMatchRef?.tournamentId === t.id &&
+      (io.sockets.adapter.rooms.get(item.room)?.size || 0) > 0)
+    : null;
+  const isOnStream = Boolean(liveSession) || (
     Boolean(activeRef) &&
     activeRef.source !== 'quick' &&
-    (activeRef.tournamentId ? activeRef.tournamentId === t.id : t.id === tournamentsStore.activeTournamentId);
+    (activeRef.tournamentId ? activeRef.tournamentId === t.id : t.id === tournamentsStore.activeTournamentId));
 
   return {
     id: t.id,
@@ -711,7 +718,7 @@ function buildTournamentSummary(t) {
     totalMatches: groupMatches + playoffMatches,
     completedMatches: groupDone + playoffDone,
     isOnStream,
-    liveMatchLabel: isOnStream ? state?.match?.matchLabel || '' : '',
+    liveMatchLabel: isOnStream ? liveSession?.state.match?.matchLabel || state?.match?.matchLabel || '' : '',
     createdAt: t.createdAt,
     updatedAt: t.updatedAt
   };
@@ -733,7 +740,7 @@ function persistAndBroadcastTournaments() {
   );
 }
 
-let state = (() => {
+let legacyState = (() => {
   const base = createInitialState();
   const loaded = loadJson(STATE_JSON, null);
   if (!loaded) return base;
@@ -771,10 +778,99 @@ let state = (() => {
   };
 })();
 
-let historyStack = [];
+const liveContext = new AsyncLocalStorage();
+const liveSessions = new Map();
+let legacyHistory = [];
+const activeLive = () => liveContext.getStore();
+const currentState = () => activeLive()?.state || legacyState;
+const state = new Proxy({}, {
+  get: (_, key) => currentState()[key],
+  set: (_, key, value) => { currentState()[key] = value; return true; },
+  has: (_, key) => key in currentState(),
+  ownKeys: () => Reflect.ownKeys(currentState()),
+  getOwnPropertyDescriptor: (_, key) => Object.getOwnPropertyDescriptor(currentState(), key)
+});
+const currentHistory = () => activeLive()?.history || legacyHistory;
+
+function findLiveMatch(tournamentId, matchId) {
+  const tournament = tournamentsStore.list.find((item) => item.id === tournamentId);
+  if (!tournament) return null;
+  for (const [source, groups] of [['group', tournament.groups], ['qual', tournament.qualGroups]]) {
+    for (const group of groups || []) {
+      const match = (group.matches || []).find((item) => item.id === matchId);
+      if (match) return { tournament, match, source, groupId: group.id };
+    }
+  }
+  const match = (tournament.playoffMatches || []).find((item) => item.id === matchId);
+  return match ? { tournament, match, source: 'playoff', groupId: null } : null;
+}
+
+function getLiveSession(tournamentId, matchId) {
+  const found = findLiveMatch(tournamentId, matchId);
+  if (!found) return null;
+  const key = `${tournamentId}:${matchId}`;
+  if (liveSessions.has(key)) return liveSessions.get(key);
+  fs.mkdirSync(LIVE_SESSIONS_DIR, { recursive: true });
+  const file = path.join(LIVE_SESSIONS_DIR, `${crypto.createHash('sha256').update(key).digest('hex')}.json`);
+  const saved = loadJson(file, null);
+  const { tournament, match, source, groupId } = found;
+  const blue = (tournament.participants || []).find((team) => team.id === match.blueId);
+  const red = (tournament.participants || []).find((team) => team.id === match.redId);
+  const initial = createInitialState();
+  initial.match = { ...initial.match, tournamentName: tournament.name, tournamentLogo: tournament.logo || initial.match.tournamentLogo,
+    bestOf: match.bestOf || 3, matchLabel: match.label || match.name || `${source.toUpperCase()} · ${matchId}`,
+    activeMatchRef: { tournamentId, matchId, source, groupId, blueId: match.blueId, redId: match.redId } };
+  for (const [side, team] of [['blue', blue], ['red', red]]) {
+    if (team) initial.teams[side] = { ...initial.teams[side], ...team, teamId: team.id,
+      score: Number(match[`${side}Score`]) || 0, bans: [null, null, null, null, null], picks: [null, null, null, null, null] };
+  }
+  const session = { key, file, room: `live:${key}`, history: [], state: saved ? {
+    ...initial, ...saved, match: { ...initial.match, ...(saved.match || {}), activeMatchRef: initial.match.activeMatchRef },
+    teams: { blue: { ...initial.teams.blue, ...(saved.teams?.blue || {}) }, red: { ...initial.teams.red, ...(saved.teams?.red || {}) } },
+    broadcast: { ...initial.broadcast, ...(saved.broadcast || {}) }
+  } : initial };
+  liveSessions.set(key, session);
+  return session;
+}
+
+function connectedLiveSessions() {
+  return [...liveSessions.values()]
+    .filter((session) => (io.sockets.adapter.rooms.get(session.room)?.size || 0) > 0)
+    .map((session) => ({
+      tournamentId: session.state.match.activeMatchRef.tournamentId,
+      matchId: session.state.match.activeMatchRef.matchId
+    }));
+}
+
+function broadcastLivePresence() {
+  io.to('admins').emit('live:sessions', connectedLiveSessions());
+  io.to('admins').emit('tournaments:list', {
+    activeTournamentId: tournamentsStore.activeTournamentId,
+    list: tournamentsStore.list.map(buildTournamentSummary)
+  });
+}
 const CAMERA_SLOTS = ['blue', 'red', 'caster1', 'caster2', 'casterFull', 'audience', 'breakCam', 'draftCam', 'gameplay'];
-const cameraSenders = Object.fromEntries(CAMERA_SLOTS.map((s) => [s, null]));
-const cameraLocks = Object.fromEntries(CAMERA_SLOTS.map((s) => [s, false]));
+const makeCameraRuntime = () => ({
+  senders: Object.fromEntries(CAMERA_SLOTS.map((s) => [s, null])),
+  locks: Object.fromEntries(CAMERA_SLOTS.map((s) => [s, false])),
+  watchers: Object.fromEntries(CAMERA_SLOTS.map((s) => [s, new Set()]))
+});
+const legacyCameraRuntime = makeCameraRuntime();
+const currentCameraRuntime = () => {
+  const session = activeLive();
+  if (!session) return legacyCameraRuntime;
+  return session.cameraRuntime ||= makeCameraRuntime();
+};
+const cameraSenders = new Proxy({}, {
+  get: (_, slot) => currentCameraRuntime().senders[slot],
+  set: (_, slot, value) => { currentCameraRuntime().senders[slot] = value; return true; }
+});
+const cameraLocks = new Proxy({}, {
+  get: (_, slot) => currentCameraRuntime().locks[slot],
+  set: (_, slot, value) => { currentCameraRuntime().locks[slot] = value; return true; },
+  ownKeys: () => Reflect.ownKeys(currentCameraRuntime().locks),
+  getOwnPropertyDescriptor: (_, slot) => Object.getOwnPropertyDescriptor(currentCameraRuntime().locks, slot)
+});
 
 function buildCamStatus() {
   const status = { locks: { ...cameraLocks } };
@@ -793,8 +889,8 @@ function pushHistory() {
     redBans: [...state.teams.red.bans],
     redPicks: [...state.teams.red.picks]
   };
-  historyStack.push(snapshot);
-  if (historyStack.length > 35) historyStack.shift();
+  currentHistory().push(snapshot);
+  if (currentHistory().length > 35) currentHistory().shift();
 }
 
 function resetTurnTimer() {
@@ -814,10 +910,11 @@ function resetTurnTimer() {
 }
 
 function persistAndBroadcast(io) {
-  saveJson(STATE_JSON, state);
-  io.emit('state:update', {
+  const session = activeLive();
+  saveJson(session?.file || STATE_JSON, currentState());
+  io.to(session?.room || 'live:legacy').emit('state:update', {
     ...state,
-    canUndo: historyStack.length > 0,
+    canUndo: currentHistory().length > 0,
     serverTime: Date.now()
   });
 }
@@ -1016,7 +1113,8 @@ function getLocalIPs() {
       }
     }
   }
-  return ips;
+  const privateIp = (ip) => /^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(ip);
+  return ips.sort((a, b) => Number(privateIp(b)) - Number(privateIp(a)));
 }
 
 // REST Endpoints
@@ -1158,9 +1256,9 @@ app.post('/api/backup/restore', requireAdmin, (req, res) => {
       io.emit('tournament:update', active);
     }
     if (body.state && typeof body.state === 'object') {
-      state = { ...state, ...body.state };
-      saveJson(STATE_JSON, state);
-      io.emit('state:update', state);
+      legacyState = { ...legacyState, ...body.state };
+      saveJson(STATE_JSON, legacyState);
+      io.to('live:legacy').emit('state:update', legacyState);
     }
     if (Array.isArray(body.teams)) {
       savedTeams = body.teams;
@@ -1681,13 +1779,34 @@ function lockHeroIntoTarget(heroId) {
 }
 
 // ==================== SERVER-SIDE YOUTUBE LIVE CHAT, AUTO-VOTING & SPONSOR POPUPS ENGINE ====================
-let ytChatFeed = [];
-let ytStatus = { status: 'idle', message: 'Belum terhubung', videoId: '' };
-const ytVoteVoters = new Map(); // authorId -> 1 | 2
-let voteFlushTimer = null;
-const popupTimers = { comment: null, vote: null, sponsor: null };
-let sponsorRotateTimer = null;
-let sponsorRotateIdx = 0;
+const makeYtRuntime = (session) => {
+  const runtime = { feed: [], status: { status: 'idle', message: 'Belum terhubung', videoId: '' }, voters: new Map(), flushTimer: null };
+  runtime.poller = new YouTubeLiveChatPoller({
+    onMessages: (messages) => liveContext.run(session, () => handleIncomingChatMessages(messages)),
+    onStatus: (status) => liveContext.run(session, () => {
+      runtime.status = status;
+      io.to(session?.room || 'live:legacy').emit('yt:status', status);
+    })
+  });
+  return runtime;
+};
+let legacyYtRuntime;
+const currentYtRuntime = () => {
+  const session = activeLive();
+  if (!session) return legacyYtRuntime ||= makeYtRuntime(null);
+  return session.ytRuntime ||= makeYtRuntime(session);
+};
+const legacyPopupRuntime = { timers: { comment: null, vote: null, sponsor: null }, sponsorRotateTimer: null, sponsorRotateIdx: 0 };
+const currentPopupRuntime = () => {
+  const session = activeLive();
+  if (!session) return legacyPopupRuntime;
+  session.popupRuntime ||= { timers: { comment: null, vote: null, sponsor: null }, sponsorRotateTimer: null, sponsorRotateIdx: 0 };
+  return session.popupRuntime;
+};
+const popupTimers = new Proxy({}, {
+  get: (_, key) => currentPopupRuntime().timers[key],
+  set: (_, key, value) => { currentPopupRuntime().timers[key] = value; return true; }
+});
 
 function ensurePopupsState() {
   if (!state.broadcast) state.broadcast = { ...DEFAULT_BROADCAST };
@@ -1723,20 +1842,20 @@ function schedulePopupAutoHide(key, durationSec) {
 }
 
 function syncSponsorAutoRotate() {
-  if (sponsorRotateTimer) {
-    clearInterval(sponsorRotateTimer);
-    sponsorRotateTimer = null;
+  if (currentPopupRuntime().sponsorRotateTimer) {
+    clearInterval(currentPopupRuntime().sponsorRotateTimer);
+    currentPopupRuntime().sponsorRotateTimer = null;
   }
   const popups = ensurePopupsState();
   const sp = popups.sponsor;
   if (!sp.autoRotate || !Array.isArray(sp.items) || sp.items.length === 0) return;
   const intervalMs = Math.max(1, Number(sp.rotateIntervalMin) || 3) * 60 * 1000;
-  sponsorRotateTimer = setInterval(() => {
+  currentPopupRuntime().sponsorRotateTimer = setInterval(() => {
     const p = ensurePopupsState();
     const list = p.sponsor.items || [];
     if (!p.sponsor.autoRotate || list.length === 0) return;
-    const item = list[sponsorRotateIdx % list.length];
-    sponsorRotateIdx += 1;
+    const item = list[currentPopupRuntime().sponsorRotateIdx % list.length];
+    currentPopupRuntime().sponsorRotateIdx += 1;
     p.sponsor = {
       ...p.sponsor,
       activeId: item.id,
@@ -1749,9 +1868,9 @@ function syncSponsorAutoRotate() {
 }
 
 function scheduleVoteFlush() {
-  if (voteFlushTimer) return;
-  voteFlushTimer = setTimeout(() => {
-    voteFlushTimer = null;
+  if (currentYtRuntime().flushTimer) return;
+  currentYtRuntime().flushTimer = setTimeout(() => {
+    currentYtRuntime().flushTimer = null;
     persistAndBroadcast(io);
   }, 500);
 }
@@ -1777,8 +1896,8 @@ function handleIncomingChatMessages(fresh = []) {
   if (cleanFresh.length === 0) return;
 
   // Keep latest 100 messages in memory (sent ONLY to admin room — zero load on OBS!)
-  ytChatFeed = [...cleanFresh.reverse(), ...ytChatFeed].slice(0, 100);
-  io.to('admin').emit('yt:chatFeed', ytChatFeed);
+  currentYtRuntime().feed = [...cleanFresh.reverse(), ...currentYtRuntime().feed].slice(0, 100);
+  io.to(activeLive()?.room || 'live:legacy').emit('yt:chatFeed', currentYtRuntime().feed);
 
   // Auto-Vote parser supporting 2 to 4 dynamic options (1 fair vote per authorId, throttled 500ms!)
   const v = popups.vote;
@@ -1813,13 +1932,13 @@ function handleIncomingChatMessages(fresh = []) {
     }
     if (pickIdx < 0) continue;
 
-    const prevIdx = ytVoteVoters.get(msg.authorId);
+    const prevIdx = currentYtRuntime().voters.get(msg.authorId);
     if (prevIdx === pickIdx) continue;
     if (typeof prevIdx === 'number' && opts[prevIdx]) {
       opts[prevIdx].votes = Math.max(0, (Number(opts[prevIdx].votes) || 0) - 1);
     }
     opts[pickIdx].votes = (Number(opts[pickIdx].votes) || 0) + 1;
-    ytVoteVoters.set(msg.authorId, pickIdx);
+    currentYtRuntime().voters.set(msg.authorId, pickIdx);
     // Keep legacy opt1Votes/opt2Votes synced
     v.opt1Votes = opts[0]?.votes || 0;
     v.opt2Votes = opts[1]?.votes || 0;
@@ -1831,16 +1950,29 @@ function handleIncomingChatMessages(fresh = []) {
   }
 }
 
-const ytPoller = new YouTubeLiveChatPoller({
-  onMessages: handleIncomingChatMessages,
-  onStatus: (st) => {
-    ytStatus = st;
-    io.to('admin').emit('yt:status', ytStatus);
-  }
-});
+const ytPoller = {
+  start: (url) => currentYtRuntime().poller.start(url),
+  stop: () => currentYtRuntime().poller.stop()
+};
 
 // Socket.io Real-time Events
 io.on('connection', (socket) => {
+  const requestedLiveSession = Boolean(socket.handshake.query?.tournamentId || socket.handshake.query?.matchId);
+  const liveSession = getLiveSession(
+    String(socket.handshake.query?.tournamentId || ''),
+    String(socket.handshake.query?.matchId || '')
+  );
+  if (requestedLiveSession && !liveSession) {
+    socket.emit('live:error', { message: 'Pertandingan tidak ditemukan.' });
+    socket.disconnect(true);
+    return;
+  }
+  socket.join(liveSession?.room || 'live:legacy');
+  socket.data.liveRoom = liveSession?.room || 'live:legacy';
+  if (liveSession) broadcastLivePresence();
+  const registerHandler = socket.on.bind(socket);
+  socket.on = (event, handler) => registerHandler(event, (...args) =>
+    liveContext.run(liveSession, () => handler(...args)));
   const handshakeToken = String(socket.handshake?.auth?.token || '').trim();
   const initialAdmin = isValidAdminToken(handshakeToken);
   socket.data.adminToken = initialAdmin ? handshakeToken : '';
@@ -1848,13 +1980,15 @@ io.on('connection', (socket) => {
   syncSocketAdminRoom(socket, initialAdmin);
 
   const sendAdminInitialData = () => {
+    const yt = liveContext.run(liveSession, currentYtRuntime);
     socket.emit('teams:update', savedTeams);
     socket.emit('tournaments:list', {
       activeTournamentId: tournamentsStore.activeTournamentId,
       list: tournamentsStore.list.map(buildTournamentSummary)
     });
-    socket.emit('yt:status', ytStatus);
-    socket.emit('yt:chatFeed', ytChatFeed);
+    socket.emit('yt:status', yt.status);
+    socket.emit('yt:chatFeed', yt.feed);
+    socket.emit('live:sessions', connectedLiveSessions());
   };
 
   // Default-deny middleware: block all admin/mutating socket events unless authenticated
@@ -1890,13 +2024,15 @@ io.on('connection', (socket) => {
   });
 
   socket.emit('state:update', {
-    ...state,
-    canUndo: historyStack.length > 0,
+    ...(liveSession?.state || legacyState),
+    canUndo: (liveSession?.history || legacyHistory).length > 0,
     serverTime: Date.now()
   });
   socket.emit('heroes:update', heroes);
   socket.emit('landing:update', landingConfig);
-  socket.emit('tournament:update', getActiveTournament());
+  socket.emit('tournament:update', liveSession
+    ? tournamentsStore.list.find((item) => item.id === liveSession.state.match.activeMatchRef.tournamentId)
+    : getActiveTournament());
   const initialSummaries = tournamentsStore.list.map(buildTournamentSummary);
   socket.emit(
     'tournaments:publicList',
@@ -1982,8 +2118,8 @@ io.on('connection', (socket) => {
   });
 
   socket.on('draft:undo', () => {
-    if (historyStack.length === 0) return;
-    const prev = historyStack.pop();
+    if (currentHistory().length === 0) return;
+    const prev = currentHistory().pop();
     state.currentStepIndex = prev.currentStepIndex;
     state.manualTarget = prev.manualTarget;
     state.teams.blue.bans = prev.blueBans;
@@ -1997,7 +2133,8 @@ io.on('connection', (socket) => {
   });
 
   socket.on('draft:resetDraft', () => {
-    historyStack = [];
+    if (activeLive()) activeLive().history = [];
+    else legacyHistory = [];
     state.teams.blue.bans = [null, null, null, null, null];
     state.teams.blue.picks = [null, null, null, null, null];
     state.teams.red.bans = [null, null, null, null, null];
@@ -2133,10 +2270,19 @@ io.on('connection', (socket) => {
 
     tournamentsStore.list[idx] = targetTrn;
     persistAndBroadcastTournaments();
+    if (targetTrn.id !== tournamentsStore.activeTournamentId) {
+      io.emit('tournament:update', targetTrn);
+    }
     return true;
   }
 
   socket.on('match:update', (payload = {}) => {
+    if (activeLive() && payload.match && Object.hasOwn(payload.match, 'activeMatchRef')) {
+      payload = {
+        ...payload,
+        match: { ...payload.match, activeMatchRef: state.match.activeMatchRef }
+      };
+    }
     const prevRef = state.match?.activeMatchRef || null;
     const prevBlueId = state.teams?.blue?.teamId ?? null;
     const prevRedId = state.teams?.red?.teamId ?? null;
@@ -2194,7 +2340,8 @@ io.on('connection', (socket) => {
       (payload.blue.name !== prevBlueName || payload.red.name !== prevRedName);
 
     if (payload.resetDraft === true || matchRefSwitched || teamIdSwitched || bothNamesChanged) {
-      historyStack = [];
+      if (activeLive()) activeLive().history = [];
+      else legacyHistory = [];
       state.teams.blue.bans = [null, null, null, null, null];
       state.teams.blue.picks = [null, null, null, null, null];
       state.teams.red.bans = [null, null, null, null, null];
@@ -2493,8 +2640,8 @@ io.on('connection', (socket) => {
   });
 
   socket.on('yt:clearFeed', () => {
-    ytChatFeed = [];
-    io.to('admin').emit('yt:chatFeed', ytChatFeed);
+    currentYtRuntime().feed = [];
+    io.to(activeLive()?.room || 'live:legacy').emit('yt:chatFeed', currentYtRuntime().feed);
   });
 
   socket.on('yt:simulate', ({ author = 'Penonton KG2', text = '#1 gas menang!' } = {}) => {
@@ -2559,7 +2706,7 @@ io.on('connection', (socket) => {
     let nextOpts = Array.isArray(patch.options) ? patch.options : curOpts;
 
     if (patch.resetVotes) {
-      ytVoteVoters.clear();
+      currentYtRuntime().voters.clear();
       nextOpts = nextOpts.map((o) => ({ ...o, votes: 0 }));
     }
     if (typeof patch.addVoteIdx === 'number' && nextOpts[patch.addVoteIdx]) {
@@ -2737,7 +2884,7 @@ io.on('connection', (socket) => {
   });
 
   // Real-time WebRTC Camera Signaling (slots: 'blue' | 'red')
-  socket.emit('cam:status', buildCamStatus());
+  socket.emit('cam:status', liveContext.run(liveSession, buildCamStatus));
 
   socket.on('cam:register-sender', ({ slot, locked = true } = {}, ack) => {
     if (!CAMERA_SLOTS.includes(slot)) {
@@ -2756,8 +2903,8 @@ io.on('connection', (socket) => {
     }
     cameraSenders[slot] = socket.id;
     cameraLocks[slot] = Boolean(locked);
-    io.emit('cam:status', buildCamStatus());
-    io.emit('cam:sender-available', { slot, senderId: socket.id });
+    io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
+    io.to(socket.data.liveRoom).emit('cam:sender-available', { slot, senderId: socket.id });
     ack?.({ ok: true, locked: cameraLocks[slot] });
   });
 
@@ -2768,7 +2915,7 @@ io.on('connection', (socket) => {
       return;
     }
     cameraLocks[slot] = Boolean(locked);
-    io.emit('cam:status', buildCamStatus());
+    io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
     ack?.({ ok: true, locked: cameraLocks[slot] });
   });
 
@@ -2777,12 +2924,13 @@ io.on('connection', (socket) => {
     if (cameraSenders[slot] === socket.id) {
       cameraSenders[slot] = null;
       cameraLocks[slot] = false;
-      io.emit('cam:status', buildCamStatus());
+      io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
     }
   });
 
   socket.on('cam:watch', ({ slot } = {}) => {
     if (!CAMERA_SLOTS.includes(slot)) return;
+    currentCameraRuntime().watchers[slot].add(socket.id);
     const senderId = cameraSenders[slot];
     if (senderId && senderId !== socket.id) {
       io.to(senderId).emit('cam:watcher-joined', { slot, watcherId: socket.id });
@@ -2790,26 +2938,33 @@ io.on('connection', (socket) => {
   });
 
   socket.on('cam:offer', ({ to, slot, sdp } = {}) => {
-    if (to) io.to(to).emit('cam:offer', { from: socket.id, slot, sdp });
+    if (!CAMERA_SLOTS.includes(slot) || cameraSenders[slot] !== socket.id || !to || !sdp) return;
+    const watcher = io.sockets.sockets.get(to);
+    if (watcher?.data.liveRoom !== socket.data.liveRoom || !currentCameraRuntime().watchers[slot].has(to)) return;
+    io.to(to).emit('cam:offer', { from: socket.id, slot, sdp });
   });
 
   socket.on('cam:answer', ({ to, slot, sdp } = {}) => {
     if (!CAMERA_SLOTS.includes(slot)) return;
-    if (to && cameraSenders[slot] === to) {
+    if (to && cameraSenders[slot] === to && currentCameraRuntime().watchers[slot].has(socket.id)) {
       io.to(to).emit('cam:answer', { from: socket.id, slot, sdp });
     }
   });
 
   socket.on('cam:ice', ({ to, slot, candidate } = {}) => {
     if (!CAMERA_SLOTS.includes(slot) || !to) return;
-    // Allow admin sender -> watcher OR watcher -> active camera sender only
-    if (isSocketAdmin(socket) || cameraSenders[slot] === to) {
+    const peer = io.sockets.sockets.get(to);
+    if (peer?.data.liveRoom !== socket.data.liveRoom) return;
+    const senderToWatcher = cameraSenders[slot] === socket.id && currentCameraRuntime().watchers[slot].has(to);
+    const watcherToSender = cameraSenders[slot] === to && currentCameraRuntime().watchers[slot].has(socket.id);
+    if (senderToWatcher || watcherToSender) {
       io.to(to).emit('cam:ice', { from: socket.id, slot, candidate });
     }
   });
 
   socket.on('disconnect', () => {
     let changed = false;
+    CAMERA_SLOTS.forEach((slot) => currentCameraRuntime().watchers[slot].delete(socket.id));
     CAMERA_SLOTS.forEach((slot) => {
       if (cameraSenders[slot] === socket.id) {
         cameraSenders[slot] = null;
@@ -2818,8 +2973,9 @@ io.on('connection', (socket) => {
       }
     });
     if (changed) {
-      io.emit('cam:status', buildCamStatus());
+      io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
     }
+    if (liveSession) broadcastLivePresence();
   });
 });
 

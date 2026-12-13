@@ -2262,7 +2262,7 @@ export default function LiveModeView({
               </label>
 
               <a
-                href="/cam/audience"
+                href={`/cam/audience${window.location.search.replace(/^\?view=stream&?/, '?')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#d4b675]/15 hover:bg-[#d4b675]/25 border border-[#d4b675]/45 text-xs font-semibold text-[#d4b675] transition"
@@ -3101,7 +3101,7 @@ export default function LiveModeView({
                 broadcast.draftBgCamSlot !== 'none' &&
                 broadcast.draftBgCamSlot !== 'dual-teams' && (
                   <a
-                    href={`/cam/${broadcast.draftBgCamSlot}`}
+                    href={`/cam/${broadcast.draftBgCamSlot}${window.location.search.replace(/^\?view=stream&?/, '?')}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white"
@@ -4027,7 +4027,7 @@ export default function LiveModeView({
                 broadcast.breakScore.bgCamSlot !== 'dual-teams' &&
                 broadcast.breakScore.bgCamSlot !== 'dual-casters' && (
                   <a
-                    href={`/cam/${broadcast.breakScore.bgCamSlot}`}
+                    href={`/cam/${broadcast.breakScore.bgCamSlot}${window.location.search.replace(/^\?view=stream&?/, '?')}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white shrink-0"
@@ -4340,7 +4340,7 @@ export default function LiveModeView({
               )}
               <div className="grid grid-cols-2 gap-1">
                 <a
-                  href="/draft-only"
+                  href={`/draft-only${window.location.search.replace(/^\?view=stream&?/, '?')}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-md bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] text-[10.5px] text-white/70 hover:text-white transition"
@@ -4349,7 +4349,7 @@ export default function LiveModeView({
                   <span>Op. 2</span>
                 </a>
                 <a
-                  href="/overlay-vertical"
+                  href={`/overlay-vertical${window.location.search.replace(/^\?view=stream&?/, '?')}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-md bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] text-[10.5px] text-white/70 hover:text-white transition"

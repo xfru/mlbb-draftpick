@@ -77,7 +77,6 @@ export default function GameplayShareControl({ onToast }) {
   const attachAndPublishStream = async (stream, modeLabel) => {
     streamRef.current = stream;
     applyTrackContentHints(stream, { isGameplay: true });
-    setLocalPublishedStream('gameplay', stream);
 
     const vTrack = stream.getVideoTracks()[0];
     if (vTrack) {
@@ -91,9 +90,22 @@ export default function GameplayShareControl({ onToast }) {
     }
 
     if (authenticateSocket) {
-      await authenticateSocket();
+      const auth = await authenticateSocket();
+      if (!auth?.ok) {
+        stopSharing();
+        throw new Error('Login Admin diperlukan untuk share gameplay.');
+      }
     }
-    socket?.emit('cam:register-sender', { slot: 'gameplay', locked: false });
+    const registration = await new Promise((resolve) => {
+      if (!socket) return resolve({ ok: false, error: 'Koneksi server terputus.' });
+      socket.timeout(5000).emit('cam:register-sender', { slot: 'gameplay', locked: true }, (error, result) =>
+        resolve(error ? { ok: false, error: 'Server kamera tidak merespons.' } : result));
+    });
+    if (!registration?.ok) {
+      stopSharing();
+      throw new Error(registration?.error || 'Slot gameplay sedang digunakan.');
+    }
+    setLocalPublishedStream('gameplay', stream);
     setShareModeLabel(modeLabel);
     setSharing(true);
     setShowPicker(false);
@@ -125,6 +137,10 @@ export default function GameplayShareControl({ onToast }) {
   };
 
   const startSharingScreen = async () => {
+    if (!window.isSecureContext) {
+      onToast?.('Share Screen memerlukan HTTPS atau localhost. Buka Live Studio lewat alamat HTTPS server.');
+      return;
+    }
     if (!navigator.mediaDevices?.getDisplayMedia) {
       onToast?.('Browser tidak mendukung Share Screen (gunakan Chrome/Edge di PC OBS).');
       return;
@@ -263,8 +279,17 @@ export default function GameplayShareControl({ onToast }) {
 
     const onReconnect = async () => {
       if (!sharingRef.current || !streamRef.current) return;
-      if (authenticateSocket) await authenticateSocket();
-      socket.emit('cam:register-sender', { slot: 'gameplay', locked: false });
+      if (authenticateSocket && !(await authenticateSocket())?.ok) {
+        stopSharing();
+        onToast?.('Share gameplay berhenti karena sesi Admin tidak aktif.');
+        return;
+      }
+      socket.timeout(5000).emit('cam:register-sender', { slot: 'gameplay', locked: true }, (error, result) => {
+        if (error || !result?.ok) {
+          stopSharing();
+          onToast?.(result?.error || 'Slot gameplay tidak dapat disambungkan ulang.');
+        }
+      });
     };
 
     socket.on('cam:watcher-joined', createOfferForWatcher);

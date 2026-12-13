@@ -33,6 +33,7 @@ import { adminFetch } from '../utils/adminAuth.js';
 export default function TournamentManageView({
   tournament,
   state,
+  liveSessions = [],
   emit,
   onBackToHub,
   onOpenWizard,
@@ -175,73 +176,23 @@ export default function TournamentManageView({
   };
 
   // Atomic synced load into OBS & Stream Deck (exact server payload!)
-  const handleSendToStream = async ({ source, groupId, match, label, bestOf }) => {
-    const blueTeam = teamMap.get(match.blueId);
-    const redTeam = teamMap.get(match.redId);
-    if (!blueTeam || !redTeam) return;
-
+  const handleSendToStream = async ({ source, groupId, match }) => {
+    if (!match?.blueId || !match?.redId) return;
     const ok = await confirm({
-      title: `Tayangkan "${blueTeam.name} vs ${redTeam.name}" ke Stream Deck?`,
-      message: 'Match ini akan dimuat ke OBS Live, Draft Pick & statistik In-Game sebelumnya akan di-reset.',
-      confirmText: 'Ya, Muat ke Stream Deck',
+      title: 'Buka Live Studio pertandingan ini?',
+      message: 'Studio dan overlay pertandingan ini memiliki pengaturan sendiri. Siaran pertandingan lain tetap berjalan.',
+      confirmText: 'Buka Live Studio',
       variant: 'save'
     });
     if (!ok) return;
-
-    emit('match:update', {
-      match: {
-        tournamentName: tournament.name,
-        tournamentLogo: tournament.logo || '/brand/kg2-main-logo.png',
-        matchLabel: label,
-        bestOf: bestOf || 3,
-        activeMatchRef: {
-          tournamentId: tournament.id,
-          source,
-          groupId: groupId || null,
-          matchId: match.id,
-          blueId: blueTeam.id,
-          redId: redTeam.id
-        }
-      },
-      blue: {
-        teamId: blueTeam.id,
-        name: blueTeam.name,
-        shortName: blueTeam.shortName || blueTeam.name.slice(0, 4).toUpperCase(),
-        logo: blueTeam.logo || '',
-        score: Number(match.blueScore) || 0,
-        players: blueTeam.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-        roles: blueTeam.roles || ['exp', 'jungle', 'mid', 'gold', 'roam'],
-        playerPhotos: Array.isArray(blueTeam.playerPhotos) ? blueTeam.playerPhotos : ['', '', '', '', '']
-      },
-      red: {
-        teamId: redTeam.id,
-        name: redTeam.name,
-        shortName: redTeam.shortName || redTeam.name.slice(0, 4).toUpperCase(),
-        logo: redTeam.logo || '',
-        score: Number(match.redScore) || 0,
-        players: redTeam.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
-        roles: redTeam.roles || ['exp', 'jungle', 'mid', 'gold', 'roam'],
-        playerPhotos: Array.isArray(redTeam.playerPhotos) ? redTeam.playerPhotos : ['', '', '', '', '']
-      }
-    });
-
-    emit('broadcast:update', {
-      grandFinal: {
-        bluePhotos: Array.isArray(blueTeam.playerPhotos) ? blueTeam.playerPhotos : ['', '', '', '', ''],
-        redPhotos: Array.isArray(redTeam.playerPhotos) ? redTeam.playerPhotos : ['', '', '', '', '']
-      }
-    });
-    emit('draft:resetDraft');
-    emit('broadcast:resetIngame');
-    emit('broadcast:setScene', { scene: 'vs' });
-    onStreamMatch?.();
+    const params = new URLSearchParams({ view: 'stream', tournamentId: tournament.id, matchId: match.id });
+    window.location.assign(`/admin?${params.toString()}`);
   };
 
   const isMatchStreaming = (source, matchId) =>
-    Boolean(activeRef) &&
-    activeRef.source === source &&
-    activeRef.matchId === matchId &&
-    (!activeRef.tournamentId || activeRef.tournamentId === tournament.id);
+    liveSessions.some((session) => session.tournamentId === tournament.id && session.matchId === matchId) ||
+    (Boolean(activeRef) && activeRef.source === source && activeRef.matchId === matchId &&
+      (!activeRef.tournamentId || activeRef.tournamentId === tournament.id));
 
   const parseDurationSec = (str) => {
     const s = String(str || '').trim();

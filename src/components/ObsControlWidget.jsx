@@ -3,7 +3,14 @@ import { Radio, Circle, Square, Settings2, Activity, Unlink, CheckCircle2, X } f
 import { ObsWebSocketClient } from '../utils/obsWebSocket.js';
 import { useConfirm } from './ConfirmDialog.jsx';
 
-const STORAGE_KEY = 'kg2_obs_ws_cfg';
+const getStorageKey = () => {
+  const params = new URLSearchParams(window.location.search);
+  const tournamentId = params.get('tournamentId');
+  const matchId = params.get('matchId');
+  return tournamentId && matchId
+    ? `kg2_obs_ws_cfg:${tournamentId}:${matchId}`
+    : 'kg2_obs_ws_cfg';
+};
 
 function formatMs(ms = 0) {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -27,14 +34,14 @@ export default function ObsControlWidget({ onToast }) {
 
   const [url, setUrl] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').url || 'ws://127.0.0.1:4455';
+      return JSON.parse(localStorage.getItem(getStorageKey()) || '{}').url || 'ws://127.0.0.1:4455';
     } catch {
       return 'ws://127.0.0.1:4455';
     }
   });
   const [password, setPassword] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').password || '';
+      return JSON.parse(localStorage.getItem(getStorageKey()) || '{}').password || '';
     } catch {
       return '';
     }
@@ -103,7 +110,7 @@ export default function ObsControlWidget({ onToast }) {
     setConnecting(true);
     setErrMsg('');
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ url: url.trim(), password }));
+      localStorage.setItem(getStorageKey(), JSON.stringify({ url: url.trim(), password }));
     } catch {}
     try {
       await clientRef.current.connect(url.trim(), password);

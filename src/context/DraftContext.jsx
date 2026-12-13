@@ -14,6 +14,7 @@ export function DraftProvider({ children }) {
   const [tournamentsList, setTournamentsList] = useState([]);
   const [activeTournamentId, setActiveTournamentId] = useState(null);
   const [publicTournamentsList, setPublicTournamentsList] = useState([]);
+  const [liveSessions, setLiveSessions] = useState([]);
   const [landingConfig, setLandingConfig] = useState(null);
   const [clockOffset, setClockOffset] = useState(0);
   const [camStatus, setCamStatus] = useState({ blue: false, red: false });
@@ -22,8 +23,12 @@ export function DraftProvider({ children }) {
   const socketRef = useRef(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tournamentId = params.get('tournamentId');
+    const matchId = params.get('matchId');
     const s = io({
       transports: ['websocket', 'polling'],
+      query: tournamentId && matchId ? { tournamentId, matchId } : {},
       auth: (cb) => cb({ token: getAdminToken() })
     });
     socketRef.current = s;
@@ -54,7 +59,7 @@ export function DraftProvider({ children }) {
     });
 
     s.on('tournament:update', (data) => {
-      if (data) setTournament(data);
+      if (data && (!tournamentId || !matchId || data.id === tournamentId)) setTournament(data);
     });
 
     s.on('tournaments:list', (payload) => {
@@ -66,6 +71,9 @@ export function DraftProvider({ children }) {
 
     s.on('tournaments:publicList', (list) => {
       if (Array.isArray(list)) setPublicTournamentsList(list);
+    });
+    s.on('live:sessions', (list) => {
+      if (Array.isArray(list)) setLiveSessions(list);
     });
 
     s.on('landing:update', (cfg) => {
@@ -150,6 +158,7 @@ export function DraftProvider({ children }) {
         tournamentsList,
         activeTournamentId,
         publicTournamentsList,
+        liveSessions,
         landingConfig,
         clockOffset,
         camStatus,
