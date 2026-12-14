@@ -91,7 +91,7 @@ export function DraftProvider({ children }) {
       if (followMainOverlay) {
         selectedTournamentRef.current = next?.tournamentId || null;
         const targetKey = next ? `${next.tournamentId}:${next.matchId}` : '';
-        if (lastFollowTargetRef.current !== targetKey) {
+        if (lastFollowTargetRef.current !== undefined && lastFollowTargetRef.current !== targetKey) {
           setOverlayRevision((revision) => revision + 1);
         }
         lastFollowTargetRef.current = targetKey;

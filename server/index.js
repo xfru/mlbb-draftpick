@@ -971,36 +971,114 @@ const cameraLocks = new Proxy({}, {
   getOwnPropertyDescriptor: (_, slot) => Object.getOwnPropertyDescriptor(currentCameraRuntime(slot).locks, slot)
 });
 
-function cameraPeersShareScope(slot, first, second) {
-  if (SHARED_CAMERA_SLOTS.has(slot) && first.data.selectedTournamentId) {
-    return first.data.selectedTournamentId === second?.data.selectedTournamentId;
+function isSocketAlive(id) {
+  return Boolean(id && io.sockets.sockets.has(id));
+}
+
+function findCameraRuntimeForWatch(slot, watcherSocket) {
+  const primary = currentCameraRuntime(slot);
+  if (isSocketAlive(primary.senders[slot])) return primary;
+
+  if (SHARED_CAMERA_SLOTS.has(slot)) {
+    const activeTrnId = tournamentsStore.activeTournamentId;
+    if (activeTrnId && tournamentCameraRuntimes.has(activeTrnId)) {
+      const rt = tournamentCameraRuntimes.get(activeTrnId);
+      if (isSocketAlive(rt.senders[slot])) return rt;
+    }
+    if (isSocketAlive(legacyCameraRuntime.senders[slot])) return legacyCameraRuntime;
+    if (!watcherSocket?.data?.selectedTournamentId) {
+      for (const rt of tournamentCameraRuntimes.values()) {
+        if (isSocketAlive(rt.senders[slot])) return rt;
+      }
+    }
+    return primary;
   }
-  return first.data.liveRoom === second?.data.liveRoom;
+
+  // Match-scoped slots ('blue', 'red', 'gameplay'):
+  // 1. If watcher is in a match session with no dedicated sender, fallback to legacy /cam/<slot>
+  if (watcherSocket?.data?.liveSession && isSocketAlive(legacyCameraRuntime.senders[slot])) {
+    return legacyCameraRuntime;
+  }
+  // 2. If watcher is in live:legacy (e.g. /overlay without overlayTarget set), fallback to active match session
+  if (!watcherSocket?.data?.liveSession) {
+    const target = currentOverlayTarget();
+    if (target) {
+      const targetSession = liveSessions.get(`${target.tournamentId}:${target.matchId}`);
+      if (targetSession?.cameraRuntime && isSocketAlive(targetSession.cameraRuntime.senders[slot])) {
+        return targetSession.cameraRuntime;
+      }
+    }
+    for (const session of liveSessions.values()) {
+      if (session.cameraRuntime && isSocketAlive(session.cameraRuntime.senders[slot])) {
+        return session.cameraRuntime;
+      }
+    }
+  }
+  return primary;
+}
+
+function getAllCameraRuntimes() {
+  const list = [legacyCameraRuntime];
+  for (const rt of tournamentCameraRuntimes.values()) list.push(rt);
+  for (const session of liveSessions.values()) {
+    if (session.cameraRuntime) list.push(session.cameraRuntime);
+  }
+  return list;
+}
+
+function buildCamStatus(watcherSocket = null) {
+  const status = { locks: {} };
+  CAMERA_SLOTS.forEach((slot) => {
+    const rt = findCameraRuntimeForWatch(slot, watcherSocket);
+    status[slot] = isSocketAlive(rt.senders[slot]);
+    status.locks[slot] = Boolean(rt.locks[slot]);
+  });
+  return status;
 }
 
 function emitCameraStatus(slot, socket, senderChanged = true) {
+  const senderId = currentCameraRuntime(slot).senders[slot];
+  const notified = new Set();
+  const notifyPeer = (peer) => {
+    if (!peer || notified.has(peer.id)) return;
+    notified.add(peer.id);
+    const peerStatus = liveContext.run(peer.data.liveSession, () =>
+      cameraContext.run(peer.data.selectedTournamentId, () => buildCamStatus(peer))
+    );
+    peer.emit('cam:status', peerStatus);
+    if (senderChanged && isSocketAlive(senderId)) {
+      const peerRt = liveContext.run(peer.data.liveSession, () =>
+        cameraContext.run(peer.data.selectedTournamentId, () => findCameraRuntimeForWatch(slot, peer))
+      );
+      if (peerRt.senders[slot] === senderId) {
+        peer.emit('cam:sender-available', { slot, senderId });
+      }
+    }
+  };
+
   const tournamentId = socket.data.selectedTournamentId;
   if (SHARED_CAMERA_SLOTS.has(slot) && tournamentId) {
     const room = `cameras:tournament:${tournamentId}`;
     for (const id of io.sockets.adapter.rooms.get(room) || []) {
-      const peer = io.sockets.sockets.get(id);
-      if (!peer) continue;
-      peer.emit('cam:status', liveContext.run(peer.data.liveSession, () =>
-        cameraContext.run(peer.data.selectedTournamentId, buildCamStatus)));
+      notifyPeer(io.sockets.sockets.get(id));
     }
-    if (senderChanged && cameraSenders[slot]) io.to(room).emit('cam:sender-available', { slot, senderId: cameraSenders[slot] });
   } else {
-    io.to(socket.data.liveRoom).emit('cam:status', buildCamStatus());
-    if (senderChanged && cameraSenders[slot]) io.to(socket.data.liveRoom).emit('cam:sender-available', { slot, senderId: cameraSenders[slot] });
+    for (const id of io.sockets.adapter.rooms.get(socket.data.liveRoom) || []) {
+      notifyPeer(io.sockets.sockets.get(id));
+    }
   }
-}
-
-function buildCamStatus() {
-  const status = { locks: { ...cameraLocks } };
-  CAMERA_SLOTS.forEach((slot) => {
-    status[slot] = Boolean(cameraSenders[slot]);
-  });
-  return status;
+  // Always sync fallback watchers in live:legacy (e.g. OBS /overlay before overlayTarget is set)
+  // and live match sessions when a legacy /cam/<slot> connects
+  for (const id of io.sockets.adapter.rooms.get('live:legacy') || []) {
+    notifyPeer(io.sockets.sockets.get(id));
+  }
+  if (!socket.data.liveSession) {
+    for (const session of liveSessions.values()) {
+      for (const id of io.sockets.adapter.rooms.get(session.room) || []) {
+        notifyPeer(io.sockets.sockets.get(id));
+      }
+    }
+  }
 }
 
 function pushHistory() {
@@ -3104,9 +3182,9 @@ io.on('connection', (socket) => {
     persistAndBroadcast(io);
   });
 
-  // Real-time WebRTC Camera Signaling (slots: 'blue' | 'red')
+  // Real-time WebRTC Camera Signaling (slots: 'blue' | 'red' | casters | gameplay)
   socket.emit('cam:status', liveContext.run(liveSession, () =>
-    cameraContext.run(socket.data.selectedTournamentId, buildCamStatus)));
+    cameraContext.run(socket.data.selectedTournamentId, () => buildCamStatus(socket))));
 
   socket.on('cam:register-sender', ({ slot, locked = true } = {}, ack) => {
     if (!CAMERA_SLOTS.includes(slot)) {
@@ -3162,40 +3240,45 @@ io.on('connection', (socket) => {
 
   socket.on('cam:watch', ({ slot } = {}) => {
     if (!CAMERA_SLOTS.includes(slot)) return;
+    const rt = findCameraRuntimeForWatch(slot, socket);
+    rt.watchers[slot].add(socket.id);
     currentCameraRuntime(slot).watchers[slot].add(socket.id);
-    const senderId = cameraSenders[slot];
-    if (senderId && senderId !== socket.id) {
+    const senderId = rt.senders[slot];
+    if (isSocketAlive(senderId) && senderId !== socket.id) {
       io.to(senderId).emit('cam:watcher-joined', { slot, watcherId: socket.id });
     }
   });
 
   socket.on('cam:offer', ({ to, slot, sdp } = {}) => {
     if (!CAMERA_SLOTS.includes(slot) || cameraSenders[slot] !== socket.id || !to || !sdp) return;
-    const watcher = io.sockets.sockets.get(to);
-    if (!cameraPeersShareScope(slot, socket, watcher) || !currentCameraRuntime(slot).watchers[slot].has(to)) return;
+    const rt = currentCameraRuntime(slot);
+    if (!rt.watchers[slot].has(to)) return;
     io.to(to).emit('cam:offer', { from: socket.id, slot, sdp });
   });
 
   socket.on('cam:answer', ({ to, slot, sdp } = {}) => {
-    if (!CAMERA_SLOTS.includes(slot)) return;
-    if (to && cameraSenders[slot] === to && currentCameraRuntime(slot).watchers[slot].has(socket.id)) {
+    if (!CAMERA_SLOTS.includes(slot) || !to || !sdp) return;
+    const rt = findCameraRuntimeForWatch(slot, socket);
+    if (rt.senders[slot] === to && rt.watchers[slot].has(socket.id)) {
       io.to(to).emit('cam:answer', { from: socket.id, slot, sdp });
     }
   });
 
   socket.on('cam:ice', ({ to, slot, candidate } = {}) => {
     if (!CAMERA_SLOTS.includes(slot) || !to) return;
-    const peer = io.sockets.sockets.get(to);
-    if (!cameraPeersShareScope(slot, socket, peer)) return;
-    const senderToWatcher = cameraSenders[slot] === socket.id && currentCameraRuntime(slot).watchers[slot].has(to);
-    const watcherToSender = cameraSenders[slot] === to && currentCameraRuntime(slot).watchers[slot].has(socket.id);
+    const senderRt = currentCameraRuntime(slot);
+    const senderToWatcher = senderRt.senders[slot] === socket.id && senderRt.watchers[slot].has(to);
+    const watchRt = findCameraRuntimeForWatch(slot, socket);
+    const watcherToSender = watchRt.senders[slot] === to && watchRt.watchers[slot].has(socket.id);
     if (senderToWatcher || watcherToSender) {
       io.to(to).emit('cam:ice', { from: socket.id, slot, candidate });
     }
   });
 
   socket.on('disconnect', () => {
-    CAMERA_SLOTS.forEach((slot) => currentCameraRuntime(slot).watchers[slot].delete(socket.id));
+    for (const rt of getAllCameraRuntimes()) {
+      CAMERA_SLOTS.forEach((slot) => rt.watchers[slot].delete(socket.id));
+    }
     CAMERA_SLOTS.forEach((slot) => {
       if (cameraSenders[slot] === socket.id) {
         cameraSenders[slot] = null;

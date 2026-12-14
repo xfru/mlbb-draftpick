@@ -10,24 +10,83 @@ import {
   Crown,
   Clock,
   ScanEye,
-  StopCircle
+  StopCircle,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
+  Monitor
 } from 'lucide-react';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { useDraft } from '../context/DraftContext.jsx';
 import { subscribeCameraStream } from '../utils/webrtcPool.js';
 
+const OCR_STORAGE_KEY = 'kg2_ocr_calibration_v1';
+
 // Normalized 16:9 MLBB Spectator Top HUD bounding boxes (x, y, w, h in 0..1)
 const DEFAULT_ROIS = {
-  blueLords: { x: 0.303, y: 0.008, w: 0.022, h: 0.036 },
-  blueTurrets: { x: 0.346, y: 0.008, w: 0.022, h: 0.036 },
-  blueGold: { x: 0.386, y: 0.008, w: 0.044, h: 0.036 },
-  blueKills: { x: 0.440, y: 0.006, w: 0.036, h: 0.040 },
-  gameTime: { x: 0.476, y: 0.008, w: 0.048, h: 0.036 },
-  redKills: { x: 0.530, y: 0.006, w: 0.036, h: 0.040 },
-  redGold: { x: 0.590, y: 0.008, w: 0.044, h: 0.036 },
-  redTurrets: { x: 0.652, y: 0.008, w: 0.022, h: 0.036 },
-  redLords: { x: 0.694, y: 0.008, w: 0.022, h: 0.036 }
+  blueLords: { x: 0.303, y: 0.008, w: 0.022, h: 0.036, label: 'B.Lord', group: 'lords', color: '#38bdf8' },
+  blueTurrets: { x: 0.346, y: 0.008, w: 0.022, h: 0.036, label: 'B.Turret', group: 'turrets', color: '#60a5fa' },
+  blueGold: { x: 0.386, y: 0.008, w: 0.044, h: 0.036, label: 'B.Gold', group: 'gold', color: '#facc15' },
+  blueKills: { x: 0.440, y: 0.006, w: 0.036, h: 0.040, label: 'B.Kill', group: 'kills', color: '#0ea5e9' },
+  gameTime: { x: 0.476, y: 0.008, w: 0.048, h: 0.036, label: 'Waktu', group: 'time', color: '#25c471' },
+  redKills: { x: 0.530, y: 0.006, w: 0.036, h: 0.040, label: 'R.Kill', group: 'kills', color: '#f43f5e' },
+  redGold: { x: 0.590, y: 0.008, w: 0.044, h: 0.036, label: 'R.Gold', group: 'gold', color: '#fbbf24' },
+  redTurrets: { x: 0.652, y: 0.008, w: 0.022, h: 0.036, label: 'R.Turret', group: 'turrets', color: '#fb7185' },
+  redLords: { x: 0.694, y: 0.008, w: 0.022, h: 0.036, label: 'R.Lord', group: 'lords', color: '#fda4af' }
 };
+
+const DEFAULT_OCR_SETTINGS = {
+  offsetX: 0,
+  offsetY: 0,
+  scaleX: 1,
+  thresholdRatio: 0.56,
+  intervalMs: 1800,
+  sourceMode: 'auto', // 'auto' | 'display'
+  fields: {
+    kills: true,
+    gold: true,
+    turrets: true,
+    lords: true,
+    time: true
+  }
+};
+
+const OCR_PRESETS = [
+  { id: 'fullscreen', label: '16:9 Fullscreen', offsetX: 0, offsetY: 0, scaleX: 1 },
+  { id: 'windowed', label: 'Windowed (Title Bar)', offsetX: 0, offsetY: 0.025, scaleX: 1 },
+  { id: 'emulator', label: 'Emulator (LD/BS)', offsetX: 0, offsetY: 0.035, scaleX: 0.96 }
+];
+
+function loadSavedOcrSettings() {
+  try {
+    const raw = window.localStorage.getItem(OCR_STORAGE_KEY);
+    if (!raw) return DEFAULT_OCR_SETTINGS;
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_OCR_SETTINGS,
+      ...parsed,
+      fields: {
+        ...DEFAULT_OCR_SETTINGS.fields,
+        ...(parsed?.fields || {})
+      }
+    };
+  } catch {
+    return DEFAULT_OCR_SETTINGS;
+  }
+}
+
+function getAdjustedRoi(base, { offsetX = 0, offsetY = 0, scaleX = 1 }) {
+  const centerX = 0.5;
+  const x = centerX + (base.x - centerX) * scaleX + offsetX;
+  const w = base.w * scaleX;
+  const y = Math.max(0, Math.min(0.95, base.y + offsetY));
+  return {
+    x: Math.max(0, Math.min(0.98, x)),
+    y,
+    w: Math.max(0.01, Math.min(0.3, w)),
+    h: base.h
+  };
+}
 
 function formatDetectedGold(raw) {
   const clean = String(raw || '').trim().toUpperCase();
@@ -47,11 +106,15 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
   const { teams, broadcast } = state;
   const ingame = broadcast?.ingame || {};
 
-  // Auto-OCR State
+  // Auto-OCR State & Persistent Calibration Settings
   const [ocrActive, setOcrActive] = useState(false);
+  const [ocrSettingsOpen, setOcrSettingsOpen] = useState(false);
   const [ocrStatus, setOcrStatus] = useState('');
-  const [roiOffsetY, setRoiOffsetY] = useState(0); // fine-tune vertical offset (-0.05 .. +0.08)
-  const roiOffsetYRef = useRef(0);
+  const [ocrLastRead, setOcrLastRead] = useState(null);
+  const [ocrSettings, setOcrSettings] = useState(loadSavedOcrSettings);
+  const [previewZoomTop, setPreviewZoomTop] = useState(true);
+
+  const ocrSettingsRef = useRef(ocrSettings);
   const videoRef = useRef(null);
   const ownedStreamRef = useRef(null);
   const unsubGameplayRef = useRef(null);
@@ -60,8 +123,19 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
   const busyRef = useRef(false);
 
   useEffect(() => {
-    roiOffsetYRef.current = roiOffsetY;
-  }, [roiOffsetY]);
+    ocrSettingsRef.current = ocrSettings;
+    try {
+      window.localStorage.setItem(OCR_STORAGE_KEY, JSON.stringify(ocrSettings));
+    } catch {}
+  }, [ocrSettings]);
+
+  const updateOcrSettings = (patch) => {
+    setOcrSettings((prev) => ({
+      ...prev,
+      ...patch,
+      fields: patch.fields ? { ...prev.fields, ...patch.fields } : prev.fields
+    }));
+  };
 
   const stopOcr = async () => {
     if (intervalRef.current) {
@@ -85,6 +159,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
     }
     setOcrActive(false);
     setOcrStatus('');
+    setOcrLastRead(null);
   };
 
   useEffect(() => {
@@ -96,9 +171,10 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
   const startOcr = async () => {
     try {
       let stream = null;
+      const preferAutoGameplay = ocrSettingsRef.current.sourceMode !== 'display';
 
-      // Auto-reuse active Share Gameplay stream if already running (0 extra pop-ups!)
-      if (camStatus?.gameplay && socket) {
+      // Auto-reuse active Share Gameplay stream if available & preferred
+      if (preferAutoGameplay && camStatus?.gameplay && socket) {
         setOcrStatus('Menghubungkan ke stream Share Gameplay...');
         stream = await new Promise((resolve) => {
           let settled = false;
@@ -140,6 +216,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
       }
 
       setOcrActive(true);
+      setOcrSettingsOpen(true);
       setOcrStatus('Memuat mesin OCR lokal (±3 dtk)...');
 
       emit('broadcast:update', { ingame: { ...ingame, mode: 'custom' } });
@@ -151,7 +228,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         tessedit_pageseg_mode: '7'
       });
       workerRef.current = worker;
-      setOcrStatus('Auto-OCR Aktif — membaca Kill, Gold, Turret, Lord & Waktu...');
+      setOcrStatus('Auto-OCR Aktif — sesuaikan kotak ROI pada preview di bawah jika angka belum pas.');
 
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -162,14 +239,18 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         if (!vid.videoWidth || !vid.videoHeight) return;
         busyRef.current = true;
         try {
+          const cfg = ocrSettingsRef.current;
           const patch = {};
           const keys = Object.keys(DEFAULT_ROIS);
           for (const key of keys) {
             const base = DEFAULT_ROIS[key];
-            const sx = Math.floor(base.x * vid.videoWidth);
-            const sy = Math.max(0, Math.floor((base.y + roiOffsetYRef.current) * vid.videoHeight));
-            const sw = Math.max(10, Math.floor(base.w * vid.videoWidth));
-            const sh = Math.max(8, Math.floor(base.h * vid.videoHeight));
+            if (!cfg.fields?.[base.group]) continue;
+
+            const adj = getAdjustedRoi(base, cfg);
+            const sx = Math.floor(adj.x * vid.videoWidth);
+            const sy = Math.floor(adj.y * vid.videoHeight);
+            const sw = Math.max(10, Math.floor(adj.w * vid.videoWidth));
+            const sh = Math.max(8, Math.floor(adj.h * vid.videoHeight));
 
             const pad = 12;
             const dw = Math.floor(sw * 3);
@@ -192,7 +273,8 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
               if (v > maxVal) maxVal = v;
               if (v < minVal) minVal = v;
             }
-            const thresh = Math.max(110, Math.min(205, minVal + (maxVal - minVal) * 0.56));
+            const ratio = Number(cfg.thresholdRatio) || 0.56;
+            const thresh = Math.max(95, Math.min(220, minVal + (maxVal - minVal) * ratio));
             for (let i = 0; i < px.length; i += 4) {
               const v = isColoredKill
                 ? Math.max(px[i], px[i + 1], px[i + 2])
@@ -230,13 +312,8 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
 
           if (Object.keys(patch).length > 0) {
             emit('broadcast:update', { ingame: patch });
-            setOcrStatus(
-              `Live OCR: Kill ${patch.blueKills ?? '-'}:${patch.redKills ?? '-'} · Gold ${
-                patch.blueGold ?? '-'
-              }/${patch.redGold ?? '-'} · Turret ${patch.blueTurrets ?? '-'}:${
-                patch.redTurrets ?? '-'
-              } · Waktu ${patch.gameTime ?? '-'}`
-            );
+            setOcrLastRead((prev) => ({ ...(prev || {}), ...patch }));
+            setOcrStatus('Auto-OCR Aktif — data tersinkron ke Header HUD');
           }
         } catch (err) {
           setOcrStatus(`OCR warning: ${err.message}`);
@@ -245,7 +322,8 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         }
       };
 
-      intervalRef.current = setInterval(scanFrame, 1800);
+      const intervalMs = Math.max(800, Number(ocrSettingsRef.current.intervalMs) || 1800);
+      intervalRef.current = setInterval(scanFrame, intervalMs);
       scanFrame();
     } catch (err) {
       setOcrStatus(`Dibatalkan: ${err?.message || 'akses layar dibatalkan'}`);
@@ -272,12 +350,18 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
     { label: 'Lord', icon: Crown, blueKey: 'blueLords', redKey: 'redLords', step: 1 }
   ];
 
-  return (
-    <div className="space-y-2">
-      <video ref={videoRef} muted playsInline className="hidden" />
+  const fieldToggles = [
+    { key: 'kills', label: 'Kill' },
+    { key: 'gold', label: 'Gold' },
+    { key: 'turrets', label: 'Turret' },
+    { key: 'lords', label: 'Lord' },
+    { key: 'time', label: 'Waktu' }
+  ];
 
-      {/* Compact 1-Row Toolbar: Header Style + Auto-OCR + Clock + Reset */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 admin-bg-canvas border border-white/[0.08] rounded-lg px-2 py-1.5">
+  return (
+    <div className="space-y-2.5">
+      {/* Compact 1-Row Toolbar: Header Style + Auto-OCR + Pengaturan OCR + Clock + Reset */}
+      <div className="flex flex-wrap items-center justify-between gap-2 admin-bg-canvas border border-white/[0.08] rounded-lg px-2.5 py-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <select
             value={ingame.headerStyle || 'm7-lightning'}
@@ -316,26 +400,41 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
             <button
               type="button"
               onClick={startOcr}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#25c471]/20 hover:bg-[#25c471]/35 border border-[#25c471]/50 text-[#4be392] text-[10.5px] font-bold transition"
-              title="Deteksi otomatis Kill, Gold, Turret, Lord & Waktu dari layar game MLBB (Auto-OCR)"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#25c471]/20 hover:bg-[#25c471]/35 border border-[#25c471]/50 text-[#4be392] text-[11px] font-bold transition"
+              title="Mulai deteksi otomatis Kill, Gold, Turret, Lord & Waktu dari layar game MLBB"
             >
               <ScanEye className="w-3.5 h-3.5" />
-              <span>Auto-OCR</span>
+              <span>Mulai Auto-OCR</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={stopOcr}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/55 text-rose-200 text-[10.5px] font-bold animate-pulse transition"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/55 text-rose-200 text-[11px] font-bold animate-pulse transition"
               title="Hentikan Auto-OCR"
             >
               <StopCircle className="w-3.5 h-3.5" />
               <span>Stop OCR</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => setOcrSettingsOpen((v) => !v)}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold transition ${
+              ocrSettingsOpen
+                ? 'bg-[#d4b675]/20 border-[#d4b675]/55 text-[#d4b675]'
+                : 'bg-white/[0.04] hover:bg-white/[0.1] border-white/[0.12] text-white/80'
+            }`}
+            title="Buka pengaturan, kalibrasi posisi kotak ROI & preview Auto-OCR"
+          >
+            <SlidersHorizontal className="w-3 h-3" />
+            <span>Pengaturan OCR</span>
+            {ocrSettingsOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+          </button>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5 text-[#4be392] shrink-0" />
           <input
             type="text"
@@ -356,28 +455,292 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         </div>
       </div>
 
-      {/* Live Auto-OCR Status Strip (only visible when OCR is active or showing status) */}
-      {(ocrActive || ocrStatus) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#25c471]/10 border border-[#25c471]/35 text-[10.5px]">
-          <span className="font-mono text-[#4be392] truncate flex-1 min-w-[180px]">
-            {ocrStatus || 'Auto-OCR Aktif...'}
-          </span>
-          {ocrActive && (
-            <label className="inline-flex items-center gap-1.5 font-mono text-[9.5px] text-white/65 shrink-0">
-              <span>Geser Y:</span>
+      {/* Persistent hidden video mount when settings drawer is closed so OCR never drops */}
+      <div className={ocrSettingsOpen ? 'block' : 'hidden'}>
+        <div className="admin-bg-canvas border border-white/[0.1] rounded-lg p-3 space-y-3">
+          {/* OCR Settings Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
+            <div className="flex items-center gap-2">
+              <ScanEye className="w-4 h-4 text-[#4be392]" />
+              <div>
+                <div className="text-xs font-bold text-white">
+                  Pengaturan &amp; Kalibrasi Auto-OCR MLBB
+                </div>
+                <div className="text-[10.5px] text-white/50">
+                  {ocrStatus || 'Atur posisi kotak baca (ROI), sumber layar, dan bidang statistik sebelum atau saat OCR berjalan.'}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setOcrSettings(DEFAULT_OCR_SETTINGS)}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-[10.5px] text-white/75"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset Kalibrasi</span>
+            </button>
+          </div>
+
+          {/* Source, Scan Interval & Quick HUD Presets */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
+            <label className="space-y-1">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-white/50">
+                Sumber Video OCR
+              </span>
+              <select
+                value={ocrSettings.sourceMode}
+                onChange={(e) => updateOcrSettings({ sourceMode: e.target.value })}
+                className="w-full admin-bg-surface border border-white/[0.12] rounded-md px-2 py-1.5 text-[11px] text-white focus:outline-none"
+              >
+                <option value="auto" className="admin-bg-surface text-white">
+                  Otomatis (Share Gameplay / Layar)
+                </option>
+                <option value="display" className="admin-bg-surface text-white">
+                  Selalu Pilih Jendela / Layar Baru
+                </option>
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-white/50">
+                Interval Baca
+              </span>
+              <select
+                value={ocrSettings.intervalMs}
+                onChange={(e) => updateOcrSettings({ intervalMs: Number(e.target.value) })}
+                className="w-full admin-bg-surface border border-white/[0.12] rounded-md px-2 py-1.5 text-[11px] text-white focus:outline-none"
+              >
+                <option value={1000} className="admin-bg-surface text-white">Cepat (1.0 detik)</option>
+                <option value={1800} className="admin-bg-surface text-white">Standar (1.8 detik)</option>
+                <option value={3000} className="admin-bg-surface text-white">Hemat CPU (3.0 detik)</option>
+              </select>
+            </label>
+
+            <div className="space-y-1">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-white/50">
+                Preset Posisi HUD
+              </span>
+              <div className="flex flex-wrap gap-1">
+                {OCR_PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() =>
+                      updateOcrSettings({
+                        offsetX: p.offsetX,
+                        offsetY: p.offsetY,
+                        scaleX: p.scaleX
+                      })
+                    }
+                    className="px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.1] text-[10px] text-white/85"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Visual Video Preview + Color-Coded ROI Alignment Boxes */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[10.5px]">
+              <span className="inline-flex items-center gap-1.5 text-white/70 font-medium">
+                <Monitor className="w-3.5 h-3.5 text-[#d4b675]" />
+                <span>Preview Area Baca (ROI)</span>
+                {!ocrActive && (
+                  <span className="text-white/40 font-normal">
+                    — klik &quot;Mulai Auto-OCR&quot; untuk melihat layar game secara live
+                  </span>
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewZoomTop((v) => !v)}
+                className="px-2 py-0.5 rounded border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.1] text-[10px] text-white/75"
+              >
+                {previewZoomTop ? 'Tampilkan Full 16:9' : 'Zoom Header Atas'}
+              </button>
+            </div>
+
+            <div
+              className={`relative w-full bg-black rounded-lg overflow-hidden border border-white/[0.12] ${
+                previewZoomTop ? 'h-[110px]' : 'aspect-video'
+              }`}
+            >
+              <div
+                className="relative w-full aspect-video"
+                style={previewZoomTop ? { transformOrigin: 'top center' } : undefined}
+              >
+                <video
+                  ref={videoRef}
+                  muted
+                  playsInline
+                  className="w-full h-full object-fill"
+                />
+                {!ocrActive && (
+                  <div className="absolute inset-0 bg-gradient-to-b from-white/[0.04] to-transparent flex items-end justify-center pb-3 pointer-events-none">
+                    <span className="font-mono text-[10px] text-white/40">
+                      Garis putus-putus di atas menunjukkan posisi kotak baca MLBB Top HUD
+                    </span>
+                  </div>
+                )}
+                {Object.entries(DEFAULT_ROIS).map(([k, r]) => {
+                  if (!ocrSettings.fields?.[r.group]) return null;
+                  const adj = getAdjustedRoi(r, ocrSettings);
+                  return (
+                    <div
+                      key={k}
+                      className="absolute border border-dashed pointer-events-none"
+                      style={{
+                        left: `${adj.x * 100}%`,
+                        top: `${adj.y * 100}%`,
+                        width: `${adj.w * 100}%`,
+                        height: `${adj.h * 100}%`,
+                        borderColor: r.color,
+                        backgroundColor: `${r.color}18`
+                      }}
+                      title={r.label}
+                    >
+                      <span
+                        className="absolute -bottom-3.5 left-0 text-[8px] font-mono font-bold px-0.5 leading-none bg-black/80 whitespace-nowrap"
+                        style={{ color: r.color }}
+                      >
+                        {r.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* 4 Precision Calibration Sliders */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-black/35 border border-white/[0.07] rounded-lg p-2.5 text-[11px]">
+            <label className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px]">
+                <span className="text-white/65">Geser Atas/Bawah (Y)</span>
+                <span className="font-mono text-[#4be392]">{(ocrSettings.offsetY * 100).toFixed(1)}%</span>
+              </div>
               <input
                 type="range"
-                min={-0.03}
-                max={0.08}
-                step={0.005}
-                value={roiOffsetY}
-                onChange={(e) => setRoiOffsetY(Number(e.target.value))}
-                className="w-16 accent-[#25c471]"
-                title="Geser posisi baca OCR ke atas/bawah jika jendela ada title bar"
+                min={-0.05}
+                max={0.1}
+                step={0.002}
+                value={ocrSettings.offsetY}
+                onChange={(e) => updateOcrSettings({ offsetY: Number(e.target.value) })}
+                className="w-full accent-[#25c471]"
               />
-              <span className="w-8 text-right">{(roiOffsetY * 100).toFixed(1)}%</span>
             </label>
-          )}
+
+            <label className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px]">
+                <span className="text-white/65">Geser Kiri/Kanan (X)</span>
+                <span className="font-mono text-sky-300">{(ocrSettings.offsetX * 100).toFixed(1)}%</span>
+              </div>
+              <input
+                type="range"
+                min={-0.1}
+                max={0.1}
+                step={0.002}
+                value={ocrSettings.offsetX}
+                onChange={(e) => updateOcrSettings({ offsetX: Number(e.target.value) })}
+                className="w-full accent-sky-400"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px]">
+                <span className="text-white/65">Lebar Area (Skala X)</span>
+                <span className="font-mono text-[#d4b675]">{Math.round(ocrSettings.scaleX * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0.75}
+                max={1.25}
+                step={0.01}
+                value={ocrSettings.scaleX}
+                onChange={(e) => updateOcrSettings({ scaleX: Number(e.target.value) })}
+                className="w-full accent-[#d4b675]"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px]">
+                <span className="text-white/65">Kontras Angka</span>
+                <span className="font-mono text-white/85">{Math.round(ocrSettings.thresholdRatio * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0.35}
+                max={0.75}
+                step={0.01}
+                value={ocrSettings.thresholdRatio}
+                onChange={(e) => updateOcrSettings({ thresholdRatio: Number(e.target.value) })}
+                className="w-full accent-white"
+              />
+            </label>
+          </div>
+
+          {/* Toggle Fields to Read + Clean Last-Read Badges */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] font-mono uppercase text-white/45 mr-1">
+                Baca Otomatis:
+              </span>
+              {fieldToggles.map((f) => {
+                const enabled = Boolean(ocrSettings.fields?.[f.key]);
+                return (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() =>
+                      updateOcrSettings({
+                        fields: { [f.key]: !enabled }
+                      })
+                    }
+                    className={`px-2 py-0.5 rounded-md border text-[10.5px] font-semibold transition ${
+                      enabled
+                        ? 'bg-[#25c471]/15 border-[#25c471]/50 text-[#4be392]'
+                        : 'bg-white/[0.03] border-white/[0.1] text-white/40 hover:text-white/70'
+                    }`}
+                  >
+                    {enabled ? '✓ ' : ''}{f.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {ocrLastRead && (
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200">
+                  Kill {ocrLastRead.blueKills ?? '-'}:{ocrLastRead.redKills ?? '-'}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-amber-200">
+                  Gold {ocrLastRead.blueGold ?? '-'}/{ocrLastRead.redGold ?? '-'}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">
+                  Waktu {ocrLastRead.gameTime ?? '-'}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Compact Status Indicator when OCR is Active while Settings Drawer is Collapsed */}
+      {ocrActive && !ocrSettingsOpen && (
+        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#25c471]/10 border border-[#25c471]/35 text-[10.5px]">
+          <span className="font-mono text-[#4be392] truncate">
+            {ocrStatus || 'Auto-OCR Aktif...'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setOcrSettingsOpen(true)}
+            className="text-[10px] font-semibold text-[#d4b675] hover:underline shrink-0"
+          >
+            Kalibrasi ROI
+          </button>
         </div>
       )}
 

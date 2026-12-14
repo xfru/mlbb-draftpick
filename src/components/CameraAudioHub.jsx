@@ -99,7 +99,12 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
           const audioOn = cfg.mode === 'webrtc' && cfg.audioEnabled === true;
           const volPct = Math.round((cfg.volume ?? 0.85) * 100);
           const isCopied = copiedSlot === slot.id;
-          const needsMatch = !SHARED_CAMERA_SLOTS.has(slot.id) && !new URLSearchParams(window.location.search).get('matchId');
+          const searchParams = new URLSearchParams(window.location.search);
+          const hasTournamentParam = Boolean(searchParams.get('tournamentId'));
+          const needsMatch =
+            !SHARED_CAMERA_SLOTS.has(slot.id) &&
+            hasTournamentParam &&
+            !searchParams.get('matchId');
 
           return (
             <div key={slot.id} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2.5 py-1.5">

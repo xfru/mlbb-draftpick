@@ -97,7 +97,18 @@ function cleanupPeer(entry, clearStream = true) {
 }
 
 function requestWatch(entry) {
-  if (!attachedSocket || !attachedSocket.connected || entry.subscribers.size === 0) return;
+  if (!attachedSocket || entry.subscribers.size === 0) return;
+  if (!attachedSocket.connected) {
+    if (!entry.retryTimer) {
+      entry.retryTimer = setTimeout(() => {
+        entry.retryTimer = null;
+        if (entry.subscribers.size > 0 && attachedSocket?.connected) {
+          requestWatch(entry);
+        }
+      }, 700);
+    }
+    return;
+  }
   attachedSocket.emit('cam:watch', { slot: entry.slot });
   if (entry.watchdogTimer) clearTimeout(entry.watchdogTimer);
   entry.watchdogTimer = setTimeout(() => {
@@ -107,7 +118,7 @@ function requestWatch(entry) {
     if (entry.subscribers.size > 0 && !hasVideo && attachedSocket?.connected) {
       requestWatch(entry);
     }
-  }, 3000);
+  }, 2600);
 }
 
 function scheduleReconnect(entry) {
@@ -282,10 +293,16 @@ export function subscribeCameraStream(socket, slot, onStream) {
   if (localStreams.has(slot)) {
     entry.stream = localStreams.get(slot);
     onStream(entry.stream);
-  } else if (entry.stream) {
+  } else if (entry.stream && entry.stream.getVideoTracks().length > 0) {
     onStream(entry.stream);
-  } else if (!entry.pc) {
-    requestWatch(entry);
+  } else {
+    if (entry.stream) {
+      onStream(entry.stream);
+    }
+    const pcState = entry.pc?.connectionState;
+    if (!entry.pc || pcState === 'failed' || pcState === 'closed' || pcState === 'disconnected') {
+      requestWatch(entry);
+    }
   }
 
   return () => {
