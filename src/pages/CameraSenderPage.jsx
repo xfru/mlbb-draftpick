@@ -39,7 +39,7 @@ import {
 } from '../constants/cameras.js';
 import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { subscribeCameraStream, setLocalPublishedStream } from '../utils/webrtcPool.js';
-import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/webrtcQuality.js';
+import { applyTrackContentHints, applyBroadcastSenderQuality, preferHardwareVideoCodec } from '../utils/webrtcQuality.js';
 import { AUDIO_PRESETS, createBroadcastAudioChain } from '../utils/audioProcessor.js';
 import { SHARED_CAMERA_SLOTS } from '../utils/cameraLinks.js';
 import { adminFetch } from '../utils/adminAuth.js';
@@ -124,7 +124,8 @@ function CameraSenderContent() {
       .catch(() => {});
   }, []);
 
-  const [showOverlayMonitor, setShowOverlayMonitor] = useState(() => !tournamentOnly && window.innerWidth >= 1024);
+  // Default OFF so camera devices dedicate 100% CPU & Wi-Fi bandwidth to smooth video encoding
+  const [showOverlayMonitor, setShowOverlayMonitor] = useState(false);
   const [adminTheme, setAdminTheme] = useState(() => {
     try {
       return window.localStorage.getItem('kg2_admin_theme') === 'light' ? 'light' : 'dark';
@@ -886,7 +887,14 @@ function CameraSenderContent() {
       sendStream.getTracks().forEach((track) => {
         pc.addTrack(track, sendStream);
       });
-      applyBroadcastSenderQuality(pc, { isGameplay: false });
+      preferHardwareVideoCodec(pc);
+      const targetFps = QUALITY_PRESETS[qualityPresetRef.current]?.fps || 30;
+      const applyQuality = () =>
+        applyBroadcastSenderQuality(pc, {
+          isGameplay: false,
+          watcherCount: peersRef.current.size,
+          maxFramerate: targetFps
+        });
 
       pc.onicecandidate = (ev) => {
         if (ev.candidate) {
@@ -899,7 +907,9 @@ function CameraSenderContent() {
       };
 
       pc.onconnectionstatechange = () => {
-        if (
+        if (pc.connectionState === 'connected') {
+          applyQuality();
+        } else if (
           pc.connectionState === 'disconnected' ||
           pc.connectionState === 'failed' ||
           pc.connectionState === 'closed'
@@ -918,6 +928,7 @@ function CameraSenderContent() {
         if (peersRef.current.get(watcherId) !== pc) return;
         await pc.setLocalDescription(offer);
         if (peersRef.current.get(watcherId) !== pc) return;
+        await applyQuality();
         socket.emit('cam:offer', {
           to: watcherId,
           slot: safeSlot,

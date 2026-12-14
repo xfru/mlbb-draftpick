@@ -42,12 +42,13 @@ export default function LiveCameraFeed({
     clampedVolRef.current = clampedVol;
   }, [shouldMute, clampedVol]);
 
-  // Helper: play video cleanly WITHOUT silently muting on AbortError!
+  // Helper: play video cleanly WITHOUT restarting an already-playing video element!
   const ensurePlayback = (vid) => {
     if (!vid) return;
     const wantMuted = shouldMuteRef.current;
-    vid.muted = wantMuted;
-    vid.volume = clampedVolRef.current;
+    if (vid.muted !== wantMuted) vid.muted = wantMuted;
+    if (vid.volume !== clampedVolRef.current) vid.volume = clampedVolRef.current;
+    if (!vid.paused && vid.readyState >= 2) return;
     const p = vid.play();
     if (p && typeof p.catch === 'function') {
       p.catch((err) => {
@@ -58,7 +59,7 @@ export default function LiveCameraFeed({
           vid.play().catch(() => {});
         } else if (err?.name === 'AbortError') {
           setTimeout(() => {
-            if (videoRef.current === vid && vid.srcObject) {
+            if (videoRef.current === vid && vid.srcObject && vid.paused) {
               vid.muted = shouldMuteRef.current;
               vid.volume = clampedVolRef.current;
               vid.play().catch(() => {});

@@ -155,11 +155,12 @@ async function handleOffer({ from, slot, sdp }) {
 
   pc.ontrack = (ev) => {
     if (entry.pc !== pc) return;
-    // Ultra-low latency jitter buffer hint for Chrome & OBS CEF (~30ms instead of 300-500ms)
+    // Balanced low-latency jitter buffer (~80ms) for smooth 30/60fps playback over Wi-Fi/LAN!
+    // Setting 0ms causes severe frame-drops & choppy stuttering on Wi-Fi networks.
     try {
       if (ev.receiver) {
-        if ('playoutDelayHint' in ev.receiver) ev.receiver.playoutDelayHint = 0;
-        if ('jitterBufferTarget' in ev.receiver) ev.receiver.jitterBufferTarget = 0;
+        if ('playoutDelayHint' in ev.receiver) ev.receiver.playoutDelayHint = 0.08;
+        if ('jitterBufferTarget' in ev.receiver) ev.receiver.jitterBufferTarget = 80;
       }
     } catch {}
     if (ev.streams && ev.streams[0]) {
