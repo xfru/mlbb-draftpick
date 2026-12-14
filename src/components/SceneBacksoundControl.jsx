@@ -149,6 +149,13 @@ export default function SceneBacksoundControl({
     if (!AudioContextClass) return undefined;
     let ctx = null;
     const analysers = new Map();
+    const resumeMeterCtx = () => {
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+    };
+    window.addEventListener('pointerdown', resumeMeterCtx, { passive: true });
+    window.addEventListener('keydown', resumeMeterCtx, { passive: true });
     const unsubscribers = slots.map((slotId) => subscribeCameraStream(socket, slotId, (stream) => {
       const previous = analysers.get(slotId);
       if (previous) {
@@ -158,7 +165,7 @@ export default function SceneBacksoundControl({
       if (stream?.getAudioTracks().some((track) => track.readyState === 'live')) {
         try {
           ctx ||= new AudioContextClass();
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          resumeMeterCtx();
           const source = ctx.createMediaStreamSource(stream);
           const analyser = ctx.createAnalyser();
           analyser.fftSize = 256;
@@ -171,6 +178,7 @@ export default function SceneBacksoundControl({
     }));
     const timer = setInterval(() => {
       if (analysers.size === 0) return;
+      resumeMeterCtx();
       let peak = 0;
       analysers.forEach(({ analyser, data }) => {
         analyser.getByteTimeDomainData(data);
@@ -185,6 +193,8 @@ export default function SceneBacksoundControl({
     }, 100);
     return () => {
       clearInterval(timer);
+      window.removeEventListener('pointerdown', resumeMeterCtx);
+      window.removeEventListener('keydown', resumeMeterCtx);
       unsubscribers.forEach((unsubscribe) => unsubscribe());
       analysers.forEach(({ source }) => source.disconnect());
       ctx?.close().catch(() => {});
@@ -231,9 +241,14 @@ export default function SceneBacksoundControl({
 
   const toggleCamAudio = (slotId) => {
     const cur = getCameraSlotConfig(broadcast, slotId);
+    const nextAudio = !cur.audioEnabled;
     emit('broadcast:update', {
       cameras: {
-        [slotId]: { ...cur, audioEnabled: !cur.audioEnabled }
+        [slotId]: {
+          ...cur,
+          mode: cur.mode === 'obs-transparent' ? 'webrtc' : cur.mode,
+          audioEnabled: nextAudio
+        }
       }
     });
   };

@@ -14,34 +14,38 @@ import {
   SlidersHorizontal,
   ChevronDown,
   ChevronUp,
-  Monitor
+  Monitor,
+  ShieldCheck
 } from 'lucide-react';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { useDraft } from '../context/DraftContext.jsx';
 import { subscribeCameraStream } from '../utils/webrtcPool.js';
 
-const OCR_STORAGE_KEY = 'kg2_ocr_calibration_v1';
+const OCR_STORAGE_KEY = 'kg2_ocr_calibration_v2';
 
 // Normalized 16:9 MLBB Spectator Top HUD bounding boxes (x, y, w, h in 0..1)
 const DEFAULT_ROIS = {
-  blueLords: { x: 0.303, y: 0.008, w: 0.022, h: 0.036, label: 'B.Lord', group: 'lords', color: '#38bdf8' },
-  blueTurrets: { x: 0.346, y: 0.008, w: 0.022, h: 0.036, label: 'B.Turret', group: 'turrets', color: '#60a5fa' },
-  blueGold: { x: 0.386, y: 0.008, w: 0.044, h: 0.036, label: 'B.Gold', group: 'gold', color: '#facc15' },
-  blueKills: { x: 0.440, y: 0.006, w: 0.036, h: 0.040, label: 'B.Kill', group: 'kills', color: '#0ea5e9' },
-  gameTime: { x: 0.476, y: 0.008, w: 0.048, h: 0.036, label: 'Waktu', group: 'time', color: '#25c471' },
-  redKills: { x: 0.530, y: 0.006, w: 0.036, h: 0.040, label: 'R.Kill', group: 'kills', color: '#f43f5e' },
-  redGold: { x: 0.590, y: 0.008, w: 0.044, h: 0.036, label: 'R.Gold', group: 'gold', color: '#fbbf24' },
-  redTurrets: { x: 0.652, y: 0.008, w: 0.022, h: 0.036, label: 'R.Turret', group: 'turrets', color: '#fb7185' },
-  redLords: { x: 0.694, y: 0.008, w: 0.022, h: 0.036, label: 'R.Lord', group: 'lords', color: '#fda4af' }
+  blueLords: { x: 0.303, y: 0.008, w: 0.022, h: 0.036, label: 'B.Lord', group: 'lords', channel: 'white', color: '#38bdf8' },
+  blueTurrets: { x: 0.346, y: 0.008, w: 0.022, h: 0.036, label: 'B.Turret', group: 'turrets', channel: 'white', color: '#60a5fa' },
+  blueGold: { x: 0.386, y: 0.008, w: 0.044, h: 0.036, label: 'B.Gold', group: 'gold', channel: 'gold', color: '#facc15' },
+  blueKills: { x: 0.440, y: 0.006, w: 0.036, h: 0.040, label: 'B.Kill', group: 'kills', channel: 'blue', color: '#0ea5e9' },
+  gameTime: { x: 0.476, y: 0.008, w: 0.048, h: 0.036, label: 'Waktu', group: 'time', channel: 'white', color: '#25c471' },
+  redKills: { x: 0.530, y: 0.006, w: 0.036, h: 0.040, label: 'R.Kill', group: 'kills', channel: 'red', color: '#f43f5e' },
+  redGold: { x: 0.590, y: 0.008, w: 0.044, h: 0.036, label: 'R.Gold', group: 'gold', channel: 'gold', color: '#fbbf24' },
+  redTurrets: { x: 0.652, y: 0.008, w: 0.022, h: 0.036, label: 'R.Turret', group: 'turrets', channel: 'white', color: '#fb7185' },
+  redLords: { x: 0.694, y: 0.008, w: 0.022, h: 0.036, label: 'R.Lord', group: 'lords', channel: 'white', color: '#fda4af' }
 };
 
 const DEFAULT_OCR_SETTINGS = {
   offsetX: 0,
   offsetY: 0,
   scaleX: 1,
-  thresholdRatio: 0.56,
-  intervalMs: 1800,
+  scaleY: 1,
+  thresholdRatio: 0.55,
+  intervalMs: 1500,
   sourceMode: 'auto', // 'auto' | 'display'
+  stabilityFilter: true, // require plausible delta or 2 consistent reads
+  showCropDebug: true, // show exact binarized crops fed to Tesseract
   fields: {
     kills: true,
     gold: true,
@@ -52,9 +56,9 @@ const DEFAULT_OCR_SETTINGS = {
 };
 
 const OCR_PRESETS = [
-  { id: 'fullscreen', label: '16:9 Fullscreen', offsetX: 0, offsetY: 0, scaleX: 1 },
-  { id: 'windowed', label: 'Windowed (Title Bar)', offsetX: 0, offsetY: 0.025, scaleX: 1 },
-  { id: 'emulator', label: 'Emulator (LD/BS)', offsetX: 0, offsetY: 0.035, scaleX: 0.96 }
+  { id: 'fullscreen', label: '16:9 Fullscreen', offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1 },
+  { id: 'windowed', label: 'Windowed (Title Bar)', offsetX: 0, offsetY: 0.025, scaleX: 1, scaleY: 1 },
+  { id: 'emulator', label: 'Emulator (LD/BS)', offsetX: 0, offsetY: 0.035, scaleX: 0.96, scaleY: 1 }
 ];
 
 function loadSavedOcrSettings() {
@@ -75,42 +79,135 @@ function loadSavedOcrSettings() {
   }
 }
 
-function getAdjustedRoi(base, { offsetX = 0, offsetY = 0, scaleX = 1 }) {
+function getAdjustedRoi(base, { offsetX = 0, offsetY = 0, scaleX = 1, scaleY = 1 }) {
   const centerX = 0.5;
   const x = centerX + (base.x - centerX) * scaleX + offsetX;
   const w = base.w * scaleX;
-  const y = Math.max(0, Math.min(0.95, base.y + offsetY));
+  const y = Math.max(0, Math.min(0.95, base.y * scaleY + offsetY));
+  const h = Math.max(0.012, Math.min(0.2, base.h * scaleY));
   return {
     x: Math.max(0, Math.min(0.98, x)),
     y,
     w: Math.max(0.01, Math.min(0.3, w)),
-    h: base.h
+    h
   };
 }
 
-function formatDetectedGold(raw) {
-  const clean = String(raw || '').trim().toUpperCase();
-  const withK = clean.match(/(\d+(?:\.\d)?)\s*K/);
-  if (withK) return `${withK[1]}K`;
-  const dec = clean.match(/\d+\.\d/);
-  if (dec) return `${dec[0]}K`;
+function parseGoldValue(val) {
+  const s = String(val || '').trim().toUpperCase();
+  const m = s.match(/(\d+(?:\.\d)?)/);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  return Number.isNaN(n) ? null : n;
+}
+
+/**
+ * Smart MLBB Gold parser:
+ * - Handles "32.1K", "43K", "4.5", and missing decimal dots like "321" -> "32.1K" when current gold > 2K
+ * - Rejects impossible garbage values (> 150K)
+ */
+function formatDetectedGold(raw, currentGoldStr = '') {
+  const clean = String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/,/g, '.')
+    .replace(/[Oo]/g, '0')
+    .replace(/[Il|]/g, '1');
+
+  const withDecK = clean.match(/(\d{1,3}\.\d)\s*K?/);
+  if (withDecK) {
+    const num = parseFloat(withDecK[1]);
+    if (!Number.isNaN(num) && num >= 0 && num <= 150) {
+      return `${num.toFixed(1)}K`;
+    }
+  }
+
+  const intWithK = clean.match(/(\d{1,3})\s*K/);
+  if (intWithK) {
+    const num = parseInt(intWithK[1], 10);
+    if (!Number.isNaN(num) && num >= 0 && num <= 150) {
+      return `${num.toFixed(1)}K`;
+    }
+  }
+
   const digits = clean.replace(/[^0-9]/g, '');
   if (!digits) return null;
-  const n = parseInt(digits, 10);
-  if (Number.isNaN(n)) return null;
-  return `${(n / 1000).toFixed(1)}K`;
+  const curK = parseGoldValue(currentGoldStr) ?? 0;
+
+  // Missing decimal dot heuristic (e.g. "321" when actual is "32.1K", or "45" when actual is "4.5K")
+  if (digits.length === 3) {
+    const asDec = parseInt(digits, 10) / 10; // 321 -> 32.1K
+    const asRaw = parseInt(digits, 10) / 1000; // 850 -> 0.9K
+    if (curK >= 2.0 || (asDec >= 10 && asDec <= 120 && Math.abs(asDec - curK) < Math.abs(asRaw - curK))) {
+      return `${asDec.toFixed(1)}K`;
+    }
+    return `${asRaw.toFixed(1)}K`;
+  }
+  if (digits.length === 2) {
+    const asInt = parseInt(digits, 10);
+    const asDec = asInt / 10; // 45 -> 4.5K
+    if (curK > 0 && Math.abs(asDec - curK) <= Math.abs(asInt - curK)) {
+      return `${asDec.toFixed(1)}K`;
+    }
+    if (asInt <= 120) return `${asInt.toFixed(1)}K`;
+  }
+  return null;
+}
+
+function parseValidGameTime(raw) {
+  const clean = String(raw || '')
+    .trim()
+    .replace(/[Oo]/g, '0')
+    .replace(/[Il|]/g, '1')
+    .replace(/[.;]/g, ':');
+  const m = clean.match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const mm = parseInt(m[1], 10);
+  const ss = parseInt(m[2], 10);
+  if (Number.isNaN(mm) || Number.isNaN(ss) || mm < 0 || mm > 59 || ss < 0 || ss > 59) {
+    return null;
+  }
+  return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+
+function timeToSec(t) {
+  const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+
+function extractChannelValue(r, g, b, channel) {
+  if (channel === 'blue') {
+    // Cyan/Sky blue kill text pops strongly in B+G vs R
+    return Math.min(255, Math.max(b, g) * 0.85 + Math.max(0, b - r) * 0.35);
+  }
+  if (channel === 'red') {
+    // Crimson/Red kill text pops strongly in R vs G/B
+    return Math.min(255, r * 0.9 + Math.max(0, r - (g + b) * 0.45) * 0.45);
+  }
+  if (channel === 'gold') {
+    // Warm yellow gold numbers pop in R+G
+    return Math.min(255, r * 0.55 + g * 0.45);
+  }
+  // White digits (Time, Turret, Lord)
+  return r * 0.299 + g * 0.587 + b * 0.114;
 }
 
 export default function InGameStatsPanel({ state, controlScene, emit }) {
   const { socket, camStatus } = useDraft();
   const { teams, broadcast } = state;
   const ingame = broadcast?.ingame || {};
+  const ingameRef = useRef(ingame);
+  useEffect(() => {
+    ingameRef.current = ingame;
+  }, [ingame]);
 
   // Auto-OCR State & Persistent Calibration Settings
   const [ocrActive, setOcrActive] = useState(false);
   const [ocrSettingsOpen, setOcrSettingsOpen] = useState(false);
   const [ocrStatus, setOcrStatus] = useState('');
   const [ocrLastRead, setOcrLastRead] = useState(null);
+  const [cropPreviews, setCropPreviews] = useState({});
   const [ocrSettings, setOcrSettings] = useState(loadSavedOcrSettings);
   const [previewZoomTop, setPreviewZoomTop] = useState(true);
 
@@ -121,6 +218,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
   const workerRef = useRef(null);
   const intervalRef = useRef(null);
   const busyRef = useRef(false);
+  const pendingVoteRef = useRef({}); // key -> { value, count }
 
   useEffect(() => {
     ocrSettingsRef.current = ocrSettings;
@@ -157,9 +255,11 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
       try { await workerRef.current.terminate(); } catch {}
       workerRef.current = null;
     }
+    pendingVoteRef.current = {};
     setOcrActive(false);
     setOcrStatus('');
     setOcrLastRead(null);
+    setCropPreviews({});
   };
 
   useEffect(() => {
@@ -168,12 +268,63 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
     };
   }, []);
 
+  const acceptWithStability = (key, candidate) => {
+    const cfg = ocrSettingsRef.current;
+    if (!cfg.stabilityFilter) return true;
+
+    const cur = ingameRef.current?.[key];
+    // If identical to current live value, no need to emit
+    if (cur === candidate) {
+      pendingVoteRef.current[key] = { value: candidate, count: 2 };
+      return false;
+    }
+
+    // Check plausibility against current value
+    let plausible = false;
+    if (key === 'blueKills' || key === 'redKills') {
+      const curNum = Number(cur) || 0;
+      plausible = candidate >= curNum && candidate - curNum <= 4;
+    } else if (key === 'blueTurrets' || key === 'redTurrets') {
+      const curNum = Number(cur) || 0;
+      plausible = candidate >= curNum && candidate - curNum <= 2 && candidate <= 9;
+    } else if (key === 'blueLords' || key === 'redLords') {
+      const curNum = Number(cur) || 0;
+      plausible = candidate >= curNum && candidate - curNum <= 1 && candidate <= 10;
+    } else if (key === 'blueGold' || key === 'redGold') {
+      const curK = parseGoldValue(cur) ?? 0;
+      const nextK = parseGoldValue(candidate);
+      plausible = nextK !== null && nextK >= curK - 0.5 && nextK - curK <= 4.5;
+    } else if (key === 'gameTime') {
+      const curSec = timeToSec(cur);
+      const nextSec = timeToSec(candidate);
+      plausible =
+        nextSec !== null &&
+        (curSec === null || curSec === 0 || (nextSec >= curSec && nextSec - curSec <= 25));
+    }
+
+    if (plausible) {
+      pendingVoteRef.current[key] = { value: candidate, count: 2 };
+      return true;
+    }
+
+    // For larger jumps (e.g. joining mid-match or resetting), require 2 consecutive identical reads!
+    const prevVote = pendingVoteRef.current[key];
+    if (prevVote && prevVote.value === candidate) {
+      prevVote.count += 1;
+      if (prevVote.count >= 2) {
+        return true;
+      }
+      return false;
+    }
+    pendingVoteRef.current[key] = { value: candidate, count: 1 };
+    return false;
+  };
+
   const startOcr = async () => {
     try {
       let stream = null;
       const preferAutoGameplay = ocrSettingsRef.current.sourceMode !== 'display';
 
-      // Auto-reuse active Share Gameplay stream if available & preferred
       if (preferAutoGameplay && camStatus?.gameplay && socket) {
         setOcrStatus('Menghubungkan ke stream Share Gameplay...');
         stream = await new Promise((resolve) => {
@@ -219,7 +370,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
       setOcrSettingsOpen(true);
       setOcrStatus('Memuat mesin OCR lokal (±3 dtk)...');
 
-      emit('broadcast:update', { ingame: { ...ingame, mode: 'custom' } });
+      emit('broadcast:update', { ingame: { ...ingameRef.current, mode: 'custom' } });
 
       const { createWorker } = await import('tesseract.js');
       const worker = await createWorker('eng');
@@ -228,7 +379,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         tessedit_pageseg_mode: '7'
       });
       workerRef.current = worker;
-      setOcrStatus('Auto-OCR Aktif — sesuaikan kotak ROI pada preview di bawah jika angka belum pas.');
+      setOcrStatus('Auto-OCR Aktif — cek strip kotak hitam-putih di bawah agar angka terlihat tajam.');
 
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -241,7 +392,9 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         try {
           const cfg = ocrSettingsRef.current;
           const patch = {};
+          const nextCrops = {};
           const keys = Object.keys(DEFAULT_ROIS);
+
           for (const key of keys) {
             const base = DEFAULT_ROIS[key];
             if (!cfg.fields?.[base.group]) continue;
@@ -252,34 +405,39 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
             const sw = Math.max(10, Math.floor(adj.w * vid.videoWidth));
             const sh = Math.max(8, Math.floor(adj.h * vid.videoHeight));
 
-            const pad = 12;
-            const dw = Math.floor(sw * 3);
-            const dh = Math.floor(sh * 3);
+            const pad = 14;
+            const scale = 4;
+            const dw = Math.floor(sw * scale);
+            const dh = Math.floor(sh * scale);
             canvas.width = dw + pad * 2;
             canvas.height = dh + pad * 2;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(vid, sx, sy, sw, sh, pad, pad, dw, dh);
 
             const imgData = ctx.getImageData(pad, pad, dw, dh);
             const px = imgData.data;
-            const isColoredKill = key === 'blueKills' || key === 'redKills';
             let maxVal = 0;
             let minVal = 255;
-            for (let i = 0; i < px.length; i += 4) {
-              const v = isColoredKill
-                ? Math.max(px[i], px[i + 1], px[i + 2])
-                : px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+            const vals = new Float32Array(dw * dh);
+            for (let i = 0, p = 0; i < px.length; i += 4, p += 1) {
+              const v = extractChannelValue(px[i], px[i + 1], px[i + 2], base.channel);
+              vals[p] = v;
               if (v > maxVal) maxVal = v;
               if (v < minVal) minVal = v;
             }
-            const ratio = Number(cfg.thresholdRatio) || 0.56;
-            const thresh = Math.max(95, Math.min(220, minVal + (maxVal - minVal) * ratio));
-            for (let i = 0; i < px.length; i += 4) {
-              const v = isColoredKill
-                ? Math.max(px[i], px[i + 1], px[i + 2])
-                : px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
-              const out = v >= thresh ? 0 : 255;
+
+            const ratio = Number(cfg.thresholdRatio) || 0.55;
+            const dynamicRange = maxVal - minVal;
+            const thresh =
+              dynamicRange < 35
+                ? 255 // flat background with no bright text -> all white (blank)
+                : Math.max(90, Math.min(225, minVal + dynamicRange * ratio));
+
+            for (let i = 0, p = 0; i < px.length; i += 4, p += 1) {
+              const out = vals[p] >= thresh ? 0 : 255;
               px[i] = out;
               px[i + 1] = out;
               px[i + 2] = out;
@@ -289,25 +447,40 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
 
             const { data } = await workerRef.current.recognize(canvas);
             const raw = String(data?.text || '').trim().replace(/\s+/g, '');
+            const conf = Math.round(Number(data?.confidence) || 0);
 
+            let parsedVal = null;
             if (key === 'blueKills' || key === 'redKills') {
               const num = parseInt(raw.replace(/[^0-9]/g, ''), 10);
-              if (!Number.isNaN(num) && num >= 0 && num <= 99) patch[key] = num;
-            } else if (
-              key === 'blueTurrets' ||
-              key === 'redTurrets' ||
-              key === 'blueLords' ||
-              key === 'redLords'
-            ) {
+              if (!Number.isNaN(num) && num >= 0 && num <= 99) parsedVal = num;
+            } else if (key === 'blueTurrets' || key === 'redTurrets') {
               const num = parseInt(raw.replace(/[^0-9]/g, ''), 10);
-              if (!Number.isNaN(num) && num >= 0 && num <= 15) patch[key] = num;
+              if (!Number.isNaN(num) && num >= 0 && num <= 9) parsedVal = num;
+            } else if (key === 'blueLords' || key === 'redLords') {
+              const num = parseInt(raw.replace(/[^0-9]/g, ''), 10);
+              if (!Number.isNaN(num) && num >= 0 && num <= 10) parsedVal = num;
             } else if (key === 'blueGold' || key === 'redGold') {
-              const formatted = formatDetectedGold(raw);
-              if (formatted) patch[key] = formatted;
+              parsedVal = formatDetectedGold(raw, ingameRef.current?.[key]);
             } else if (key === 'gameTime') {
-              const m = raw.match(/\d{1,2}:\d{2}/);
-              if (m) patch[key] = m[0];
+              parsedVal = parseValidGameTime(raw);
             }
+
+            if (parsedVal !== null && acceptWithStability(key, parsedVal)) {
+              patch[key] = parsedVal;
+            }
+
+            if (cfg.showCropDebug) {
+              nextCrops[key] = {
+                img: canvas.toDataURL('image/png'),
+                raw: raw || '—',
+                parsed: parsedVal !== null ? String(parsedVal) : '—',
+                conf
+              };
+            }
+          }
+
+          if (cfg.showCropDebug) {
+            setCropPreviews(nextCrops);
           }
 
           if (Object.keys(patch).length > 0) {
@@ -322,7 +495,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         }
       };
 
-      const intervalMs = Math.max(800, Number(ocrSettingsRef.current.intervalMs) || 1800);
+      const intervalMs = Math.max(800, Number(ocrSettingsRef.current.intervalMs) || 1500);
       intervalRef.current = setInterval(scanFrame, intervalMs);
       scanFrame();
     } catch (err) {
@@ -455,7 +628,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         </div>
       </div>
 
-      {/* Persistent hidden video mount when settings drawer is closed so OCR never drops */}
+      {/* Persistent video mount inside OCR Settings Drawer */}
       <div className={ocrSettingsOpen ? 'block' : 'hidden'}>
         <div className="admin-bg-canvas border border-white/[0.1] rounded-lg p-3 space-y-3">
           {/* OCR Settings Header */}
@@ -464,22 +637,38 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
               <ScanEye className="w-4 h-4 text-[#4be392]" />
               <div>
                 <div className="text-xs font-bold text-white">
-                  Pengaturan &amp; Kalibrasi Auto-OCR MLBB
+                  Pengaturan &amp; Kalibrasi Auto-OCR MLBB (Pro Channel)
                 </div>
                 <div className="text-[10.5px] text-white/50">
-                  {ocrStatus || 'Atur posisi kotak baca (ROI), sumber layar, dan bidang statistik sebelum atau saat OCR berjalan.'}
+                  {ocrStatus || 'Atur posisi kotak baca (ROI), skala X/Y, dan filter anti-salah baca.'}
                 </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setOcrSettings(DEFAULT_OCR_SETTINGS)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-[10.5px] text-white/75"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset Kalibrasi</span>
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => updateOcrSettings({ stabilityFilter: !ocrSettings.stabilityFilter })}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10.5px] font-semibold ${
+                  ocrSettings.stabilityFilter
+                    ? 'bg-[#25c471]/15 border-[#25c471]/50 text-[#4be392]'
+                    : 'bg-white/[0.04] border-white/[0.1] text-white/55'
+                }`}
+                title="Cegah angka loncat acak akibat efek skill/bayangan"
+              >
+                <ShieldCheck className="w-3 h-3" />
+                <span>Filter Akurasi: {ocrSettings.stabilityFilter ? 'ON' : 'OFF'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setOcrSettings(DEFAULT_OCR_SETTINGS)}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-[10.5px] text-white/75"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset Kalibrasi</span>
+              </button>
+            </div>
           </div>
 
           {/* Source, Scan Interval & Quick HUD Presets */}
@@ -512,8 +701,8 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
                 className="w-full admin-bg-surface border border-white/[0.12] rounded-md px-2 py-1.5 text-[11px] text-white focus:outline-none"
               >
                 <option value={1000} className="admin-bg-surface text-white">Cepat (1.0 detik)</option>
-                <option value={1800} className="admin-bg-surface text-white">Standar (1.8 detik)</option>
-                <option value={3000} className="admin-bg-surface text-white">Hemat CPU (3.0 detik)</option>
+                <option value={1500} className="admin-bg-surface text-white">Standar (1.5 detik)</option>
+                <option value={2500} className="admin-bg-surface text-white">Hemat CPU (2.5 detik)</option>
               </select>
             </label>
 
@@ -530,7 +719,8 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
                       updateOcrSettings({
                         offsetX: p.offsetX,
                         offsetY: p.offsetY,
-                        scaleX: p.scaleX
+                        scaleX: p.scaleX,
+                        scaleY: p.scaleY
                       })
                     }
                     className="px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.1] text-[10px] text-white/85"
@@ -554,13 +744,26 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
                   </span>
                 )}
               </span>
-              <button
-                type="button"
-                onClick={() => setPreviewZoomTop((v) => !v)}
-                className="px-2 py-0.5 rounded border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.1] text-[10px] text-white/75"
-              >
-                {previewZoomTop ? 'Tampilkan Full 16:9' : 'Zoom Header Atas'}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => updateOcrSettings({ showCropDebug: !ocrSettings.showCropDebug })}
+                  className={`px-2 py-0.5 rounded border text-[10px] ${
+                    ocrSettings.showCropDebug
+                      ? 'border-sky-400/45 bg-sky-400/15 text-sky-200'
+                      : 'border-white/[0.12] bg-white/[0.04] text-white/60'
+                  }`}
+                >
+                  Debug Kotak: {ocrSettings.showCropDebug ? 'ON' : 'OFF'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewZoomTop((v) => !v)}
+                  className="px-2 py-0.5 rounded border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.1] text-[10px] text-white/75"
+                >
+                  {previewZoomTop ? 'Full 16:9' : 'Zoom Header Atas'}
+                </button>
+              </div>
             </div>
 
             <div
@@ -568,10 +771,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
                 previewZoomTop ? 'h-[110px]' : 'aspect-video'
               }`}
             >
-              <div
-                className="relative w-full aspect-video"
-                style={previewZoomTop ? { transformOrigin: 'top center' } : undefined}
-              >
+              <div className="relative w-full aspect-video">
                 <video
                   ref={videoRef}
                   muted
@@ -615,11 +815,44 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
             </div>
           </div>
 
-          {/* 4 Precision Calibration Sliders */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-black/35 border border-white/[0.07] rounded-lg p-2.5 text-[11px]">
+          {/* Live Binarized Crop Debug Strip (shows EXACT black-on-white image Tesseract reads!) */}
+          {ocrActive && ocrSettings.showCropDebug && Object.keys(cropPreviews).length > 0 && (
+            <div className="space-y-1">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-white/45">
+                Tangkapan Biner Mesin OCR (Pastikan angka terlihat hitam pekat &amp; tidak terpotong)
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-1.5">
+                {Object.entries(DEFAULT_ROIS).map(([k, r]) => {
+                  const item = cropPreviews[k];
+                  if (!item) return null;
+                  return (
+                    <div
+                      key={k}
+                      className="rounded border border-white/[0.1] bg-black/50 p-1 flex flex-col items-center gap-1"
+                    >
+                      <span className="font-mono text-[8.5px] font-bold" style={{ color: r.color }}>
+                        {r.label}
+                      </span>
+                      <img
+                        src={item.img}
+                        alt={r.label}
+                        className="h-6 w-full object-contain bg-white rounded-sm"
+                      />
+                      <span className="font-mono text-[9.5px] font-bold text-white truncate max-w-full">
+                        {item.parsed}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 5 Precision Calibration Sliders */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-black/35 border border-white/[0.07] rounded-lg p-2.5 text-[11px]">
             <label className="space-y-1">
-              <div className="flex items-center justify-between text-[10.5px]">
-                <span className="text-white/65">Geser Atas/Bawah (Y)</span>
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="text-white/65">Geser Y (Atas/Bawah)</span>
                 <span className="font-mono text-[#4be392]">{(ocrSettings.offsetY * 100).toFixed(1)}%</span>
               </div>
               <input
@@ -634,8 +867,8 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
             </label>
 
             <label className="space-y-1">
-              <div className="flex items-center justify-between text-[10.5px]">
-                <span className="text-white/65">Geser Kiri/Kanan (X)</span>
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="text-white/65">Geser X (Kiri/Kanan)</span>
                 <span className="font-mono text-sky-300">{(ocrSettings.offsetX * 100).toFixed(1)}%</span>
               </div>
               <input
@@ -650,8 +883,8 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
             </label>
 
             <label className="space-y-1">
-              <div className="flex items-center justify-between text-[10.5px]">
-                <span className="text-white/65">Lebar Area (Skala X)</span>
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="text-white/65">Skala Lebar (X)</span>
                 <span className="font-mono text-[#d4b675]">{Math.round(ocrSettings.scaleX * 100)}%</span>
               </div>
               <input
@@ -666,7 +899,23 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
             </label>
 
             <label className="space-y-1">
-              <div className="flex items-center justify-between text-[10.5px]">
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="text-white/65">Skala Tinggi (Y)</span>
+                <span className="font-mono text-purple-300">{Math.round((ocrSettings.scaleY ?? 1) * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0.75}
+                max={1.35}
+                step={0.01}
+                value={ocrSettings.scaleY ?? 1}
+                onChange={(e) => updateOcrSettings({ scaleY: Number(e.target.value) })}
+                className="w-full accent-purple-400"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <div className="flex items-center justify-between text-[10px]">
                 <span className="text-white/65">Kontras Angka</span>
                 <span className="font-mono text-white/85">{Math.round(ocrSettings.thresholdRatio * 100)}%</span>
               </div>

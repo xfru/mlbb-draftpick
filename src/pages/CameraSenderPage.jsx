@@ -358,8 +358,14 @@ function CameraSenderContent() {
     showGrid
   ]);
 
-  // Real-time DSP parameter sync without restarting camera
+  // Real-time DSP & direct-track mute sync without restarting camera
   useEffect(() => {
+    streamRef.current?.getAudioTracks?.().forEach((t) => {
+      t.enabled = !instantMuted;
+    });
+    outboundStreamRef.current?.getAudioTracks?.().forEach((t) => {
+      t.enabled = !instantMuted;
+    });
     if (!audioChainRef.current) return;
     const presetObj = AUDIO_PRESETS[audioPreset] || AUDIO_PRESETS['caster-pro'];
     audioChainRef.current.updateOptions({
@@ -779,12 +785,19 @@ function CameraSenderContent() {
       );
       audioChainRef.current = chain;
 
-      // Outbound WebRTC stream combines raw video + DSP-processed crystal-clear audio!
+      // Outbound WebRTC stream:
+      // - In 'raw' preset (or if DSP AudioContext is unavailable), send direct raw mic track for 100% reliability!
+      // - Otherwise send DSP-processed track (ensuring track is enabled).
       const outTracks = [...stream.getVideoTracks()];
-      if (chain?.outputTrack) {
+      const rawAudioTracks = stream.getAudioTracks();
+      rawAudioTracks.forEach((t) => {
+        t.enabled = !instantMuted;
+      });
+      if (audioPreset !== 'raw' && chain?.outputTrack) {
+        chain.outputTrack.enabled = !instantMuted;
         outTracks.push(chain.outputTrack);
-      } else {
-        outTracks.push(...stream.getAudioTracks());
+      } else if (rawAudioTracks.length > 0) {
+        outTracks.push(rawAudioTracks[0]);
       }
       outboundStreamRef.current = new MediaStream(outTracks);
       applyTrackContentHints(outboundStreamRef.current, { isGameplay: false });
