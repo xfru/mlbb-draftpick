@@ -5,6 +5,13 @@ import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { setLocalPublishedStream } from '../utils/webrtcPool.js';
 import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/webrtcQuality.js';
 
+const SHARE_QUALITY_PRESETS = {
+  '720p30': { label: '720p Smooth · 30fps (Rekomendasi)', width: 1280, height: 720, fps: 30 },
+  '540p30': { label: '540p Ringan CPU · 30fps', width: 960, height: 540, fps: 30 },
+  '720p60': { label: '720p Ultra · 60fps (LAN Kabel)', width: 1280, height: 720, fps: 60 },
+  '1080p30': { label: '1080p HD · 30fps', width: 1920, height: 1080, fps: 30 }
+};
+
 /**
  * 1-Click Gameplay Screen/Window Share from PC OBS (/admin) -> All Casters (/cam/:slot)
  * Uses WebRTC slot 'gameplay' (never rendered on OBS /overlay, ONLY inside Caster/Admin Monitor Preview!).
@@ -17,6 +24,21 @@ export default function GameplayShareControl({ onToast }) {
   const [showPicker, setShowPicker] = useState(false);
   const [videoDevices, setVideoDevices] = useState([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState('');
+  const [shareQuality, setShareQuality] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('kg2_gameplay_share_quality');
+      return saved && SHARE_QUALITY_PRESETS[saved] ? saved : '720p30';
+    } catch {
+      return '720p30';
+    }
+  });
+  const shareQualityRef = useRef(shareQuality);
+  useEffect(() => {
+    shareQualityRef.current = shareQuality;
+    try {
+      window.localStorage.setItem('kg2_gameplay_share_quality', shareQuality);
+    } catch {}
+  }, [shareQuality]);
   const streamRef = useRef(null);
   const peersRef = useRef(new Map());
   const sharingRef = useRef(false);
@@ -118,10 +140,11 @@ export default function GameplayShareControl({ onToast }) {
       return;
     }
     try {
+      const q = SHARE_QUALITY_PRESETS[shareQualityRef.current] || SHARE_QUALITY_PRESETS['720p30'];
       const videoConstraint = {
-        width: { ideal: 1920 },
-        height: { ideal: 1080 },
-        frameRate: { ideal: 60, max: 60 },
+        width: { ideal: q.width },
+        height: { ideal: q.height },
+        frameRate: { ideal: q.fps, max: q.fps },
         ...(selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : {})
       };
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -146,6 +169,7 @@ export default function GameplayShareControl({ onToast }) {
       return;
     }
     try {
+      const q = SHARE_QUALITY_PRESETS[shareQualityRef.current] || SHARE_QUALITY_PRESETS['720p30'];
       const audioConstraint = {
         echoCancellation: false,
         noiseSuppression: false,
@@ -155,9 +179,9 @@ export default function GameplayShareControl({ onToast }) {
       try {
         stream = await navigator.mediaDevices.getDisplayMedia({
           video: {
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-            frameRate: { ideal: 60, max: 60 },
+            width: { ideal: q.width },
+            height: { ideal: q.height },
+            frameRate: { ideal: q.fps, max: q.fps },
             cursor: 'never'
           },
           audio: audioConstraint
@@ -166,9 +190,9 @@ export default function GameplayShareControl({ onToast }) {
         if (firstErr?.name === 'OverconstrainedError' || firstErr?.name === 'TypeError') {
           stream = await navigator.mediaDevices.getDisplayMedia({
             video: {
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
-              frameRate: { ideal: 60, max: 60 }
+              width: { ideal: q.width },
+              height: { ideal: q.height },
+              frameRate: { ideal: q.fps, max: q.fps }
             },
             audio: audioConstraint
           });
@@ -177,7 +201,7 @@ export default function GameplayShareControl({ onToast }) {
         }
       }
 
-      await attachAndPublishStream(stream, 'Screen Share');
+      await attachAndPublishStream(stream, `Screen ${shareQualityRef.current}`);
     } catch (err) {
       if (err?.name !== 'NotAllowedError') {
         onToast?.(`Gagal share gameplay: ${err?.message || 'Dibatalkan'}`);
@@ -208,11 +232,13 @@ export default function GameplayShareControl({ onToast }) {
       streamRef.current.getTracks().forEach((track) => {
         pc.addTrack(track, streamRef.current);
       });
-      applyBroadcastSenderQuality(pc, {
-        isGameplay: true,
-        watcherCount: peersRef.current.size,
-        maxFramerate: 30
-      });
+      const q = SHARE_QUALITY_PRESETS[shareQualityRef.current] || SHARE_QUALITY_PRESETS['720p30'];
+      const applyQuality = () =>
+        applyBroadcastSenderQuality(pc, {
+          isGameplay: true,
+          watcherCount: peersRef.current.size,
+          maxFramerate: q.fps
+        });
 
       pc.onicecandidate = (ev) => {
         if (ev.candidate) {
@@ -224,13 +250,36 @@ export default function GameplayShareControl({ onToast }) {
         }
       };
 
+      let disconnectGraceTimer = null;
       pc.onconnectionstatechange = () => {
-        if (
-          pc.connectionState === 'disconnected' ||
+        if (pc.connectionState === 'connected') {
+          if (disconnectGraceTimer) {
+            clearTimeout(disconnectGraceTimer);
+            disconnectGraceTimer = null;
+          }
+          applyQuality();
+        } else if (pc.connectionState === 'disconnected') {
+          if (!disconnectGraceTimer) {
+            disconnectGraceTimer = setTimeout(() => {
+              disconnectGraceTimer = null;
+              if (peersRef.current.get(watcherId) === pc && pc.connectionState !== 'connected') {
+                try { pc.close(); } catch {}
+                peersRef.current.delete(watcherId);
+                pendingIceMap.delete(watcherId);
+                setViewerCount(peersRef.current.size);
+              }
+            }, 4000);
+          }
+        } else if (
           pc.connectionState === 'failed' ||
           pc.connectionState === 'closed'
         ) {
+          if (disconnectGraceTimer) {
+            clearTimeout(disconnectGraceTimer);
+            disconnectGraceTimer = null;
+          }
           if (peersRef.current.get(watcherId) === pc) {
+            try { pc.close(); } catch {}
             peersRef.current.delete(watcherId);
             pendingIceMap.delete(watcherId);
             setViewerCount(peersRef.current.size);
@@ -243,6 +292,7 @@ export default function GameplayShareControl({ onToast }) {
         if (peersRef.current.get(watcherId) !== pc) return;
         await pc.setLocalDescription(offer);
         if (peersRef.current.get(watcherId) !== pc) return;
+        await applyQuality();
         socket.emit('cam:offer', {
           to: watcherId,
           slot: 'gameplay',
@@ -347,6 +397,23 @@ export default function GameplayShareControl({ onToast }) {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setShowPicker(false)} />
           <div className="absolute right-0 mt-2 w-80 admin-bg-surface border border-white/[0.1] rounded-xl shadow-2xl p-3.5 z-50 space-y-3">
+            <div className="space-y-1">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-white/50">
+                Kualitas &amp; FPS Share Gameplay
+              </span>
+              <select
+                value={shareQuality}
+                onChange={(e) => setShareQuality(e.target.value)}
+                className="w-full admin-bg-canvas border border-white/[0.12] rounded-lg px-2.5 py-1.5 text-[11px] text-white font-medium focus:outline-none"
+              >
+                {Object.entries(SHARE_QUALITY_PRESETS).map(([id, preset]) => (
+                  <option key={id} value={id} className="admin-bg-surface">
+                    {preset.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-[#4be392] flex items-center gap-1.5">
