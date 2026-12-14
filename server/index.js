@@ -632,7 +632,10 @@ function normalizeTournament(raw = {}) {
       roles:
         Array.isArray(p.roles) && p.roles.length === 5
           ? p.roles
-          : ['exp', 'jungle', 'mid', 'roam', 'gold']
+          : ['exp', 'jungle', 'mid', 'roam', 'gold'],
+      playerPhotos: Array.from({ length: 5 }, (_, i) =>
+        Array.isArray(p.playerPhotos) ? String(p.playerPhotos[i] || '').trim() : ''
+      )
     })),
     groups: Array.isArray(raw.groups) ? raw.groups : [],
     qualGroups: Array.isArray(raw.qualGroups) ? raw.qualGroups : [],
