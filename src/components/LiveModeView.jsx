@@ -2410,7 +2410,11 @@ export default function LiveModeView({
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => emit('broadcast:update', { mvp: { side: opt.id, heroId: '' } })}
+                    onClick={() =>
+                      emit('broadcast:update', {
+                        mvp: { side: opt.id, heroId: '', playerName: '', role: '' }
+                      })
+                    }
                     className={`px-3 py-1.5 text-xs font-semibold border transition ${
                       (broadcast.mvp?.side || 'auto') === opt.id
                         ? 'bg-[#d4b675]/20 border-[#d4b675] text-[#d4b675]'
@@ -2420,6 +2424,28 @@ export default function LiveModeView({
                     {opt.label}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    emit('broadcast:update', {
+                      mvp: {
+                        side: 'auto',
+                        playerIndex: 0,
+                        playerName: '',
+                        role: '',
+                        heroId: '',
+                        photoUrl: '',
+                        gpm: '820',
+                        totalDmg: '48.2K',
+                        kda: '8/1/6'
+                      }
+                    })
+                  }
+                  className="px-2.5 py-1.5 text-[11px] font-semibold border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-white/70"
+                  title="Reset semua setelan MVP ke default"
+                >
+                  Reset
+                </button>
               </div>
             </div>
 
@@ -2435,7 +2461,7 @@ export default function LiveModeView({
                     type="button"
                     onClick={() =>
                       emit('broadcast:update', {
-                        mvp: { playerIndex: idx, heroId: pickId || '' }
+                        mvp: { playerIndex: idx, heroId: '', playerName: '', role: '' }
                       })
                     }
                     className={`p-3 text-left border transition ${
@@ -2454,6 +2480,41 @@ export default function LiveModeView({
                   </button>
                 );
               })}
+            </div>
+
+            {/* Optional Custom IGN & Role Override (syncs live to MatchMvpScene) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">
+                  Nama Pemain MVP (Opsional — kosongkan untuk ikut roster)
+                </label>
+                <input
+                  type="text"
+                  value={broadcast.mvp?.playerName || ''}
+                  onChange={(e) => emit('broadcast:update', { mvp: { playerName: e.target.value } })}
+                  placeholder={mvpTeam?.players?.[pIdx] || `Player ${pIdx + 1}`}
+                  className="f-input w-full px-3 py-1.5 text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] text-white/55">
+                  Role MVP (Opsional — kosongkan untuk ikut roster)
+                </label>
+                <select
+                  value={broadcast.mvp?.role || ''}
+                  onChange={(e) => emit('broadcast:update', { mvp: { role: e.target.value } })}
+                  className="f-input w-full px-3 py-1.5 text-xs"
+                >
+                  <option value="" className="admin-bg-surface">
+                    Otomatis ({(mvpTeam?.roles?.[pIdx] || DEFAULT_PLAYER_ROLES[pIdx]).toUpperCase()})
+                  </option>
+                  <option value="exp" className="admin-bg-surface">EXP Laner</option>
+                  <option value="jungle" className="admin-bg-surface">Jungler</option>
+                  <option value="mid" className="admin-bg-surface">Mid Laner</option>
+                  <option value="gold" className="admin-bg-surface">Gold Laner</option>
+                  <option value="roam" className="admin-bg-surface">Roamer</option>
+                </select>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 pt-2 border-t border-white/[0.08]">

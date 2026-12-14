@@ -350,8 +350,8 @@ export function MatchMvpScene({ state, heroMap }) {
   const oppTeam = teams[oppSide] || {};
 
   const pIdx = Math.max(0, Math.min(4, Number(cfg.playerIndex) || 0));
-  const playerName = team?.players?.[pIdx] || `PLAYER ${pIdx + 1}`;
-  const roleId = team?.roles?.[pIdx] || DEFAULT_PLAYER_ROLES[pIdx] || 'exp';
+  const playerName = (cfg.playerName && String(cfg.playerName).trim()) || team?.players?.[pIdx] || `PLAYER ${pIdx + 1}`;
+  const roleId = (cfg.role && String(cfg.role).trim()) || team?.roles?.[pIdx] || DEFAULT_PLAYER_ROLES[pIdx] || 'exp';
   const roleMeta = getRoleMeta(roleId);
 
   const resolvedHeroId = cfg.heroId || team?.picks?.[pIdx] || '';
@@ -371,7 +371,7 @@ export function MatchMvpScene({ state, heroMap }) {
   const dmgVal = cfg.totalDmg || '48.2K';
   const kdaVal = cfg.kda || '8/1/6';
 
-  const topTickerText = `${match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE'} ⚡ KIL SEASON 1 ⚡ MVP OF THE MATCH ⚡ `.repeat(4);
+  const topTickerText = `${match?.tournamentName || 'KG2 CLASH INTERNAL LEAGUE'} ⚡ ${match?.matchLabel || 'MVP OF THE MATCH'} ⚡ MVP OF THE MATCH ⚡ `.repeat(4);
 
   return (
     <div

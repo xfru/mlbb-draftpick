@@ -105,8 +105,13 @@ export const DEFAULT_BROADCAST = {
   mvp: {
     side: 'auto', // 'auto' | 'blue' | 'red'
     playerIndex: 0,
+    playerName: '',
+    role: '',
     heroId: '',
-    kda: '8 / 1 / 9',
+    photoUrl: '',
+    gpm: '820',
+    totalDmg: '48.2K',
+    kda: '8/1/6',
     note: 'PLAYER OF THE MATCH'
   },
   techPause: {
@@ -2929,8 +2934,16 @@ io.on('connection', (socket) => {
       cameras: (() => {
         const nextCameras = {};
         CAMERA_SLOTS.forEach((slot) => {
+          if (slot === 'gameplay') return;
           nextCameras[slot] = {
-            ...DEFAULT_BROADCAST.cameras[slot],
+            mirror: false,
+            flipY: false,
+            rotate: 0,
+            zoom: 1,
+            brightness: 100,
+            contrast: 100,
+            saturate: 100,
+            ...(DEFAULT_BROADCAST.cameras[slot] || { mode: 'webrtc', url: '', audioEnabled: false, volume: 0.85 }),
             ...(cur.cameras?.[slot] || {}),
             ...(patch.cameras?.[slot] || {})
           };
@@ -2942,6 +2955,46 @@ io.on('connection', (socket) => {
         : { ...DEFAULT_BROADCAST.ingame, ...(cur.ingame || {}) }
     };
     persistAndBroadcast(io);
+
+    // Sync shared camera settings (Mirror, Flip, Rotate, Zoom, Brightness, Audio ON, Volume, URL, Mode)
+    // across legacyState & all active match sessions in the same tournament so /cam/<slot>, /admin & /overlay ALWAYS stay 100% in sync!
+    if (patch.cameras && typeof patch.cameras === 'object') {
+      const sharedPatches = Object.entries(patch.cameras).filter(([slot]) => SHARED_CAMERA_SLOTS.has(slot));
+      if (sharedPatches.length > 0) {
+        const curSession = activeLive();
+        const scopeTournamentId = curSession?.state?.match?.activeMatchRef?.tournamentId || socket.data.selectedTournamentId || null;
+
+        const applySharedToTarget = (targetState, targetFile, targetRoom, targetHistory) => {
+          if (!targetState) return;
+          if (!targetState.broadcast) targetState.broadcast = { ...DEFAULT_BROADCAST };
+          if (!targetState.broadcast.cameras) targetState.broadcast.cameras = {};
+          for (const [slot, slotPatch] of sharedPatches) {
+            targetState.broadcast.cameras[slot] = {
+              ...(DEFAULT_BROADCAST.cameras[slot] || { mode: 'webrtc', url: '', audioEnabled: false, volume: 0.85 }),
+              ...(targetState.broadcast.cameras[slot] || {}),
+              ...(slotPatch || {})
+            };
+          }
+          saveJson(targetFile, targetState);
+          io.to(targetRoom).emit('state:update', {
+            ...targetState,
+            canUndo: (targetHistory || []).length > 0,
+            serverTime: Date.now()
+          });
+        };
+
+        if (curSession) {
+          applySharedToTarget(legacyState, STATE_JSON, 'live:legacy', legacyHistory);
+        }
+        for (const sess of liveSessions.values()) {
+          if (sess === curSession) continue;
+          const sessTrnId = sess.state?.match?.activeMatchRef?.tournamentId || null;
+          if (!scopeTournamentId || !sessTrnId || sessTrnId === scopeTournamentId) {
+            applySharedToTarget(sess.state, sess.file, sess.room, sess.history);
+          }
+        }
+      }
+    }
   });
 
   socket.on('landing:save', (patch = {}, ack) => {

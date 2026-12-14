@@ -71,9 +71,8 @@ export default function CameraAudioHub({ state, camStatus, emit }) {
   };
 
   const updateSlot = (slotId, patch) => {
-    const current = getCameraSlotConfig(broadcast, slotId);
-    const nextSlot = { ...current, ...patch };
-    const payload = { cameras: { [slotId]: nextSlot } };
+    // Send ONLY the changed fields so server deep-merge never overwrites concurrent Mirror/Zoom/Audio edits!
+    const payload = { cameras: { [slotId]: patch } };
     if (slotId === 'blue' && patch.url !== undefined) {
       payload.ingame = { leftCamUrl: patch.url };
     } else if (slotId === 'red' && patch.url !== undefined) {
