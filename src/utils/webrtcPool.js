@@ -147,9 +147,18 @@ function scheduleReconnect(entry) {
   }, 1500);
 }
 
-function handleSenderAvailable({ slot }) {
+function handleSenderAvailable({ slot, senderId } = {}) {
   const entry = slotEntries.get(slot);
   if (!entry || entry.subscribers.size === 0) return;
+  // Never tear down an already healthy, live video stream from the exact same sender!
+  if (
+    senderId &&
+    entry.senderId === senderId &&
+    entry.pc?.connectionState === 'connected' &&
+    hasLiveVideo(entry.stream)
+  ) {
+    return;
+  }
   cleanupPeer(entry, true);
   requestWatch(entry);
 }

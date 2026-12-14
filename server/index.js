@@ -2270,7 +2270,7 @@ io.on('connection', (socket) => {
   syncSocketAdminRoom(socket, initialAdmin);
 
   const sendAdminInitialData = () => {
-    const yt = liveContext.run(liveSession, currentYtRuntime);
+    const yt = liveContext.run(socket.data.liveSession, currentYtRuntime);
     socket.emit('teams:update', savedTeams);
     socket.emit('tournaments:list', {
       activeTournamentId: socket.data.selectedTournamentId || tournamentsStore.activeTournamentId,
@@ -3250,7 +3250,7 @@ io.on('connection', (socket) => {
       ack?.({ ok: false, error: 'Slot kamera tidak valid.' });
       return;
     }
-    if (socket.data.selectedTournamentId && !liveSession && !SHARED_CAMERA_SLOTS.has(slot)) {
+    if (socket.data.selectedTournamentId && !socket.data.liveSession && !SHARED_CAMERA_SLOTS.has(slot)) {
       ack?.({ ok: false, error: 'Kamera tim dan gameplay memerlukan link match tertentu.' });
       return;
     }
@@ -3272,7 +3272,7 @@ io.on('connection', (socket) => {
       locked: cameraLocks[slot],
       scope: {
         tournamentId: socket.data.selectedTournamentId || null,
-        matchId: liveSession?.state.match?.activeMatchRef?.matchId || null
+        matchId: socket.data.liveSession?.state.match?.activeMatchRef?.matchId || null
       }
     });
   });
@@ -3345,7 +3345,7 @@ io.on('connection', (socket) => {
         emitCameraStatus(slot, socket);
       }
     });
-    if (liveSession) broadcastLivePresence();
+    if (socket.data.liveSession) broadcastLivePresence();
   });
 });
 

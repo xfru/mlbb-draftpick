@@ -237,7 +237,7 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
 
   const stopOcr = async () => {
     if (intervalRef.current) {
-      clearInterval(intervalRef.current);
+      clearTimeout(intervalRef.current);
       intervalRef.current = null;
     }
     if (unsubGameplayRef.current) {
@@ -495,9 +495,15 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
         }
       };
 
-      const intervalMs = Math.max(800, Number(ocrSettingsRef.current.intervalMs) || 1500);
-      intervalRef.current = setInterval(scanFrame, intervalMs);
-      scanFrame();
+      // Self-rescheduling loop: zero overlapping OCR ticks & instant reaction to intervalMs slider changes
+      const runLoop = async () => {
+        if (!workerRef.current) return;
+        await scanFrame();
+        if (!workerRef.current) return;
+        const delay = Math.max(800, Number(ocrSettingsRef.current.intervalMs) || 1500);
+        intervalRef.current = setTimeout(runLoop, delay);
+      };
+      runLoop();
     } catch (err) {
       setOcrStatus(`Dibatalkan: ${err?.message || 'akses layar dibatalkan'}`);
       stopOcr();
