@@ -26,7 +26,12 @@ export function DraftProvider({ children }) {
   const socketRef = useRef(null);
   const lastFollowTargetRef = useRef(undefined);
   const selectedTournamentRef = useRef(new URLSearchParams(window.location.search).get('tournamentId') || null);
-  const followMainOverlay = (window.location.pathname === '/overlay' || /^\/cam\/[^/]+$/.test(window.location.pathname)) &&
+  const isCamPage = /^\/cam\/[^/]+$/.test(window.location.pathname);
+  const followMainOverlay =
+    (window.location.pathname === '/overlay' ||
+      window.location.pathname === '/admin' ||
+      window.location.pathname === '/draft-only' ||
+      isCamPage) &&
     !new URLSearchParams(window.location.search).has('tournamentId') &&
     !new URLSearchParams(window.location.search).has('matchId');
   useEffect(() => {
@@ -91,7 +96,9 @@ export function DraftProvider({ children }) {
       if (followMainOverlay) {
         selectedTournamentRef.current = next?.tournamentId || null;
         const targetKey = next ? `${next.tournamentId}:${next.matchId}` : '';
-        if (lastFollowTargetRef.current !== undefined && lastFollowTargetRef.current !== targetKey) {
+        // Server migrates /admin, /draft-only, and /overlay in-place without disconnecting;
+        // only /cam/:slot reconnects so the camera sender re-registers its WebRTC scope cleanly.
+        if (isCamPage && lastFollowTargetRef.current !== undefined && lastFollowTargetRef.current !== targetKey) {
           setOverlayRevision((revision) => revision + 1);
         }
         lastFollowTargetRef.current = targetKey;

@@ -793,11 +793,14 @@ function buildTournamentSummary(t) {
   };
 }
 
-function persistAndBroadcastTournaments() {
+function persistAndBroadcastTournaments(updatedTournament = null) {
   saveJson(TOURNAMENTS_JSON, tournamentsStore);
   const active = getActiveTournament();
   saveJson(TOURNAMENT_JSON, active);
-  io.emit('tournament:update', active);
+  if (active) io.emit('tournament:update', active);
+  if (updatedTournament && updatedTournament.id !== active?.id) {
+    io.emit('tournament:update', updatedTournament);
+  }
   const allSummaries = tournamentsStore.list.map(buildTournamentSummary);
   io.to('admins').emit('tournaments:list', {
     activeTournamentId: tournamentsStore.activeTournamentId,
@@ -1451,11 +1454,7 @@ app.post('/api/backup/restore', requireAdmin, (req, res) => {
 
     if (body.tournaments && Array.isArray(body.tournaments.list)) {
       tournamentsStore = body.tournaments;
-      saveJson(TOURNAMENTS_JSON, tournamentsStore);
-      const active = getActiveTournament();
-      if (active) saveJson(TOURNAMENT_JSON, active);
-      io.emit('tournaments:list', tournamentsStore.list.map(buildTournamentSummary));
-      io.emit('tournament:update', active);
+      persistAndBroadcastTournaments();
     }
     if (body.broadcastProfiles && typeof body.broadcastProfiles === 'object' && !Array.isArray(body.broadcastProfiles)) {
       broadcastProfiles = body.broadcastProfiles;
@@ -2172,9 +2171,59 @@ const ytPoller = {
   stop: () => currentYtRuntime().poller.stop()
 };
 
+// Helper: migrate a followOverlay socket in-place to the current overlayTarget without disconnecting
+function syncFollowSocketToOverlayTarget(sock) {
+  if (!sock || !sock.data?.followOverlay) return;
+  const target = currentOverlayTarget();
+  const nextSession = target ? getLiveSession(target.tournamentId, target.matchId) : null;
+  const nextRoom = nextSession?.room || 'live:legacy';
+  const nextTrnId = target?.tournamentId && tournamentsStore.list.some((item) => item.id === target.tournamentId)
+    ? target.tournamentId
+    : null;
+
+  if (sock.data.liveRoom && sock.data.liveRoom !== nextRoom) {
+    sock.leave(sock.data.liveRoom);
+    sock.join(nextRoom);
+  }
+  if (sock.data.selectedTournamentId && sock.data.selectedTournamentId !== nextTrnId) {
+    sock.leave(`cameras:tournament:${sock.data.selectedTournamentId}`);
+  }
+  if (nextTrnId && sock.data.selectedTournamentId !== nextTrnId) {
+    sock.join(`cameras:tournament:${nextTrnId}`);
+  }
+
+  sock.data.liveRoom = nextRoom;
+  sock.data.liveSession = nextSession;
+  sock.data.selectedTournamentId = nextTrnId;
+
+  sock.emit('state:update', {
+    ...(nextSession?.state || legacyState),
+    canUndo: (nextSession?.history || legacyHistory).length > 0,
+    serverTime: Date.now()
+  });
+  sock.emit('tournament:update',
+    tournamentsStore.list.find((item) => item.id === nextTrnId) || getActiveTournament()
+  );
+  sock.emit('cam:status', liveContext.run(nextSession, () =>
+    cameraContext.run(nextTrnId, () => buildCamStatus(sock))
+  ));
+}
+
+function broadcastOverlayTargetChange() {
+  const target = currentOverlayTarget();
+  for (const peer of io.sockets.sockets.values()) {
+    if (peer.data?.followOverlay) {
+      syncFollowSocketToOverlayTarget(peer);
+    }
+  }
+  io.emit('overlay:target', target);
+  broadcastLivePresence();
+}
+
 // Socket.io Real-time Events
 io.on('connection', (socket) => {
-  const fixedOverlayTarget = socket.handshake.query?.followOverlay === '1' ? currentOverlayTarget() : null;
+  const isFollowOverlay = socket.handshake.query?.followOverlay === '1';
+  const fixedOverlayTarget = isFollowOverlay ? currentOverlayTarget() : null;
   socket.emit('overlay:target', currentOverlayTarget());
   const requestedTournamentId = String(fixedOverlayTarget?.tournamentId || socket.handshake.query?.tournamentId || '');
   if (requestedTournamentId && !tournamentsStore.list.some((item) => item.id === requestedTournamentId)) {
@@ -2193,6 +2242,7 @@ io.on('connection', (socket) => {
     socket.disconnect(true);
     return;
   }
+  socket.data.followOverlay = isFollowOverlay;
   socket.join(liveSession?.room || 'live:legacy');
   socket.data.liveRoom = liveSession?.room || 'live:legacy';
   socket.data.selectedTournamentId = tournamentsStore.list.some((item) => item.id === requestedTournamentId)
@@ -2200,13 +2250,22 @@ io.on('connection', (socket) => {
     : null;
   socket.data.liveSession = liveSession;
   if (socket.data.selectedTournamentId) socket.join(`cameras:tournament:${socket.data.selectedTournamentId}`);
-  if (liveSession) broadcastLivePresence();
+
+  // If no main overlayTarget is set yet and a live match session opens, auto-sync /overlay, /draft-only & other admins to it!
+  if (liveSession && !isFollowOverlay && !currentOverlayTarget() && requestedTournamentId && requestedMatchId) {
+    overlayTarget = { tournamentId: requestedTournamentId, matchId: requestedMatchId };
+    saveJson(OVERLAY_TARGET_JSON, overlayTarget);
+    broadcastOverlayTargetChange();
+  } else if (liveSession) {
+    broadcastLivePresence();
+  }
+
   const registerHandler = socket.on.bind(socket);
   socket.on = (event, handler) => registerHandler(event, (...args) =>
-    liveContext.run(liveSession, () => cameraContext.run(socket.data.selectedTournamentId, () => handler(...args))));
+    liveContext.run(socket.data.liveSession, () => cameraContext.run(socket.data.selectedTournamentId, () => handler(...args))));
   const handshakeToken = String(socket.handshake?.auth?.token || '').trim();
-  const initialAdmin = isValidAdminToken(handshakeToken);
-  socket.data.adminToken = initialAdmin ? handshakeToken : '';
+  const initialAdmin = !adminAuth.enabled || isValidAdminToken(handshakeToken);
+  socket.data.adminToken = isValidAdminToken(handshakeToken) ? handshakeToken : '';
   socket.data.isAdmin = initialAdmin;
   syncSocketAdminRoom(socket, initialAdmin);
 
@@ -2265,7 +2324,7 @@ io.on('connection', (socket) => {
     if (!targetTournamentId && !targetMatchId) {
       overlayTarget = null;
       saveJson(OVERLAY_TARGET_JSON, null);
-      io.emit('overlay:target', null);
+      broadcastOverlayTargetChange();
       ack?.({ ok: true, target: null });
       return;
     }
@@ -2275,7 +2334,7 @@ io.on('connection', (socket) => {
     }
     overlayTarget = { tournamentId: targetTournamentId, matchId: targetMatchId };
     saveJson(OVERLAY_TARGET_JSON, overlayTarget);
-    io.emit('overlay:target', overlayTarget);
+    broadcastOverlayTargetChange();
     ack?.({ ok: true, target: overlayTarget });
   });
 
