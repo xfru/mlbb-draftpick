@@ -2333,6 +2333,66 @@ io.on('connection', (socket) => {
     ack?.({ ok: true });
   });
 
+  socket.on('live:switch-match', ({ tournamentId = '', matchId = '', quick = false, setAsMainOverlay = true } = {}, ack) => {
+    const leaveAndJoin = (nextSession, nextTrnId) => {
+      const nextRoom = nextSession?.room || 'live:legacy';
+      if (socket.data.liveRoom && socket.data.liveRoom !== nextRoom) {
+        socket.leave(socket.data.liveRoom);
+        socket.join(nextRoom);
+      }
+      if (socket.data.selectedTournamentId && socket.data.selectedTournamentId !== nextTrnId) {
+        socket.leave(`cameras:tournament:${socket.data.selectedTournamentId}`);
+      }
+      if (nextTrnId && socket.data.selectedTournamentId !== nextTrnId) {
+        socket.join(`cameras:tournament:${nextTrnId}`);
+      }
+      socket.data.liveRoom = nextRoom;
+      socket.data.liveSession = nextSession;
+      socket.data.selectedTournamentId = nextTrnId;
+      socket.emit('state:update', {
+        ...(nextSession?.state || legacyState),
+        canUndo: (nextSession?.history || legacyHistory).length > 0,
+        serverTime: Date.now()
+      });
+      socket.emit('tournament:update',
+        tournamentsStore.list.find((item) => item.id === nextTrnId) || getActiveTournament()
+      );
+      socket.emit('cam:status', liveContext.run(nextSession, () =>
+        cameraContext.run(nextTrnId, () => buildCamStatus(socket))
+      ));
+    };
+
+    if (quick || (!tournamentId && !matchId)) {
+      leaveAndJoin(null, socket.data.selectedTournamentId || tournamentsStore.activeTournamentId || null);
+      if (setAsMainOverlay) {
+        overlayTarget = null;
+        saveJson(OVERLAY_TARGET_JSON, null);
+        broadcastOverlayTargetChange();
+      } else {
+        broadcastLivePresence();
+      }
+      ack?.({ ok: true, mode: 'quick' });
+      return;
+    }
+
+    const targetTrnId = String(tournamentId || '');
+    const targetMatchId = String(matchId || '');
+    const nextSession = getLiveSession(targetTrnId, targetMatchId);
+    if (!nextSession) {
+      ack?.({ ok: false, error: 'Match turnamen tidak ditemukan.' });
+      return;
+    }
+    leaveAndJoin(nextSession, targetTrnId);
+    if (setAsMainOverlay) {
+      overlayTarget = { tournamentId: targetTrnId, matchId: targetMatchId };
+      saveJson(OVERLAY_TARGET_JSON, overlayTarget);
+      broadcastOverlayTargetChange();
+    } else {
+      broadcastLivePresence();
+    }
+    ack?.({ ok: true, tournamentId: targetTrnId, matchId: targetMatchId });
+  });
+
   socket.on('overlay:set-target', ({ tournamentId, matchId } = {}, ack) => {
     const targetTournamentId = String(tournamentId || '');
     const targetMatchId = String(matchId || '');
@@ -2542,11 +2602,24 @@ io.on('connection', (socket) => {
   // Helper: sync live OBS score into the linked tournament match (keeps live & bracket 100% synced)
   function syncActiveLiveScoreToTournament({ completed = null } = {}) {
     const ref = state.match?.activeMatchRef;
-    if (!ref || !ref.source || ref.source === 'quick') return false;
+    if (!ref || !ref.source || ref.source === 'quick') {
+      return { ok: false, error: 'Match ini adalah Quick Match (tidak terhubung ke bagan turnamen).' };
+    }
 
-    const targetId = ref.tournamentId || tournamentsStore.activeTournamentId;
-    const idx = tournamentsStore.list.findIndex((t) => t.id === targetId);
-    if (idx === -1) return false;
+    let idx = tournamentsStore.list.findIndex(
+      (t) => t.id === (ref.tournamentId || tournamentsStore.activeTournamentId)
+    );
+    // Fallback: locate tournament containing ref.matchId if tournamentId was missing/changed
+    if (idx === -1 && ref.matchId) {
+      idx = tournamentsStore.list.findIndex((t) =>
+        (t.groups || []).some((g) => (g.matches || []).some((m) => m.id === ref.matchId)) ||
+        (t.qualGroups || []).some((g) => (g.matches || []).some((m) => m.id === ref.matchId)) ||
+        (t.playoffMatches || []).some((m) => m.id === ref.matchId)
+      );
+    }
+    if (idx === -1) {
+      return { ok: false, error: 'Turnamen untuk match ini tidak ditemukan.' };
+    }
     let targetTrn = tournamentsStore.list[idx];
 
     const liveBlueScore = Number(state.teams.blue.score) || 0;
@@ -2558,16 +2631,18 @@ io.on('connection', (socket) => {
     const blueScore = swapped ? liveRedScore : liveBlueScore;
     const redScore = swapped ? liveBlueScore : liveRedScore;
 
+    let matchUpdated = false;
     if (ref.source === 'group' || ref.source === 'qual') {
       const listKey = ref.source === 'qual' ? 'qualGroups' : 'groups';
       targetTrn = {
         ...targetTrn,
         [listKey]: (targetTrn[listKey] || []).map((g) => {
-          if (g.id !== ref.groupId) return g;
+          if (ref.groupId && g.id !== ref.groupId) return g;
           return {
             ...g,
             matches: (g.matches || []).map((m) => {
               if (m.id !== ref.matchId) return m;
+              matchUpdated = true;
               return {
                 ...m,
                 blueScore,
@@ -2582,6 +2657,7 @@ io.on('connection', (socket) => {
     } else if (ref.source === 'playoff') {
       const updated = (targetTrn.playoffMatches || []).map((m) => {
         if (m.id !== ref.matchId) return m;
+        matchUpdated = true;
         return {
           ...m,
           blueScore,
@@ -2600,12 +2676,13 @@ io.on('connection', (socket) => {
       };
     }
 
-    tournamentsStore.list[idx] = targetTrn;
-    persistAndBroadcastTournaments();
-    if (targetTrn.id !== tournamentsStore.activeTournamentId) {
-      io.emit('tournament:update', targetTrn);
+    if (!matchUpdated) {
+      return { ok: false, error: 'Match tidak ditemukan di jadwal turnamen.' };
     }
-    return true;
+
+    tournamentsStore.list[idx] = targetTrn;
+    persistAndBroadcastTournaments(targetTrn);
+    return { ok: true, tournamentId: targetTrn.id, matchId: ref.matchId, blueScore, redScore };
   }
 
   socket.on('match:update', (payload = {}) => {
@@ -2687,14 +2764,14 @@ io.on('connection', (socket) => {
         ...DEFAULT_BROADCAST,
         ...(state.broadcast || {}),
         ingame: {
-          ...DEFAULT_INGAME,
+          ...DEFAULT_BROADCAST.ingame,
           ...(state.broadcast?.ingame || {}),
           blueKills: 0,
           redKills: 0,
-          blueGold: 0,
-          redGold: 0,
-          blueTowers: 0,
-          redTowers: 0,
+          blueGold: '0.0K',
+          redGold: '0.0K',
+          blueTurrets: 0,
+          redTurrets: 0,
           blueTurtles: 0,
           redTurtles: 0,
           blueLords: 0,
@@ -3308,8 +3385,9 @@ io.on('connection', (socket) => {
   });
 
   // Auto-commit current live match series score directly into Group Stage / Qual / Playoff Bracket!
-  socket.on('tournament:commitActiveMatch', ({ completed = true } = {}) => {
-    syncActiveLiveScoreToTournament({ completed });
+  socket.on('tournament:commitActiveMatch', ({ completed = true } = {}, ack) => {
+    const result = syncActiveLiveScoreToTournament({ completed });
+    ack?.(result);
   });
 
   socket.on('broadcast:resetIngame', () => {

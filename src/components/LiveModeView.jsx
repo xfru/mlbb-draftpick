@@ -1019,46 +1019,67 @@ export default function LiveModeView({
     });
     if (!ok) return;
 
-    emit('match:update', {
-      match: {
-        tournamentName: tournament.name,
-        tournamentLogo: tournament.logo || '/brand/kg2-tournament-logo.png',
-        matchLabel: item.stage,
-        bestOf: item.bestOf,
-        activeMatchRef: item.ref
+    emit(
+      'live:switch-match',
+      {
+        tournamentId: item.ref.tournamentId,
+        matchId: item.ref.matchId,
+        setAsMainOverlay: true
       },
-      blue: {
-        teamId: bTeam.id,
-        name: bTeam.name,
-        shortName: bTeam.shortName || bTeam.name.slice(0, 4).toUpperCase(),
-        logo: bTeam.logo || '',
-        score: Number(item.blueScore) || 0,
-        players: bTeam.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-        roles: bTeam.roles || [...DEFAULT_PLAYER_ROLES],
-        playerPhotos: Array.isArray(bTeam.playerPhotos) ? bTeam.playerPhotos : ['', '', '', '', '']
-      },
-      red: {
-        teamId: rTeam.id,
-        name: rTeam.name,
-        shortName: rTeam.shortName || rTeam.name.slice(0, 4).toUpperCase(),
-        logo: rTeam.logo || '',
-        score: Number(item.redScore) || 0,
-        players: rTeam.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
-        roles: rTeam.roles || [...DEFAULT_PLAYER_ROLES],
-        playerPhotos: Array.isArray(rTeam.playerPhotos) ? rTeam.playerPhotos : ['', '', '', '', '']
+      (res) => {
+        if (!res?.ok) {
+          showToast(res?.error || 'Gagal berpindah match.');
+          return;
+        }
+        // Keep browser URL synced if user opened /admin?tournamentId=...&matchId=...
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.has('matchId') || sp.has('tournamentId')) {
+          sp.set('tournamentId', item.ref.tournamentId);
+          sp.set('matchId', item.ref.matchId);
+          window.history.replaceState({}, '', `${window.location.pathname}?${sp.toString()}`);
+        }
+        emit('match:update', {
+          match: {
+            tournamentName: tournament.name,
+            tournamentLogo: tournament.logo || '/brand/kg2-tournament-logo.png',
+            matchLabel: item.stage,
+            bestOf: item.bestOf,
+            activeMatchRef: item.ref
+          },
+          blue: {
+            teamId: bTeam.id,
+            name: bTeam.name,
+            shortName: bTeam.shortName || bTeam.name.slice(0, 4).toUpperCase(),
+            logo: bTeam.logo || '',
+            score: Number(item.blueScore) || 0,
+            players: bTeam.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
+            roles: bTeam.roles || [...DEFAULT_PLAYER_ROLES],
+            playerPhotos: Array.isArray(bTeam.playerPhotos) ? bTeam.playerPhotos : ['', '', '', '', '']
+          },
+          red: {
+            teamId: rTeam.id,
+            name: rTeam.name,
+            shortName: rTeam.shortName || rTeam.name.slice(0, 4).toUpperCase(),
+            logo: rTeam.logo || '',
+            score: Number(item.redScore) || 0,
+            players: rTeam.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
+            roles: rTeam.roles || [...DEFAULT_PLAYER_ROLES],
+            playerPhotos: Array.isArray(rTeam.playerPhotos) ? rTeam.playerPhotos : ['', '', '', '', '']
+          }
+        });
+        emit('broadcast:update', {
+          grandFinal: {
+            bluePhotos: Array.isArray(bTeam.playerPhotos) ? bTeam.playerPhotos : ['', '', '', '', ''],
+            redPhotos: Array.isArray(rTeam.playerPhotos) ? rTeam.playerPhotos : ['', '', '', '', '']
+          }
+        });
+        emit('draft:resetDraft');
+        emit('broadcast:resetIngame');
+        emit('broadcast:setScene', { scene: 'vs' });
+        setShowMatchModal(false);
+        showToast(`Match "${bTeam.name} vs ${rTeam.name}" aktif & tayang!`);
       }
-    });
-    emit('broadcast:update', {
-      grandFinal: {
-        bluePhotos: Array.isArray(bTeam.playerPhotos) ? bTeam.playerPhotos : ['', '', '', '', ''],
-        redPhotos: Array.isArray(rTeam.playerPhotos) ? rTeam.playerPhotos : ['', '', '', '', '']
-      }
-    });
-    emit('draft:resetDraft');
-    emit('broadcast:resetIngame');
-    emit('broadcast:setScene', { scene: 'vs' });
-    setShowMatchModal(false);
-    showToast(`Match "${bTeam.name} vs ${rTeam.name}" aktif!`);
+    );
   };
 
   const startQuickMatch = async () => {
@@ -1071,36 +1092,44 @@ export default function LiveModeView({
       variant: 'reset'
     });
     if (!ok) return;
-    emit('match:update', {
-      match: {
-        matchLabel: quickLabel.trim() || 'QUICK MATCH',
-        bestOf: Number(quickBo) || 3,
-        activeMatchRef: { source: 'quick' }
-      },
-      blue: {
-        teamId: null,
-        name: b,
-        shortName: b.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'BLU',
-        logo: '',
-        score: 0,
-        players: ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-        roles: [...DEFAULT_PLAYER_ROLES]
-      },
-      red: {
-        teamId: null,
-        name: r,
-        shortName: r.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'RED',
-        logo: '',
-        score: 0,
-        players: ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
-        roles: [...DEFAULT_PLAYER_ROLES]
+    emit('live:switch-match', { quick: true, setAsMainOverlay: true }, () => {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.has('matchId')) {
+        sp.delete('matchId');
+        const q = sp.toString();
+        window.history.replaceState({}, '', q ? `${window.location.pathname}?${q}` : window.location.pathname);
       }
+      emit('match:update', {
+        match: {
+          matchLabel: quickLabel.trim() || 'QUICK MATCH',
+          bestOf: Number(quickBo) || 3,
+          activeMatchRef: { source: 'quick' }
+        },
+        blue: {
+          teamId: null,
+          name: b,
+          shortName: b.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'BLU',
+          logo: '',
+          score: 0,
+          players: ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
+          roles: [...DEFAULT_PLAYER_ROLES]
+        },
+        red: {
+          teamId: null,
+          name: r,
+          shortName: r.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'RED',
+          logo: '',
+          score: 0,
+          players: ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
+          roles: [...DEFAULT_PLAYER_ROLES]
+        }
+      });
+      emit('draft:resetDraft');
+      emit('broadcast:resetIngame');
+      emit('broadcast:setScene', { scene: 'vs' });
+      setShowMatchModal(false);
+      showToast(`Quick Match "${b} vs ${r}" dimulai!`);
     });
-    emit('draft:resetDraft');
-    emit('broadcast:resetIngame');
-    emit('broadcast:setScene', { scene: 'vs' });
-    setShowMatchModal(false);
-    showToast(`Quick Match "${b} vs ${r}" dimulai!`);
   };
 
   const updateScore = (side, delta) => {
@@ -1133,9 +1162,14 @@ export default function LiveModeView({
       variant: 'save'
     });
     if (!ok) return;
-    emit('tournament:commitActiveMatch', { completed: true });
-    showToast('Skor match tersimpan ke Klasemen / Playoff Bracket!');
-    setShowPostMatchModal(true);
+    emit('tournament:commitActiveMatch', { completed: true }, (res) => {
+      if (res?.ok) {
+        showToast(`Skor (${res.blueScore}–${res.redScore}) tersimpan ke Klasemen / Playoff Bracket!`);
+        setShowPostMatchModal(true);
+      } else {
+        showToast(res?.error || 'Gagal menyimpan skor ke turnamen.');
+      }
+    });
   };
 
   const applyMatchFlowStep = (stepId) => {
