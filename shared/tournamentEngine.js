@@ -564,12 +564,65 @@ export function generatePlayoffBracket(seedTeamIds, format = 'double', size = 8)
   ];
 }
 
+// Repair Excel imports that contain only four UB quarterfinal results.
+// Keep their IDs and scores so linked Live Studio sessions remain valid.
+export function continueImportedPlayoffBracket(matches, config = {}) {
+  if (!Array.isArray(matches) || matches.length !== 4 ||
+      config.playoffFormat !== 'double' || Number(config.playoffSize) !== 8) return matches;
+
+  const byNumber = new Map();
+  const teams = new Set();
+  for (const match of matches) {
+    const label = String(match.label || '');
+    const round = String(match.round || '');
+    const numberMatch = (label.match(/\b(?:UB\s*)?(?:QF|QUARTER[\s-]?FINAL)\s*([1-4])\b/i) ||
+      round.match(/\b(?:UB\s*)?(?:QF|QUARTER[\s-]?FINAL)\s*([1-4])\b/i));
+    const number = Number(numberMatch?.[1]);
+    if (!number || byNumber.has(number) || !match.blueId || !match.redId || match.blueId === match.redId) return matches;
+    byNumber.set(number, match);
+    teams.add(match.blueId);
+    teams.add(match.redId);
+  }
+  if (byNumber.size !== 4 || teams.size !== 8) return matches;
+
+  const template = generatePlayoffBracket([], 'double', 8);
+  const futureIds = new Set(template.slice(4).map((match) => match.id));
+  if (matches.some((match) => futureIds.has(match.id))) return matches;
+  const firstRound = template.slice(0, 4).map((slot, index) => ({
+    ...byNumber.get(index + 1),
+    round: slot.round,
+    bracket: 'upper',
+    winNext: slot.winNext,
+    loseNext: slot.loseNext
+  }));
+  return [...firstRound, ...template.slice(4)];
+}
+
 // Re-propagate all completed playoff match winners & losers cleanly
 export function propagatePlayoffBracket(matches) {
   const list = matches.map((m) => ({ ...m }));
   const byId = new Map(list.map((m) => [m.id, m]));
 
+  const derivedSlots = new Map();
+  for (const match of list) {
+    for (const edge of [match.winNext, match.loseNext]) {
+      if (!edge || !byId.has(edge.matchId)) continue;
+      if (!derivedSlots.has(edge.matchId)) derivedSlots.set(edge.matchId, new Set());
+      derivedSlots.get(edge.matchId).add(edge.slot === 'blue' ? 'blueId' : 'redId');
+    }
+  }
+  for (const match of list) {
+    for (const slot of derivedSlots.get(match.id) || []) match[slot] = null;
+  }
+
   for (const m of list) {
+    const previous = matches.find((match) => match.id === m.id);
+    if (derivedSlots.has(m.id) &&
+        (m.blueId !== previous?.blueId || m.redId !== previous?.redId)) {
+      m.blueScore = 0;
+      m.redScore = 0;
+      m.completed = false;
+    }
     if (!m.completed || !m.blueId || !m.redId) continue;
     const bs = Number(m.blueScore) || 0;
     const rs = Number(m.redScore) || 0;

@@ -18,6 +18,7 @@ import { syncOfficialHeroes } from '../scripts/sync-heroes.js';
 import {
   createDefaultTournament,
   propagatePlayoffBracket,
+  continueImportedPlayoffBracket,
   slugify
 } from '../shared/tournamentEngine.js';
 import crypto from 'crypto';
@@ -592,6 +593,15 @@ function normalizeTournament(raw = {}) {
   const hasSchedule =
     (Array.isArray(raw.groups) && raw.groups.length > 0) ||
     (Array.isArray(raw.playoffMatches) && raw.playoffMatches.length > 0);
+  const config = { ...base.config, ...(raw.config || {}) };
+  const importedPlayoff = Array.isArray(raw.playoffMatches)
+    ? continueImportedPlayoffBracket(raw.playoffMatches, config)
+    : [];
+  const repairedPlayoff = importedPlayoff.length > (raw.playoffMatches?.length || 0);
+  if (repairedPlayoff && Number(config.grandFinalBestOf) === 1 &&
+      raw.playoffMatches.every((match) => Number(match.bestOf) === 1)) {
+    config.grandFinalBestOf = base.config.grandFinalBestOf;
+  }
 
   return {
     ...base,
@@ -600,11 +610,11 @@ function normalizeTournament(raw = {}) {
     name: String(raw.name || base.name).trim(),
     slug: slugify(raw.slug || raw.name || base.slug),
     visibility: raw.visibility === 'private' ? 'private' : 'public',
-    status: raw.status || (hasSchedule ? 'live' : 'setup'),
+    status: repairedPlayoff && raw.status === 'completed' ? 'live' : raw.status || (hasSchedule ? 'live' : 'setup'),
     format: raw.format === 'battle-royale' ? 'battle-royale' : 'versus',
     brPreset: raw.brPreset === 'pubgm' ? 'pubgm' : 'ff',
     wizardStep: Number(raw.wizardStep) || (hasSchedule ? 3 : 1),
-    config: { ...base.config, ...(raw.config || {}) },
+    config,
     participants: (Array.isArray(raw.participants) ? raw.participants : base.participants).map((p, idx) => ({
       id: p.id || `t-${idx + 1}`,
       name: String(p.name || `TIM ${String(idx + 1).padStart(2, '0')}`).trim(),
@@ -621,9 +631,7 @@ function normalizeTournament(raw = {}) {
     })),
     groups: Array.isArray(raw.groups) ? raw.groups : [],
     qualGroups: Array.isArray(raw.qualGroups) ? raw.qualGroups : [],
-    playoffMatches: Array.isArray(raw.playoffMatches)
-      ? propagatePlayoffBracket(raw.playoffMatches)
-      : [],
+    playoffMatches: propagatePlayoffBracket(importedPlayoff),
     brRounds: Array.isArray(raw.brRounds) ? raw.brRounds : [],
     createdAt: raw.createdAt || Date.now(),
     updatedAt: raw.updatedAt || Date.now()
@@ -1801,15 +1809,18 @@ app.post('/api/excel/import', requireAdmin, memoryUpload.single('file'), (req, r
           updatedSchedulesCount++;
 
           if (row.phase === 'playoff') {
-            const isFinal =
-              row.groupOrRound.toLowerCase().includes('final') ||
-              row.label.toLowerCase().includes('grand final');
+            const label = String(row.label || '').toLowerCase();
+            const round = String(row.groupOrRound || '').toLowerCase();
+            const isQuarterfinal = /\b(?:ub\s*)?(?:qf|quarter[\s-]?final)\b/i.test(label);
+            const isFinal = !isQuarterfinal &&
+              (round.includes('grand final') || label.includes('grand final') || /\bgf\b/.test(label));
+            const isLower = /\b(?:lb|lower)\b/.test(`${label} ${round}`);
             if (isFinal) nextConfig.grandFinalBestOf = row.bestOf;
             else nextConfig.playoffBestOf = row.bestOf;
             newPlayoffs.push({
               ...matchObj,
               round: row.groupOrRound || 'PLAYOFF',
-              bracket: isFinal ? 'final' : 'upper'
+              bracket: isFinal ? 'final' : isLower ? 'lower' : 'upper'
             });
           } else if (row.phase === 'qual') {
             nextConfig.qualBestOf = row.bestOf;
