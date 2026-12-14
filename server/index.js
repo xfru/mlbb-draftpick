@@ -3130,7 +3130,14 @@ io.on('connection', (socket) => {
     cameraSenders[slot] = socket.id;
     cameraLocks[slot] = Boolean(locked);
     emitCameraStatus(slot, socket);
-    ack?.({ ok: true, locked: cameraLocks[slot] });
+    ack?.({
+      ok: true,
+      locked: cameraLocks[slot],
+      scope: {
+        tournamentId: socket.data.selectedTournamentId || null,
+        matchId: liveSession?.state.match?.activeMatchRef?.matchId || null
+      }
+    });
   });
 
   socket.on('cam:set-lock', ({ slot, locked } = {}, ack) => {

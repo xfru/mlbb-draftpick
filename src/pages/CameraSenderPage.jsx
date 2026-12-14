@@ -280,8 +280,33 @@ function CameraSenderContent() {
   const [instantMuted, setInstantMuted] = useState(false);
   const [selfMonitor, setSelfMonitor] = useState(false);
   const [streaming, setStreaming] = useState(false);
+  const [registeredScope, setRegisteredScope] = useState(null);
   const [locked, setLocked] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
+  const reconnectSenderRef = useRef(null);
+  const overlayTargetRef = useRef(overlayTarget);
+  const scopeReconnectKeyRef = useRef('');
+  useEffect(() => { overlayTargetRef.current = overlayTarget; }, [overlayTarget]);
+  const registeredForCurrentMatch = Boolean(registeredScope &&
+    (!followsMainOutput || !overlayTarget?.matchId ||
+      (registeredScope.tournamentId === overlayTarget.tournamentId && registeredScope.matchId === overlayTarget.matchId)));
+  const isCameraLive = streaming && !reconnecting && registeredForCurrentMatch && Boolean(camStatus?.[safeSlot]);
+  useEffect(() => {
+    if (!followsMainOutput || !streaming || !overlayTarget?.matchId || !socket?.connected) return undefined;
+    if (registeredForCurrentMatch) {
+      scopeReconnectKeyRef.current = '';
+      return undefined;
+    }
+    const key = `${overlayTarget.tournamentId}:${overlayTarget.matchId}`;
+    if (scopeReconnectKeyRef.current === key) return undefined;
+    const timer = setTimeout(() => {
+      if (!streamingRef.current || !socket.connected) return;
+      scopeReconnectKeyRef.current = key;
+      setReconnecting(true);
+      socket.disconnect().connect();
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [followsMainOutput, streaming, socket, overlayTarget?.tournamentId, overlayTarget?.matchId, registeredForCurrentMatch]);
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const [showGrid, setShowGrid] = useState(Boolean(savedPrefs.showGrid));
   const [showColorPanel, setShowColorPanel] = useState(false);
@@ -619,6 +644,7 @@ function CameraSenderContent() {
     }
     setLocked(false);
     setStreaming(false);
+    setRegisteredScope(null);
   };
 
   const acquireCameraStream = async (deviceIdOverride) => {
@@ -802,6 +828,7 @@ function CameraSenderContent() {
         setErrorMsg(regRes.error || 'Slot kamera sedang dikunci perangkat lain.');
         return;
       }
+      setRegisteredScope(regRes?.scope || null);
 
       await loadDevices();
       setErrorMsg('');
@@ -834,6 +861,10 @@ function CameraSenderContent() {
     if (!socket) return;
 
     const pendingIceMap = new Map();
+    if (streamingRef.current) {
+      setRegisteredScope(null);
+      setReconnecting(true);
+    }
     let registrationRetryTimer = null;
     let registrationRetries = 0;
 
@@ -941,6 +972,18 @@ function CameraSenderContent() {
       }
       const result = await registerSenderWithServer(lockedRef.current);
       if (result?.ok) {
+        const target = overlayTargetRef.current;
+        if (followsMainOutput && target?.matchId &&
+            (result.scope?.tournamentId !== target.tournamentId || result.scope?.matchId !== target.matchId)) {
+          setRegisteredScope(null);
+          setErrorMsg('Kamera masih di sesi lama. Menyambungkan ke match yang tayang...');
+          if (registrationRetries < 3) {
+            registrationRetries += 1;
+            socket.disconnect().connect();
+          }
+          return;
+        }
+        setRegisteredScope(result.scope || null);
         registrationRetries = 0;
         setReconnecting(false);
         setErrorMsg('');
@@ -957,9 +1000,11 @@ function CameraSenderContent() {
     socket.on('cam:answer', onAnswer);
     socket.on('cam:ice', onIce);
     socket.on('connect', onSocketReconnect);
+    reconnectSenderRef.current = onSocketReconnect;
     if (socket.connected && streamingRef.current) onSocketReconnect();
 
     return () => {
+      if (reconnectSenderRef.current === onSocketReconnect) reconnectSenderRef.current = null;
       if (registrationRetryTimer) clearTimeout(registrationRetryTimer);
       socket.off('cam:watcher-joined', createOfferForWatcher);
       socket.off('cam:answer', onAnswer);
@@ -1004,15 +1049,20 @@ function CameraSenderContent() {
                   Output utama · {overlayTarget?.matchId ? `Match ${overlayTarget.matchId}` : 'menunggu match'}
                 </span>
               )}
-              {streaming ? (
+              {isCameraLive ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#25c471]/20 border border-[#25c471]/50 text-[#4be392] font-mono text-[9.5px] font-bold uppercase">
                   <Radio className="w-3 h-3 animate-pulse" />
                   LIVE · {viewerCount} OBS
                 </span>
               ) : (
                 <span className="px-2 py-0.5 bg-white/[0.05] border border-white/10 text-white/50 font-mono text-[9.5px] font-bold uppercase">
-                  STANDBY
+                  {streaming ? 'MENYAMBUNGKAN...' : 'STANDBY'}
                 </span>
+              )}
+              {streaming && !isCameraLive && (
+                <button type="button" onClick={() => reconnectSenderRef.current?.()} disabled={!connected} className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200 text-[9.5px] font-semibold disabled:opacity-40">
+                  Sambung Ulang
+                </button>
               )}
               {streaming && locked && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#d4b675]/15 border border-[#d4b675]/45 text-[#d4b675] font-mono text-[9.5px] font-bold uppercase">
