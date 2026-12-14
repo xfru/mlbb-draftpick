@@ -1259,6 +1259,13 @@ function syncActiveMatchFromTournament(merged) {
       if (Array.isArray(found.roles) && found.roles.length === 5) {
         curTeam.roles = [...found.roles];
       }
+      if (Array.isArray(found.playerPhotos)) {
+        const photos5 = Array.from({ length: 5 }, (_, i) => String(found.playerPhotos[i] || '').trim());
+        curTeam.playerPhotos = photos5;
+        if (!state.broadcast) state.broadcast = { ...DEFAULT_BROADCAST };
+        if (!state.broadcast.grandFinal) state.broadcast.grandFinal = { ...DEFAULT_BROADCAST.grandFinal };
+        state.broadcast.grandFinal[side === 'red' ? 'redPhotos' : 'bluePhotos'] = [...photos5];
+      }
       stateTouched = true;
     }
   });
@@ -2957,6 +2964,12 @@ io.on('connection', (socket) => {
         ? { ...DEFAULT_BROADCAST.ingame, ...(cur.ingame || {}), ...patch.ingame }
         : { ...DEFAULT_BROADCAST.ingame, ...(cur.ingame || {}) }
     };
+    if (patch.grandFinal?.bluePhotos && Array.isArray(patch.grandFinal.bluePhotos)) {
+      state.teams.blue.playerPhotos = Array.from({ length: 5 }, (_, i) => String(patch.grandFinal.bluePhotos[i] || '').trim());
+    }
+    if (patch.grandFinal?.redPhotos && Array.isArray(patch.grandFinal.redPhotos)) {
+      state.teams.red.playerPhotos = Array.from({ length: 5 }, (_, i) => String(patch.grandFinal.redPhotos[i] || '').trim());
+    }
     persistAndBroadcast(io);
 
     // Sync shared camera settings (Mirror, Flip, Rotate, Zoom, Brightness, Audio ON, Volume, URL, Mode)
@@ -3219,8 +3232,22 @@ io.on('connection', (socket) => {
     if (overlayTarget?.tournamentId === merged.id && !currentOverlayTarget()) io.emit('overlay:target', null);
     const stateTouched = syncActiveMatchFromTournament(merged);
     if (stateTouched) persistAndBroadcast(io);
-    persistAndBroadcastTournaments();
-    io.emit('tournament:update', merged);
+    // Also sync roster/photos/scores to any other open live sessions for this tournament & legacyState
+    const curSess = activeLive();
+    if (curSess) {
+      liveContext.run(null, () => {
+        if (syncActiveMatchFromTournament(merged)) persistAndBroadcast(io);
+      });
+    }
+    for (const sess of liveSessions.values()) {
+      if (sess === curSess) continue;
+      if (sess.state?.match?.activeMatchRef?.tournamentId === merged.id) {
+        liveContext.run(sess, () => {
+          if (syncActiveMatchFromTournament(merged)) persistAndBroadcast(io);
+        });
+      }
+    }
+    persistAndBroadcastTournaments(merged);
     if (typeof ack === 'function') ack({ ok: true, tournament: merged });
   });
 

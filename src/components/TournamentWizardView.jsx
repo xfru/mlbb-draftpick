@@ -96,17 +96,21 @@ export default function TournamentWizardView({
     const fd = new FormData();
     fd.append('file', file);
     try {
-      const res = await adminFetch('/api/upload', { method: 'POST', body: fd });
+      const res = await adminFetch('/api/upload-photo', { method: 'POST', body: fd });
       const data = await res.json();
-      if (data.url) {
+      if (res.ok && data?.url) {
         const nextPhotos = Array.isArray(team.playerPhotos)
           ? [...team.playerPhotos]
           : ['', '', '', '', ''];
         while (nextPhotos.length < 5) nextPhotos.push('');
         nextPhotos[playerIdx] = data.url;
         updateTeam(team.id, { playerPhotos: nextPhotos });
+      } else {
+        window.alert(data?.error || 'Gagal upload foto roster. Pastikan format JPG/PNG/WEBP (maks 15MB).');
       }
-    } catch {}
+    } catch {
+      window.alert('Gagal upload foto roster ke server.');
+    }
   };
 
   const clearPlayerPhoto = (team, playerIdx) => {

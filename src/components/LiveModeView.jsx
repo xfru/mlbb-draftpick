@@ -2778,14 +2778,16 @@ export default function LiveModeView({
             fd.append('file', file);
             const res = await adminFetch('/api/upload-photo', { method: 'POST', body: fd });
             const json = await res.json();
-            if (json?.ok && json.url) {
+            if (res.ok && json?.ok && json.url) {
               const key = side === 'red' ? 'redPhotos' : 'bluePhotos';
               const curArr = side === 'red' ? [...redPhotos] : [...bluePhotos];
               while (curArr.length < 5) curArr.push('');
               curArr[idx] = json.url;
               emit('broadcast:update', { grandFinal: { [key]: curArr } });
               persistPhotoToTournamentTeam(side, curArr);
-              showToast(`Foto ${side.toUpperCase()} Player ${idx + 1} tersimpan ke Turnamen & GF!`);
+              showToast(`Foto ${side.toUpperCase()} Player ${idx + 1} tersimpan ke Turnamen & Overlay!`);
+            } else {
+              showToast(json?.error || 'Gagal upload foto roster (cek format JPG/PNG/WEBP)');
             }
           } catch {
             showToast('Gagal upload foto roster');
