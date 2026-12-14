@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import RoleIcon, {
   DEFAULT_PLAYER_ROLES,
-  LANE_ROLES
+  LANE_ROLES,
+  getRoleDisplayIndices
 } from './RoleIcon.jsx';
 import { adminFetch } from '../utils/adminAuth.js';
 
@@ -243,7 +244,7 @@ export default function TeamMatchTab({ state, savedTeams, emit }) {
             Daftar 5 Pemain & Role Lane (Urutan Slot 1 - 5)
           </label>
           <div className="space-y-2">
-            {Array.from({ length: 5 }, (_, idx) => {
+            {getRoleDisplayIndices(form.roles || DEFAULT_PLAYER_ROLES).map((idx) => {
               const currentRole =
                 form.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx] || 'exp';
               return (

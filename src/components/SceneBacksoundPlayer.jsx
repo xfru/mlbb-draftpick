@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { resolveSceneAudioEntry } from '../utils/sceneAudio.js';
 
 /**
  * Extract 11-character YouTube Video ID from standard watch, short, embed, live, or youtu.be URLs.
@@ -72,7 +73,10 @@ export default function SceneBacksoundPlayer({ state, displayedScene, previewBac
 
   const audioKey = resolveActiveAudioKey(state, displayedScene);
   const map = state?.broadcast?.sceneAudio || {};
-  const entry = map[audioKey] || map[displayedScene] || null;
+  const resolved = resolveSceneAudioEntry(map, audioKey);
+  const fallback = resolveSceneAudioEntry(map, displayedScene);
+  const entry = resolved.entry || fallback.entry;
+  const sourceKey = resolved.entry ? resolved.sourceKey : fallback.sourceKey;
 
   const isActive =
     !previewBackdrop &&
@@ -142,7 +146,7 @@ export default function SceneBacksoundPlayer({ state, displayedScene, previewBac
       >
         <iframe
           ref={ytRef}
-          key={`${audioKey}:${ytId}`}
+          key={`${sourceKey}:${ytId}`}
           src={embedSrc}
           title={`Backsound ${audioKey}`}
           referrerPolicy="strict-origin-when-cross-origin"
@@ -156,7 +160,7 @@ export default function SceneBacksoundPlayer({ state, displayedScene, previewBac
   return (
     <audio
       ref={audioRef}
-      key={`${audioKey}:${url}`}
+      key={`${sourceKey}:${url}`}
       src={url}
       autoPlay
       loop={loop}

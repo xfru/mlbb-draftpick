@@ -31,7 +31,7 @@ export default function ExcelSyncBar({ compact = false }) {
       URL.revokeObjectURL(url);
       setStatus({
         type: 'ok',
-        msg: `Template "${filename}" berhasil diunduh (berisi sheet Tim & Player, Player & Role [EXP/Jungle/Mid/Gold/Roam], Jadwal & BO, dan Panduan).`
+        msg: `Template "${filename}" berhasil diunduh (berisi sheet Tim & Player, Player & Role [EXP/Jungle/Mid/Roam/Gold], Jadwal & BO, dan Panduan).`
       });
     } catch (err) {
       setStatus({ type: 'err', msg: err.message });
@@ -84,7 +84,7 @@ export default function ExcelSyncBar({ compact = false }) {
               Sinkron Otomatis Data Excel (.xlsx / .csv)
             </div>
             <p className="text-[11px] text-white/50">
-              Edit data Tim, Player + Role (<strong>EXP · Jungle · Mid · Gold · Roam</strong>), Jadwal Match &amp; BO di Excel lalu upload untuk sinkron langsung ke OBS.
+              Edit data Tim, Player + Role (<strong>EXP · Jungle · Mid · Roam · Gold</strong>), Jadwal Match &amp; BO di Excel lalu upload untuk sinkron langsung ke OBS.
             </p>
           </div>
         </div>

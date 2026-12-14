@@ -75,6 +75,7 @@ import { adminFetch } from '../utils/adminAuth.js';
 import { useDraft } from '../context/DraftContext.jsx';
 import { subscribeCameraStream } from '../utils/webrtcPool.js';
 import { cameraSessionQuery } from '../utils/cameraLinks.js';
+import { resolveSceneAudioEntry } from '../utils/sceneAudio.js';
 
 // 5 Logical Broadcast Phase Groups for the 20 Stream Deck Keys
 const DECK_GROUPS = [
@@ -205,7 +206,8 @@ function SceneVerticalAudioBar({
   const [realLevels, setRealLevels] = useState({});
 
   const sceneAudioMap = broadcast?.sceneAudio || {};
-  const bgmEntry = pad?.id ? sceneAudioMap[pad.id] : null;
+  const bgmResolved = pad?.id ? resolveSceneAudioEntry(sceneAudioMap, pad.id) : null;
+  const bgmEntry = bgmResolved?.entry;
   const hasBgm = Boolean(String(bgmEntry?.url || '').trim());
   const bgmOn = hasBgm && Boolean(bgmEntry?.enabled);
   const bgmVol = Number(bgmEntry?.volume ?? 45);
@@ -348,7 +350,7 @@ function SceneVerticalAudioBar({
         emit('broadcast:update', {
           sceneAudio: {
             ...sceneAudioMap,
-            [pad.id]: { ...bgmEntry, enabled: !bgmOn }
+            [bgmResolved.sourceKey]: { ...bgmEntry, enabled: !bgmOn }
           }
         });
       }
@@ -1902,7 +1904,7 @@ export default function LiveModeView({
                         const inPreview = queuedPadId === pad.id;
                         const camHealth = getPadCamHealth(pad);
                         const hasBacksound = Boolean(
-                          sceneAudioMap[pad.id]?.enabled && sceneAudioMap[pad.id]?.url
+                          resolveSceneAudioEntry(sceneAudioMap, pad.id).entry?.enabled && resolveSceneAudioEntry(sceneAudioMap, pad.id).entry?.url
                         );
 
                         return (
@@ -2048,6 +2050,7 @@ export default function LiveModeView({
                     padLabel={targetPad?.label || controlScene}
                     padKeyCode={targetPad?.key || ''}
                     sceneAudio={state.broadcast?.sceneAudio || {}}
+                    padOptions={DECK_PADS}
                     state={state}
                     camStatus={camStatus}
                     emit={emit}
@@ -3665,7 +3668,7 @@ export default function LiveModeView({
                         logo: b.logo || '',
                         score: 0,
                         players: b.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-                        roles: b.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+                        roles: b.roles || [...DEFAULT_PLAYER_ROLES]
                       },
                       red: {
                         teamId: r.id,
@@ -3674,7 +3677,7 @@ export default function LiveModeView({
                         logo: r.logo || '',
                         score: 0,
                         players: r.players || ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
-                        roles: r.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+                        roles: r.roles || [...DEFAULT_PLAYER_ROLES]
                       }
                     });
                     emit('draft:resetDraft');

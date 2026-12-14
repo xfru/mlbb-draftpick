@@ -17,6 +17,7 @@ import { useDraft } from '../context/DraftContext.jsx';
 import { computeGroupStandings, getGroupTieBreakerNotes } from '../../shared/tournamentEngine.js';
 import PlayoffBracketTree from '../components/PlayoffBracketTree.jsx';
 import BattleRoyaleManager from '../components/BattleRoyaleManager.jsx';
+import { DEFAULT_PLAYER_ROLES, getRoleDisplayIndices } from '../components/RoleIcon.jsx';
 
 export default function PublicTournamentPage() {
   const { slug } = useParams();
@@ -1189,10 +1190,11 @@ export default function PublicTournamentPage() {
                   ROSTER RESMI
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
-                  {(selectedTeamProfile.team.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5']).map(
-                    (pName, idx) => {
+                  {getRoleDisplayIndices(selectedTeamProfile.team.roles || DEFAULT_PLAYER_ROLES).map(
+                    (idx) => {
+                      const pName = selectedTeamProfile.team.players?.[idx];
                       const role =
-                        (selectedTeamProfile.team.roles || ['EXP', 'JUNGLE', 'MID', 'GOLD', 'ROAM'])[idx] ||
+                        (selectedTeamProfile.team.roles || DEFAULT_PLAYER_ROLES)[idx] ||
                         'PLAYER';
                       return (
                         <div

@@ -278,7 +278,7 @@ function createDefaultTeam(side) {
     players: isBlue
       ? ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5']
       : ['Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10'],
-    roles: ['exp', 'jungle', 'mid', 'gold', 'roam'],
+    roles: ['exp', 'jungle', 'mid', 'roam', 'gold'],
     bans: [null, null, null, null, null],
     picks: [null, null, null, null, null]
   };
@@ -616,7 +616,7 @@ function normalizeTournament(raw = {}) {
       roles:
         Array.isArray(p.roles) && p.roles.length === 5
           ? p.roles
-          : ['exp', 'jungle', 'mid', 'gold', 'roam']
+          : ['exp', 'jungle', 'mid', 'roam', 'gold']
     })),
     groups: Array.isArray(raw.groups) ? raw.groups : [],
     qualGroups: Array.isArray(raw.qualGroups) ? raw.qualGroups : [],
@@ -1550,7 +1550,7 @@ app.post('/api/teams', requireAdmin, (req, res) => {
   if (!name || !String(name).trim()) {
     return res.status(400).json({ error: 'Nama tim wajib diisi' });
   }
-  const defaultRoles = ['exp', 'jungle', 'mid', 'gold', 'roam'];
+  const defaultRoles = ['exp', 'jungle', 'mid', 'roam', 'gold'];
   const cleanPlayers = Array.from({ length: 5 }, (_, i) =>
     String(players?.[i] || `Player ${i + 1}`).trim()
   );
@@ -2437,7 +2437,7 @@ io.on('connection', (socket) => {
           : state.teams.blue.players,
         roles: Array.isArray(payload.blue.roles)
           ? payload.blue.roles.slice(0, 5)
-          : state.teams.blue.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+          : state.teams.blue.roles || [...VALID_ROLES]
       };
     }
     if (payload.red) {
@@ -2449,7 +2449,7 @@ io.on('connection', (socket) => {
           : state.teams.red.players,
         roles: Array.isArray(payload.red.roles)
           ? payload.red.roles.slice(0, 5)
-          : state.teams.red.roles || ['exp', 'jungle', 'mid', 'gold', 'roam']
+          : state.teams.red.roles || [...VALID_ROLES]
       };
     }
 

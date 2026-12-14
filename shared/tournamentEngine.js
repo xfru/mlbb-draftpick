@@ -19,7 +19,7 @@ export function createDefaultParticipants(count = 26) {
     shortName: `T${String(i + 1).padStart(2, '0')}`,
     logo: '',
     players: ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-    roles: ['exp', 'jungle', 'mid', 'gold', 'roam']
+    roles: ['exp', 'jungle', 'mid', 'roam', 'gold']
   }));
 }
 

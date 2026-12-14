@@ -191,7 +191,7 @@ function DraftOnlyContent({ adminTheme = 'dark', onToggleTheme }) {
       logo: blue.logo || '',
       score: Number(item.blueScore) || 0,
       players: blue.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-      roles: blue.roles || ['EXP', 'JUNGLE', 'MID', 'GOLD', 'ROAM']
+      roles: blue.roles || ['EXP', 'JUNGLE', 'MID', 'ROAM', 'GOLD']
     });
     emit('team:update', {
       side: 'red',
@@ -200,7 +200,7 @@ function DraftOnlyContent({ adminTheme = 'dark', onToggleTheme }) {
       logo: red.logo || '',
       score: Number(item.redScore) || 0,
       players: red.players || ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-      roles: red.roles || ['EXP', 'JUNGLE', 'MID', 'GOLD', 'ROAM']
+      roles: red.roles || ['EXP', 'JUNGLE', 'MID', 'ROAM', 'GOLD']
     });
     emit('match:update', {
       tournamentName: tournament?.name || state.match?.tournamentName,

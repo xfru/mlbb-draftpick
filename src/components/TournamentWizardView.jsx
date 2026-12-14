@@ -19,8 +19,9 @@ import RouletteDrawPanel from './RouletteDrawPanel.jsx';
 import { useConfirm } from './ConfirmDialog.jsx';
 import { adminFetch } from '../utils/adminAuth.js';
 import ExcelSyncBar from './ExcelSyncBar.jsx';
+import { getRoleDisplayIndices } from './RoleIcon.jsx';
 
-const ROLES = ['exp', 'jungle', 'mid', 'gold', 'roam'];
+const ROLES = ['exp', 'jungle', 'mid', 'roam', 'gold'];
 
 export default function TournamentWizardView({
   tournament,
@@ -613,7 +614,7 @@ export default function TournamentWizardView({
 
                   {isOpen && (
                     <div className="px-4 py-3 admin-bg-canvas border-t border-white/[0.09] grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                      {Array.from({ length: 5 }, (_, pi) => {
+                      {getRoleDisplayIndices(team.roles || ROLES).map((pi) => {
                         const pPhoto = Array.isArray(team.playerPhotos) ? team.playerPhotos[pi] || '' : '';
                         return (
                           <div key={pi} className="space-y-1.5 admin-bg-surface border border-white/[0.07] rounded-lg p-2">

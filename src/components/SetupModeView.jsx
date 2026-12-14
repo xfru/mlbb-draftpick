@@ -19,7 +19,7 @@ import TournamentTab from './TournamentTab.jsx';
 import CustomThemeTab from './CustomThemeTab.jsx';
 import HeroManagerTab from './HeroManagerTab.jsx';
 import BroadcastTab from './BroadcastTab.jsx';
-import RoleIcon, { DEFAULT_PLAYER_ROLES, LANE_ROLES } from './RoleIcon.jsx';
+import RoleIcon, { DEFAULT_PLAYER_ROLES, LANE_ROLES, getRoleDisplayIndices } from './RoleIcon.jsx';
 import { adminFetch } from '../utils/adminAuth.js';
 
 async function uploadFile(file) {
@@ -523,7 +523,7 @@ export default function SetupModeView({
                     {/* Expandable 5-Player Roster & Lane Role Editor */}
                     {isExpanded && (
                       <div className="px-4 pb-3.5 pt-2 border-t border-white/[0.06] bg-black/25 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {Array.from({ length: 5 }, (_, pIdx) => {
+                        {getRoleDisplayIndices(roles).map((pIdx) => {
                           const rId = roles[pIdx] || DEFAULT_PLAYER_ROLES[pIdx];
                           return (
                             <div key={pIdx} className="flex items-center gap-2">

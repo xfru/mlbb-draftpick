@@ -1,13 +1,22 @@
 import React from 'react';
 
-export const DEFAULT_PLAYER_ROLES = ['exp', 'jungle', 'mid', 'gold', 'roam'];
+export const DEFAULT_PLAYER_ROLES = ['exp', 'jungle', 'mid', 'roam', 'gold'];
+
+// Keep saved players attached to their roles when presenting older rosters.
+export function getRoleDisplayIndices(roles = DEFAULT_PLAYER_ROLES) {
+  return Array.from({ length: 5 }, (_, idx) => idx).sort((a, b) => {
+    const aRank = DEFAULT_PLAYER_ROLES.indexOf(String(roles[a] || '').toLowerCase());
+    const bRank = DEFAULT_PLAYER_ROLES.indexOf(String(roles[b] || '').toLowerCase());
+    return (aRank < 0 ? 5 : aRank) - (bRank < 0 ? 5 : bRank) || a - b;
+  });
+}
 
 export const LANE_ROLES = [
   { id: 'exp', label: 'EXP Lane', short: 'EXP' },
   { id: 'jungle', label: 'Jungler', short: 'JGL' },
   { id: 'mid', label: 'Mid Lane', short: 'MID' },
-  { id: 'gold', label: 'Gold Lane', short: 'GLD' },
-  { id: 'roam', label: 'Roamer', short: 'ROM' }
+  { id: 'roam', label: 'Roamer', short: 'ROM' },
+  { id: 'gold', label: 'Gold Lane', short: 'GLD' }
 ];
 
 export function getNextRole(currentId) {

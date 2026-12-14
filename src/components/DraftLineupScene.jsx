@@ -1,6 +1,6 @@
 import React from 'react';
 import { Swords, Shield } from 'lucide-react';
-import RoleIcon, { DEFAULT_PLAYER_ROLES } from './RoleIcon.jsx';
+import RoleIcon, { DEFAULT_PLAYER_ROLES, getRoleDisplayIndices } from './RoleIcon.jsx';
 import { getActiveThemePack, resolveBrandLogos, resolveThemePalette } from '../constants/templates.js';
 
 const ROLE_LABELS = {
@@ -297,21 +297,21 @@ export default function DraftLineupScene({ state, heroMap }) {
 
         {/* 5 FULL-BLEED VERTICAL HERO COLUMNS (Edge-to-Edge like Reference Poster) */}
         <div className="absolute inset-x-0 top-[52px] bottom-[210px] z-10 grid grid-cols-5">
-          {Array.from({ length: 5 }, (_, idx) => {
+          {getRoleDisplayIndices(singleTeam.roles || DEFAULT_PLAYER_ROLES).map((idx, displayIdx) => {
             const hid = singleTeam.picks?.[idx];
             const hero = hid ? heroMap?.get(hid) : null;
-            const playerName = singleTeam.players?.[idx] || `PLAYER ${idx + 1}`;
+            const playerName = singleTeam.players?.[idx] || `PLAYER ${displayIdx + 1}`;
             const roleId = singleTeam.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx] || 'exp';
             const roleLabel = ROLE_LABELS[roleId] || roleId.toUpperCase();
             // Subtle upward diagonal climb from left (col 0) to right (col 4) matching the slanted lower banner!
-            const bottomLift = 34 + idx * 14;
+            const bottomLift = 34 + displayIdx * 14;
 
             return (
               <div
                 key={idx}
                 className="relative h-full overflow-hidden border-r last:border-r-0 animate-opening-2"
                 style={{
-                  animationDelay: `${idx * 65}ms`,
+                  animationDelay: `${displayIdx * 65}ms`,
                   borderColor: `${pal.goldHex}30`,
                   background: `linear-gradient(180deg, ${pal.bgMid} 0%, ${pal.bgHex} 78%, #040706 100%)`
                 }}
@@ -357,7 +357,7 @@ export default function DraftLineupScene({ state, heroMap }) {
                     <RoleIcon role={roleId} className="w-4 h-4" />
                   </span>
                   <span className="font-mono text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/90">
-                    0{idx + 1}
+                    0{displayIdx + 1}
                   </span>
                 </div>
 
@@ -508,10 +508,10 @@ export default function DraftLineupScene({ state, heroMap }) {
       <div className="flex-1 h-full flex flex-col justify-between min-w-0">
         {/* 5 Tall Vertical Hero Strips */}
         <div className="flex-1 grid grid-cols-5 gap-[5px] min-h-0">
-          {Array.from({ length: 5 }, (_, idx) => {
+          {getRoleDisplayIndices(team.roles || DEFAULT_PLAYER_ROLES).map((idx, displayIdx) => {
             const hid = team.picks?.[idx];
             const hero = hid ? heroMap?.get(hid) : null;
-            const playerName = team.players?.[idx] || `PLAYER ${isBlue ? idx + 1 : idx + 6}`;
+            const playerName = team.players?.[idx] || `PLAYER ${isBlue ? displayIdx + 1 : displayIdx + 6}`;
             const roleId = team.roles?.[idx] || DEFAULT_PLAYER_ROLES[idx] || 'exp';
             const roleLabel = ROLE_LABELS[roleId] || roleId.toUpperCase();
 
@@ -520,7 +520,7 @@ export default function DraftLineupScene({ state, heroMap }) {
                 key={`${side}-${idx}`}
                 className="relative h-full overflow-hidden animate-opening-2"
                 style={{
-                  animationDelay: `${(isBlue ? idx : 4 - idx) * 55}ms`,
+                  animationDelay: `${(isBlue ? displayIdx : 4 - displayIdx) * 55}ms`,
                   background: `linear-gradient(180deg, ${pal.bgHex} 0%, ${pal.bgMid} 50%, ${pal.bgHex} 100%)`
                 }}
               >

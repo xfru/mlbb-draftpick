@@ -15,6 +15,7 @@ import {
 import { extractAudioYouTubeId } from './SceneBacksoundPlayer.jsx';
 import { CAMERA_SLOTS, getCameraSlotConfig } from '../constants/cameras.js';
 import PersistentCameraAudio from './PersistentCameraAudio.jsx';
+import { resolveSceneAudioEntry } from '../utils/sceneAudio.js';
 
 const SEGMENTS = 24;
 
@@ -91,6 +92,7 @@ export default function SceneBacksoundControl({
   padLabel,
   padKeyCode,
   sceneAudio = {},
+  padOptions = [],
   state,
   camStatus,
   emit,
@@ -100,6 +102,8 @@ export default function SceneBacksoundControl({
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState('');
   const [monitorHere, setMonitorHere] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [selectedKeys, setSelectedKeys] = useState([]);
 
   const broadcast = state?.broadcast || {};
   const sfxEnabled = broadcast.sfxEnabled !== false;
@@ -107,7 +111,8 @@ export default function SceneBacksoundControl({
   const draftSfxOn = sfxEnabled && broadcast.draftSfxEnabled === true;
   const sfxVolPct = Math.round((broadcast.sfxVolume ?? 0.65) * 100);
 
-  const current = sceneAudio[audioKey] || {
+  const linkedFrom = sceneAudio[audioKey]?.sharedFrom || '';
+  const current = resolveSceneAudioEntry(sceneAudio, audioKey).entry || {
     enabled: false,
     url: '',
     volume: 45,
@@ -127,6 +132,7 @@ export default function SceneBacksoundControl({
 
   const updateEntry = (patch) => {
     const nextEntry = { ...current, ...patch };
+    delete nextEntry.sharedFrom;
     emit('broadcast:update', {
       sceneAudio: {
         ...sceneAudio,
@@ -138,8 +144,28 @@ export default function SceneBacksoundControl({
   const clearEntry = () => {
     const nextMap = { ...sceneAudio };
     delete nextMap[audioKey];
+    if (!linkedFrom) {
+      Object.keys(nextMap).forEach((key) => {
+        if (nextMap[key]?.sharedFrom === audioKey) delete nextMap[key];
+      });
+    }
     emit('broadcast:update', { sceneAudio: nextMap });
     setErr('');
+  };
+
+  const applySharedKeys = () => {
+    if (!hasSource || linkedFrom) return;
+    const nextMap = { ...sceneAudio };
+    for (const pad of padOptions) {
+      if (pad.id === audioKey) continue;
+      if (selectedKeys.includes(pad.id)) {
+        nextMap[pad.id] = { sharedFrom: audioKey };
+      } else if (nextMap[pad.id]?.sharedFrom === audioKey) {
+        delete nextMap[pad.id];
+      }
+    }
+    emit('broadcast:update', { sceneAudio: nextMap });
+    setShareOpen(false);
   };
 
   const toggleCamAudio = (slotId) => {
@@ -331,6 +357,44 @@ export default function SceneBacksoundControl({
             )}
           </div>
           {err && <div className="font-mono text-[10px] text-rose-400">{err}</div>}
+          {linkedFrom ? (
+            <div className="flex items-center justify-between gap-2 text-[10px] text-sky-200">
+              <span className="truncate">Mengikuti BGM {padOptions.find((pad) => pad.id === linkedFrom)?.label || linkedFrom}</span>
+              <button type="button" onClick={() => updateEntry({})} className="shrink-0 underline hover:text-white">Lepas</button>
+            </div>
+          ) : hasSource && padOptions.length > 1 ? (
+            <div className="space-y-1.5 border-t border-white/[0.07] pt-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedKeys(padOptions.filter((pad) => sceneAudio[pad.id]?.sharedFrom === audioKey).map((pad) => pad.id));
+                  setShareOpen((open) => !open);
+                }}
+                className="text-[10px] font-semibold text-sky-200 hover:text-white"
+              >
+                {shareOpen ? 'Tutup pilihan' : 'Gunakan BGM ini di beberapa Stream Key'}
+              </button>
+              {shareOpen && (
+                <div className="space-y-1.5">
+                  <div className="max-h-28 overflow-y-auto grid grid-cols-2 gap-x-2 gap-y-1">
+                    {padOptions.filter((pad) => pad.id !== audioKey).map((pad) => (
+                      <label key={pad.id} className="flex items-center gap-1 text-[9.5px] text-white/75 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={selectedKeys.includes(pad.id)}
+                          onChange={(e) => setSelectedKeys((keys) => e.target.checked ? [...keys, pad.id] : keys.filter((key) => key !== pad.id))}
+                        />
+                        <span className="truncate">{pad.key} · {pad.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <button type="button" onClick={applySharedKeys} className="px-2 py-1 rounded bg-sky-500/20 border border-sky-400/40 text-[10px] font-semibold text-sky-100 hover:bg-sky-500/30">
+                    Terapkan ke {selectedKeys.length} Key
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
         </div>
 
         {/* ================= CHANNEL 2: SFX STINGER & DRAFT ================= */}

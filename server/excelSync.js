@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
 
-export const VALID_ROLES = ['exp', 'jungle', 'mid', 'gold', 'roam'];
+export const VALID_ROLES = ['exp', 'jungle', 'mid', 'roam', 'gold'];
 
 const ROLE_DISPLAY = {
   exp: 'EXP',
@@ -103,7 +103,7 @@ export function buildExcelWorkbookBuffer(tournament, state) {
   ];
   XLSX.utils.book_append_sheet(wb, wsTeams, 'Tim & Player');
 
-  // Sheet 2: Player & Role (1 row per player with explicit Role type: EXP / Jungle / Mid / Gold / Roam)
+  // Sheet 2: Player & Role (1 row per player with explicit Role type: EXP / Jungle / Mid / Roam / Gold)
   const playerRows = [];
   participants.forEach((t) => {
     const players = Array.isArray(t.players) ? t.players : [];
@@ -218,7 +218,7 @@ export function buildExcelWorkbookBuffer(tournament, state) {
 
   // Sheet 4: Panduan
   const guideRows = [
-    { Bagian: 'Role Valid (MLBB)', Nilai: 'EXP, Jungle, Mid, Gold, Roam', Catatan: 'Bisa ditulis singkat seperti EXP, JGL, MID, GLD, ROAM / Roamer / Jungler' },
+    { Bagian: 'Role Valid (MLBB)', Nilai: 'EXP, Jungle, Mid, Roam, Gold', Catatan: 'Bisa ditulis singkat seperti EXP, JGL, MID, ROAM, GLD / Roamer / Jungler' },
     { Bagian: 'Format BO Valid', Nilai: '1, 3, 5, 7', Catatan: 'Boleh ditulis angka saja (3) atau BO3' },
     { Bagian: 'Fase Jadwal', Nilai: 'Group, Qual, Playoff', Catatan: 'Gunakan Group untuk babak grup, Playoff untuk bagan gugur' },
     { Bagian: 'Status Match', Nilai: 'UPCOMING / SELESAI', Catatan: 'Isi SELESAI jika pertandingan sudah berakhir beserta skornya' },
