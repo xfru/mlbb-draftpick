@@ -44,6 +44,7 @@ const TEAMS_JSON = path.join(DATA_DIR, 'teams.json');
 const STATE_JSON = path.join(DATA_DIR, 'state.json');
 const LIVE_SESSIONS_DIR = path.join(DATA_DIR, 'live-sessions');
 const BROADCAST_PROFILES_JSON = path.join(DATA_DIR, 'broadcast-profiles.json');
+const OVERLAY_TARGET_JSON = path.join(DATA_DIR, 'overlay-target.json');
 const TOURNAMENT_JSON = path.join(DATA_DIR, 'tournament.json');
 const TOURNAMENTS_JSON = path.join(DATA_DIR, 'tournaments.json');
 const ADMIN_AUTH_JSON = path.join(DATA_DIR, 'admin-auth.json');
@@ -675,6 +676,7 @@ let broadcastProfiles = loadJson(BROADCAST_PROFILES_JSON, {});
 if (!broadcastProfiles || typeof broadcastProfiles !== 'object' || Array.isArray(broadcastProfiles)) {
   broadcastProfiles = {};
 }
+let overlayTarget = loadJson(OVERLAY_TARGET_JSON, null);
 
 const PROFILE_BROADCAST_KEYS = [
   'autoStinger', 'openingTitle', 'openingSubtitle', 'openingStyle',
@@ -863,6 +865,15 @@ function findLiveMatch(tournamentId, matchId) {
   }
   const match = (tournament.playoffMatches || []).find((item) => item.id === matchId);
   return match ? { tournament, match, source: 'playoff', groupId: null } : null;
+}
+
+function currentOverlayTarget() {
+  if (overlayTarget && findLiveMatch(overlayTarget.tournamentId, overlayTarget.matchId)) return overlayTarget;
+  if (overlayTarget) {
+    overlayTarget = null;
+    saveJson(OVERLAY_TARGET_JSON, null);
+  }
+  return null;
 }
 
 function getLiveSession(tournamentId, matchId) {
@@ -2074,16 +2085,19 @@ const ytPoller = {
 
 // Socket.io Real-time Events
 io.on('connection', (socket) => {
-  const requestedTournamentId = String(socket.handshake.query?.tournamentId || '');
+  const fixedOverlayTarget = socket.handshake.query?.followOverlay === '1' ? currentOverlayTarget() : null;
+  socket.emit('overlay:target', currentOverlayTarget());
+  const requestedTournamentId = String(fixedOverlayTarget?.tournamentId || socket.handshake.query?.tournamentId || '');
   if (requestedTournamentId && !tournamentsStore.list.some((item) => item.id === requestedTournamentId)) {
     socket.emit('live:error', { message: 'Turnamen tidak ditemukan.' });
     socket.disconnect(true);
     return;
   }
-  const requestedLiveSession = Boolean(socket.handshake.query?.matchId);
+  const requestedMatchId = String(fixedOverlayTarget?.matchId || socket.handshake.query?.matchId || '');
+  const requestedLiveSession = Boolean(requestedMatchId);
   const liveSession = getLiveSession(
-    String(socket.handshake.query?.tournamentId || ''),
-    String(socket.handshake.query?.matchId || '')
+    requestedTournamentId,
+    requestedMatchId
   );
   if (requestedLiveSession && !liveSession) {
     socket.emit('live:error', { message: 'Pertandingan tidak ditemukan.' });
@@ -2154,6 +2168,26 @@ io.on('connection', (socket) => {
     socket.data.isAdmin = false;
     syncSocketAdminRoom(socket, false);
     ack?.({ ok: true });
+  });
+
+  socket.on('overlay:set-target', ({ tournamentId, matchId } = {}, ack) => {
+    const targetTournamentId = String(tournamentId || '');
+    const targetMatchId = String(matchId || '');
+    if (!targetTournamentId && !targetMatchId) {
+      overlayTarget = null;
+      saveJson(OVERLAY_TARGET_JSON, null);
+      io.emit('overlay:target', null);
+      ack?.({ ok: true, target: null });
+      return;
+    }
+    if (!findLiveMatch(targetTournamentId, targetMatchId)) {
+      ack?.({ ok: false, error: 'Match turnamen tidak ditemukan.' });
+      return;
+    }
+    overlayTarget = { tournamentId: targetTournamentId, matchId: targetMatchId };
+    saveJson(OVERLAY_TARGET_JSON, overlayTarget);
+    io.emit('overlay:target', overlayTarget);
+    ack?.({ ok: true, target: overlayTarget });
   });
 
   socket.emit('state:update', {
@@ -2978,6 +3012,7 @@ io.on('connection', (socket) => {
       updatedAt: Date.now()
     });
     tournamentsStore.list[idx] = merged;
+    if (overlayTarget?.tournamentId === merged.id && !currentOverlayTarget()) io.emit('overlay:target', null);
     const stateTouched = syncActiveMatchFromTournament(merged);
     if (stateTouched) persistAndBroadcast(io);
     persistAndBroadcastTournaments();
@@ -2987,6 +3022,11 @@ io.on('connection', (socket) => {
 
   socket.on('tournaments:delete', ({ id } = {}, ack) => {
     tournamentsStore.list = tournamentsStore.list.filter((t) => t.id !== id);
+    if (overlayTarget?.tournamentId === id) {
+      overlayTarget = null;
+      saveJson(OVERLAY_TARGET_JSON, null);
+      io.emit('overlay:target', null);
+    }
     if (broadcastProfiles[id]) {
       delete broadcastProfiles[id];
       saveJson(BROADCAST_PROFILES_JSON, broadcastProfiles);

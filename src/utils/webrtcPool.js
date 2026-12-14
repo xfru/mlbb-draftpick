@@ -43,6 +43,9 @@ function detachSocketListeners() {
 function attachSocketListeners(socket) {
   if (!socket) return;
   if (attachedSocket === socket && globalListenersAttached) return;
+  if (attachedSocket && attachedSocket !== socket) {
+    slotEntries.forEach((entry) => cleanupPeer(entry, true));
+  }
   detachSocketListeners();
   attachedSocket = socket;
   socket.on('cam:sender-available', handleSenderAvailable);

@@ -16,21 +16,26 @@ export function DraftProvider({ children }) {
   const [publicTournamentsList, setPublicTournamentsList] = useState([]);
   const [liveSessions, setLiveSessions] = useState([]);
   const [broadcastProfileStatus, setBroadcastProfileStatus] = useState(null);
+  const [overlayTarget, setOverlayTarget] = useState(null);
+  const [overlayRevision, setOverlayRevision] = useState(0);
   const [landingConfig, setLandingConfig] = useState(null);
   const [clockOffset, setClockOffset] = useState(0);
   const [camStatus, setCamStatus] = useState({ blue: false, red: false });
   const [ytChatFeed, setYtChatFeed] = useState([]);
   const [ytStatus, setYtStatus] = useState({ status: 'idle', message: 'Belum terhubung', videoId: '' });
   const socketRef = useRef(null);
+  const lastFollowTargetRef = useRef(undefined);
   const selectedTournamentRef = useRef(new URLSearchParams(window.location.search).get('tournamentId') || null);
-
+  const followMainOverlay = (window.location.pathname === '/overlay' || /^\/cam\/[^/]+$/.test(window.location.pathname)) &&
+    !new URLSearchParams(window.location.search).has('tournamentId') &&
+    !new URLSearchParams(window.location.search).has('matchId');
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tournamentId = params.get('tournamentId');
     const matchId = params.get('matchId');
     const s = io({
       transports: ['websocket', 'polling'],
-      query: tournamentId ? { tournamentId, ...(matchId ? { matchId } : {}) } : {},
+      query: followMainOverlay ? { followOverlay: '1' } : tournamentId ? { tournamentId, ...(matchId ? { matchId } : {}) } : {},
       auth: (cb) => cb({ token: getAdminToken() })
     });
     socketRef.current = s;
@@ -80,6 +85,18 @@ export function DraftProvider({ children }) {
     s.on('live:sessions', (list) => {
       if (Array.isArray(list)) setLiveSessions(list);
     });
+    s.on('overlay:target', (target) => {
+      const next = target?.tournamentId && target?.matchId ? target : null;
+      setOverlayTarget((prev) => prev?.tournamentId === next?.tournamentId && prev?.matchId === next?.matchId ? prev : next);
+      if (followMainOverlay) {
+        selectedTournamentRef.current = next?.tournamentId || null;
+        const targetKey = next ? `${next.tournamentId}:${next.matchId}` : '';
+        if (lastFollowTargetRef.current !== undefined && lastFollowTargetRef.current !== targetKey) {
+          setOverlayRevision((revision) => revision + 1);
+        }
+        lastFollowTargetRef.current = targetKey;
+      }
+    });
     s.on('broadcast-profile:status', (status) => {
       if (status && (!tournamentId || status.tournamentId === tournamentId)) setBroadcastProfileStatus(status);
     });
@@ -118,7 +135,7 @@ export function DraftProvider({ children }) {
     return () => {
       s.disconnect();
     };
-  }, []);
+  }, [followMainOverlay, overlayRevision]);
 
   const heroMap = useMemo(() => {
     const map = new Map();
@@ -173,6 +190,7 @@ export function DraftProvider({ children }) {
         publicTournamentsList,
         liveSessions,
         broadcastProfileStatus,
+        overlayTarget,
         landingConfig,
         clockOffset,
         camStatus,

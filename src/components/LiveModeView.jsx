@@ -508,7 +508,7 @@ export default function LiveModeView({
   adminTheme = 'dark',
   onToggleAdminTheme
 }) {
-  const { broadcastProfileStatus } = useDraft();
+  const { broadcastProfileStatus, overlayTarget } = useDraft();
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [modalTab, setModalTab] = useState('schedule'); // 'schedule' | 'quick'
   const [showCompletedMatches, setShowCompletedMatches] = useState(false);
@@ -2133,10 +2133,16 @@ export default function LiveModeView({
                     ? `Disimpan ${new Date(broadcastProfileStatus.savedAt).toLocaleString('id-ID')}`
                     : 'Belum ada profil tersimpan'}
                 </div>
+                <div className="text-[11px] text-white/55 mt-1">
+                  /overlay: {overlayTarget?.tournamentId === activeRef?.tournamentId && overlayTarget?.matchId === activeRef?.matchId
+                    ? 'Match ini sedang tayang'
+                    : overlayTarget?.matchId ? `Match ${overlayTarget.matchId} sedang tayang` : 'Belum memilih match'}
+                </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={saveTournamentProfile} className="px-2.5 py-1.5 rounded-md border border-sky-400/40 text-sky-200 text-[11px] hover:bg-sky-400/10">Simpan Profil</button>
                 <button type="button" onClick={applyTournamentProfile} disabled={!broadcastProfileStatus?.savedAt || broadcastProfileStatus.tournamentId !== state.match.activeMatchRef.tournamentId} className="px-2.5 py-1.5 rounded-md border border-white/20 text-white text-[11px] hover:bg-white/10 disabled:opacity-40">Terapkan Profil</button>
+                <button type="button" disabled={overlayTarget?.tournamentId === activeRef?.tournamentId && overlayTarget?.matchId === activeRef?.matchId} onClick={() => emit('overlay:set-target', { tournamentId: activeRef.tournamentId, matchId: activeRef.matchId }, (result) => showToast(result?.ok ? 'Match ini sekarang tayang di /overlay OBS.' : result?.error || 'Gagal memindahkan output OBS.'))} className="px-2.5 py-1.5 rounded-md border border-emerald-400/40 text-emerald-200 text-[11px] hover:bg-emerald-400/10 disabled:opacity-40">Tayangkan di /overlay</button>
               </div>
             </div>
           )}

@@ -22,7 +22,7 @@ import LiveModeView from '../components/LiveModeView.jsx';
 import CameraQrCode from '../components/CameraQrCode.jsx';
 import { adminFetch, clearAdminToken } from '../utils/adminAuth.js';
 import { CAMERA_SLOTS } from '../constants/cameras.js';
-import { cameraSessionQuery, SHARED_CAMERA_SLOTS } from '../utils/cameraLinks.js';
+import { cameraSessionQuery } from '../utils/cameraLinks.js';
 
 export default function AdminPage() {
   const {
@@ -297,10 +297,16 @@ export default function AdminPage() {
       : []),
     {
       key: 'obs',
-      label: 'OBS Browser Source (1920×1080)',
+      label: 'OBS Output Utama (link tetap, 1920×1080)',
+      url: `${baseOrigin}/overlay`,
+      href: '/overlay'
+    },
+    ...(liveQuery ? [{
+      key: 'obs-match',
+      label: 'OBS Match Ini (siaran paralel)',
       url: `${baseOrigin}/overlay${liveQuery}`,
       href: `/overlay${liveQuery}`
-    },
+    }] : []),
     {
       key: 'tiktok',
       label: 'TikTok / Shorts Vertical (1080×1920)',
@@ -509,13 +515,14 @@ export default function AdminPage() {
 
                       <div className="pt-1.5 border-t border-white/[0.08] space-y-1.5">
                         <div className="text-[10px] font-medium uppercase tracking-wider text-white/45 px-1">
-                          Link Kamera HP / Laptop (/cam/:slot)
+                          Kamera Output Utama (/cam/:slot) · ikuti /overlay
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
                           {CAMERA_SLOTS.map((slot) => {
                             const online = Boolean(camStatus?.[slot.id]);
-                            const camUrl = `${httpsLanOrigin || lanOrigin}/cam/${slot.id}${cameraSessionQuery(slot.id)}`;
-                            const needsMatch = !SHARED_CAMERA_SLOTS.has(slot.id) && !liveParams.get('matchId');
+                            const camUrl = `${httpsLanOrigin || lanOrigin}/cam/${slot.id}`;
+                            const scopedQuery = cameraSessionQuery(slot.id);
+                            const matchCamUrl = scopedQuery ? `${httpsLanOrigin || lanOrigin}/cam/${slot.id}${scopedQuery}` : '';
                             return (
                               <div
                                 key={slot.id}
@@ -530,7 +537,6 @@ export default function AdminPage() {
                                   <span className="truncate">{slot.shortLabel}</span>
                                 </span>
                                 <div className="flex items-center gap-1 shrink-0">
-                                  {needsMatch ? <span className="text-[9px] text-white/40">Pilih match</span> : <>
                                   <button
                                     type="button"
                                     onClick={() => copyText(camUrl, `cam-${slot.id}`)}
@@ -544,7 +550,7 @@ export default function AdminPage() {
                                     )}
                                   </button>
                                   <a
-                                    href={`/cam/${slot.id}${cameraSessionQuery(slot.id)}`}
+                                    href={`/cam/${slot.id}`}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="p-1 rounded bg-white/[0.05] hover:bg-white/[0.12] text-white/75"
@@ -560,7 +566,11 @@ export default function AdminPage() {
                                   >
                                     <QrCode className="w-2.5 h-2.5" />
                                   </button>
-                                  </>}
+                                  {matchCamUrl && (
+                                    <button type="button" onClick={() => setQrCamera({ label: `${slot.label} · match ini`, url: matchCamUrl })} className="px-1 rounded bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 text-[9px]" title={`QR khusus match ${slot.label}`}>
+                                      M
+                                    </button>
+                                  )}
                                 </div>
                               </div>
                             );

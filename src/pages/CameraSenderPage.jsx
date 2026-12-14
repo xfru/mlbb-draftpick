@@ -114,7 +114,9 @@ function CameraSenderContent() {
   const tournamentOnly = new URLSearchParams(window.location.search).has('tournamentId') &&
     !new URLSearchParams(window.location.search).has('matchId');
   const slotMeta = CAMERA_SLOT_MAP[safeSlot];
-  const { socket, state, heroMap, clockOffset, camStatus, connected, authenticateSocket, emit } = useDraft();
+  const { socket, state, heroMap, clockOffset, camStatus, connected, authenticateSocket, overlayTarget, emit } = useDraft();
+  const cameraParams = new URLSearchParams(window.location.search);
+  const followsMainOutput = !cameraParams.has('tournamentId') && !cameraParams.has('matchId');
   const [httpsPort, setHttpsPort] = useState(3443);
   useEffect(() => {
     adminFetch('/api/network').then((response) => response.ok ? response.json() : null)
@@ -832,6 +834,8 @@ function CameraSenderContent() {
     if (!socket) return;
 
     const pendingIceMap = new Map();
+    let registrationRetryTimer = null;
+    let registrationRetries = 0;
 
     const createOfferForWatcher = async ({ slot: s, watcherId }) => {
       const sendStream = outboundStreamRef.current || streamRef.current;
@@ -925,19 +929,38 @@ function CameraSenderContent() {
 
     // Auto re-register camera on socket reconnect so network blips never drop the feed
     const onSocketReconnect = async () => {
-      if (!streamingRef.current || !streamRef.current) return;
+      if (!socket.connected || !streamingRef.current || !streamRef.current) return;
+      setReconnecting(true);
+      stopAllPeers();
       if (authenticateSocket) {
-        await authenticateSocket();
+        const auth = await authenticateSocket();
+        if (!auth?.ok) {
+          setErrorMsg('Sesi Admin kamera tidak aktif. Masuk kembali agar kamera tersambung.');
+          return;
+        }
       }
-      await registerSenderWithServer(lockedRef.current);
+      const result = await registerSenderWithServer(lockedRef.current);
+      if (result?.ok) {
+        registrationRetries = 0;
+        setReconnecting(false);
+        setErrorMsg('');
+      } else {
+        setErrorMsg(result?.error || 'Kamera belum berhasil tersambung ke match baru.');
+        if (registrationRetries < 3) {
+          registrationRetries += 1;
+          registrationRetryTimer = setTimeout(onSocketReconnect, 1500);
+        }
+      }
     };
 
     socket.on('cam:watcher-joined', createOfferForWatcher);
     socket.on('cam:answer', onAnswer);
     socket.on('cam:ice', onIce);
     socket.on('connect', onSocketReconnect);
+    if (socket.connected && streamingRef.current) onSocketReconnect();
 
     return () => {
+      if (registrationRetryTimer) clearTimeout(registrationRetryTimer);
       socket.off('cam:watcher-joined', createOfferForWatcher);
       socket.off('cam:answer', onAnswer);
       socket.off('cam:ice', onIce);
@@ -976,6 +999,11 @@ function CameraSenderContent() {
               <span className="text-xs sm:text-sm font-bold text-white truncate hidden sm:inline">
                 {team?.name || slotMeta.usage}
               </span>
+              {followsMainOutput && (
+                <span className="text-[9.5px] text-sky-200/80">
+                  Output utama · {overlayTarget?.matchId ? `Match ${overlayTarget.matchId}` : 'menunggu match'}
+                </span>
+              )}
               {streaming ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#25c471]/20 border border-[#25c471]/50 text-[#4be392] font-mono text-[9.5px] font-bold uppercase">
                   <Radio className="w-3 h-3 animate-pulse" />
