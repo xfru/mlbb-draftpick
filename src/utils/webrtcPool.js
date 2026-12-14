@@ -76,6 +76,16 @@ function cleanupPeer(entry, clearStream = true) {
     clearTimeout(entry.idleCloseTimer);
     entry.idleCloseTimer = null;
   }
+  if (entry.disconnectTimer) {
+    clearTimeout(entry.disconnectTimer);
+    entry.disconnectTimer = null;
+  }
+  if (entry.healthTimer) {
+    clearInterval(entry.healthTimer);
+    entry.healthTimer = null;
+  }
+  entry.lastFramesDecoded = -1;
+  entry.stalledChecks = 0;
   entry.remoteDescReady = false;
   entry.pendingIce = [];
   entry.senderId = null;
@@ -190,15 +200,76 @@ async function handleOffer({ from, slot, sdp }) {
 
   pc.onconnectionstatechange = () => {
     if (entry.pc !== pc) return;
-    if (
-      pc.connectionState === 'disconnected' ||
-      pc.connectionState === 'failed' ||
-      pc.connectionState === 'closed'
-    ) {
-      entry.stream = null;
-      notifySubscribers(entry);
-      if (pc.connectionState !== 'closed') {
+    if (pc.connectionState === 'connected') {
+      if (entry.disconnectTimer) {
+        clearTimeout(entry.disconnectTimer);
+        entry.disconnectTimer = null;
+      }
+      entry.stalledChecks = 0;
+      if (entry.stream) {
+        notifySubscribers(entry);
+      }
+      // Start lightweight video stall watchdog (auto-recovers if stream freezes/goes black while connected)
+      if (!entry.healthTimer) {
+        entry.healthTimer = setInterval(async () => {
+          if (entry.pc !== pc || entry.subscribers.size === 0) return;
+          const vTrack = entry.stream?.getVideoTracks?.()[0];
+          if (!vTrack || vTrack.readyState === 'ended') {
+            cleanupPeer(entry, false);
+            requestWatch(entry);
+            return;
+          }
+          try {
+            const stats = await pc.getStats();
+            let frames = null;
+            stats.forEach((rep) => {
+              if (rep.type === 'inbound-rtp' && rep.kind === 'video') {
+                frames = Number(rep.framesDecoded ?? rep.bytesReceived ?? 0);
+              }
+            });
+            if (frames !== null) {
+              if (entry.lastFramesDecoded >= 0 && frames <= entry.lastFramesDecoded) {
+                entry.stalledChecks += 1;
+                if (entry.stalledChecks >= 2) {
+                  cleanupPeer(entry, false);
+                  requestWatch(entry);
+                }
+              } else {
+                entry.lastFramesDecoded = frames;
+                entry.stalledChecks = 0;
+              }
+            }
+          } catch {}
+        }, 4000);
+      }
+      return;
+    }
+
+    if (pc.connectionState === 'disconnected') {
+      // Grace period (3s): transient Wi-Fi blips recover without blanking the camera!
+      if (!entry.disconnectTimer) {
+        entry.disconnectTimer = setTimeout(() => {
+          entry.disconnectTimer = null;
+          if (entry.pc === pc && pc.connectionState !== 'connected' && entry.subscribers.size > 0) {
+            cleanupPeer(entry, false);
+            requestWatch(entry);
+          }
+        }, 3000);
+      }
+      return;
+    }
+
+    if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+      if (entry.disconnectTimer) {
+        clearTimeout(entry.disconnectTimer);
+        entry.disconnectTimer = null;
+      }
+      if (pc.connectionState === 'failed') {
+        cleanupPeer(entry, false);
         scheduleReconnect(entry);
+      } else {
+        entry.stream = null;
+        notifySubscribers(entry);
       }
     }
   };
@@ -206,6 +277,7 @@ async function handleOffer({ from, slot, sdp }) {
   pc.oniceconnectionstatechange = () => {
     if (entry.pc !== pc) return;
     if (pc.iceConnectionState === 'failed') {
+      cleanupPeer(entry, false);
       scheduleReconnect(entry);
     }
   };
@@ -277,6 +349,10 @@ export function subscribeCameraStream(socket, slot, onStream) {
       retryTimer: null,
       watchdogTimer: null,
       idleCloseTimer: null,
+      disconnectTimer: null,
+      healthTimer: null,
+      lastFramesDecoded: -1,
+      stalledChecks: 0,
       subscribers: new Set()
     };
     slotEntries.set(slot, entry);

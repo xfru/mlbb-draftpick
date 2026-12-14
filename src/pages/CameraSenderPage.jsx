@@ -731,10 +731,10 @@ function CameraSenderContent() {
     clearRetryTimer();
     setReconnecting(true);
     retryTimerRef.current = setTimeout(() => {
-      if (!manualStopRef.current && lockedRef.current) {
-        startCamera(selectedDeviceRef.current, { autoLock: true, isRecover: true });
+      if (!manualStopRef.current) {
+        startCamera(selectedDeviceRef.current, { autoLock: lockedRef.current, isRecover: true });
       }
-    }, 1800);
+    }, 1500);
   };
 
   const startCamera = async (
@@ -806,11 +806,9 @@ function CameraSenderContent() {
 
       if (videoTrack) {
         videoTrack.onended = () => {
-          if (!manualStopRef.current && lockedRef.current) {
-            setErrorMsg('Sinyal kamera sempat terputus — sistem Lock sedang menyambungkan ulang otomatis...');
+          if (!manualStopRef.current) {
+            setErrorMsg('Sinyal kamera sempat terputus — menyambungkan ulang otomatis...');
             scheduleAutoRecover();
-          } else if (!manualStopRef.current) {
-            setStreaming(false);
           }
         };
       }
@@ -906,16 +904,37 @@ function CameraSenderContent() {
         }
       };
 
+      let disconnectGraceTimer = null;
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'connected') {
+          if (disconnectGraceTimer) {
+            clearTimeout(disconnectGraceTimer);
+            disconnectGraceTimer = null;
+          }
           applyQuality();
+        } else if (pc.connectionState === 'disconnected') {
+          if (!disconnectGraceTimer) {
+            disconnectGraceTimer = setTimeout(() => {
+              disconnectGraceTimer = null;
+              if (peersRef.current.get(watcherId) === pc && pc.connectionState !== 'connected') {
+                try { pc.close(); } catch {}
+                peersRef.current.delete(watcherId);
+                pendingIceMap.delete(watcherId);
+                setViewerCount(peersRef.current.size);
+              }
+            }, 4000);
+          }
         } else if (
-          pc.connectionState === 'disconnected' ||
           pc.connectionState === 'failed' ||
           pc.connectionState === 'closed'
         ) {
+          if (disconnectGraceTimer) {
+            clearTimeout(disconnectGraceTimer);
+            disconnectGraceTimer = null;
+          }
           // CRITICAL: Only delete if THIS exact pc is still the active one for watcherId!
           if (peersRef.current.get(watcherId) === pc) {
+            try { pc.close(); } catch {}
             peersRef.current.delete(watcherId);
             pendingIceMap.delete(watcherId);
             setViewerCount(peersRef.current.size);
