@@ -14,7 +14,7 @@ export const AUDIO_PRESETS = {
     hpfHz: 100,
     deMudDb: -2.5,
     clarityDb: 3.5,
-    gateThreshold: 14, // 0..50
+    gateThreshold: 6, // 0..50 (gentle so normal voices are never muted)
     compressor: true,
     gainPct: 125
   },
@@ -25,7 +25,7 @@ export const AUDIO_PRESETS = {
     hpfHz: 135,
     deMudDb: -3.5,
     clarityDb: 4.0,
-    gateThreshold: 26,
+    gateThreshold: 18,
     compressor: true,
     gainPct: 135
   },
@@ -36,7 +36,7 @@ export const AUDIO_PRESETS = {
     hpfHz: 95,
     deMudDb: -2.0,
     clarityDb: 4.5,
-    gateThreshold: 16,
+    gateThreshold: 6,
     compressor: true,
     gainPct: 185
   },
@@ -72,9 +72,15 @@ export function createBroadcastAudioChain(rawStream, initialOpts = {}, onMeter) 
   if (!AudioCtx) return null;
 
   const ctx = new AudioCtx({ latencyHint: 'interactive' });
-  if (ctx.state === 'suspended') {
-    ctx.resume().catch(() => {});
-  }
+  const ensureResumed = () => {
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+  };
+  ensureResumed();
+  window.addEventListener('pointerdown', ensureResumed, { passive: true });
+  window.addEventListener('touchstart', ensureResumed, { passive: true });
+  window.addEventListener('keydown', ensureResumed, { passive: true });
 
   const source = ctx.createMediaStreamSource(new MediaStream([audioTracks[0]]));
 
@@ -167,16 +173,19 @@ export function createBroadcastAudioChain(rawStream, initialOpts = {}, onMeter) 
 
   applyParams();
 
-  // Real-time Noise Gate & VU Meter loop
+  // Real-time Noise Gate & VU Meter loop (setInterval instead of rAF so background tabs NEVER freeze gate closed!)
   const gateBuf = new Uint8Array(gateAnalyser.frequencyBinCount);
   const postBuf = new Uint8Array(postAnalyser.frequencyBinCount);
   let gateOpen = true;
   let lastOpenAt = performance.now();
-  let rafId = null;
+  let intervalId = null;
   let destroyed = false;
 
   const tick = () => {
     if (destroyed) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
     gateAnalyser.getByteTimeDomainData(gateBuf);
     let preSum = 0;
     for (let i = 0; i < gateBuf.length; i++) {
@@ -193,12 +202,12 @@ export function createBroadcastAudioChain(rawStream, initialOpts = {}, onMeter) 
     } else if (prePct >= thresh) {
       gateOpen = true;
       lastOpenAt = nowMs;
-    } else if (nowMs - lastOpenAt > 220) {
-      // 220ms hold time prevents choppy word endings
+    } else if (nowMs - lastOpenAt > 300) {
+      // 300ms hold time prevents choppy word endings
       gateOpen = false;
     }
 
-    const targetGate = gateOpen ? 1 : 0.02;
+    const targetGate = gateOpen ? 1 : 0.05;
     gateGain.gain.setTargetAtTime(targetGate, ctx.currentTime, gateOpen ? 0.012 : 0.09);
 
     // Post-processed VU & Peak
@@ -216,21 +225,23 @@ export function createBroadcastAudioChain(rawStream, initialOpts = {}, onMeter) 
     if (onMeter) {
       onMeter({ level: postPct, gateOpen: !opts.muted && gateOpen, clipping });
     }
-
-    rafId = requestAnimationFrame(tick);
   };
-  rafId = requestAnimationFrame(tick);
+  intervalId = setInterval(tick, 50);
+  tick();
 
   return {
     outputTrack: dest.stream.getAudioTracks()[0] || null,
     updateOptions(patch = {}) {
       opts = { ...opts, ...patch };
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      ensureResumed();
       applyParams();
     },
     destroy() {
       destroyed = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      if (intervalId) clearInterval(intervalId);
+      window.removeEventListener('pointerdown', ensureResumed);
+      window.removeEventListener('touchstart', ensureResumed);
+      window.removeEventListener('keydown', ensureResumed);
       try {
         source.disconnect();
         ctx.close();

@@ -30,9 +30,11 @@ export default function LiveCameraFeed({
   const isImageStream = /\.(mjpg|mjpeg|jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(
     trimmedUrl
   );
-  // Single clean WebRTC connection handles BOTH video and audio when camera is visible!
-  // Always muted in /admin preview (forceMuted=true), unmuted in /overlay when audioEnabled=true.
-  const shouldMute = forceMuted || !audioEnabled;
+  // On /overlay, PersistentCameraAudio provides a single continuous zero-echo audio bus across ALL scenes.
+  // Always muted in /admin preview (forceMuted=true) and on /overlay (handled by PersistentCameraAudio).
+  const handledByOverlayAudioBus =
+    typeof window !== 'undefined' && window.location.pathname === '/overlay';
+  const shouldMute = forceMuted || handledByOverlayAudioBus || !audioEnabled;
   const clampedVol = Math.max(0, Math.min(1, Number(volume) || 0));
   const shouldMuteRef = useRef(shouldMute);
   const clampedVolRef = useRef(clampedVol);

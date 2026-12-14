@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useDraft } from '../context/DraftContext.jsx';
 import OverlayCanvas from '../components/OverlayCanvas.jsx';
+import PersistentCameraAudio from '../components/PersistentCameraAudio.jsx';
 
 export default function OverlayPage() {
   const { state, heroMap, clockOffset } = useDraft();
@@ -25,6 +26,13 @@ export default function OverlayPage() {
 
   return (
     <div className="w-screen h-screen overflow-hidden bg-transparent">
+      {state && (
+        <PersistentCameraAudio
+          state={state}
+          onlyWhenVisible={false}
+          showUnlockPrompt={true}
+        />
+      )}
       <OverlayCanvas
         state={state}
         heroMap={heroMap}

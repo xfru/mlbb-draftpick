@@ -32,6 +32,9 @@ function SlotAudioReceiver({ slot, volume = 0.85, onAutoplayBlocked }) {
         el.srcObject = null;
         return;
       }
+      stream.getAudioTracks().forEach((t) => {
+        t.enabled = true;
+      });
       if (el.srcObject !== stream) {
         el.srcObject = stream;
       }
@@ -40,6 +43,14 @@ function SlotAudioReceiver({ slot, volume = 0.85, onAutoplayBlocked }) {
       el.play().catch((err) => {
         if (err?.name === 'NotAllowedError') {
           onAutoplayBlocked?.();
+        } else if (err?.name === 'AbortError') {
+          setTimeout(() => {
+            if (audioRef.current === el && el.srcObject) {
+              el.muted = false;
+              el.volume = volRef.current;
+              el.play().catch(() => {});
+            }
+          }, 100);
         }
       });
     });
