@@ -51,6 +51,9 @@ const TOURNAMENTS_JSON = path.join(DATA_DIR, 'tournaments.json');
 const ADMIN_AUTH_JSON = path.join(DATA_DIR, 'admin-auth.json');
 const ADMIN_SESSIONS_JSON = path.join(DATA_DIR, 'admin-sessions.json');
 const LANDING_JSON = path.join(DATA_DIR, 'landing.json');
+const CUSTOM_KEYS_JSON = path.join(DATA_DIR, 'custom-keys.json');
+const MACROS_JSON = path.join(DATA_DIR, 'macros.json');
+const SOUNDBOARD_JSON = path.join(DATA_DIR, 'soundboard.json');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 [DATA_DIR, UPLOADS_DIR, HEROES_DIR, HEROES_CUSTOM_DIR].forEach((dir) => {
@@ -183,6 +186,114 @@ export const DEFAULT_BROADCAST = {
   cameraTransition: true,
   draftSfxEnabled: false, // Default OFF: use pure MLBB in-game audio during Draft Pick
   stingerSfxEnabled: true, // Default ON: keep Stinger Transition sound effects active
+  activeCustomKeyId: '',
+  soundboardVolume: 0.85,
+  proScenes: {
+    postMatch: {
+      title: 'POST-MATCH STATISTICS',
+      subtitle: 'GAME SUMMARY & TEAM PERFORMANCE',
+      blueDmg: '142.5K',
+      redDmg: '118.2K',
+      blueDmgTaken: '198.0K',
+      redDmgTaken: '224.6K',
+      mvpName: ''
+    },
+    headToHead: {
+      title: 'HEAD TO HEAD',
+      subtitle: 'TEAM COMPARISON & SEASON RECORD',
+      blueWinRate: '68%',
+      redWinRate: '62%',
+      blueAvgTime: '14:20',
+      redAvgTime: '15:45',
+      blueFirstBlood: '64%',
+      redFirstBlood: '58%'
+    },
+    interview: {
+      camSlot: 'casterFull',
+      guestName: 'PLAYER MVP',
+      guestTeam: 'WINNER TEAM',
+      guestRole: 'GOLD LANER',
+      topic: 'POST-MATCH WINNER INTERVIEW'
+    },
+    sponsor: {
+      title: 'OFFICIAL PARTNER & SPONSOR',
+      subtitle: 'DIDUKUNG OLEH MITRA RESMI KG2 ESPORTS',
+      mediaType: 'poster', // 'poster' | 'image' | 'video'
+      mediaUrl: '',
+      ctaText: 'SCAN QR UNTUK PROMO SPESIAL',
+      qrUrl: '',
+      loop: true,
+      muted: false,
+      volume: 80
+    },
+    replay: {
+      label: 'INSTANT REPLAY',
+      moment: 'KEY TEAMFIGHT HIGHLIGHT',
+      badge: 'REPLAY'
+    },
+    metaStats: {
+      title: 'TOURNAMENT META STATS',
+      subtitle: 'TOP PICKED & BANNED HEROES',
+      topPicks: [
+        { heroId: 'mlbb-126', picks: 14, winRate: '64%' },
+        { heroId: 'mlbb-117', picks: 12, winRate: '58%' },
+        { heroId: 'mlbb-125', picks: 11, winRate: '61%' },
+        { heroId: 'mlbb-122', picks: 10, winRate: '55%' },
+        { heroId: 'mlbb-105', picks: 9, winRate: '67%' }
+      ],
+      topBans: [
+        { heroId: 'mlbb-127', bans: 18 },
+        { heroId: 'mlbb-128', bans: 15 },
+        { heroId: 'mlbb-129', bans: 13 },
+        { heroId: 'mlbb-118', bans: 11 },
+        { heroId: 'mlbb-119', bans: 9 }
+      ]
+    },
+    giveaway: {
+      badge: 'LIVE GIVEAWAY & VOTING',
+      title: 'IKUTI GIVEAWAY DIAMOND MLBB!',
+      subtitle: 'Scan QR Code di samping atau kunjungi link di bawah untuk berpartisipasi.',
+      code: 'KG2CLASH-S1',
+      url: 'https://kg2esports.id',
+      prize: '1000+ DIAMONDS & MERCHANDISE'
+    },
+    brBooyah: {
+      gameLabel: 'BOOYAH!',
+      teamName: 'SQUAD CHAMPION',
+      kills: 16,
+      placementPts: 12,
+      totalPts: 28,
+      matchLabel: 'MATCH 1 · BERMUDA'
+    }
+  },
+  quickTriggers: {
+    lowerThird: {
+      visible: false,
+      title: 'CASTER DESK LIVE',
+      subtitle: 'KG2 CLASH INTERNAL LEAGUE',
+      position: 'left'
+    },
+    ticker: {
+      visible: false,
+      label: 'BREAKING NEWS',
+      text: 'Saksikan seluruh pertandingan KG2 Clash Internal League secara live! Subscribe & dukung tim favoritmu di kolom chat!'
+    },
+    qrCard: {
+      visible: false,
+      title: 'VOTE MVP SEKARANG',
+      subtitle: 'Scan QR dengan HP kamu',
+      url: 'https://kg2esports.id',
+      position: 'top-right'
+    },
+    hypeBanner: {
+      id: '',
+      type: 'first-blood',
+      label: 'FIRST BLOOD!',
+      sub: '',
+      shownAt: 0,
+      durationMs: 4500
+    }
+  },
   popups: {
     comment: {
       visible: false,
@@ -460,6 +571,87 @@ export const DEFAULT_LANDING_CONFIG = {
   socialInstagram: 'https://instagram.com',
   socialYoutube: 'https://youtube.com'
 };
+
+const DEFAULT_MACROS = [
+  {
+    id: 'macro-draft',
+    name: 'Masuk Draft Pick',
+    desc: 'Stinger → Draft Pick → Nyalakan BGM Draft → Unmute Caster 1 & 2',
+    accent: '#25c471',
+    isPreset: true,
+    steps: [
+      { type: 'scene', scene: 'draft', withStinger: true },
+      { type: 'bgm', audioKey: 'draft', enabled: true },
+      { type: 'mic', slot: 'caster1', enabled: true },
+      { type: 'mic', slot: 'caster2', enabled: true }
+    ]
+  },
+  {
+    id: 'macro-ingame',
+    name: 'Masuk In-Game Live',
+    desc: 'Stinger → Header + Tim → Matikan BGM → Unmute Caster',
+    accent: '#38bdf8',
+    isPreset: true,
+    steps: [
+      { type: 'scene', scene: 'ingame', withStinger: true },
+      { type: 'bgm', audioKey: 'draft', enabled: false },
+      { type: 'mic', slot: 'caster1', enabled: true },
+      { type: 'mic', slot: 'caster2', enabled: true }
+    ]
+  },
+  {
+    id: 'macro-break',
+    name: 'Jeda Antar Game (BO3/BO5)',
+    desc: 'Stinger → Skor Tengah → Nyalakan BGM Jeda',
+    accent: '#d4b675',
+    isPreset: true,
+    steps: [
+      { type: 'scene', scene: 'break-score', withStinger: true },
+      { type: 'bgm', audioKey: 'break-center', enabled: true }
+    ]
+  },
+  {
+    id: 'macro-sponsor',
+    name: 'Mode Iklan / Sponsor',
+    desc: 'Stinger → Sponsor Fullscreen → Mute Semua Mic → Nyalakan BGM Sponsor',
+    accent: '#f59e0b',
+    isPreset: true,
+    steps: [
+      { type: 'mic', slot: 'all', enabled: false },
+      { type: 'scene', scene: 'sponsor-full', withStinger: true },
+      { type: 'bgm', audioKey: 'sponsor-full', enabled: true }
+    ]
+  },
+  {
+    id: 'macro-champion',
+    name: 'Selebrasi Juara #1',
+    desc: 'Stinger → Champion #1 → Putar SFX Victory Fanfare → Hype Banner',
+    accent: '#facc15',
+    isPreset: true,
+    steps: [
+      { type: 'scene', scene: 'champion', withStinger: true },
+      { type: 'sfx', sfxId: 'victory-fanfare' },
+      { type: 'hype', hypeType: 'champion', label: 'GRAND CHAMPION!', sub: 'SELAMAT KEPADA JUARA #1' }
+    ]
+  }
+];
+
+let customKeysStore = (() => {
+  const loaded = loadJson(CUSTOM_KEYS_JSON, []);
+  return Array.isArray(loaded) ? loaded : [];
+})();
+
+let macrosStore = (() => {
+  const loaded = loadJson(MACROS_JSON, null);
+  if (Array.isArray(loaded) && loaded.length > 0) return loaded;
+  saveJson(MACROS_JSON, DEFAULT_MACROS);
+  return [...DEFAULT_MACROS];
+})();
+
+let soundboardStore = (() => {
+  const loaded = loadJson(SOUNDBOARD_JSON, []);
+  return Array.isArray(loaded) ? loaded : [];
+})();
 
 let landingConfig = (() => {
   const loaded = loadJson(LANDING_JSON, null);
@@ -1760,6 +1952,28 @@ app.post('/api/upload-photo', requireAdmin, photoUpload.single('file'), (req, re
   res.json({ ok: true, url, name: req.file.originalname });
 });
 
+// ================= UNIVERSAL MEDIA UPLOAD (CUSTOM STREAM KEYS, SPONSOR VIDEO & SOUNDBOARD SFX) =================
+const mediaUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '.png').toLowerCase() || '.png';
+      const allowedExts = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.mp4', '.webm', '.mov', '.mp3', '.wav', '.ogg', '.m4a'];
+      const safeExt = allowedExts.includes(ext) ? ext : '.bin';
+      cb(null, `media-${Date.now()}-${Math.floor(Math.random() * 999)}${safeExt}`);
+    }
+  }),
+  limits: { fileSize: 60 * 1024 * 1024 } // up to 60MB
+});
+
+app.post('/api/upload-media', requireAdmin, mediaUpload.single('file'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ ok: false, error: 'File media tidak ditemukan.' });
+  }
+  const url = `/uploads/${req.file.filename}`;
+  res.json({ ok: true, url, name: req.file.originalname, mime: req.file.mimetype });
+});
+
 // ================= EXCEL TEMPLATE DOWNLOAD & AUTO-SYNC IMPORT (ADMIN ONLY) =================
 app.get('/api/excel/template', requireAdmin, (req, res) => {
   try {
@@ -2294,6 +2508,7 @@ io.on('connection', (socket) => {
     socket.emit('yt:status', yt.status);
     socket.emit('yt:chatFeed', yt.feed);
     socket.emit('live:sessions', connectedLiveSessions());
+    socket.emit('macros:update', macrosStore);
     const profileTournamentId = socket.data.selectedTournamentId || tournamentsStore.activeTournamentId;
     socket.emit('broadcast-profile:status', {
       tournamentId: profileTournamentId,
@@ -2420,6 +2635,8 @@ io.on('connection', (socket) => {
   });
   socket.emit('heroes:update', heroes);
   socket.emit('landing:update', landingConfig);
+  socket.emit('customKeys:update', customKeysStore);
+  socket.emit('soundboard:update', soundboardStore);
   socket.emit('tournament:update',
     tournamentsStore.list.find((item) => item.id === socket.data.selectedTournamentId) || getActiveTournament());
   const initialSummaries = tournamentsStore.list.map(buildTournamentSummary);
@@ -2892,6 +3109,16 @@ io.on('connection', (socket) => {
       'gf-roster-blue',
       'gf-roster-red',
       'gf-champion',
+      'post-match-stats',
+      'head-to-head',
+      'winner-interview',
+      'sponsor-full',
+      'replay-frame',
+      'meta-stats',
+      'giveaway-full',
+      'br-leaderboard',
+      'br-booyah',
+      'custom-key',
       'hidden'
     ];
     if (!allowed.includes(scene)) return;
@@ -3021,6 +3248,34 @@ io.on('connection', (socket) => {
       grandFinal: patch.grandFinal
         ? { ...DEFAULT_BROADCAST.grandFinal, ...(cur.grandFinal || {}), ...patch.grandFinal }
         : { ...DEFAULT_BROADCAST.grandFinal, ...(cur.grandFinal || {}) },
+      proScenes: (() => {
+        const basePro = DEFAULT_BROADCAST.proScenes;
+        const curPro = cur.proScenes || {};
+        const patchPro = patch.proScenes || {};
+        const merged = {};
+        Object.keys(basePro).forEach((k) => {
+          merged[k] = {
+            ...basePro[k],
+            ...(curPro[k] || {}),
+            ...(patchPro[k] || {})
+          };
+        });
+        return merged;
+      })(),
+      quickTriggers: (() => {
+        const baseQt = DEFAULT_BROADCAST.quickTriggers;
+        const curQt = cur.quickTriggers || {};
+        const patchQt = patch.quickTriggers || {};
+        const merged = {};
+        Object.keys(baseQt).forEach((k) => {
+          merged[k] = {
+            ...baseQt[k],
+            ...(curQt[k] || {}),
+            ...(patchQt[k] || {})
+          };
+        });
+        return merged;
+      })(),
       cameras: (() => {
         const nextCameras = {};
         CAMERA_SLOTS.forEach((slot) => {
@@ -3110,6 +3365,135 @@ io.on('connection', (socket) => {
     saveJson(LANDING_JSON, landingConfig);
     io.emit('landing:update', landingConfig);
     if (typeof ack === 'function') ack({ ok: true, landing: landingConfig });
+  });
+
+  // ================= CUSTOM STREAM KEYS, MACROS & SOUNDBOARD SFX =================
+  socket.on('customKeys:save', (item = {}, ack) => {
+    const id = String(item.id || `ck-${Date.now()}-${Math.floor(Math.random() * 999)}`).trim();
+    const clean = {
+      id,
+      keyCode: String(item.keyCode || `C${customKeysStore.length + 1}`).trim().slice(0, 6).toUpperCase(),
+      label: String(item.label || 'Custom Key').trim().slice(0, 32),
+      sub: String(item.sub || 'Custom Overlay').trim().slice(0, 40),
+      type: ['image', 'video', 'text', 'iframe'].includes(item.type) ? item.type : 'text',
+      mediaUrl: String(item.mediaUrl || '').trim(),
+      fit: item.fit === 'contain' ? 'contain' : 'cover',
+      loop: item.loop !== false,
+      muted: Boolean(item.muted),
+      volume: Math.max(0, Math.min(100, Number(item.volume ?? 80))),
+      badge: String(item.badge || 'KG2 STUDIO').trim().slice(0, 48),
+      title: String(item.title || item.label || 'CUSTOM OVERLAY').trim().slice(0, 120),
+      subtitle: String(item.subtitle || '').trim().slice(0, 200),
+      bullets: Array.isArray(item.bullets)
+        ? item.bullets.map((b) => String(b || '').trim()).filter(Boolean).slice(0, 6)
+        : [],
+      qrUrl: String(item.qrUrl || '').trim(),
+      accent: String(item.accent || '#25c471').trim(),
+      createdAt: item.createdAt || Date.now(),
+      updatedAt: Date.now()
+    };
+    const idx = customKeysStore.findIndex((k) => k.id === id);
+    if (idx >= 0) {
+      customKeysStore[idx] = clean;
+    } else {
+      customKeysStore.push(clean);
+    }
+    saveJson(CUSTOM_KEYS_JSON, customKeysStore);
+    io.emit('customKeys:update', customKeysStore);
+    ack?.({ ok: true, item: clean });
+  });
+
+  socket.on('customKeys:delete', ({ id } = {}, ack) => {
+    if (!id) return ack?.({ ok: false });
+    customKeysStore = customKeysStore.filter((k) => k.id !== id);
+    saveJson(CUSTOM_KEYS_JSON, customKeysStore);
+    io.emit('customKeys:update', customKeysStore);
+    ack?.({ ok: true });
+  });
+
+  socket.on('customKeys:reorder', ({ ids } = {}, ack) => {
+    if (!Array.isArray(ids)) return ack?.({ ok: false });
+    const map = new Map(customKeysStore.map((k) => [k.id, k]));
+    const next = [];
+    ids.forEach((id) => {
+      if (map.has(id)) {
+        next.push(map.get(id));
+        map.delete(id);
+      }
+    });
+    for (const rest of map.values()) next.push(rest);
+    customKeysStore = next;
+    saveJson(CUSTOM_KEYS_JSON, customKeysStore);
+    io.emit('customKeys:update', customKeysStore);
+    ack?.({ ok: true });
+  });
+
+  socket.on('macros:save', (item = {}, ack) => {
+    const id = String(item.id || `macro-${Date.now()}-${Math.floor(Math.random() * 999)}`).trim();
+    const clean = {
+      id,
+      name: String(item.name || 'Macro Baru').trim().slice(0, 48),
+      desc: String(item.desc || '').trim().slice(0, 120),
+      accent: String(item.accent || '#25c471').trim(),
+      isPreset: Boolean(item.isPreset),
+      steps: Array.isArray(item.steps) ? item.steps.slice(0, 12) : [],
+      updatedAt: Date.now()
+    };
+    const idx = macrosStore.findIndex((m) => m.id === id);
+    if (idx >= 0) {
+      macrosStore[idx] = clean;
+    } else {
+      macrosStore.push(clean);
+    }
+    saveJson(MACROS_JSON, macrosStore);
+    io.to('admins').emit('macros:update', macrosStore);
+    ack?.({ ok: true, item: clean });
+  });
+
+  socket.on('macros:delete', ({ id } = {}, ack) => {
+    if (!id) return ack?.({ ok: false });
+    macrosStore = macrosStore.filter((m) => m.id !== id);
+    saveJson(MACROS_JSON, macrosStore);
+    io.to('admins').emit('macros:update', macrosStore);
+    ack?.({ ok: true });
+  });
+
+  socket.on('soundboard:save', (item = {}, ack) => {
+    const id = String(item.id || `sfx-${Date.now()}-${Math.floor(Math.random() * 999)}`).trim();
+    const clean = {
+      id,
+      label: String(item.label || 'Custom SFX').trim().slice(0, 28),
+      url: String(item.url || '').trim(),
+      accent: String(item.accent || '#d4b675').trim(),
+      createdAt: item.createdAt || Date.now()
+    };
+    if (!clean.url) return ack?.({ ok: false, error: 'URL audio SFX wajib diisi.' });
+    const idx = soundboardStore.findIndex((s) => s.id === id);
+    if (idx >= 0) soundboardStore[idx] = clean;
+    else soundboardStore.push(clean);
+    saveJson(SOUNDBOARD_JSON, soundboardStore);
+    io.emit('soundboard:update', soundboardStore);
+    ack?.({ ok: true, item: clean });
+  });
+
+  socket.on('soundboard:delete', ({ id } = {}, ack) => {
+    if (!id) return ack?.({ ok: false });
+    soundboardStore = soundboardStore.filter((s) => s.id !== id);
+    saveJson(SOUNDBOARD_JSON, soundboardStore);
+    io.emit('soundboard:update', soundboardStore);
+    ack?.({ ok: true });
+  });
+
+  socket.on('sfx:trigger', ({ sfxId = '', customUrl = '', volume = null } = {}) => {
+    const vol = volume !== null && volume !== undefined
+      ? Math.max(0, Math.min(1, Number(volume)))
+      : Number(state.broadcast?.soundboardVolume ?? 0.85);
+    io.to(socket.data.liveRoom || 'live:legacy').emit('sfx:play', {
+      sfxId,
+      customUrl,
+      volume: vol,
+      ts: Date.now()
+    });
   });
 
   socket.on('draw:update', (patch = {}) => {

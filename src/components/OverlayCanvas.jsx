@@ -34,6 +34,19 @@ import NextMatchScene from './NextMatchScene.jsx';
 import FreeFireComingSoonScene from './FreeFireComingSoonScene.jsx';
 import SceneBacksoundPlayer from './SceneBacksoundPlayer.jsx';
 import LivePopupsLayer from './LivePopupsLayer.jsx';
+import QuickTriggersLayer from './QuickTriggersLayer.jsx';
+import CustomKeyScene from './CustomKeyScene.jsx';
+import {
+  PostMatchStatsScene,
+  HeadToHeadScene,
+  WinnerInterviewScene,
+  SponsorFullScene,
+  ReplayFrameScene,
+  MetaStatsScene,
+  GiveawayFullScene,
+  BrLeaderboardScene,
+  BrBooyahScene
+} from './ProBroadcastScenes.jsx';
 import ChampionScene from './ChampionScene.jsx';
 import { getActiveThemePack } from '../constants/templates.js';
 import { useDraft } from '../context/DraftContext.jsx';
@@ -149,7 +162,7 @@ export default function OverlayCanvas({
   gameplayVolume = 0.65
 }) {
   const containerRef = useRef(null);
-  const { tournament } = useDraft();
+  const { tournament, customKeys } = useDraft();
   const [scale, setScale] = useState(1);
   const [now, setNow] = useState(() => Date.now());
   const prevPhaseRef = useRef(null);
@@ -2467,6 +2480,36 @@ export default function OverlayCanvas({
           {displayedScene === 'ff-soon' && (
             <FreeFireComingSoonScene state={state} />
           )}
+          {displayedScene === 'post-match-stats' && (
+            <PostMatchStatsScene state={state} heroMap={heroMap} />
+          )}
+          {displayedScene === 'head-to-head' && (
+            <HeadToHeadScene state={state} />
+          )}
+          {displayedScene === 'winner-interview' && (
+            <WinnerInterviewScene state={state} previewBackdrop={previewBackdrop} />
+          )}
+          {displayedScene === 'sponsor-full' && (
+            <SponsorFullScene state={state} previewBackdrop={previewBackdrop} />
+          )}
+          {displayedScene === 'replay-frame' && (
+            <ReplayFrameScene state={state} />
+          )}
+          {displayedScene === 'meta-stats' && (
+            <MetaStatsScene state={state} heroMap={heroMap} />
+          )}
+          {displayedScene === 'giveaway-full' && (
+            <GiveawayFullScene state={state} />
+          )}
+          {displayedScene === 'br-leaderboard' && (
+            <BrLeaderboardScene state={state} tournament={tournament} />
+          )}
+          {displayedScene === 'br-booyah' && (
+            <BrBooyahScene state={state} />
+          )}
+          {displayedScene === 'custom-key' && (
+            <CustomKeyScene state={state} customKeys={customKeys} previewBackdrop={previewBackdrop} />
+          )}
           {displayedScene === 'champion' && (
             <ChampionScene state={state} tournament={tournament} heroMap={heroMap} />
           )}
@@ -2605,6 +2648,9 @@ export default function OverlayCanvas({
                       : renderTemplateKg2Grid()}
           </>
         )}
+
+        {/* Quick Triggers (Lower-Third, Ticker, QR Mini Card, MLBB Hype Banner) + Soundboard SFX Listener */}
+        <QuickTriggersLayer state={state} enableSfx={enableSfx} />
 
         {/* Global 60fps Floating Popups Layer (Pinned YouTube Comment, Live Fan Vote, Sponsor Banner) */}
         <LivePopupsLayer state={state} />

@@ -46,7 +46,14 @@ import {
   Minimize2,
   ArrowLeft,
   Headphones,
-  Eye
+  Eye,
+  Star,
+  Search,
+  BarChart3,
+  Film,
+  Gift,
+  Flame,
+  Repeat
 } from 'lucide-react';
 import ThemeButton from './ThemeButton.jsx';
 import OverlayCanvas from './OverlayCanvas.jsx';
@@ -61,6 +68,10 @@ import SceneBacksoundControl from './SceneBacksoundControl.jsx';
 import SceneBacksoundPlayer, { resolveActiveAudioKey } from './SceneBacksoundPlayer.jsx';
 import PersistentCameraAudio from './PersistentCameraAudio.jsx';
 import MultiviewStudio from './MultiviewStudio.jsx';
+import CustomKeysPanel from './CustomKeysPanel.jsx';
+import MacroDeckPanel from './MacroDeckPanel.jsx';
+import TriggerSoundboardPanel from './TriggerSoundboardPanel.jsx';
+import ProSceneControlsPanel from './ProSceneControlsPanel.jsx';
 import { resolveNextMatchData } from './NextMatchScene.jsx';
 import { HEADER_STYLES } from './InGameHudScene.jsx';
 import { STINGER_TEMPLATES } from './StingerTransition.jsx';
@@ -126,6 +137,22 @@ const DECK_GROUPS = [
     shortLabel: 'Grand Final',
     desc: '5 overlay khusus Grand Final dengan foto pemain Blue & Red',
     accent: '#facc15'
+  },
+  {
+    id: 'pro',
+    step: '07',
+    title: 'Pro Analitik & Produksi (MPL/M6)',
+    shortLabel: 'Pro Analitik',
+    desc: 'Post-Match Stats, Head-to-Head, Interview, Sponsor, Replay, Meta & Giveaway',
+    accent: '#38bdf8'
+  },
+  {
+    id: 'br',
+    step: '08',
+    title: 'Battle Royale (PUBG / Free Fire)',
+    shortLabel: 'Battle Royale',
+    desc: 'Klasemen poin Battle Royale & layar selebrasi WWCD / Booyah',
+    accent: '#f59e0b'
   }
 ];
 
@@ -179,7 +206,20 @@ const DECK_PADS = [
   { id: 'gf-faceoff', group: 'grandfinal', scene: 'gf-faceoff', key: 'GF2', label: 'GF Face-Off', sub: 'Duel 1v1 Role Foto', icon: Swords, accent: '#25c471' },
   { id: 'gf-roster-blue', group: 'grandfinal', scene: 'gf-roster-blue', key: 'GF3', label: 'GF Roster Blue', sub: '5 Foto Tim Blue', icon: Users, accent: '#38bdf8' },
   { id: 'gf-roster-red', group: 'grandfinal', scene: 'gf-roster-red', key: 'GF4', label: 'GF Roster Red', sub: '5 Foto Tim Red', icon: Users, accent: '#fb7185' },
-  { id: 'gf-champion', group: 'grandfinal', scene: 'gf-champion', key: 'GF5', label: 'GF Champion', sub: 'Juara + 5 Foto', icon: Crown, accent: '#d4b675' }
+  { id: 'gf-champion', group: 'grandfinal', scene: 'gf-champion', key: 'GF5', label: 'GF Champion', sub: 'Juara + 5 Foto', icon: Crown, accent: '#d4b675' },
+
+  // Group 07: Pro Broadcast & MPL/M6 Analytics (7 Keys)
+  { id: 'post-match-stats', group: 'pro', scene: 'post-match-stats', key: 'P1', label: 'Post-Match Stats', sub: 'Damage, Gold & KDA', icon: BarChart3, accent: '#38bdf8' },
+  { id: 'head-to-head', group: 'pro', scene: 'head-to-head', key: 'P2', label: 'Head-to-Head', sub: 'Duel Pemain Kunci', icon: Swords, accent: '#f59e0b' },
+  { id: 'winner-interview', group: 'pro', scene: 'winner-interview', key: 'P3', label: 'Winner Interview', sub: 'Split Cam + Ticker', icon: Mic, accent: '#25c471', requiredCams: ['caster1', 'blue'], camMode: 'any' },
+  { id: 'sponsor-full', group: 'pro', scene: 'sponsor-full', key: 'P4', label: 'Sponsor Full', sub: 'Banner / Video Iklan', icon: Film, accent: '#d4b675' },
+  { id: 'replay-frame', group: 'pro', scene: 'replay-frame', key: 'P5', label: 'Instant Replay', sub: 'Frame + Badge Replay', icon: Repeat, accent: '#f43f5e' },
+  { id: 'meta-stats', group: 'pro', scene: 'meta-stats', key: 'P6', label: 'Hero Meta Stats', sub: 'Win / Pick / Ban Rate', icon: Sparkles, accent: '#a78bfa' },
+  { id: 'giveaway-full', group: 'pro', scene: 'giveaway-full', key: 'P7', label: 'Giveaway & QR', sub: 'Scan QR + Hadiah', icon: Gift, accent: '#facc15' },
+
+  // Group 08: Battle Royale (PUBG / Free Fire) (2 Keys)
+  { id: 'br-leaderboard', group: 'br', scene: 'br-leaderboard', key: 'BR1', label: 'BR Standings', sub: 'Klasemen 12 Tim BR', icon: LayoutGrid, accent: '#f59e0b' },
+  { id: 'br-booyah', group: 'br', scene: 'br-booyah', key: 'BR2', label: 'WWCD / Booyah', sub: 'Juara Match BR', icon: Flame, accent: '#facc15' }
 ];
 
 const FLOW_ORDER = ['opening-reticle', 'opening-countdown', 'opening-livenow', 'schedule', 'vs', 'draft', 'lineup-both', 'ingame', 'victory', 'mvp', 'brb', 'standings', 'bracket', 'champion', 'closing'];
@@ -508,7 +548,51 @@ export default function LiveModeView({
   adminTheme = 'dark',
   onToggleAdminTheme
 }) {
-  const { broadcastProfileStatus, overlayTarget } = useDraft();
+  const {
+    broadcastProfileStatus,
+    overlayTarget,
+    customKeys = [],
+    macros = [],
+    soundboard = []
+  } = useDraft();
+  const [deckTab, setDeckTab] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem('kg2_deck_tab_v1');
+      if (['scenes', 'custom', 'macros', 'triggers'].includes(saved)) return saved;
+    } catch {
+      // ignore
+    }
+    return 'scenes';
+  });
+  const [deckSearch, setDeckSearch] = useState('');
+  const [pinnedPadIds, setPinnedPadIds] = useState(() => {
+    try {
+      const raw = window.localStorage.getItem('kg2_pinned_pads_v1');
+      const parsed = JSON.parse(raw || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const togglePinPad = (padId, e) => {
+    if (e) e.stopPropagation();
+    setPinnedPadIds((prev) => {
+      const next = prev.includes(padId) ? prev.filter((id) => id !== padId) : [...prev, padId];
+      try {
+        window.localStorage.setItem('kg2_pinned_pads_v1', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('kg2_deck_tab_v1', deckTab);
+    } catch {
+      // ignore
+    }
+  }, [deckTab]);
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [modalTab, setModalTab] = useState('schedule'); // 'schedule' | 'quick'
   const [showCompletedMatches, setShowCompletedMatches] = useState(false);
@@ -527,7 +611,7 @@ export default function LiveModeView({
       const saved = window.localStorage.getItem('kg2_deck_group');
       if (
         saved &&
-        ['prematch', 'draft', 'ingame', 'break', 'tournament', 'grandfinal', 'all'].includes(saved)
+        ['prematch', 'draft', 'ingame', 'break', 'tournament', 'grandfinal', 'pro', 'br', 'favorites', 'all'].includes(saved)
       ) {
         return saved;
       }
@@ -710,9 +794,33 @@ export default function LiveModeView({
     showToast(`Tema Paket "${pack.name}" diterapkan ke seluruh 20 Key!`);
   };
 
-  // Determine which of the 20 pads is currently LIVE (PGM)
+  // Dynamic Custom Stream Key pads (so Custom Keys work seamlessly with PVW -> TAKE / CUT / T-Bar & Audio Mixer)
+  const customPads = useMemo(
+    () =>
+      (customKeys || []).map((ck, idx) => ({
+        id: `custom:${ck.id}`,
+        group: 'custom',
+        scene: 'custom-key',
+        patch: { activeCustomKeyId: ck.id },
+        key: ck.keyCode || `C${idx + 1}`,
+        label: ck.label || `Custom ${idx + 1}`,
+        sub: ck.sub || ck.type || 'Custom Key',
+        icon: Layers,
+        accent: ck.accent || '#25c471',
+        isCustomKey: true,
+        customKeyId: ck.id
+      })),
+    [customKeys]
+  );
+
+  const allPads = useMemo(() => [...DECK_PADS, ...customPads], [customPads]);
+
+  // Determine which pad is currently LIVE (PGM)
   const isPadLive = (pad) => {
     if (pad.isAction) return false;
+    if (pad.isCustomKey) {
+      return activeScene === 'custom-key' && broadcast.activeCustomKeyId === pad.customKeyId;
+    }
     if (pad.scene !== activeScene) return false;
     if (pad.id === 'opening-reticle') return (broadcast.openingStyle || 'tactical-reticle') === 'tactical-reticle';
     if (pad.id === 'opening-countdown') return broadcast.openingStyle === 'countdown';
@@ -734,11 +842,12 @@ export default function LiveModeView({
     return true;
   };
 
-  const livePad = DECK_PADS.find(isPadLive) || DECK_PADS[0];
-  const pvw1Pad = DECK_PADS.find((p) => p.id === pvw1PadId) || DECK_PADS[0];
-  const pvw2Pad = DECK_PADS.find((p) => p.id === pvw2PadId) || DECK_PADS[1];
+  const livePad = allPads.find(isPadLive) || DECK_PADS[0];
+  const pvw1Pad = allPads.find((p) => p.id === pvw1PadId) || DECK_PADS[0];
+  const pvw2Pad = allPads.find((p) => p.id === pvw2PadId) || DECK_PADS[1];
   const queuedPad = activePvwSlot === 2 ? pvw2Pad : pvw1Pad;
   const queuedPadId = queuedPad?.id || null;
+  const queuedCustomKeyId = queuedPad?.isCustomKey ? queuedPad.customKeyId : '';
   const isEditingPvw = monitorMode === 'pvw1' || monitorMode === 'pvw2';
   const editingPvwPad = monitorMode === 'pvw1' ? pvw1Pad : monitorMode === 'pvw2' ? pvw2Pad : null;
   const controlPad = editingPvwPad || livePad;
@@ -854,7 +963,9 @@ export default function LiveModeView({
           '3': 'ingame',
           '4': 'break',
           '5': 'tournament',
-          '6': 'grandfinal'
+          '6': 'grandfinal',
+          '7': 'pro',
+          '8': 'br'
         };
         if (tabMap[k]) {
           e.preventDefault();
@@ -1841,18 +1952,109 @@ export default function LiveModeView({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-2.5 xl:flex-1 xl:min-h-0">
         {/* DOCK 1 (5 COLS): 2 STACKED BOXES — TOP: SCENES (STREAM KEYS) | BOTTOM: AUDIO MIXER */}
         <div className="xl:col-span-5 flex flex-col gap-2.5 xl:min-h-0">
-          {/* BOX 1 (TOP): SCENES / STREAM KEYS */}
+          {/* BOX 1 (TOP): SCENES / STREAM KEYS — 4-TAB PRO STREAM DECK */}
           <div className="admin-pane xl:flex-1 xl:min-h-0 admin-bg-surface border border-white/[0.08] rounded-xl flex flex-col overflow-hidden">
-            <div className="admin-pane-header shrink-0 px-3 py-2 border-b border-white/[0.07] flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-white/85">Stream Keys</span>
-              <span className="font-mono text-[9.5px] text-white/40">
+            <div className="admin-pane-header shrink-0 px-2.5 py-1.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-1.5">
+              {/* 4-Tab Mode Switcher */}
+              <div className="flex items-center gap-1 flex-wrap">
+                {[
+                  { id: 'scenes', label: 'Scene Keys', count: DECK_PADS.length },
+                  { id: 'custom', label: 'Custom Keys', count: customKeys.length },
+                  { id: 'macros', label: 'Macro', count: macros.length },
+                  { id: 'triggers', label: 'Trigger & SFX', count: null }
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setDeckTab(t.id)}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] font-semibold transition border ${
+                      deckTab === t.id
+                        ? 'bg-[#25c471]/20 text-[#4be392] border-[#25c471]/45'
+                        : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
+                    }`}
+                  >
+                    <span>{t.label}</span>
+                    {t.count !== null && (
+                      <span className="font-mono text-[9px] px-1 py-0 rounded bg-black/40 text-white/70">
+                        {t.count}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+              <span className="font-mono text-[9.5px] text-white/40 shrink-0">
                 {onlineCameraCount}/{CAMERA_SLOTS.length} Cam Online
               </span>
             </div>
 
+            {deckTab === 'custom' && (
+              <div className="p-2 flex-1 min-h-0 overflow-y-auto">
+                <CustomKeysPanel
+                  customKeys={customKeys}
+                  activeScene={activeScene}
+                  activeCustomKeyId={broadcast.activeCustomKeyId || ''}
+                  queuedCustomKeyId={queuedCustomKeyId}
+                  onSelectCustomKey={(ck) => {
+                    const padId = `custom:${ck.id}`;
+                    const pad = customPads.find((p) => p.id === padId);
+                    if (directLive && pad) {
+                      executeTake(pad, true);
+                      setMonitorMode('pgm');
+                    } else {
+                      setQueuedPadId(padId);
+                      setMonitorMode(activePvwSlot === 2 ? 'pvw2' : 'pvw1');
+                      showToast(`Custom Key "${ck.label}" siap di Preview!`);
+                    }
+                  }}
+                  emit={emit}
+                  onToast={showToast}
+                />
+              </div>
+            )}
+
+            {deckTab === 'macros' && (
+              <div className="p-2 flex-1 min-h-0 overflow-y-auto">
+                <MacroDeckPanel
+                  macros={macros}
+                  sceneOptions={allPads}
+                  state={state}
+                  emit={emit}
+                  onToast={showToast}
+                />
+              </div>
+            )}
+
+            {deckTab === 'triggers' && (
+              <div className="p-2 flex-1 min-h-0 overflow-y-auto">
+                <TriggerSoundboardPanel
+                  state={state}
+                  soundboard={soundboard}
+                  emit={emit}
+                  onToast={showToast}
+                />
+              </div>
+            )}
+
+            {deckTab === 'scenes' && (
             <div className="p-2 flex flex-col gap-2 flex-1 min-h-0">
-            {/* Category Tabs */}
+            {/* Category Tabs + Favorites + Quick Search */}
             <div className="shrink-0 flex flex-wrap items-center gap-1 border-b border-white/[0.07] pb-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedGroup('favorites');
+                  setDeckSearch('');
+                }}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition ${
+                  selectedGroup === 'favorites'
+                    ? 'bg-[#facc15]/15 text-[#facc15] border-[#facc15]/40'
+                    : 'bg-transparent text-white/55 hover:text-[#facc15] hover:bg-white/[0.04] border-transparent'
+                }`}
+                title="Stream Key Favorit yang dipin"
+              >
+                <Star className="w-3 h-3" />
+                <span>Favorit{pinnedPadIds.length > 0 ? ` (${pinnedPadIds.length})` : ''}</span>
+              </button>
               {DECK_GROUPS.map((group) => {
                 const isSelected = selectedGroup === group.id;
                 const groupPads = DECK_PADS.filter((p) => p.group === group.id);
@@ -1864,7 +2066,10 @@ export default function LiveModeView({
                     key={group.id}
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => setSelectedGroup(group.id)}
+                    onClick={() => {
+                      setSelectedGroup(group.id);
+                      setDeckSearch('');
+                    }}
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition ${
                       isSelected
                         ? 'bg-white/[0.1] text-white border-white/[0.14]'
@@ -1883,7 +2088,10 @@ export default function LiveModeView({
               })}
               <button
                 type="button"
-                onClick={() => setSelectedGroup('all')}
+                onClick={() => {
+                  setSelectedGroup('all');
+                  setDeckSearch('');
+                }}
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition ${
                   selectedGroup === 'all'
                     ? 'bg-white/[0.1] text-white border-white/[0.14]'
@@ -1892,14 +2100,86 @@ export default function LiveModeView({
               >
                 Semua ({DECK_PADS.length})
               </button>
+
+              {/* Quick Search */}
+              <div className="relative ml-auto min-w-[115px] max-w-[165px] flex-1">
+                <Search className="w-3 h-3 text-white/40 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={deckSearch}
+                  onChange={(e) => setDeckSearch(e.target.value)}
+                  placeholder="Cari key..."
+                  className="w-full pl-6 pr-5 py-1 rounded-md bg-black/40 border border-white/[0.1] text-[10.5px] text-white placeholder:text-white/35 focus:outline-none focus:border-[#25c471]/60"
+                />
+                {deckSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setDeckSearch('')}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-white/45 hover:text-white"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Stream Keys Grid — Auto 2-Row Adaptive Sizing (fewer keys = bigger buttons, more keys = smaller compact buttons!) */}
+            {/* Stream Keys Grid — Auto 2-Row Adaptive Sizing + Search / Favorites Support */}
             <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 flex flex-col gap-2">
-              {visibleGroups.map((group) => {
-                const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+              {(() => {
+                const q = deckSearch.trim().toLowerCase();
+                const effectiveGroups = q
+                  ? [
+                      {
+                        id: 'search-results',
+                        step: 'SR',
+                        shortLabel: `Hasil "${deckSearch.trim()}"`,
+                        pads: DECK_PADS.filter(
+                          (p) =>
+                            p.label.toLowerCase().includes(q) ||
+                            p.sub.toLowerCase().includes(q) ||
+                            p.key.toLowerCase().includes(q) ||
+                            p.scene.toLowerCase().includes(q)
+                        )
+                      }
+                    ]
+                  : selectedGroup === 'favorites'
+                    ? [
+                        {
+                          id: 'favorites',
+                          step: '★',
+                          shortLabel: 'Stream Key Favorit',
+                          pads: DECK_PADS.filter((p) => pinnedPadIds.includes(p.id))
+                        }
+                      ]
+                    : visibleGroups.map((g) => ({
+                        ...g,
+                        pads: DECK_PADS.filter((p) => p.group === g.id)
+                      }));
+
+                if (selectedGroup === 'favorites' && !q && effectiveGroups[0].pads.length === 0) {
+                  return (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 text-white/45 text-xs gap-2">
+                      <Star className="w-6 h-6 text-[#facc15]/50" />
+                      <div>Belum ada Stream Key yang dipin ke Favorit.</div>
+                      <div className="text-[10.5px] text-white/35">
+                        Arahkan kursor ke key mana saja lalu klik ikon ★ untuk menandai favorit.
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (q && effectiveGroups[0].pads.length === 0) {
+                  return (
+                    <div className="flex-1 flex items-center justify-center py-8 text-xs text-white/45">
+                      Tidak ada Stream Key yang cocok dengan &ldquo;{deckSearch.trim()}&rdquo;.
+                    </div>
+                  );
+                }
+
+                return effectiveGroups.map((group) => {
+                const groupPads = group.pads;
                 const sceneAudioMap = broadcast.sceneAudio || {};
-                const isSingle = selectedGroup !== 'all';
+                const isSingle = !q && selectedGroup !== 'all' && selectedGroup !== 'favorites';
                 const autoCols = isSingle ? Math.max(2, Math.ceil(groupPads.length / 2)) : 8;
                 const isLarge = isSingle && autoCols <= 3;
                 const isMedium = isSingle && autoCols === 4;
@@ -1937,6 +2217,7 @@ export default function LiveModeView({
                         const live = isPadLive(pad);
                         const inPreview = queuedPadId === pad.id;
                         const camHealth = getPadCamHealth(pad);
+                        const isPinned = pinnedPadIds.includes(pad.id);
                         const hasBacksound = Boolean(
                           resolveSceneAudioEntry(sceneAudioMap, pad.id).entry?.enabled && resolveSceneAudioEntry(sceneAudioMap, pad.id).entry?.url
                         );
@@ -1956,7 +2237,7 @@ export default function LiveModeView({
                               }
                             }}
                             data-status={live ? 'live' : inPreview ? 'preview' : camHealth?.status === 'off' ? 'offline' : 'idle'}
-                            className={`stream-key-pad relative ${
+                            className={`group stream-key-pad relative ${
                               isSingle ? 'h-full p-2' : 'h-[60px] p-1.5'
                             } rounded-lg transition-all active:scale-95 flex flex-col items-center justify-between text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
                               live
@@ -1972,14 +2253,29 @@ export default function LiveModeView({
                                     : 'border admin-bg-canvas hover:bg-[#161b1f] border-white/[0.11] hover:border-white/[0.26] text-white/95'
                             }`}
                           >
-                            {/* Top Row: Key Code + Status Pill */}
+                            {/* Top Row: Key Code + Pin Star + Status Pill */}
                             <div className="w-full flex items-center justify-between gap-0.5">
-                              <span
-                                className={`font-mono font-bold text-white/65 leading-none ${
-                                  isLarge ? 'text-[9.5px]' : 'text-[8px]'
-                                }`}
-                              >
-                                {pad.key}
+                              <span className="inline-flex items-center gap-0.5">
+                                <span
+                                  className={`font-mono font-bold text-white/65 leading-none ${
+                                    isLarge ? 'text-[9.5px]' : 'text-[8px]'
+                                  }`}
+                                >
+                                  {pad.key}
+                                </span>
+                                <span
+                                  role="button"
+                                  tabIndex={-1}
+                                  onClick={(e) => togglePinPad(pad.id, e)}
+                                  title={isPinned ? 'Hapus dari Favorit' : 'Pin ke Favorit'}
+                                  className={`p-0.5 rounded transition ${
+                                    isPinned
+                                      ? 'text-[#facc15] opacity-100'
+                                      : 'text-white/30 opacity-0 group-hover:opacity-100 hover:text-[#facc15]'
+                                  }`}
+                                >
+                                  <Star className={`w-2.5 h-2.5 ${isPinned ? 'fill-[#facc15]' : ''}`} />
+                                </span>
                               </span>
                               <span className="inline-flex items-center gap-1 shrink-0">
                                 {hasBacksound && (
@@ -2055,9 +2351,11 @@ export default function LiveModeView({
                     </div>
                   </div>
                 );
-              })}
+              });
+              })()}
             </div>
           </div>
+            )}
           </div>
 
           {/* BOX 2 (BOTTOM): DEDICATED COMPACT AUDIO MIXER (HUGS CONTENT SO STREAM KEYS GET MAXIMUM SPACE!) */}
@@ -2084,7 +2382,7 @@ export default function LiveModeView({
                     padLabel={targetPad?.label || controlScene}
                     padKeyCode={targetPad?.key || ''}
                     sceneAudio={state.broadcast?.sceneAudio || {}}
-                    padOptions={DECK_PADS}
+                    padOptions={allPads}
                     state={state}
                     camStatus={camStatus}
                     emit={emit}
@@ -4015,6 +4313,15 @@ export default function LiveModeView({
           </div>
         </div>
       )}
+
+      {/* Contextual Controls for the 9 Pro Broadcast & Battle Royale Scenes (P1-P7, BR1-BR2) */}
+      <ProSceneControlsPanel
+        controlScene={controlScene}
+        state={state}
+        heroes={heroes}
+        emit={emit}
+        onToast={showToast}
+      />
 
       {controlScene === 'champion' && (
         <div className="admin-bg-surface border border-white/[0.09] rounded-[18px] p-5 flex flex-wrap items-center justify-between gap-4">

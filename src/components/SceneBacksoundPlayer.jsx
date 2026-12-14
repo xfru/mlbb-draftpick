@@ -54,6 +54,9 @@ export function resolveActiveAudioKey(state, sceneOverride = null) {
     if (l === 'bottom-center-caster') return 'break-caster';
     return 'break-center';
   }
+  if (sc === 'custom-key' && b.activeCustomKeyId) {
+    return `custom:${b.activeCustomKeyId}`;
+  }
   return sc;
 }
 

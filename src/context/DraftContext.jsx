@@ -19,6 +19,9 @@ export function DraftProvider({ children }) {
   const [overlayTarget, setOverlayTarget] = useState(null);
   const [overlayRevision, setOverlayRevision] = useState(0);
   const [landingConfig, setLandingConfig] = useState(null);
+  const [customKeys, setCustomKeys] = useState([]);
+  const [macros, setMacros] = useState([]);
+  const [soundboard, setSoundboard] = useState([]);
   const [clockOffset, setClockOffset] = useState(0);
   const [camStatus, setCamStatus] = useState({ blue: false, red: false });
   const [ytChatFeed, setYtChatFeed] = useState([]);
@@ -112,6 +115,18 @@ export function DraftProvider({ children }) {
       if (cfg && typeof cfg === 'object') setLandingConfig(cfg);
     });
 
+    s.on('customKeys:update', (list) => {
+      if (Array.isArray(list)) setCustomKeys(list);
+    });
+
+    s.on('macros:update', (list) => {
+      if (Array.isArray(list)) setMacros(list);
+    });
+
+    s.on('soundboard:update', (list) => {
+      if (Array.isArray(list)) setSoundboard(list);
+    });
+
     s.on('cam:status', (status) => {
       if (status) setCamStatus(status);
     });
@@ -199,6 +214,9 @@ export function DraftProvider({ children }) {
         broadcastProfileStatus,
         overlayTarget,
         landingConfig,
+        customKeys,
+        macros,
+        soundboard,
         clockOffset,
         camStatus,
         ytChatFeed,
