@@ -89,16 +89,27 @@ export default function SceneBacksoundPlayer({ state, displayedScene, previewBac
   const volume = Math.max(0, Math.min(100, Number(entry?.volume ?? 45)));
   const loop = entry?.loop !== false;
 
-  // Apply volume & autoplay for HTML5 <audio>
+  // Apply volume & autoplay for HTML5 <audio> (with interaction unlock fallback)
   useEffect(() => {
     const el = audioRef.current;
     if (!el || !isActive || ytId) return;
     el.volume = volume / 100;
     el.loop = loop;
-    const playPromise = el.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {});
-    }
+    const tryPlay = () => {
+      if (!audioRef.current) return;
+      audioRef.current.volume = volume / 100;
+      const p = audioRef.current.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    };
+    tryPlay();
+    window.addEventListener('pointerdown', tryPlay, { once: true });
+    window.addEventListener('keydown', tryPlay, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', tryPlay);
+      window.removeEventListener('keydown', tryPlay);
+    };
   }, [isActive, url, ytId, volume, loop]);
 
   // Apply live volume & explicit play/unMute for YouTube iframe via postMessage API

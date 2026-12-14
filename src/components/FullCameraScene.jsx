@@ -1,6 +1,7 @@
 import React from 'react';
 import { Video, Mic } from 'lucide-react';
 import LiveCameraFeed from './LiveCameraFeed.jsx';
+import { useDraft } from '../context/DraftContext.jsx';
 import { resolveThemePalette, resolveBrandLogos } from '../constants/templates.js';
 import { getCameraSlotConfig } from '../constants/cameras.js';
 
@@ -50,11 +51,22 @@ export default function FullCameraScene({ state, previewBackdrop = false }) {
   const caster1Role = broadcast?.caster1Role || 'SHOUTCASTER';
   const caster2Role = broadcast?.caster2Role || 'ANALYST';
 
+  const { camStatus } = useDraft();
+
   /* ============================================================================
      MODE 1: CASTER FULL (TRUE FULLSCREEN 16:9 DESK CAM + PRO LOWER-THIRD BAR)
      ============================================================================ */
   if (layout === 'single') {
-    const camCfg = getCameraSlotConfig(broadcast, 'casterFull');
+    const fullCfg = getCameraSlotConfig(broadcast, 'casterFull');
+    const hasDedicatedFull = Boolean(camStatus?.casterFull || fullCfg.url || fullCfg.mode === 'obs-transparent');
+    const effectiveSingleSlot = hasDedicatedFull
+      ? 'casterFull'
+      : camStatus?.caster1
+        ? 'caster1'
+        : camStatus?.caster2
+          ? 'caster2'
+          : 'casterFull';
+    const camCfg = getCameraSlotConfig(broadcast, effectiveSingleSlot);
     return (
       <div
         key="caster-full"
@@ -66,9 +78,9 @@ export default function FullCameraScene({ state, previewBackdrop = false }) {
               : bgHex
         }}
       >
-        {/* Fullscreen 16:9 Wide Caster Desk Camera */}
+        {/* Fullscreen 16:9 Wide Caster Desk Camera (auto-falls back to caster1/caster2 if casterFull is offline) */}
         <LiveCameraFeed
-          slot="casterFull"
+          slot={effectiveSingleSlot}
           mode={camCfg.mode}
           externalUrl={camCfg.url}
           audioEnabled={camCfg.audioEnabled}

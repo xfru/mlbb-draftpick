@@ -2,6 +2,7 @@ import React from 'react';
 import { Mic } from 'lucide-react';
 import { getActiveThemePack } from '../constants/templates.js';
 import { BackgroundCameraLayer } from './LiveCameraFeed.jsx';
+import { useDraft } from '../context/DraftContext.jsx';
 
 export const BREAK_SCORE_LAYOUTS = [
   {
@@ -79,7 +80,23 @@ export default function BreakScoreScene({ state, previewBackdrop = false }) {
   // Dimensions adjust cleanly for bottom-left vs centered lower-third
   const scaleFactor = isLeft ? 0.84 : 1;
 
-  const bgCamSlot = cfg.bgCamSlot || 'none';
+  const { camStatus } = useDraft();
+  const explicitBgCam = cfg.bgCamSlot || 'none';
+  // On "Skor + Caster" (K21), if bgCamSlot is unset/'none', auto-show any active caster camera!
+  const bgCamSlot =
+    explicitBgCam !== 'none'
+      ? explicitBgCam
+      : showCasters
+        ? camStatus?.casterFull
+          ? 'casterFull'
+          : camStatus?.caster1 && camStatus?.caster2
+            ? 'dual-casters'
+            : camStatus?.caster1
+              ? 'caster1'
+              : camStatus?.caster2
+                ? 'caster2'
+                : 'none'
+        : 'none';
 
   return (
     <div className="w-[1920px] h-[1080px] relative overflow-hidden pointer-events-none select-none">

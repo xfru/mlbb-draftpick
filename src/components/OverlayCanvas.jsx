@@ -2393,6 +2393,13 @@ export default function OverlayCanvas({
           </div>
         )}
 
+        {/* Persistent Scene Backsound Player — mounted OUTSIDE MotionShell so shared backsound NEVER drops on Stream Key switch! */}
+        <SceneBacksoundPlayer
+          state={state}
+          displayedScene={displayedScene}
+          previewBackdrop={previewBackdrop}
+        />
+
         {/* Render Active Broadcast Scene with Smooth GPU Entrance */}
         <MotionShell key={displayedScene} scene={displayedScene} enabled={isAnimated} accent="#25c471" gold={goldHex}>
           {displayedScene === 'opening' && (
@@ -2460,11 +2467,6 @@ export default function OverlayCanvas({
           {displayedScene === 'ff-soon' && (
             <FreeFireComingSoonScene state={state} />
           )}
-          <SceneBacksoundPlayer
-            state={state}
-            displayedScene={displayedScene}
-            previewBackdrop={previewBackdrop}
-          />
           {displayedScene === 'champion' && (
             <ChampionScene state={state} tournament={tournament} heroMap={heroMap} />
           )}

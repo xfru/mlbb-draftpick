@@ -154,7 +154,7 @@ const DECK_PADS = [
   { id: 'ingame-caster2', group: 'ingame', scene: 'ingame-caster', patch: { ingame: { casterCamSlot: 'caster2' } }, key: 'K11C', label: 'Header + Caster 2', sub: 'HUD & Cam Caster 2', icon: Mic, accent: '#38bdf8', requiredCams: ['caster2'] },
   { id: 'ingame-dual-caster', group: 'ingame', scene: 'ingame-caster', patch: { ingame: { casterCamSlot: 'dual' } }, key: 'K11D', label: 'Header + 2 Caster', sub: '2 Cam Caster Terpisah', icon: Users, accent: '#25c471', requiredCams: ['caster1', 'caster2'] },
   { id: 'fullcam-dual', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'dual' }, key: 'K12', label: 'UI Caster (2)', sub: 'Caster 1 & 2', icon: Video, accent: '#20c474', requiredCams: ['caster1', 'caster2'] },
-  { id: 'fullcam-single', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'single' }, key: 'K13', label: 'Caster Full', sub: 'Desk Wide Cam', icon: Camera, accent: '#60a5fa', requiredCams: ['caster1', 'caster2'], camMode: 'any' },
+  { id: 'fullcam-single', group: 'ingame', scene: 'fullcam', patch: { fullCamLayout: 'single' }, key: 'K13', label: 'Caster Full', sub: 'Desk Wide Cam', icon: Camera, accent: '#60a5fa', requiredCams: ['casterFull', 'caster1', 'caster2'], camMode: 'any' },
   { id: 'audience', group: 'ingame', scene: 'audience', key: 'K14', label: 'Penonton', sub: 'Crowd / Venue Cam', icon: Users, accent: '#d4b675', requiredCams: ['audience'] },
 
   // Group 04: Intermission Break Scores, Victory, MVP, Tech Pause & BRB
