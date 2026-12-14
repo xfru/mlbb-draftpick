@@ -200,7 +200,6 @@ function SceneVerticalAudioBar({
   onToggleMonitor,
   cbSafe = true
 }) {
-  const { broadcastProfileStatus } = useDraft();
   const { socket } = useDraft();
   const [bgmTick, setBgmTick] = useState(0);
   const [realLevels, setRealLevels] = useState({});
@@ -507,6 +506,7 @@ export default function LiveModeView({
   adminTheme = 'dark',
   onToggleAdminTheme
 }) {
+  const { broadcastProfileStatus } = useDraft();
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [modalTab, setModalTab] = useState('schedule'); // 'schedule' | 'quick'
   const [showCompletedMatches, setShowCompletedMatches] = useState(false);
