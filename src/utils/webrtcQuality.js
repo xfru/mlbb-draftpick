@@ -1,7 +1,7 @@
 /**
  * Broadcast-grade WebRTC Video & Audio Quality Helpers:
  * - Always uses `contentHint = 'motion'` for live cameras & gameplay so WebRTC never sacrifices FPS
- * - Prefers hardware-accelerated H.264 codec (smooth on mobile phones, laptops & OBS CEF)
+ * - Lets WebRTC negotiate standard OBS-CEF-safe codecs natively (never forces H.264 on CEF)
  * - Adapts per-watcher maxBitrate cleanly when multiple monitors watch the same camera on Wi-Fi/LAN
  * - Enforces `degradationPreference = 'maintain-framerate'` so video stays fluid 30/60fps
  */
@@ -10,7 +10,7 @@ export function applyTrackContentHints(stream, { isGameplay = false } = {}) {
   try {
     stream.getVideoTracks().forEach((t) => {
       if ('contentHint' in t) {
-        // CRITICAL: 'motion' prioritizes smooth fluid FPS; 'detail' drops FPS to 5-10fps!
+        // 'motion' prioritizes smooth fluid FPS; 'detail' drops FPS to 5-10fps
         t.contentHint = 'motion';
       }
     });
@@ -19,41 +19,6 @@ export function applyTrackContentHints(stream, { isGameplay = false } = {}) {
         t.contentHint = isGameplay ? 'music' : 'speech';
       }
     });
-  } catch {}
-}
-
-export function preferHardwareVideoCodec(pc) {
-  if (!pc || typeof pc.getTransceivers !== 'function') return;
-  if (typeof RTCRtpSender === 'undefined' || typeof RTCRtpSender.getCapabilities !== 'function') return;
-  try {
-    const caps = RTCRtpSender.getCapabilities('video');
-    if (!caps || !Array.isArray(caps.codecs) || caps.codecs.length === 0) return;
-
-    const h264 = [];
-    const vp8 = [];
-    const others = [];
-    for (const codec of caps.codecs) {
-      const mime = String(codec.mimeType || '').toLowerCase();
-      if (mime === 'video/h264') {
-        h264.push(codec);
-      } else if (mime === 'video/vp8') {
-        vp8.push(codec);
-      } else {
-        others.push(codec);
-      }
-    }
-    if (h264.length === 0) return;
-
-    // Prefer Constrained Baseline / High H.264 first (hardware accelerated on Android, iOS, Windows & OBS CEF)
-    const ordered = [...h264, ...vp8, ...others];
-    for (const transceiver of pc.getTransceivers()) {
-      const kind = transceiver.sender?.track?.kind || transceiver.receiver?.track?.kind;
-      if (kind === 'video' && typeof transceiver.setCodecPreferences === 'function') {
-        try {
-          transceiver.setCodecPreferences(ordered);
-        } catch {}
-      }
-    }
   } catch {}
 }
 

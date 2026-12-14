@@ -3,7 +3,7 @@ import { MonitorUp, MonitorOff, Camera, Monitor, ChevronDown, RefreshCw } from '
 import { useDraft } from '../context/DraftContext.jsx';
 import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { setLocalPublishedStream } from '../utils/webrtcPool.js';
-import { applyTrackContentHints, applyBroadcastSenderQuality, preferHardwareVideoCodec } from '../utils/webrtcQuality.js';
+import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/webrtcQuality.js';
 
 /**
  * 1-Click Gameplay Screen/Window Share from PC OBS (/admin) -> All Casters (/cam/:slot)
@@ -208,7 +208,6 @@ export default function GameplayShareControl({ onToast }) {
       streamRef.current.getTracks().forEach((track) => {
         pc.addTrack(track, streamRef.current);
       });
-      preferHardwareVideoCodec(pc);
       applyBroadcastSenderQuality(pc, {
         isGameplay: true,
         watcherCount: peersRef.current.size,

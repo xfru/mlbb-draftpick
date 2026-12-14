@@ -120,7 +120,7 @@ export default function LiveCameraFeed({
         vid.srcObject = stream;
       }
       ensurePlayback(vid);
-      if (stream.getVideoTracks().length > 0) {
+      if (stream.getVideoTracks().some((t) => t.readyState === 'live')) {
         setHasStream(true);
       }
     });
@@ -169,6 +169,8 @@ export default function LiveCameraFeed({
       autoPlay
       playsInline
       muted={shouldMute}
+      onPlaying={() => setHasStream(true)}
+      onLoadedData={() => setHasStream(true)}
       style={mediaStyle}
       className={`absolute inset-0 w-full h-full object-cover z-10 transition-opacity duration-300 ${
         hasStream ? 'opacity-100' : 'opacity-0 pointer-events-none'

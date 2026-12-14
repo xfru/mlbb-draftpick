@@ -39,7 +39,7 @@ import {
 } from '../constants/cameras.js';
 import { getRtcConfigSync } from '../utils/rtcConfig.js';
 import { subscribeCameraStream, setLocalPublishedStream } from '../utils/webrtcPool.js';
-import { applyTrackContentHints, applyBroadcastSenderQuality, preferHardwareVideoCodec } from '../utils/webrtcQuality.js';
+import { applyTrackContentHints, applyBroadcastSenderQuality } from '../utils/webrtcQuality.js';
 import { AUDIO_PRESETS, createBroadcastAudioChain } from '../utils/audioProcessor.js';
 import { SHARED_CAMERA_SLOTS } from '../utils/cameraLinks.js';
 import { adminFetch } from '../utils/adminAuth.js';
@@ -885,7 +885,6 @@ function CameraSenderContent() {
       sendStream.getTracks().forEach((track) => {
         pc.addTrack(track, sendStream);
       });
-      preferHardwareVideoCodec(pc);
       const targetFps = QUALITY_PRESETS[qualityPresetRef.current]?.fps || 30;
       const applyQuality = () =>
         applyBroadcastSenderQuality(pc, {

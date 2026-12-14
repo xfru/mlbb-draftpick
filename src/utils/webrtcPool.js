@@ -106,6 +106,13 @@ function cleanupPeer(entry, clearStream = true) {
   }
 }
 
+function hasLiveVideo(stream) {
+  return Boolean(
+    stream &&
+      stream.getVideoTracks().some((t) => t.readyState === 'live')
+  );
+}
+
 function requestWatch(entry) {
   if (!attachedSocket || entry.subscribers.size === 0) return;
   if (!attachedSocket.connected) {
@@ -124,8 +131,7 @@ function requestWatch(entry) {
   entry.watchdogTimer = setTimeout(() => {
     entry.watchdogTimer = null;
     // Retry watch ONLY if we still don't have a live video track
-    const hasVideo = Boolean(entry.stream && entry.stream.getVideoTracks().length > 0);
-    if (entry.subscribers.size > 0 && !hasVideo && attachedSocket?.connected) {
+    if (entry.subscribers.size > 0 && !hasLiveVideo(entry.stream) && attachedSocket?.connected) {
       requestWatch(entry);
     }
   }, 2600);
@@ -326,8 +332,8 @@ async function handleIce({ from, slot, candidate }) {
 
 function handleReconnect() {
   slotEntries.forEach((entry) => {
-    const hasVideo = Boolean(entry.stream && entry.stream.getVideoTracks().length > 0);
-    if (entry.subscribers.size > 0 && !hasVideo) {
+    if (entry.subscribers.size > 0 && !hasLiveVideo(entry.stream)) {
+      cleanupPeer(entry, true);
       requestWatch(entry);
     }
   });
@@ -370,15 +376,19 @@ export function subscribeCameraStream(socket, slot, onStream) {
   if (localStreams.has(slot)) {
     entry.stream = localStreams.get(slot);
     onStream(entry.stream);
-  } else if (entry.stream && entry.stream.getVideoTracks().length > 0) {
+  } else if (hasLiveVideo(entry.stream) && entry.pc && entry.pc.connectionState !== 'closed' && entry.pc.connectionState !== 'failed') {
     onStream(entry.stream);
   } else {
-    if (entry.stream) {
-      onStream(entry.stream);
+    // Never hand out a dead/ended MediaStream — cleanly re-request watch!
+    if (entry.stream && !hasLiveVideo(entry.stream)) {
+      entry.stream = null;
     }
     const pcState = entry.pc?.connectionState;
     if (!entry.pc || pcState === 'failed' || pcState === 'closed' || pcState === 'disconnected') {
+      cleanupPeer(entry, false);
       requestWatch(entry);
+    } else if (entry.stream) {
+      onStream(entry.stream);
     }
   }
 
