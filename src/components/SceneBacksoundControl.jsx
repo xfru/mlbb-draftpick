@@ -16,17 +16,19 @@ import { extractAudioYouTubeId } from './SceneBacksoundPlayer.jsx';
 import { CAMERA_SLOTS, getCameraSlotConfig } from '../constants/cameras.js';
 import PersistentCameraAudio from './PersistentCameraAudio.jsx';
 import { resolveSceneAudioEntry } from '../utils/sceneAudio.js';
+import { useDraft } from '../context/DraftContext.jsx';
+import { subscribeCameraStream } from '../utils/webrtcPool.js';
 
 const SEGMENTS = 24;
 
 /**
  * OBS / vMix-Style Segmented Horizontal VU Meter Bar (Green -> Yellow -> Red with dB Scale)
  */
-function VuMeterBar({ active, volume = 50, pulseSeed = 0, compact = false }) {
+function VuMeterBar({ active, volume = 50, pulseSeed = 0, compact = false, level = null }) {
   const [jitter, setJitter] = useState(0);
 
   useEffect(() => {
-    if (!active || volume <= 0) {
+    if (level !== null || !active || volume <= 0) {
       setJitter(0);
       return;
     }
@@ -37,9 +39,11 @@ function VuMeterBar({ active, volume = 50, pulseSeed = 0, compact = false }) {
       setJitter(wave);
     }, 110);
     return () => clearInterval(id);
-  }, [active, volume, pulseSeed]);
+  }, [active, volume, pulseSeed, level]);
 
-  const normalized = active ? Math.max(0, Math.min(1, (volume / 100) * 0.88 + jitter)) : 0;
+  const normalized = level !== null
+    ? Math.max(0, Math.min(1, level / 100))
+    : active ? Math.max(0, Math.min(1, (volume / 100) * 0.88 + jitter)) : 0;
   const litCount = Math.round(normalized * SEGMENTS);
 
   return (
@@ -98,12 +102,15 @@ export default function SceneBacksoundControl({
   emit,
   compact = false
 }) {
+  const { socket } = useDraft();
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState('');
   const [monitorHere, setMonitorHere] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState([]);
+  const [micLevel, setMicLevel] = useState(0);
+  const [connectedMicCount, setConnectedMicCount] = useState(0);
 
   const broadcast = state?.broadcast || {};
   const sfxEnabled = broadcast.sfxEnabled !== false;
@@ -127,8 +134,62 @@ export default function SceneBacksoundControl({
 
   const onlineCamsWithAudio = CAMERA_SLOTS.filter((s) => {
     const c = getCameraSlotConfig(broadcast, s.id);
-    return c.mode === 'webrtc' && c.audioEnabled === true;
+    return Boolean(camStatus?.[s.id]) && c.mode === 'webrtc' && c.audioEnabled === true;
   });
+  const onlineMicKey = onlineCamsWithAudio.map((slot) => slot.id).join(',');
+
+  useEffect(() => {
+    const slots = onlineMicKey ? onlineMicKey.split(',') : [];
+    setConnectedMicCount(0);
+    setMicLevel(0);
+    if (!socket || slots.length === 0) {
+      return undefined;
+    }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return undefined;
+    let ctx = null;
+    const analysers = new Map();
+    const unsubscribers = slots.map((slotId) => subscribeCameraStream(socket, slotId, (stream) => {
+      const previous = analysers.get(slotId);
+      if (previous) {
+        previous.source.disconnect();
+        analysers.delete(slotId);
+      }
+      if (stream?.getAudioTracks().some((track) => track.readyState === 'live')) {
+        try {
+          ctx ||= new AudioContextClass();
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const source = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          analysers.set(slotId, { source, analyser, data: new Uint8Array(analyser.fftSize) });
+        } catch {}
+      }
+      setConnectedMicCount(analysers.size);
+      if (analysers.size === 0) setMicLevel(0);
+    }));
+    const timer = setInterval(() => {
+      if (analysers.size === 0) return;
+      let peak = 0;
+      analysers.forEach(({ analyser, data }) => {
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (const sample of data) {
+          const value = (sample - 128) / 128;
+          sum += value * value;
+        }
+        peak = Math.max(peak, Math.min(100, Math.round(Math.sqrt(sum / data.length) * 320)));
+      });
+      setMicLevel(peak);
+    }, 100);
+    return () => {
+      clearInterval(timer);
+      unsubscribers.forEach((unsubscribe) => unsubscribe());
+      analysers.forEach(({ source }) => source.disconnect());
+      ctx?.close().catch(() => {});
+    };
+  }, [socket, onlineMicKey]);
 
   const updateEntry = (patch) => {
     const nextEntry = { ...current, ...patch };
@@ -487,7 +548,7 @@ export default function SceneBacksoundControl({
             <div className="flex items-center gap-1.5 min-w-0">
               <Mic className={`${compact ? 'w-3 h-3' : 'w-4 h-4'} text-sky-400 shrink-0`} />
               <span className={`${compact ? 'text-[10.5px]' : 'text-xs'} font-bold text-white truncate`}>
-                Mic ({onlineCamsWithAudio.length} Aktif)
+                Mic ({connectedMicCount} Aktif)
               </span>
             </div>
             <button
@@ -500,9 +561,8 @@ export default function SceneBacksoundControl({
           </div>
 
           <VuMeterBar
-            active={onlineCamsWithAudio.length > 0}
-            volume={onlineCamsWithAudio.length > 0 ? 72 : 0}
-            pulseSeed={4.3}
+            active={connectedMicCount > 0}
+            level={micLevel}
             compact={compact}
           />
 
@@ -517,11 +577,13 @@ export default function SceneBacksoundControl({
                   type="button"
                   onClick={() => toggleCamAudio(slot.id)}
                   className={`flex items-center justify-between gap-1 ${compact ? 'px-1.5 py-0.5 text-[9px] rounded' : 'px-2 py-1 text-[10.5px]'} font-semibold border transition ${
-                    audioOn
+                    audioOn && isOnline
                       ? 'bg-[#12a859]/20 border-[#25c471]/50 text-[#4be392]'
+                      : audioOn
+                        ? 'bg-amber-500/10 border-amber-400/25 text-amber-200/70'
                       : 'bg-black/45 border-white/[0.08] text-white/50 hover:text-white'
                   }`}
-                  title={`Klik untuk ${audioOn ? 'Mute' : 'Unmute'} audio ${slot.shortLabel || slot.label}`}
+                  title={`${isOnline ? 'Kamera online' : 'Kamera belum tersambung'} · klik untuk ${audioOn ? 'Mute' : 'Unmute'} audio ${slot.shortLabel || slot.label}`}
                 >
                   <span className="truncate flex items-center gap-1">
                     <span
