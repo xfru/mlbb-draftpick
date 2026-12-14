@@ -203,17 +203,33 @@ export default function AdminPage() {
     window.location.reload();
   };
 
-  const handleCreateTournament = () => {
+  const handleCreateTournament = (gameId = 'mlbb') => {
+    const isFF = gameId === 'freefire';
+    const isPubg = gameId === 'pubgm';
+    const isBr = isFF || isPubg;
     emit(
       'tournaments:create',
       {
-        name: 'KG2 NEW TOURNAMENT',
+        name: isFF
+          ? 'KG2 FREE FIRE CUP'
+          : isPubg
+            ? 'KG2 PUBG MOBILE CUP'
+            : 'KG2 NEW MLBB TOURNAMENT',
+        game: isFF ? 'freefire' : isPubg ? 'pubgm' : 'mlbb',
+        format: isBr ? 'battle-royale' : 'versus',
+        brPreset: isPubg ? 'pubgm' : 'ff',
+        subtitle: isFF
+          ? 'FREE FIRE BATTLE ROYALE'
+          : isPubg
+            ? 'PUBG MOBILE TOURNAMENT'
+            : 'MOBILE LEGENDS: BANG BANG',
         visibility: 'private',
         status: 'setup',
         wizardStep: 1,
-        teamCount: 8,
+        teamCount: isFF ? 12 : isPubg ? 16 : 8,
+        brRoundCount: isBr ? 4 : 0,
         config: {
-          enableGroupStage: true,
+          enableGroupStage: !isBr,
           groupCount: 2,
           enableRunnerUpQual: false,
           playoffSize: 4,
@@ -240,8 +256,15 @@ export default function AdminPage() {
     url.searchParams.delete('matchId');
     window.history.replaceState(null, '', url.toString());
     try {
-      const targetTab =
-        summary.status === 'setup'
+      const isBr =
+        summary.format === 'battle-royale' ||
+        summary.game === 'freefire' ||
+        summary.game === 'pubgm';
+      const targetTab = isBr
+        ? summary.status === 'setup'
+          ? 'setup'
+          : 'br'
+        : summary.status === 'setup'
           ? 'setup'
           : summary.status === 'draw'
             ? 'draw'

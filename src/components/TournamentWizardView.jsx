@@ -12,7 +12,11 @@ import {
   Lock
 } from 'lucide-react';
 import {
+  BR_POINT_PRESETS,
+  GAME_PRESETS,
+  createDefaultBrRounds,
   createDefaultParticipants,
+  resolveTournamentGame,
   slugify
 } from '../../shared/tournamentEngine.js';
 import RouletteDrawPanel from './RouletteDrawPanel.jsx';
@@ -40,6 +44,15 @@ export default function TournamentWizardView({
 
   const config = tournament.config || {};
   const participants = tournament.participants || [];
+  const gameId = resolveTournamentGame(tournament);
+  const gameMeta = GAME_PRESETS[gameId] || GAME_PRESETS.mlbb;
+  const isBattleRoyale =
+    tournament.format === 'battle-royale' || gameId === 'freefire' || gameId === 'pubgm';
+  const brPreset = tournament.brPreset === 'pubgm' || gameId === 'pubgm' ? 'pubgm' : 'ff';
+  const brPresetCfg = BR_POINT_PRESETS[brPreset] || BR_POINT_PRESETS.ff;
+  const brRoundsCount = Array.isArray(tournament.brRounds) && tournament.brRounds.length > 0
+    ? tournament.brRounds.length
+    : 4;
 
   const savePatch = (patch) => {
     emit('tournaments:update', {
@@ -158,19 +171,43 @@ export default function TournamentWizardView({
     setShowBulk(false);
   };
 
+  const handleBrRoundCountChange = (nextCount) => {
+    const n = Math.max(1, Math.min(12, Number(nextCount) || 4));
+    const freshRounds = createDefaultBrRounds(participants, n, brPreset);
+    savePatch({ brRounds: freshRounds });
+  };
+
+  const handleBrPresetChange = (nextPreset) => {
+    const nextGame = nextPreset === 'pubgm' ? 'pubgm' : 'freefire';
+    const nextMeta = GAME_PRESETS[nextGame];
+    const freshRounds = createDefaultBrRounds(participants, brRoundsCount, nextPreset);
+    savePatch({
+      game: nextGame,
+      format: 'battle-royale',
+      brPreset: nextPreset,
+      subtitle: nextMeta.subtitle,
+      brRounds: freshRounds
+    });
+  };
+
   const goStep = (nextStep) => {
     setStep(nextStep);
     savePatch({
       wizardStep: nextStep,
-      status: nextStep === 3 ? 'draw' : tournament.status
+      status: nextStep === 3 && !isBattleRoyale ? 'draw' : tournament.status
     });
   };
 
-  const steps = [
-    { id: 1, title: '01 FORMAT' },
-    { id: 2, title: '02 TIM & ROSTER' },
-    { id: 3, title: '03 UNDIAN ROULETTE' }
-  ];
+  const steps = isBattleRoyale
+    ? [
+        { id: 1, title: `01 SETUP ${gameMeta.shortLabel}` },
+        { id: 2, title: '02 DAFTAR SQUAD' }
+      ]
+    : [
+        { id: 1, title: '01 FORMAT MLBB' },
+        { id: 2, title: '02 TIM & ROSTER' },
+        { id: 3, title: '03 UNDIAN ROULETTE' }
+      ];
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -186,7 +223,9 @@ export default function TournamentWizardView({
             <ArrowLeft className="w-3.5 h-3.5" />
           </button>
           <div>
-            <div className="f-eyebrow">PENGATURAN TURNAMEN</div>
+            <div className="f-eyebrow">
+              SETUP KHUSUS {gameMeta.shortLabel}
+            </div>
             <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#f3f3f1]">
               {tournament.name}
             </h1>
@@ -312,9 +351,110 @@ export default function TournamentWizardView({
               </div>
             </div>
 
-            {/* Format Turnamen (Custom Penuh) */}
+            {/* Format Turnamen — Terpisah Otomatis untuk Battle Royale (Free Fire / PUBG) vs MLBB */}
+            {isBattleRoyale ? (
+              <div className="admin-card admin-bg-surface border border-amber-400/25 rounded-[18px] p-6 space-y-5">
+                <div className="f-eyebrow text-amber-300">
+                  SETUP FORMAT {gameMeta.shortLabel} (BATTLE ROYALE)
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs text-white/70">Sistem Poin Resmi</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { id: 'ff', label: 'Free Fire Official', sub: 'Booyah 12pt · Kill 1pt' },
+                      { id: 'pubgm', label: 'PUBG Mobile Official', sub: 'WWCD 10pt · Kill 1pt' }
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleBrPresetChange(opt.id)}
+                        className={`p-3 rounded-xl border text-left transition ${
+                          brPreset === opt.id
+                            ? 'bg-amber-400/15 border-amber-400/60 text-white'
+                            : 'admin-bg-canvas border-white/10 text-white/65 hover:border-white/25'
+                        }`}
+                      >
+                        <div className="text-xs font-semibold">{opt.label}</div>
+                        <div className="text-[10.5px] text-white/50 mt-0.5">{opt.sub}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs text-white/70">Jumlah Squad (Lobby)</label>
+                    <input
+                      type="number"
+                      min={2}
+                      max={64}
+                      value={participants.length}
+                      onChange={(e) => handleTeamCountChange(e.target.value)}
+                      className="f-input w-full px-3 py-2 font-mono text-sm"
+                    />
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {[12, 16, 18, 24].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => handleTeamCountChange(n)}
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
+                            participants.length === n
+                              ? 'bg-amber-400/20 border-amber-400/60 text-amber-300'
+                              : 'bg-white/[0.04] border-white/10 text-white/55 hover:text-white'
+                          }`}
+                        >
+                          {n} Tim
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs text-white/70">Jumlah Match / Round</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={12}
+                      value={brRoundsCount}
+                      onChange={(e) => handleBrRoundCountChange(e.target.value)}
+                      className="f-input w-full px-3 py-2 font-mono text-sm"
+                    />
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {[4, 5, 6, 8].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => handleBrRoundCountChange(n)}
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
+                            brRoundsCount === n
+                              ? 'bg-amber-400/20 border-amber-400/60 text-amber-300'
+                              : 'bg-white/[0.04] border-white/10 text-white/55 hover:text-white'
+                          }`}
+                        >
+                          {n} Match
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl admin-bg-canvas border border-white/[0.08] space-y-1.5 text-[11px] text-white/65">
+                  <div className="font-semibold text-white/85">
+                    Skema Poin Aktif ({brPresetCfg.label}):
+                  </div>
+                  <div className="font-mono text-[10.5px] text-amber-300/90">
+                    Rank #1 = {brPresetCfg.placement[1]}pt · #2 = {brPresetCfg.placement[2]}pt · #3 = {brPresetCfg.placement[3]}pt · #4 = {brPresetCfg.placement[4]}pt · Kill = +{brPresetCfg.killPoint}pt
+                  </div>
+                  <div className="text-[10.5px] text-white/45">
+                    Overlay &amp; Stream Deck turnamen ini otomatis fokus ke mode {gameMeta.label} (Klasemen BR, Booyah/WWCD, Caster, Sponsor &amp; Giveaway).
+                  </div>
+                </div>
+              </div>
+            ) : (
             <div className="admin-card admin-bg-surface border border-white/[0.09] rounded-[18px] p-6 space-y-5">
-              <div className="f-eyebrow">FORMAT TURNAMEN (CUSTOM PENUH)</div>
+              <div className="f-eyebrow">FORMAT TURNAMEN MLBB (CUSTOM PENUH)</div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -463,6 +603,7 @@ export default function TournamentWizardView({
                 </div>
               </div>
             </div>
+            )}
           </div>
 
           <div className="flex justify-end">
@@ -660,21 +801,27 @@ export default function TournamentWizardView({
                               />
                             </label>
 
-                            <select
-                              value={team.roles?.[pi] || ROLES[pi]}
-                              onChange={(e) => {
-                                const nextRoles = [...(team.roles || ROLES)];
-                                nextRoles[pi] = e.target.value;
-                                updateTeam(team.id, { roles: nextRoles });
-                              }}
-                              className="f-input w-full px-2 py-1 font-mono text-[10px] uppercase text-white/70"
-                            >
-                              {ROLES.map((r) => (
-                                <option key={r} value={r}>
-                                  {r.toUpperCase()}
-                                </option>
-                              ))}
-                            </select>
+                            {!isBattleRoyale ? (
+                              <select
+                                value={team.roles?.[pi] || ROLES[pi]}
+                                onChange={(e) => {
+                                  const nextRoles = [...(team.roles || ROLES)];
+                                  nextRoles[pi] = e.target.value;
+                                  updateTeam(team.id, { roles: nextRoles });
+                                }}
+                                className="f-input w-full px-2 py-1 font-mono text-[10px] uppercase text-white/70"
+                              >
+                                {ROLES.map((r) => (
+                                  <option key={r} value={r}>
+                                    {r.toUpperCase()}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <div className="font-mono text-[9.5px] uppercase text-amber-300/80 text-center py-0.5">
+                                {pi < 4 ? `Squad Player ${pi + 1}` : 'Cadangan / Sub'}
+                              </div>
+                            )}
                             <input
                               type="text"
                               value={team.players?.[pi] || ''}
@@ -706,20 +853,34 @@ export default function TournamentWizardView({
               Kembali ke Format
             </button>
 
-            <button
-              type="button"
-              onClick={() => goStep(3)}
-              className="f-btn-light inline-flex items-center gap-2 px-5 py-2.5 text-xs"
-            >
-              Lanjut: Undian Roulette
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            {isBattleRoyale ? (
+              <button
+                type="button"
+                onClick={() => {
+                  savePatch({ status: 'live', wizardStep: 2 });
+                  onFinishWizard?.();
+                }}
+                className="f-btn-light inline-flex items-center gap-2 px-5 py-2.5 text-xs"
+              >
+                Selesai Setup &amp; Masuk Klasemen {gameMeta.shortLabel}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => goStep(3)}
+                className="f-btn-light inline-flex items-center gap-2 px-5 py-2.5 text-xs"
+              >
+                Lanjut: Undian Roulette
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       )}
 
-      {/* STEP 3: UNDIAN ROULETTE */}
-      {step === 3 && (
+      {/* STEP 3: UNDIAN ROULETTE (MLBB ONLY) */}
+      {!isBattleRoyale && step === 3 && (
         <div className="space-y-5">
           <RouletteDrawPanel
             tournament={tournament}

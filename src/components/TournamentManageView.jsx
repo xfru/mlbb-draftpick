@@ -18,10 +18,13 @@ import {
   X
 } from 'lucide-react';
 import {
+  GAME_PRESETS,
+  computeBrStandings,
   computeGroupStandings,
   drawGroups,
   generatePlayoffBracket,
-  propagatePlayoffBracket
+  propagatePlayoffBracket,
+  resolveTournamentGame
 } from '../../shared/tournamentEngine.js';
 import { useConfirm } from './ConfirmDialog.jsx';
 import ExcelSyncBar from './ExcelSyncBar.jsx';
@@ -58,6 +61,7 @@ export default function TournamentManageView({
     }
   }, [tab]);
   const [copied, setCopied] = useState(false);
+  const [brSynced, setBrSynced] = useState(false);
   const [detailTarget, setDetailTarget] = useState(null);
   const confirm = useConfirm();
 
@@ -68,6 +72,55 @@ export default function TournamentManageView({
   }, [tournament?.participants]);
 
   if (!tournament) return null;
+
+  const gameId = resolveTournamentGame(tournament);
+  const gameMeta = GAME_PRESETS[gameId] || GAME_PRESETS.mlbb;
+  const isBattleRoyale =
+    tournament.format === 'battle-royale' || gameId === 'freefire' || gameId === 'pubgm';
+
+  const syncBrToOverlay = () => {
+    const preset = tournament.brPreset === 'pubgm' || gameId === 'pubgm' ? 'pubgm' : 'ff';
+    const standings = computeBrStandings(
+      tournament.brRounds || [],
+      tournament.participants || [],
+      preset
+    );
+    const topRows = standings.slice(0, 12).map((row) => {
+      const team = teamMap.get(row.teamId);
+      return {
+        team: team?.name || row.teamId,
+        wwcd: row.booyahs || 0,
+        kills: row.kills || 0,
+        placePts: row.placementPts || 0
+      };
+    });
+    const winner = standings[0];
+    const winnerTeam = winner ? teamMap.get(winner.teamId) : null;
+    const completedRounds = (tournament.brRounds || []).filter((r) => r.completed).length;
+    const totalRounds = (tournament.brRounds || []).length || 4;
+    const latestRound =
+      (tournament.brRounds || []).slice().reverse().find((r) => r.completed) ||
+      (tournament.brRounds || [])[0];
+
+    emit('broadcast:update', {
+      proScenes: {
+        brLeaderboard: {
+          title: `${tournament.name} · OVERALL STANDINGS`,
+          subtitle: `${gameMeta.label.toUpperCase()} · MATCH ${completedRounds}/${totalRounds}`,
+          rows: topRows
+        },
+        brBooyah: {
+          badge: preset === 'pubgm' ? 'WINNER WINNER CHICKEN DINNER!' : 'BOOYAH!',
+          teamName: winnerTeam?.name || 'SQUAD CHAMPION',
+          matchLabel: `${latestRound?.name || 'MATCH 1'} · ${latestRound?.map || 'BERMUDA'}`,
+          kills: String(winner?.kills || 0),
+          totalPts: String(winner?.totalPts || 0)
+        }
+      }
+    });
+    setBrSynced(true);
+    setTimeout(() => setBrSynced(false), 2000);
+  };
 
   const { config = {}, groups = [], qualGroups = [], playoffMatches = [] } = tournament;
   const activeRef = state?.match?.activeMatchRef || null;
@@ -583,11 +636,25 @@ export default function TournamentManageView({
           )}
 
           <div>
-            <h1 className="text-xl font-semibold tracking-[-0.02em] text-white leading-tight">
-              {tournament.name}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-semibold tracking-[-0.02em] text-white leading-tight">
+                {tournament.name}
+              </h1>
+              <span
+                className="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase border"
+                style={{
+                  backgroundColor: `${gameMeta.accent}18`,
+                  borderColor: `${gameMeta.accent}55`,
+                  color: gameMeta.accent
+                }}
+              >
+                {gameMeta.shortLabel}
+              </span>
+            </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-white/45 mt-0.5">
-              <span>{tournament.participants?.length || 0} tim</span>
+              <span>
+                {tournament.participants?.length || 0} {isBattleRoyale ? 'squad' : 'tim'}
+              </span>
               <span>·</span>
               <span className="text-white/70">/t/{tournament.slug}</span>
             </div>
@@ -746,20 +813,53 @@ export default function TournamentManageView({
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {isBattleRoyale && (
+            <>
+              <button
+                type="button"
+                onClick={syncBrToOverlay}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-300 text-xs font-semibold transition"
+                title="Sinkronkan klasemen & juara Booyah/WWCD ke scene Overlay BR1 & BR2"
+              >
+                {brSynced ? <Check className="w-3.5 h-3.5 text-[#4be392]" /> : <Sparkles className="w-3.5 h-3.5" />}
+                {brSynced ? 'Terkirim ke Overlay BR!' : 'Kirim Klasemen ke Overlay BR'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  syncBrToOverlay();
+                  onStreamMatch?.();
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#25c471] hover:bg-[#34d982] text-[#060807] text-xs font-bold transition"
+              >
+                <Radio className="w-3.5 h-3.5" />
+                Buka Stream Deck {gameMeta.label}
+              </button>
+            </>
+          )}
+
           <select
-            value={tournament.format || 'versus'}
+            value={gameId}
             onChange={(e) => {
-              const nextFmt = e.target.value;
-              savePatch({ format: nextFmt });
-              if (nextFmt === 'battle-royale') setTab('br');
+              const nextGame = e.target.value;
+              const nextMeta = GAME_PRESETS[nextGame] || GAME_PRESETS.mlbb;
+              const nextIsBr = nextMeta.format === 'battle-royale';
+              savePatch({
+                game: nextGame,
+                format: nextMeta.format,
+                brPreset: nextMeta.brPreset,
+                subtitle: nextMeta.subtitle
+              });
+              if (nextIsBr) setTab('br');
               else if (tab === 'br') setTab('groups');
             }}
             className="f-input px-3 py-1.5 font-mono text-[11px] uppercase"
-            title="Pilih format sistem skor turnamen"
+            title="Pilih cabang game turnamen"
           >
-            <option value="versus">FORMAT: 5V5 / 1V1 (MLBB/FPS)</option>
-            <option value="battle-royale">FORMAT: BATTLE ROYALE (FF/PUBG)</option>
+            <option value="mlbb">GAME: MOBILE LEGENDS (5V5)</option>
+            <option value="freefire">GAME: FREE FIRE (BR)</option>
+            <option value="pubgm">GAME: PUBG MOBILE (BR)</option>
           </select>
 
           <select

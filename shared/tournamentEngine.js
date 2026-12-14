@@ -23,21 +23,66 @@ export function createDefaultParticipants(count = 26) {
   }));
 }
 
+export const GAME_PRESETS = {
+  mlbb: {
+    id: 'mlbb',
+    label: 'Mobile Legends',
+    shortLabel: 'MLBB',
+    subtitle: 'MOBILE LEGENDS: BANG BANG',
+    format: 'versus',
+    brPreset: 'ff',
+    defaultTeamCount: 8,
+    accent: '#25c471',
+    desc: 'MOBA 5v5 · Group Stage, Playoff Bracket, Draft Pick Hero & HUD In-Game'
+  },
+  freefire: {
+    id: 'freefire',
+    label: 'Free Fire',
+    shortLabel: 'FREE FIRE',
+    subtitle: 'FREE FIRE BATTLE ROYALE',
+    format: 'battle-royale',
+    brPreset: 'ff',
+    defaultTeamCount: 12,
+    accent: '#f59e0b',
+    desc: 'Battle Royale · Lobby 12 Squad, Poin Resmi FF (Booyah 12pt + Kill 1pt) & Overlay BR'
+  },
+  pubgm: {
+    id: 'pubgm',
+    label: 'PUBG Mobile',
+    shortLabel: 'PUBG MOBILE',
+    subtitle: 'PUBG MOBILE TOURNAMENT',
+    format: 'battle-royale',
+    brPreset: 'pubgm',
+    defaultTeamCount: 16,
+    accent: '#38bdf8',
+    desc: 'Battle Royale · Lobby 16 Squad, Poin Resmi PUBGM (WWCD 10pt + Kill 1pt) & Overlay BR'
+  }
+};
+
+export function resolveTournamentGame(t = {}) {
+  if (t.game === 'freefire' || t.game === 'pubgm' || t.game === 'mlbb') return t.game;
+  if (t.format === 'battle-royale') return t.brPreset === 'pubgm' ? 'pubgm' : 'freefire';
+  return 'mlbb';
+}
+
 export function createDefaultTournament(overrides = {}) {
-  const name = overrides.name || 'KG2 CLASH INTERNAL LEAGUE';
-  const teamCount = overrides.teamCount ?? 26;
+  const game = resolveTournamentGame(overrides);
+  const preset = GAME_PRESETS[game] || GAME_PRESETS.mlbb;
+  const name = overrides.name || (game === 'freefire' ? 'KG2 FREE FIRE CUP' : game === 'pubgm' ? 'KG2 PUBG MOBILE CUP' : 'KG2 CLASH INTERNAL LEAGUE');
+  const teamCount = overrides.teamCount ?? (game === 'mlbb' ? 26 : preset.defaultTeamCount);
   const defaultTeams = overrides.participants || createDefaultParticipants(teamCount);
 
   return {
     id: overrides.id || `trn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
     slug: overrides.slug || slugify(name),
     name,
-    subtitle: overrides.subtitle || 'MOBILE LEGENDS: BANG BANG',
+    game,
+    subtitle: overrides.subtitle || preset.subtitle,
     logo: overrides.logo || '/brand/kg2-main-logo.png',
     visibility: overrides.visibility || 'public', // 'public' | 'private'
     status: overrides.status || 'setup', // 'setup' | 'draw' | 'live' | 'completed'
-    format: overrides.format || 'versus', // 'versus' (5v5/1v1) | 'battle-royale' (FF/PUBGM/Blood Strike)
-    brPreset: overrides.brPreset || 'ff', // 'ff' | 'pubgm'
+    format: overrides.format || preset.format, // 'versus' (5v5/1v1) | 'battle-royale' (FF/PUBGM)
+    brPreset: overrides.brPreset || preset.brPreset, // 'ff' | 'pubgm'
     wizardStep: overrides.wizardStep || 1,
     config: {
       enableGroupStage: true,
@@ -666,8 +711,11 @@ export function getBrPlacementPoints(rank, preset = 'ff') {
   return table[r - 1] ?? 0;
 }
 
-export function createDefaultBrRounds(participants = [], count = 4) {
-  const maps = ['BERMUDA', 'PURGATORY', 'KALAHARI', 'ALPINE', 'NEXTERRA', 'SOLARA'];
+export function createDefaultBrRounds(participants = [], count = 4, preset = 'ff') {
+  const maps =
+    preset === 'pubgm'
+      ? ['ERANGEL', 'MIRAMAR', 'SANHOK', 'VIKENDI', 'RONDO', 'ERANGEL']
+      : ['BERMUDA', 'PURGATORY', 'KALAHARI', 'ALPINE', 'NEXTERRA', 'SOLARA'];
   const n = Math.max(1, Math.min(12, Number(count) || 4));
   return Array.from({ length: n }, (_, i) => ({
     id: `br-r${i + 1}`,

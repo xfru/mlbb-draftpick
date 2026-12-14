@@ -17,6 +17,8 @@ import {
 import { syncOfficialHeroes } from '../scripts/sync-heroes.js';
 import {
   createDefaultTournament,
+  createDefaultBrRounds,
+  resolveTournamentGame,
   propagatePlayoffBracket,
   continueImportedPlayoffBracket,
   slugify
@@ -782,14 +784,26 @@ const PUBLIC_SOCKET_EVENTS = new Set([
 ]);
 
 function normalizeTournament(raw = {}) {
+  const resolvedGame = resolveTournamentGame(raw);
+  const resolvedFormat =
+    raw.format === 'battle-royale' || resolvedGame === 'freefire' || resolvedGame === 'pubgm'
+      ? 'battle-royale'
+      : 'versus';
+  const resolvedBrPreset =
+    raw.brPreset === 'pubgm' || resolvedGame === 'pubgm' ? 'pubgm' : 'ff';
   const base = createDefaultTournament({
     id: raw.id,
-    name: raw.name || 'KG2 CLASH INTERNAL LEAGUE',
-    slug: raw.slug
+    name: raw.name || (resolvedGame === 'freefire' ? 'KG2 FREE FIRE CUP' : resolvedGame === 'pubgm' ? 'KG2 PUBG MOBILE CUP' : 'KG2 CLASH INTERNAL LEAGUE'),
+    slug: raw.slug,
+    game: resolvedGame,
+    format: resolvedFormat,
+    brPreset: resolvedBrPreset,
+    teamCount: raw.teamCount
   });
   const hasSchedule =
     (Array.isArray(raw.groups) && raw.groups.length > 0) ||
-    (Array.isArray(raw.playoffMatches) && raw.playoffMatches.length > 0);
+    (Array.isArray(raw.playoffMatches) && raw.playoffMatches.length > 0) ||
+    (resolvedFormat === 'battle-royale' && Array.isArray(raw.brRounds) && raw.brRounds.length > 0);
   const config = { ...base.config, ...(raw.config || {}) };
   const importedPlayoff = Array.isArray(raw.playoffMatches)
     ? continueImportedPlayoffBracket(raw.playoffMatches, config)
@@ -800,39 +814,49 @@ function normalizeTournament(raw = {}) {
     config.grandFinalBestOf = base.config.grandFinalBestOf;
   }
 
+  const normalizedParticipants = (Array.isArray(raw.participants) ? raw.participants : base.participants).map((p, idx) => ({
+    id: p.id || `t-${idx + 1}`,
+    name: String(p.name || `TIM ${String(idx + 1).padStart(2, '0')}`).trim(),
+    shortName: String(p.shortName || `T${String(idx + 1).padStart(2, '0')}`).trim().toUpperCase(),
+    logo: p.logo || '',
+    players:
+      Array.isArray(p.players) && p.players.length === 5
+        ? p.players
+        : ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
+    roles:
+      Array.isArray(p.roles) && p.roles.length === 5
+        ? p.roles
+        : ['exp', 'jungle', 'mid', 'roam', 'gold'],
+    playerPhotos: Array.from({ length: 5 }, (_, i) =>
+      Array.isArray(p.playerPhotos) ? String(p.playerPhotos[i] || '').trim() : ''
+    )
+  }));
+
+  const normalizedBrRounds =
+    Array.isArray(raw.brRounds) && raw.brRounds.length > 0
+      ? raw.brRounds
+      : resolvedFormat === 'battle-royale'
+        ? createDefaultBrRounds(normalizedParticipants, Number(raw.brRoundCount) || 4, resolvedBrPreset)
+        : [];
+
   return {
     ...base,
     ...raw,
     id: raw.id || base.id,
     name: String(raw.name || base.name).trim(),
     slug: slugify(raw.slug || raw.name || base.slug),
+    game: resolvedGame,
     visibility: raw.visibility === 'private' ? 'private' : 'public',
     status: repairedPlayoff && raw.status === 'completed' ? 'live' : raw.status || (hasSchedule ? 'live' : 'setup'),
-    format: raw.format === 'battle-royale' ? 'battle-royale' : 'versus',
-    brPreset: raw.brPreset === 'pubgm' ? 'pubgm' : 'ff',
+    format: resolvedFormat,
+    brPreset: resolvedBrPreset,
     wizardStep: Number(raw.wizardStep) || (hasSchedule ? 3 : 1),
     config,
-    participants: (Array.isArray(raw.participants) ? raw.participants : base.participants).map((p, idx) => ({
-      id: p.id || `t-${idx + 1}`,
-      name: String(p.name || `TIM ${String(idx + 1).padStart(2, '0')}`).trim(),
-      shortName: String(p.shortName || `T${String(idx + 1).padStart(2, '0')}`).trim().toUpperCase(),
-      logo: p.logo || '',
-      players:
-        Array.isArray(p.players) && p.players.length === 5
-          ? p.players
-          : ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'],
-      roles:
-        Array.isArray(p.roles) && p.roles.length === 5
-          ? p.roles
-          : ['exp', 'jungle', 'mid', 'roam', 'gold'],
-      playerPhotos: Array.from({ length: 5 }, (_, i) =>
-        Array.isArray(p.playerPhotos) ? String(p.playerPhotos[i] || '').trim() : ''
-      )
-    })),
+    participants: normalizedParticipants,
     groups: Array.isArray(raw.groups) ? raw.groups : [],
     qualGroups: Array.isArray(raw.qualGroups) ? raw.qualGroups : [],
     playoffMatches: propagatePlayoffBracket(importedPlayoff),
-    brRounds: Array.isArray(raw.brRounds) ? raw.brRounds : [],
+    brRounds: normalizedBrRounds,
     createdAt: raw.createdAt || Date.now(),
     updatedAt: raw.updatedAt || Date.now()
   };
@@ -971,12 +995,21 @@ function buildTournamentSummary(t) {
     activeRef.source !== 'quick' &&
     (activeRef.tournamentId ? activeRef.tournamentId === t.id : t.id === tournamentsStore.activeTournamentId));
 
+  const brRounds = Array.isArray(t.brRounds) ? t.brRounds : [];
+  const brCompletedRounds = brRounds.filter((r) => r.completed).length;
+  const game = resolveTournamentGame(t);
+
   return {
     id: t.id,
     slug: t.slug,
     name: t.name,
     subtitle: t.subtitle,
     logo: t.logo,
+    game,
+    format: t.format || (game === 'mlbb' ? 'versus' : 'battle-royale'),
+    brPreset: t.brPreset || (game === 'pubgm' ? 'pubgm' : 'ff'),
+    brRoundCount: brRounds.length,
+    brCompletedRounds,
     visibility: t.visibility,
     status: t.status,
     wizardStep: t.wizardStep,
@@ -984,8 +1017,8 @@ function buildTournamentSummary(t) {
     groupCount: t.config?.enableGroupStage === false ? 0 : (t.groups?.length || t.config?.groupCount || 0),
     playoffFormat: t.config?.playoffFormat || 'double',
     enableGroupStage: t.config?.enableGroupStage !== false,
-    totalMatches: groupMatches + playoffMatches,
-    completedMatches: groupDone + playoffDone,
+    totalMatches: t.format === 'battle-royale' ? brRounds.length : groupMatches + playoffMatches,
+    completedMatches: t.format === 'battle-royale' ? brCompletedRounds : groupDone + playoffDone,
     isOnStream,
     liveMatchLabel: isOnStream ? liveSession?.state.match?.matchLabel || state?.match?.matchLabel || '' : '',
     createdAt: t.createdAt,

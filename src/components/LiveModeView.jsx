@@ -87,6 +87,31 @@ import { useDraft } from '../context/DraftContext.jsx';
 import { subscribeCameraStream } from '../utils/webrtcPool.js';
 import { cameraSessionQuery } from '../utils/cameraLinks.js';
 import { resolveSceneAudioEntry } from '../utils/sceneAudio.js';
+import { GAME_PRESETS, resolveTournamentGame } from '../../shared/tournamentEngine.js';
+
+const BR_COMPATIBLE_PAD_IDS = new Set([
+  'br-leaderboard',
+  'br-booyah',
+  'brand-splash',
+  'ff-soon',
+  'opening-reticle',
+  'opening-countdown',
+  'opening-livenow',
+  'schedule',
+  'next-match',
+  'fullcam-dual',
+  'fullcam-single',
+  'audience',
+  'tech-pause',
+  'brb',
+  'winner-interview',
+  'sponsor-full',
+  'replay-frame',
+  'giveaway-full',
+  'champion',
+  'closing',
+  'hidden'
+]);
 
 // 5 Logical Broadcast Phase Groups for the 20 Stream Deck Keys
 const DECK_GROUPS = [
@@ -565,6 +590,30 @@ export default function LiveModeView({
     return 'scenes';
   });
   const [deckSearch, setDeckSearch] = useState('');
+  const [showAllGameKeys, setShowAllGameKeys] = useState(false);
+  const activeGameId = resolveTournamentGame(tournament || {});
+  const activeGameMeta = GAME_PRESETS[activeGameId] || GAME_PRESETS.mlbb;
+  const isBrGame = activeGameId === 'freefire' || activeGameId === 'pubgm';
+
+  const gameDeckPads = useMemo(() => {
+    if (showAllGameKeys) return DECK_PADS;
+    if (isBrGame) return DECK_PADS.filter((p) => BR_COMPATIBLE_PAD_IDS.has(p.id));
+    return DECK_PADS.filter((p) => p.group !== 'br');
+  }, [isBrGame, showAllGameKeys]);
+
+  const gameDeckGroups = useMemo(() => {
+    if (showAllGameKeys) return DECK_GROUPS;
+    const allowedIds = new Set(gameDeckPads.map((p) => p.group));
+    const filtered = DECK_GROUPS.filter((g) => allowedIds.has(g.id));
+    if (isBrGame) {
+      // Put Battle Royale group first for Free Fire / PUBG Mobile tournaments
+      return [
+        ...filtered.filter((g) => g.id === 'br'),
+        ...filtered.filter((g) => g.id !== 'br')
+      ];
+    }
+    return filtered;
+  }, [gameDeckPads, isBrGame, showAllGameKeys]);
   const [pinnedPadIds, setPinnedPadIds] = useState(() => {
     try {
       const raw = window.localStorage.getItem('kg2_pinned_pads_v1');
@@ -1327,20 +1376,29 @@ export default function LiveModeView({
     FLOW_ORDER[(currentFlowIdx + 1) % FLOW_ORDER.length] || 'draft';
   const nextPadMeta = DECK_PADS.find((p) => p.id === nextFlowScene);
 
+  useEffect(() => {
+    if (showAllGameKeys) return;
+    if (selectedGroup === 'all' || selectedGroup === 'favorites') return;
+    const valid = gameDeckGroups.some((g) => g.id === selectedGroup);
+    if (!valid) {
+      setSelectedGroup(isBrGame ? 'br' : 'prematch');
+    }
+  }, [activeGameId, isBrGame, showAllGameKeys, gameDeckGroups, selectedGroup]);
+
   const visibleGroups = useMemo(
     () =>
       selectedGroup === 'all'
-        ? DECK_GROUPS
-        : DECK_GROUPS.filter((g) => g.id === selectedGroup),
-    [selectedGroup]
+        ? gameDeckGroups
+        : gameDeckGroups.filter((g) => g.id === selectedGroup),
+    [selectedGroup, gameDeckGroups]
   );
 
   const filteredMatrixPads = useMemo(
     () =>
       selectedGroup === 'all'
-        ? DECK_PADS
-        : DECK_PADS.filter((p) => p.group === selectedGroup),
-    [selectedGroup]
+        ? gameDeckPads
+        : gameDeckPads.filter((p) => p.group === selectedGroup),
+    [selectedGroup, gameDeckPads]
   );
 
   const getGroupGridClass = (count, isSingleGroup) => {
@@ -1958,7 +2016,7 @@ export default function LiveModeView({
               {/* 4-Tab Mode Switcher */}
               <div className="flex items-center gap-1 flex-wrap">
                 {[
-                  { id: 'scenes', label: 'Scene Keys', count: DECK_PADS.length },
+                  { id: 'scenes', label: 'Scene Keys', count: gameDeckPads.length },
                   { id: 'custom', label: 'Custom Keys', count: customKeys.length },
                   { id: 'macros', label: 'Macro', count: macros.length },
                   { id: 'triggers', label: 'Trigger & SFX', count: null }
@@ -1982,9 +2040,24 @@ export default function LiveModeView({
                   </button>
                 ))}
               </div>
-              <span className="font-mono text-[9.5px] text-white/40 shrink-0">
-                {onlineCameraCount}/{CAMERA_SLOTS.length} Cam Online
-              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowAllGameKeys((v) => !v)}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase border transition"
+                  style={
+                    showAllGameKeys
+                      ? { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.2)', color: '#ffffff' }
+                      : { backgroundColor: `${activeGameMeta.accent}18`, borderColor: `${activeGameMeta.accent}55`, color: activeGameMeta.accent }
+                  }
+                  title="Klik untuk beralih antara mode khusus game turnamen ini atau tampilkan semua game"
+                >
+                  {showAllGameKeys ? 'SEMUA GAME' : `MODE: ${activeGameMeta.shortLabel}`}
+                </button>
+                <span className="font-mono text-[9.5px] text-white/40">
+                  {onlineCameraCount}/{CAMERA_SLOTS.length} Cam Online
+                </span>
+              </div>
             </div>
 
             {deckTab === 'custom' && (
@@ -2055,9 +2128,9 @@ export default function LiveModeView({
                 <Star className="w-3 h-3" />
                 <span>Favorit{pinnedPadIds.length > 0 ? ` (${pinnedPadIds.length})` : ''}</span>
               </button>
-              {DECK_GROUPS.map((group) => {
+              {gameDeckGroups.map((group) => {
                 const isSelected = selectedGroup === group.id;
-                const groupPads = DECK_PADS.filter((p) => p.group === group.id);
+                const groupPads = gameDeckPads.filter((p) => p.group === group.id);
                 const hasLive = groupPads.some(isPadLive);
                 const hasPvw = groupPads.some((p) => p.id === queuedPadId);
 
@@ -2098,7 +2171,7 @@ export default function LiveModeView({
                     : 'bg-transparent text-white/55 hover:text-white hover:bg-white/[0.04] border-transparent'
                 }`}
               >
-                Semua ({DECK_PADS.length})
+                Semua ({gameDeckPads.length})
               </button>
 
               {/* Quick Search */}
@@ -2133,7 +2206,7 @@ export default function LiveModeView({
                         id: 'search-results',
                         step: 'SR',
                         shortLabel: `Hasil "${deckSearch.trim()}"`,
-                        pads: DECK_PADS.filter(
+                        pads: gameDeckPads.filter(
                           (p) =>
                             p.label.toLowerCase().includes(q) ||
                             p.sub.toLowerCase().includes(q) ||
@@ -2148,12 +2221,12 @@ export default function LiveModeView({
                           id: 'favorites',
                           step: '★',
                           shortLabel: 'Stream Key Favorit',
-                          pads: DECK_PADS.filter((p) => pinnedPadIds.includes(p.id))
+                          pads: gameDeckPads.filter((p) => pinnedPadIds.includes(p.id))
                         }
                       ]
                     : visibleGroups.map((g) => ({
                         ...g,
-                        pads: DECK_PADS.filter((p) => p.group === g.id)
+                        pads: gameDeckPads.filter((p) => p.group === g.id)
                       }));
 
                 if (selectedGroup === 'favorites' && !q && effectiveGroups[0].pads.length === 0) {
