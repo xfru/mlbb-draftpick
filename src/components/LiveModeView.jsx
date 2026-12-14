@@ -317,7 +317,7 @@ function SceneVerticalAudioBar({
       onToggle: () => {
         emit('broadcast:update', {
           cameras: {
-            [slotId]: { ...cfg, audioEnabled: !audioOn }
+            [slotId]: { audioEnabled: !audioOn }
           }
         });
       }

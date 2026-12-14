@@ -624,7 +624,11 @@ export default function InGameStatsPanel({ state, controlScene, emit }) {
           />
           <button
             type="button"
-            onClick={() => emit('broadcast:resetIngame')}
+            onClick={() => {
+              pendingVoteRef.current = {};
+              setOcrLastRead(null);
+              emit('broadcast:resetIngame');
+            }}
             className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-[10.5px] text-white/75"
             title="Reset semua statistik In-Game"
           >

@@ -2462,6 +2462,9 @@ io.on('connection', (socket) => {
     state.manualTarget = null;
     state.previewHeroId = null;
     state.lastLocked = null;
+    if (state.broadcast?.mvp) {
+      state.broadcast.mvp.heroId = '';
+    }
     resetTurnTimer();
     persistAndBroadcast(io);
   });
@@ -3285,7 +3288,10 @@ io.on('connection', (socket) => {
       ...cur,
       ingame: {
         ...DEFAULT_BROADCAST.ingame,
-        mode: cur.ingame?.mode || 'frame',
+        mode: cur.ingame?.mode || 'custom',
+        headerStyle: cur.ingame?.headerStyle || DEFAULT_BROADCAST.ingame.headerStyle,
+        casterCamSlot: cur.ingame?.casterCamSlot || DEFAULT_BROADCAST.ingame.casterCamSlot,
+        casters: cur.ingame?.casters || DEFAULT_BROADCAST.ingame.casters,
         showCameras: cur.ingame?.showCameras !== false,
         leftCamUrl: cur.ingame?.leftCamUrl || '',
         rightCamUrl: cur.ingame?.rightCamUrl || ''

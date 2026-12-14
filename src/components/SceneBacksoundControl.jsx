@@ -242,13 +242,11 @@ export default function SceneBacksoundControl({
   const toggleCamAudio = (slotId) => {
     const cur = getCameraSlotConfig(broadcast, slotId);
     const nextAudio = !cur.audioEnabled;
+    const patch = { audioEnabled: nextAudio };
+    if (cur.mode === 'obs-transparent') patch.mode = 'webrtc';
     emit('broadcast:update', {
       cameras: {
-        [slotId]: {
-          ...cur,
-          mode: cur.mode === 'obs-transparent' ? 'webrtc' : cur.mode,
-          audioEnabled: nextAudio
-        }
+        [slotId]: patch
       }
     });
   };
@@ -256,7 +254,7 @@ export default function SceneBacksoundControl({
   const muteAllCams = () => {
     const cameras = {};
     CAMERA_SLOTS.forEach((s) => {
-      cameras[s.id] = { ...getCameraSlotConfig(broadcast, s.id), audioEnabled: false };
+      cameras[s.id] = { audioEnabled: false };
     });
     emit('broadcast:update', { cameras });
   };
