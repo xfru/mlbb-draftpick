@@ -2,6 +2,9 @@ name: Desktop Windows
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - desktop/windows-installer
 
 jobs:
   build:
