@@ -25,3 +25,6 @@ data/uploads/*.mkv
 .DS_Store
 Thumbs.db
 .vscode/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/resources/

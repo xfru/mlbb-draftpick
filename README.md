@@ -74,6 +74,8 @@ Untuk memakai tampilan yang sama pada match berikutnya, klik **Simpan Profil** d
 
 ## Cara Instalasi & Menjalankan
 
+Untuk aplikasi Windows satu jendela dan cara membuat installer, lihat [panduan desktop](DESKTOP.md).
+
 ### Prasyarat
 - **Node.js** versi 18 atau lebih baru (`node -v`).
 

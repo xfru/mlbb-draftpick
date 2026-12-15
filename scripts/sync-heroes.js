@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const DATA_DIR = process.env.KG2_DATA_DIR || path.join(ROOT_DIR, 'data');
 const ICONS_DIR = path.join(DATA_DIR, 'heroes', 'icons');
 const PORTRAITS_DIR = path.join(DATA_DIR, 'heroes', 'portraits');
 const HEROES_JSON = path.join(DATA_DIR, 'heroes.json');
